@@ -12,7 +12,7 @@ HMODULE realD3D;
 INIT_ONCE initialized = INIT_ONCE_STATIC_INIT;
 wchar_t logPath[MAX_PATH];
 int mode;   // 0: pass through, 1: trace, 2: windowed, 3: borderless
-UINT width, height;
+UINT width, height; LONG attemptCounter;
 
 BOOL CALLBACK Init(PINIT_ONCE, PVOID, PVOID*) {
     wchar_t system[MAX_PATH], game[MAX_PATH], ini[MAX_PATH];
@@ -60,6 +60,7 @@ HWND MainWindow(HWND a, HWND b) {
 void Params(const char* phase, const D3DPRESENT_PARAMETERS& p) {
     Log("%s: backbuffer=%ux%u windowed=%d format=%d refresh=%u hwnd=%p",phase,
         p.BackBufferWidth,p.BackBufferHeight,p.Windowed,p.BackBufferFormat,p.FullScreen_RefreshRateInHz,p.hDeviceWindow);
+    Log("  count=%u samples=%u quality=%lu swap=%u depth=%d depthFormat=%u flags=0x%08lx interval=0x%08x",p.BackBufferCount,p.MultiSampleType,p.MultiSampleQuality,p.SwapEffect,p.EnableAutoDepthStencil,p.AutoDepthStencilFormat,p.Flags,p.PresentationInterval);
 }
 void Modify(D3DPRESENT_PARAMETERS& p) {
     p.Windowed=TRUE;
@@ -81,6 +82,10 @@ bool Border(HWND h) {
     RECT r=info.rcMonitor, before={};
     const LONG_PTR style=GetWindowLongPtrW(h,GWL_STYLE), ex=GetWindowLongPtrW(h,GWL_EXSTYLE);
     if(!GetWindowRect(h,&before)) return false;
+    if(EqualRect(&before,&r) && (style&WS_OVERLAPPEDWINDOW)==0){
+        Log("borderless placement already matches %ldx%ld; no redundant resize",r.right-r.left,r.bottom-r.top);
+        return true;
+    }
     SetWindowLongPtrW(h,GWL_STYLE,(style&~static_cast<LONG_PTR>(WS_OVERLAPPEDWINDOW))|WS_POPUP);
     SetWindowLongPtrW(h,GWL_EXSTYLE,ex&~static_cast<LONG_PTR>(WS_EX_CLIENTEDGE|WS_EX_WINDOWEDGE|WS_EX_DLGMODALFRAME));
     if(!SetWindowPos(h,nullptr,r.left,r.top,r.right-r.left,r.bottom-r.top,SWP_FRAMECHANGED|SWP_NOZORDER|SWP_NOACTIVATE)) {
@@ -141,6 +146,12 @@ HMONITOR STDMETHODCALLTYPE AdapterMonitor(IDirect3D9* obj,UINT a){auto d=A(obj).
 HRESULT STDMETHODCALLTYPE Create(IDirect3D9* obj,UINT adapter,D3DDEVTYPE type,HWND h,DWORD flags,D3DPRESENT_PARAMETERS* p,IDirect3DDevice9** out) {
     auto d=A(obj).real;
     if(!p) return d->lpVtbl->CreateDevice(d,adapter,type,h,flags,p,out);
+    const LONG attempt=InterlockedIncrement(&attemptCounter);
+    HWND wnd=MainWindow(p->hDeviceWindow,h);
+    RECT client={};
+    if(wnd) GetClientRect(wnd,&client);
+    Log("CreateDevice #%ld adapter=%u type=%u behavior=0x%08lx caller=%lu windowThread=%lu focus=%p foreground=%p client=%ldx%ld",
+        attempt,adapter,type,flags,GetCurrentThreadId(),wnd?GetWindowThreadProcessId(wnd,nullptr):0,h,GetForegroundWindow(),client.right-client.left,client.bottom-client.top);
     Params("CreateDevice requested",*p);
     D3DPRESENT_PARAMETERS local=*p;
     if(mode>=2) {
@@ -150,10 +161,26 @@ HRESULT STDMETHODCALLTYPE Create(IDirect3D9* obj,UINT adapter,D3DDEVTYPE type,HW
     }
     HRESULT hr=d->lpVtbl->CreateDevice(d,adapter,type,h,flags,mode>=2 ? &local : p,out);
     Log("CreateDevice result=0x%08lx",hr);
-    if(mode>=2) *p=local;
+    if(mode>=2 && (hr==D3DERR_INVALIDCALL || hr==D3DERR_NOTAVAILABLE) && !(flags&D3DCREATE_ADAPTERGROUP_DEVICE)) {
+        // Retry the same resolution with conservative windowed presentation options.
+        // Never silently downshift the requested backbuffer.
+        auto compatible=local;
+        compatible.BackBufferFormat=D3DFMT_UNKNOWN;
+        compatible.BackBufferCount=1;
+        compatible.MultiSampleType=D3DMULTISAMPLE_NONE;
+        compatible.MultiSampleQuality=0;
+        compatible.SwapEffect=D3DSWAPEFFECT_DISCARD;
+        compatible.PresentationInterval=D3DPRESENT_INTERVAL_DEFAULT;
+        compatible.Flags&=~D3DPRESENTFLAG_DISCARD_DEPTHSTENCIL;
+        Params("CreateDevice same-size compatibility retry",compatible);
+        hr=d->lpVtbl->CreateDevice(d,adapter,type,h,flags,&compatible,out);
+        Log("same-size retry result=0x%08lx",hr);
+        if(SUCCEEDED(hr)) local=compatible;
+    }
+    if(mode>=2 && SUCCEEDED(hr)) *p=local;
     if(SUCCEEDED(hr) && out && *out) {
         Actual(*out);
-        HWND wnd=MainWindow(p->hDeviceWindow,h);
+        wnd=MainWindow(p->hDeviceWindow,h);
         if(mode==3 && wnd && !SetTimer(wnd,placementTimer,350,PlaceLater)){
             Log("could not schedule borderless placement");
         }

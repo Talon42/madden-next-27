@@ -23,3 +23,12 @@ An original 32-bit DLL for the isolated Windows PC copy of Madden NFL 2005 Patch
 All isolated game and launcher processes closed; the production executable and INI hashes were unchanged. The isolated DLL was left disabled after testing. No claim is made about visible image quality, primary-monitor placement, gameplay, Alt+Tab, device reset, or true widescreen HUD/FOV. The 1920×1080 measurement is the render backbuffer, not the physical size of the display.
 
 The implementation is original. References used for design: [ThirteenAG's window handling](https://github.com/ThirteenAG/WidescreenFixesPack/blob/master/source/NFSMostWanted.WidescreenFix/Windowed.ixx), [NBA Live's per-game windowed switch](https://github.com/muratcansarkalkan/NBAWindowedMode/blob/main/EnableWindowed.cpp), and [the Microsoft presentation-parameter contract](https://learn.microsoft.com/en-us/windows/win32/direct3d9/d3dpresent-parameters). No NBA or NFS patch offsets or DLLs are reused.
+
+## 1440p device-recreation follow-up
+
+The first live attempt accepted 2560×1440 and later returned a Direct3D invalid-call error on device recreation. The revised build leaves the requested backbuffer dimensions unchanged while retrying with conservative windowed presentation options. It also avoids unnecessary borderless resizes and no longer overwrites the caller's parameters on total failure.
+
+- Isolated Madden recreated its device on a different adapter, kept a real 2560×1440 windowed swap chain on both creations, and matched the 2560×1440 primary desktop. The process stayed alive for the 55-second capture, including focus changes, and was closed afterward.
+- The standalone x86 regression fixture deliberately caused the same Direct3D invalid-call return on a second creation. The fallback succeeded and Direct3D still reported 2560×1440, not 1080p. This fixture does not establish that the original in-game rejection had the same cause.
+- Installed the revised DLL in the requested game folder after verifying the above. The production mod INI still specifies the owner's chosen 2560×1440; the original launcher, game executable, and game INI were not changed. A copy of the prior DLL remains in the mod's Git-ignored Local workspace.
+- Still unverified: the exact sequence that originally failed in the production copy, gameplay after kickoff, visual aspect ratio, and the native settings toggle.
