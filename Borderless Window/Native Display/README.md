@@ -1,0 +1,25 @@
+# Madden 05 native display prototype
+
+An original 32-bit DLL for the isolated Windows PC copy of Madden NFL 2005 Patch 6. It uses the system Direct3D 9 runtime and has no third-party runtime dependency. It does not modify mainapp.exe, the portable launcher, or the game's disc handling. It wraps device creation only; it does not yet intercept device Reset, add a menu entry, or correct the camera/HUD aspect ratio.
+
+## Build and use on a test copy
+
+1. With Visual Studio C++ x86 tools and the Windows SDK installed, run `BuildNative.cmd`. The ignored output is `bin/d3d9.dll`.
+2. In a separate working game copy, place the built DLL beside mainapp.exe, and copy `MaddenDisplay.example.ini` there as `MaddenDisplay.ini`. Do not overwrite an existing Direct3D wrapper.
+3. Start with `Mode=1` to log the untouched request, or use `Mode=3` to request a windowed device and place the window without borders. Width and Height both zero preserve the game's requested backbuffer; both nonzero request an override. Launch with the normal portable Play.exe, not the older sidecar. Diagnostics go to `MaddenDisplay.log`.
+4. With the test game closed, remove only the added DLL and INI to roll back; `Mode=0` also passes device creation through unchanged.
+
+## Test log: December 13, 2026
+
+| Test | Observed result |
+| --- | --- |
+| First per-object vtable prototype | Madden exited before device creation. The synthetic reset test also faulted. That implementation is not shipped. |
+| Standard COM forwarding, pass-through | The isolated Madden window opened and the process stayed alive until the test closed it. |
+| Trace-only startup | Madden requested and received a 934×584 windowed Direct3D 9 swap chain. |
+| Borderless, no backbuffer override | The swap chain remained 934×584 and windowed. The window filled the 1400×876 secondary display without window borders. |
+| Borderless with 1920×1080 request | The game opened its named window, Direct3D reported an actual 1920×1080 windowed swap chain, and the borderless window filled the 1400×876 secondary display. |
+| Separate 32-bit test fixture | Same legacy SDK version (31): converted an 800×600 fullscreen request into a 1920×1080 windowed device. |
+
+All isolated game and launcher processes closed; the production executable and INI hashes were unchanged. The isolated DLL was left disabled after testing. No claim is made about visible image quality, primary-monitor placement, gameplay, Alt+Tab, device reset, or true widescreen HUD/FOV. The 1920×1080 measurement is the render backbuffer, not the physical size of the display.
+
+The implementation is original. References used for design: [ThirteenAG's window handling](https://github.com/ThirteenAG/WidescreenFixesPack/blob/master/source/NFSMostWanted.WidescreenFix/Windowed.ixx), [NBA Live's per-game windowed switch](https://github.com/muratcansarkalkan/NBAWindowedMode/blob/main/EnableWindowed.cpp), and [the Microsoft presentation-parameter contract](https://learn.microsoft.com/en-us/windows/win32/direct3d9/d3dpresent-parameters). No NBA or NFS patch offsets or DLLs are reused.

@@ -1,0 +1,11 @@
+LIBRARY d3d9
+EXPORTS
+Direct3DCreate9=_M05Create9@4
+Direct3DCreate9Ex=_M05Create9Ex@8
+D3DPERF_BeginEvent=_M05Begin@8
+D3DPERF_EndEvent=_M05End@0
+D3DPERF_SetMarker=_M05Marker@8
+D3DPERF_SetRegion=_M05Region@8
+D3DPERF_QueryRepeatFrame=_M05Repeat@0
+D3DPERF_GetStatus=_M05Status@0
+D3DPERF_SetOptions=_M05Options@4
