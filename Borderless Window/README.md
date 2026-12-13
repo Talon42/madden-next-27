@@ -17,3 +17,7 @@ This prototype adds a reversible borderless frame on Windows to a **separate** M
 Build the helper, then copy the generated launcher alongside the existing `Play.exe` as `Play Borderless.exe`. Do not replace `Play.exe`. With Windowed Mode enabled in `Saves\madden.ini`, the sidecar uses the existing portable launcher and applies borderless automatically once the game window is stable. Ctrl+Alt+B toggles back to framed windowed mode. `borderless.log` records the measured window dimensions.
 
 To remove the sidecar, close Madden and delete only `Play Borderless.exe` and its generated log. The stock launcher, game executable, assets, and saves are not replaced. This does not add an in-game Video Settings entry.
+
+### Live Patch 6 check
+
+On December 13, 2026, the installed sidecar launched the portable game and verified the live Madden window matched the Windows-reported 800×600 monitor bounds after applying borderless. The original launcher and game executable hashes were unchanged. This check did not validate gameplay, visual scaling, or an in-game menu entry.
