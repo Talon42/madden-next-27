@@ -21,3 +21,9 @@ To remove the sidecar, close Madden and delete only `Play Borderless.exe` and it
 ### Live Patch 6 check
 
 On December 13, 2026, the installed sidecar launched the portable game and verified the live Madden window matched the Windows-reported 800×600 monitor bounds after applying borderless. The original launcher and game executable hashes were unchanged. This check did not validate gameplay, visual scaling, or an in-game menu entry.
+
+### Follow-up: actual presentation mode
+
+The 800×600 result above was a false positive for desktop borderless. During the same session, Windows reported 2560×1440 before Madden gained focus, then switched to 800×600 after focus despite Windowed Mode being set to Yes. The helper log recorded one transition to Off, but window framing cannot by itself change the renderer's fullscreen presentation. A scripted follow-up toggle was denied by Windows because the helper runs elevated. No game session was closed or restarted for this check.
+
+Treat desktop-resolution borderless as unverified until Madden remains at the desktop display mode when focused.
