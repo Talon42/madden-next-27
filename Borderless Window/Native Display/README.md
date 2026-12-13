@@ -32,3 +32,9 @@ The first live attempt accepted 2560×1440 and later returned a Direct3D invalid
 - The standalone x86 regression fixture deliberately caused the same Direct3D invalid-call return on a second creation. The fallback succeeded and Direct3D still reported 2560×1440, not 1080p. This fixture does not establish that the original in-game rejection had the same cause.
 - Installed the revised DLL in the requested game folder after verifying the above. The production mod INI still specifies the owner's chosen 2560×1440; the original launcher, game executable, and game INI were not changed. A copy of the prior DLL remains in the mod's Git-ignored Local workspace.
 - Still unverified: the exact sequence that originally failed in the production copy, gameplay after kickoff, visual aspect ratio, and the native settings toggle.
+
+## Primary-monitor candidate (not installed in the working game)
+
+- The working install logged a 2560x1440 backbuffer displayed on DISPLAY13 (1400x876 in the game's coordinates). The candidate defaults to Windows' primary monitor. `PrimaryMonitor=0` preserves nearest-monitor placement.
+- The x86 fixture started on the secondary monitor, verified both placement policies, and kept the 2560x1440 backbuffer in both cases. The fixture expects a secondary display.
+- Through the isolated copy's normal `Play.exe`, the candidate opened on the 2560x1440 primary screen. The title screen responded to a click, but the visible Play Now row did not. It also did not respond in a borderless test with stock backbuffer dimensions. The reported Select Device dialog did not recur during these observed launches; its cause and any fix remain unverified. No candidate DLL or configuration was installed in the working copy.

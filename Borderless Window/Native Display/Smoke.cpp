@@ -2,13 +2,21 @@
 #include <windows.h>
 #include <d3d9.h>
 #include <cstdio>
+static BOOL CALLBACK FindOther(HMONITOR m,HDC,LPRECT,LPARAM l){
+ MONITORINFO i={sizeof(i)};
+ if(GetMonitorInfoW(m,&i) && !(i.dwFlags&MONITORINFOF_PRIMARY)){*reinterpret_cast<RECT*>(l)=i.rcMonitor;return FALSE;}
+ return TRUE;
+}
 int main(){
+ RECT secondary={};
+ EnumDisplayMonitors(nullptr,nullptr,FindOther,reinterpret_cast<LPARAM>(&secondary));
+ if(secondary.right<=secondary.left)return 8;
  HMODULE module=LoadLibraryW(L".\\d3d9.dll"); if(!module)return 1;
  auto create=reinterpret_cast<IDirect3D9*(WINAPI*)(UINT)>(GetProcAddress(module,"Direct3DCreate9"));
  IDirect3D9* direct=create?create(31):nullptr; if(!direct)return 2;
  WNDCLASSW wc={};wc.lpfnWndProc=DefWindowProcW;wc.hInstance=GetModuleHandleW(nullptr);wc.lpszClassName=L"M05DisplayRetryFixture";
  if(!RegisterClassW(&wc))return 3;
- HWND win=CreateWindowW(wc.lpszClassName,L"Madden 1440p regression fixture",WS_OVERLAPPEDWINDOW,10,10,800,600,nullptr,nullptr,wc.hInstance,nullptr);
+ HWND win=CreateWindowW(wc.lpszClassName,L"Madden 1440p regression fixture",WS_OVERLAPPEDWINDOW,secondary.left+10,secondary.top+10,800,600,nullptr,nullptr,wc.hInstance,nullptr);
  if(!win)return 4;
  int failed=0;
  for(int attempt=0;attempt<2;++attempt){
@@ -26,6 +34,19 @@ int main(){
      hr=chain->GetPresentParameters(&observed);chain->Release();device->Release();
      printf("Fixture %d actual %ux%u windowed=%d\n",attempt+1,observed.BackBufferWidth,observed.BackBufferHeight,observed.Windowed);
      if(FAILED(hr)||!observed.Windowed||observed.BackBufferWidth!=2560||observed.BackBufferHeight!=1440){failed=7;break;}
+ }
+ if(!failed){
+   const bool primary=GetPrivateProfileIntW(L"Display",L"PrimaryMonitor",1,L".\\MaddenDisplay.ini")!=0;
+   const HMONITOR expected=primary?MonitorFromPoint(POINT{0,0},MONITOR_DEFAULTTOPRIMARY):MonitorFromRect(&secondary,MONITOR_DEFAULTTONEAREST);
+   const ULONGLONG until=GetTickCount64()+1050;
+   while(GetTickCount64()<until){
+     MSG msg;while(PeekMessageW(&msg,nullptr,0,0,PM_REMOVE)){TranslateMessage(&msg);DispatchMessageW(&msg);}
+     Sleep(10);
+   }
+   MONITORINFO i={sizeof(i)}; RECT r={},client={}; POINT pt={};
+   if(!GetMonitorInfoW(expected,&i) || !GetWindowRect(win,&r) || !GetClientRect(win,&client) || !ClientToScreen(win,&pt))failed=9;
+   printf("Fixture primary=%d location=(%ld,%ld) client=%ldx%ld origin=(%ld,%ld) expected=(%ld,%ld)\n",primary,r.left,r.top,client.right,client.bottom,pt.x,pt.y,i.rcMonitor.left,i.rcMonitor.top);
+   if(!EqualRect(&r,&i.rcMonitor) || client.right!=r.right-r.left || client.bottom!=r.bottom-r.top)failed=9;
  }
  direct->Release();DestroyWindow(win);return failed;
 }

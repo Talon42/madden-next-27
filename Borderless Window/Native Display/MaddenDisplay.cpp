@@ -12,7 +12,7 @@ HMODULE realD3D;
 INIT_ONCE initialized = INIT_ONCE_STATIC_INIT;
 wchar_t logPath[MAX_PATH];
 int mode;   // 0: pass through, 1: trace, 2: windowed, 3: borderless
-UINT width, height; LONG attemptCounter;
+UINT width, height; LONG attemptCounter; bool primaryMonitor;
 
 BOOL CALLBACK Init(PINIT_ONCE, PVOID, PVOID*) {
     wchar_t system[MAX_PATH], game[MAX_PATH], ini[MAX_PATH];
@@ -30,6 +30,7 @@ BOOL CALLBACK Init(PINIT_ONCE, PVOID, PVOID*) {
     swprintf_s(logPath,L"%sMaddenDisplay.log",game);
     const UINT raw = GetPrivateProfileIntW(L"Display",L"Mode",0,ini);
     mode = raw<=3 ? static_cast<int>(raw) : 0;
+    primaryMonitor = GetPrivateProfileIntW(L"Display",L"PrimaryMonitor",1,ini) != 0;
     width = GetPrivateProfileIntW(L"Display",L"Width",0,ini);
     height = GetPrivateProfileIntW(L"Display",L"Height",0,ini);
     if (width<640 || height<480 || width>4096 || height>2160) width=height=0;
@@ -78,7 +79,10 @@ void Actual(IDirect3DDevice9* d) {
 bool Border(HWND h) {
     if(!SameProcessWindow(h) || IsIconic(h)) return false;
     MONITORINFO info={sizeof(info)};
-    if(!GetMonitorInfoW(MonitorFromWindow(h,MONITOR_DEFAULTTONEAREST),&info)) return false;
+    const HMONITOR targetMonitor=primaryMonitor
+        ? MonitorFromPoint(POINT{0,0},MONITOR_DEFAULTTOPRIMARY)
+        : MonitorFromWindow(h,MONITOR_DEFAULTTONEAREST);
+    if(!GetMonitorInfoW(targetMonitor,&info)) return false;
     RECT r=info.rcMonitor, before={};
     const LONG_PTR style=GetWindowLongPtrW(h,GWL_STYLE), ex=GetWindowLongPtrW(h,GWL_EXSTYLE);
     if(!GetWindowRect(h,&before)) return false;
@@ -100,6 +104,10 @@ bool Border(HWND h) {
     if(GetMonitorInfoA(MonitorFromWindow(h,MONITOR_DEFAULTTONEAREST),&target)) strcpy_s(monitor,target.szDevice);
     Log("borderless HWND=%p monitor=%s actual=%ldx%ld expected=%ldx%ld",h,monitor,
         actual.right-actual.left,actual.bottom-actual.top,r.right-r.left,r.bottom-r.top);
+    RECT client={};
+    POINT origin={};
+    if(GetClientRect(h,&client) && ClientToScreen(h,&origin))
+        Log("borderless client=%ldx%ld origin=(%ld,%ld)",client.right,client.bottom,origin.x,origin.y);
     return EqualRect(&actual,&r)!=FALSE;
 }
 constexpr UINT_PTR placementTimer=0x4D3035;
