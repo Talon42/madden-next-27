@@ -38,3 +38,8 @@ The first live attempt accepted 2560×1440 and later returned a Direct3D invalid
 - The working install logged a 2560x1440 backbuffer displayed on DISPLAY13 (1400x876 in the game's coordinates). The candidate defaults to Windows' primary monitor. `PrimaryMonitor=0` preserves nearest-monitor placement.
 - The x86 fixture started on the secondary monitor, verified both placement policies, and kept the 2560x1440 backbuffer in both cases. The fixture expects a secondary display.
 - Through the isolated copy's normal `Play.exe`, the candidate opened on the 2560x1440 primary screen. The title screen responded to a click, but the visible Play Now row did not. It also did not respond in a borderless test with stock backbuffer dimensions. The reported Select Device dialog did not recur during these observed launches; its cause and any fix remain unverified. No candidate DLL or configuration was installed in the working copy.
+
+### Mouse trace
+- The traced Play Now down/up reached the game window at client (497,549), over the displayed button; Win32 cursor coordinates matched the message coordinates, but the menu did not advance. A click on the title screen did advance. This rules out Windows delivering the tested button click to the wrong window and leaves Madden's own menu input path as the next target.
+- The early-placement candidate set the client to 2560x1440 before device creation, but the test window did not get foreground and its menu behavior was not verified. An on-time foreground check is required before drawing a conclusion about input.
+- The framed control opened Select Teams after clicking the visible Play Now row. It used the stock render dimensions without borderless placement; the same test input failed on the borderless candidate.
