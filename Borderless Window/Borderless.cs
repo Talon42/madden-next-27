@@ -128,8 +128,21 @@ internal static class Borderless {
         }
         return 0;
     }
-    static int Live(string path, bool launch) {
-        Console.WriteLine("Waiting 90 seconds for the Madden test copy. Press Ctrl+Alt+B in-game to toggle.");
+    static string logPath;
+    static void Log(string message) {
+        Console.WriteLine(message);
+        if(logPath!=null) {
+            try { File.AppendAllText(logPath,DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff")+" "+message+Environment.NewLine); }
+            catch (IOException) {} catch (UnauthorizedAccessException) {}
+        }
+    }
+    static bool Ready(IntPtr h) {
+        if(h==IntPtr.Zero || !IsWindow(h) || IsIconic(h)) return false;
+        Rect r=Bounds(h);
+        return r.Width>=480 && r.Height>=320;
+    }
+    static int Live(string path, bool launch, bool automatic) {
+        Log("Waiting for Madden. Ctrl+Alt+B toggles borderless.");
         if(!RegisterHotKey(IntPtr.Zero,HotkeyId,0x4003,0x42)) throw new Win32Exception();
         Process game=null, launcher=null;
         Changed changed=null;
@@ -157,17 +170,36 @@ internal static class Borderless {
                 if(game==null && launcher!=null && launcher.HasExited) throw new Exception("The Madden launcher exited before the test game window appeared.");
                 if(game==null) Thread.Sleep(150);
             }
-            if(game==null) throw new Exception("Madden's test copy never appeared at the expected path.");
-            Console.WriteLine("Attached to test copy. No game memory is modified.");
+            if(game==null) throw new Exception("Madden did not start from the expected folder.");
+            Log("Madden process found: "+game.Id+". Waiting for a stable game window.");
+            bool enabled=automatic;
+            IntPtr candidate=IntPtr.Zero, applied=IntPtr.Zero;
+            var stable=Stopwatch.StartNew();
             while(!game.HasExited) {
+                game.Refresh();
+                IntPtr current=game.MainWindowHandle;
+                if(current!=candidate) { candidate=current; stable.Restart(); }
+                if(changed!=null && current!=IntPtr.Zero && current!=applied && Ready(current) && stable.ElapsedMilliseconds>=750) {
+                    changed.Dispose(); changed=null; applied=IntPtr.Zero;
+                }
+                if(enabled && changed==null && Ready(current) && stable.ElapsedMilliseconds>=750) {
+                    changed=new Changed(current);
+                    applied=current;
+                    Rect actual=Bounds(current), target=Monitor(current);
+                    if(!actual.Same(target)) {
+                        changed.Dispose(); changed=null;
+                        throw new Exception("Madden did not accept the requested borderless window size.");
+                    }
+                    Log("Borderless on: "+actual.Width+"x"+actual.Height+" via HWND "+current.ToInt64());
+                }
                 Msg msg;
                 while(PeekMessage(out msg,IntPtr.Zero,HotkeyMessage,HotkeyMessage,1)) {
                     if(msg.W.ToUInt64()!=HotkeyId) continue;
                     game.Refresh();
                     IntPtr h=game.MainWindowHandle;
                     if(h==IntPtr.Zero || h!=GetForegroundWindow() || IsIconic(h)) continue;
-                    if(changed==null) { changed=new Changed(h); Console.WriteLine("Borderless on"); }
-                    else { changed.Dispose(); changed=null; Console.WriteLine("Borderless off"); }
+                    enabled=!enabled;
+                    if(!enabled && changed!=null) { changed.Dispose(); changed=null; applied=IntPtr.Zero; Log("Borderless off"); }
                 }
                 Thread.Sleep(40);
             }
@@ -186,12 +218,19 @@ internal static class Borderless {
             if(args.Length==1 && args[0]=="--test-target") return TestTarget();
             string root=AppDomain.CurrentDomain.BaseDirectory;
             string pathFile=Path.Combine(root,"test-game-path.txt");
-            string gameDirectory=File.Exists(pathFile) ? File.ReadAllText(pathFile).Trim() : Path.Combine(root,"Game");
+            bool installed=File.Exists(Path.Combine(root,"mainapp.exe")) && File.Exists(Path.Combine(root,"Play.exe"));
+            string gameDirectory=installed ? root : (File.Exists(pathFile) ? File.ReadAllText(pathFile).Trim() : Path.Combine(root,"Game"));
+            if(installed) logPath=Path.Combine(root,"borderless.log");
             string expected=Path.GetFullPath(Path.Combine(gameDirectory,"mainapp.exe"));
             if(args.Length>1) throw new ArgumentException("Supply at most one test executable path.");
             string path=args.Length==0 ? expected : Path.GetFullPath(args[0]);
             if(!File.Exists(path) || !String.Equals(path,expected,StringComparison.OrdinalIgnoreCase)) throw new ArgumentException("This prototype is limited to the separate Game test copy.");
-            return Live(path,args.Length==0);
-        } catch(Exception e) { Console.Error.WriteLine(e.Message); if(args.Length==0) MessageBox.Show(e.Message,"Madden borderless test",MessageBoxButtons.OK,MessageBoxIcon.Warning); return 1; }
+            if(installed) {
+                string ini=Path.Combine(root,"Saves","madden.ini");
+                if(!File.Exists(ini) || !System.Text.RegularExpressions.Regex.IsMatch(File.ReadAllText(ini),@"^Windowed Mode \[Yes/No\]\s*=\s*Yes\s*$",System.Text.RegularExpressions.RegexOptions.Multiline|System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+                    throw new Exception("Set Windowed Mode [Yes/No] = Yes in Saves\\madden.ini first.");
+            }
+            return Live(path,args.Length==0,installed);
+        } catch(Exception e) { Log("Error: "+e.Message); if(args.Length==0) MessageBox.Show(e.Message,"Madden borderless test",MessageBoxButtons.OK,MessageBoxIcon.Warning); return 1; }
     }
 }

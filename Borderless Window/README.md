@@ -11,3 +11,9 @@ This prototype adds a reversible borderless frame on Windows to a **separate** M
 - Windows self-test passed: removed another process's window frame, covered the monitor, and restored the original styles and bounds.
 - An automated live launch was blocked before Madden started because the session could not create the temporary Documents junction used by the portable launcher.
 - Live Madden rendering, scaling, Alt+Tab, and gameplay are unverified. The native Video Settings toggle has not been implemented.
+
+## Installed sidecar launcher
+
+Build the helper, then copy the generated launcher alongside the existing `Play.exe` as `Play Borderless.exe`. Do not replace `Play.exe`. With Windowed Mode enabled in `Saves\madden.ini`, the sidecar uses the existing portable launcher and applies borderless automatically once the game window is stable. Ctrl+Alt+B toggles back to framed windowed mode. `borderless.log` records the measured window dimensions.
+
+To remove the sidecar, close Madden and delete only `Play Borderless.exe` and its generated log. The stock launcher, game executable, assets, and saves are not replaced. This does not add an in-game Video Settings entry.
