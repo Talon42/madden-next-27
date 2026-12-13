@@ -1,0 +1,17 @@
+[Gg]ame/
+[Ss]aves/
+[Bb]in/
+[Oo]bj/
+[Ll]ocal/
+test-game-path.txt
+*.log
+*.exe
+*.dll
+*.pdb
+*.iso
+*.bin
+*.cue
+*.dat
+*.big
+*.zip
+*.7z
