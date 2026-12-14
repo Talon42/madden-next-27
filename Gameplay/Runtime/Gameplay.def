@@ -1,0 +1,3 @@
+LIBRARY Gameplay
+EXPORTS
+    MaddenGameplayTickV1=_MaddenGameplayTickV1@0

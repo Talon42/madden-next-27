@@ -121,7 +121,7 @@ HRESULT Png(DWORD* pixels,const wchar_t* path=file) {
 // Badge resources are identified by exact texel content, never screen coordinates.
 struct BadgeId { UINT w=0,h=0; unsigned long long hash=0; };
 BadgeId badgeId{};
-IDirect3DTexture9* transparentBadge=nullptr;
+IDirect3DTexture9* transparentBadge=nullptr, *coinArt=nullptr;
 wchar_t badgeRule[MAX_PATH]{}, badgeArt[MAX_PATH]{}, captureDir[MAX_PATH]{};
 constexpr GUID badgeCache={0xa953a53a,0x2bd1,0x4010,{0x89,0x22,0x6a,0x84,0x44,0xc3,0x16,0x73}};
 unsigned captureCount=0;
@@ -218,7 +218,7 @@ UINT Count(){UINT n=0;for(auto& s:matches)if(s.stock)++n;return n;}
 void AttachDevice(IDirect3DDevice9* d){
     if(d==device)return;
     for(auto& s:matches){Release(s.preview);Release(s.stock);s.reversed=false;}
-    Release(transparentBadge);badgeReported=false;device=d;renderThread=0;reports=0;firstDraw=false;if(d&&bundledBadges){wanted=true;loadedStamp={};nextPoll=0;}
+    Release(transparentBadge);Release(coinArt);badgeReported=false;device=d;renderThread=0;reports=0;firstDraw=false;if(d&&bundledBadges){wanted=true;loadedStamp={};nextPoll=0;}
 }
 bool IsGlyphPixel(UINT x,UINT y){
     for(const auto& c:Cells)if(x>=c.x*Scale&&x<(c.x+W)*Scale&&y>=c.y*Scale&&y<(c.y+H)*Scale)return true;
@@ -259,13 +259,13 @@ bool ReloadHd(const wchar_t* image=file, BadgeId selection={}){
     for(UINT i=0;i<_countof(matches);++i){
         Release(matches[i].preview);matches[i].preview=staged[i];
     }
-    pixelsHD=std::move(incoming);badgeId=selection;unified=selection.hash!=0;badgeReported=false;
+    Release(coinArt);pixelsHD=std::move(incoming);badgeId=selection;unified=selection.hash!=0;badgeReported=false;
     firstDraw=false;
     Log("TextureLab: loaded 512x512 Play Call atlas (4x each axis); matched copies=%u.",Count());
     return true;
 }
 void RestoreHd(){
-    wanted=false;pixelsHD.reset();badgeId={};unified=false;
+    wanted=false;Release(coinArt);pixelsHD.reset();badgeId={};unified=false;
     for(auto& slot:matches)Release(slot.preview);
     Log("TextureLab: HD preview off, original texture active.");
 }
@@ -468,12 +468,32 @@ bool IsButtonTint(const DrawFacts& f){
     return f.why==0 && !f.more && f.colorCount[0]==4 && !f.colorCount[1] &&
            (f.color[0]==0xff757575u || f.color[0]==0xffffffffu);
 }
+bool IsMatchCommandRing(const DrawFacts& f,const void* v,UINT stride){
+    if(f.why||f.more||f.colorCount[0]!=4||f.colorCount[1])return false;
+    const bool rim=f.color[0]==0xe5ffffffu, fill=f.color[0]==0xe5757575u;
+    if(!rim&&!fill)return false;
+    const float x=rim?91.79f:93.79f,w=rim?40.4f:36.4f;
+    float x0=1000,x1=-1000,y0=1000,y1=-1000;
+    for(UINT j=0;j<4;++j){
+        float xy[2];memcpy(xy,static_cast<const BYTE*>(v)+j*stride,8);
+        if(!(xy[0]>=x-.4f&&xy[0]<=275&&xy[1]>=405&&xy[1]<=600))return false;
+        if(xy[0]<x0)x0=xy[0];if(xy[0]>x1)x1=xy[0];
+        if(xy[1]<y0)y0=xy[1];if(xy[1]>y1)y1=xy[1];
+    }
+    // Play Now draws the left command column at alpha 0xe5. Match only its
+    // ring and fill quads; the texture is also used by green formation marks.
+    if(x1-x0<w-.5f||x1-x0>w+.5f||y1-y0<w-.5f||y1-y0>w+.5f)return false;
+    if(x0<=x+.4f&&x1>=x+w-.4f)return true;
+    // On defense, Man Lock adds LB and RB side by side on the top row.
+    const float cx=(x0+x1)*.5f,cy=(y0+y1)*.5f;
+    return cy>=456&&cy<=465&&((cx>=194&&cx<=201)||(cx>=244&&cx<=251));
+}
 bool IsButtonQuad(IDirect3DDevice9* d,D3DPRIMITIVETYPE p,UINT count,const void* v,UINT stride){
     if(p!=D3DPT_TRIANGLESTRIP||count!=2||stride!=32||!v)return false;
     UINT off=0;
     if(!DiffuseOffset(d,off))return false;
     DrawFacts f{};CountDiffuse(f,v,4,stride,off);
-    if(!IsButtonTint(f))return false;
+    if(!IsButtonTint(f)&&!IsMatchCommandRing(f,v,stride))return false;
     IDirect3DPixelShader9* shader=nullptr;
     if(FAILED(d->lpVtbl->GetPixelShader(d,&shader)))return false;
     if(shader){shader->lpVtbl->Release(shader);return false;}
@@ -508,15 +528,113 @@ HRESULT STDMETHODCALLTYPE OnDP(IDirect3DDevice9* d,D3DPRIMITIVETYPE p,UINT v,UIN
 HRESULT STDMETHODCALLTYPE OnDIP(IDirect3DDevice9* d,D3DPRIMITIVETYPE p,INT b,UINT m,UINT n,UINT i,UINT count){
     const long long start=static_cast<long long>(b)+m;TraceBuffered(d,2,p,count,start>=0&&start<=0x7fffffff?INT(start):-1,n);DrawScope scope(d);return realDIP(d,p,b,m,n,i,count);
 }
+// Match the captured Coin Toss banner, circle and confirm-letter draws independently.
+struct CoinQuad {
+    float x0=1e8f,y0=1e8f,x1=-1e8f,y1=-1e8f,u0=1e8f,v0=1e8f,u1=-1e8f,v1=-1e8f;
+    UINT uv=0,colorOffset=0;
+    DWORD color=0;
+};
+bool CoinNear(float a,float b,float e=.26f){return a>=b-e&&a<=b+e;}
+bool CoinQuadFacts(IDirect3DDevice9* d,const void* v,UINT n,CoinQuad& q){
+    if(!BadgeTexCoordOffset(d,q.uv)||q.uv>24||!DiffuseOffset(d,q.colorOffset)||q.colorOffset>28)return false;
+    for(UINT j=0;j<n;++j){
+        const BYTE* p=static_cast<const BYTE*>(v)+j*32;
+        float xy[2],uv[2];DWORD c=0;memcpy(xy,p,8);memcpy(uv,p+q.uv,8);memcpy(&c,p+q.colorOffset,4);
+        if(!(xy[0]>-4096&&xy[0]<8192&&xy[1]>-4096&&xy[1]<8192&&uv[0]>=0&&uv[0]<=1&&uv[1]>=0&&uv[1]<=1))return false;
+        if(!j)q.color=c;else if(c!=q.color)return false;
+        if(xy[0]<q.x0)q.x0=xy[0];if(xy[0]>q.x1)q.x1=xy[0];
+        if(xy[1]<q.y0)q.y0=xy[1];if(xy[1]>q.y1)q.y1=xy[1];
+        if(uv[0]<q.u0)q.u0=uv[0];if(uv[0]>q.u1)q.u1=uv[0];
+        if(uv[1]<q.v0)q.v0=uv[1];if(uv[1]>q.v1)q.v1=uv[1];
+    }
+    return true;
+}
+unsigned coinPanelEdges=0,coinCircleWitness=0,coinGlyphWitness=0; bool coinCircle=false,coinCircleReported=false;
+bool coinReported=false;
+
+IDirect3DTexture9* CoinArt(IDirect3DDevice9* d){
+    if(coinArt)return coinArt;
+    if(!pixelsHD)return nullptr;
+    IDirect3DTexture9* t=nullptr;
+    if(FAILED(d->lpVtbl->CreateTexture(d,64,64,1,0,D3DFMT_A8R8G8B8,D3DPOOL_MANAGED,&t,nullptr)))return nullptr;
+    D3DLOCKED_RECT lock{};
+    if(FAILED(t->lpVtbl->LockRect(t,0,&lock,nullptr,0))){Release(t);return nullptr;}
+    const bool ok=lock.pBits&&lock.Pitch>=256;
+    if(ok)for(UINT y=0;y<64;++y){
+        BYTE* row=static_cast<BYTE*>(lock.pBits)+y*lock.Pitch;memset(row,0,256);
+        if(y>=8&&y<56)memcpy(row+32,pixelsHD.get()+(Cells[0].y*Scale+y-8)*HD+Cells[0].x*Scale,48*4);
+    }
+    HRESULT hr=t->lpVtbl->UnlockRect(t,0);
+    if(!ok||FAILED(hr)){Release(t);return nullptr;}
+    coinArt=t;return t;
+}
+bool CoinTossDraw(IDirect3DDevice9* d,D3DPRIMITIVETYPE p,UINT n,const void* v,UINT stride,HRESULT& out){
+    if(!bundledBadges||!wanted||!pixelsHD||d!=device||!v||stride!=32||n!=2||
+       (renderThread&&renderThread!=GetCurrentThreadId())||
+       (p!=D3DPT_TRIANGLESTRIP&&p!=D3DPT_TRIANGLELIST))return false;
+    // Geometry prefilter avoids probing textures for normal gameplay draws.
+    float x,y;memcpy(&x,v,4);memcpy(&y,static_cast<const BYTE*>(v)+4,4);
+    const bool strip=p==D3DPT_TRIANGLESTRIP&&y>398&&y<589;
+    const bool letter=p==D3DPT_TRIANGLELIST&&coinPanelEdges==3&&coinCircle&&x>=-20.0f&&x<=25.0f&&y>=-20.0f&&y<=30.0f;
+    if(!strip&&!letter)return false;
+    CoinQuad q{};
+    if(!CoinQuadFacts(d,v,letter?6:4,q))return false;
+    // The two fixed panel corners precede the choice rows. The EA banner
+    // logo animates and can disappear between frames.
+    const bool corner=strip&&CoinNear(q.x1-q.x0,16)&&CoinNear(q.y1-q.y0,16)&&
+        CoinNear(q.u0,.0625f,.002f)&&CoinNear(q.v0,.0625f,.002f)&&
+        CoinNear(q.u1,.9375f,.002f)&&CoinNear(q.v1,.9375f,.002f)&&
+        ((q.y0>=415&&q.y0<=429)||CoinNear(q.y0,403));
+    const bool left=corner&&(CoinNear(q.x0,205)||CoinNear(q.x0,204));
+    const bool right=corner&&(CoinNear(q.x0,579)||CoinNear(q.x0,548));
+    const DWORD c=q.color&0x00ffffffu, gray=c&255u;
+    const bool circle=strip&&coinPanelEdges==3&&CoinNear(q.x0,250.5f)&&CoinNear(q.x1,298.5f)&&
+        q.y0>=444&&q.y0<=543&&CoinNear(q.y1-q.y0,48)&&gray>=0x30&&c==gray*0x010101u;
+    const bool glyph=letter&&CoinNear(q.x1-q.x0,11)&&CoinNear(q.y1-q.y0,14)&&
+        CoinNear(q.u0,120.0f/256,.0002f)&&CoinNear(q.v0,13.0f/64,.0002f)&&
+        CoinNear(q.u1,131.0f/256,.0002f)&&CoinNear(q.v1,27.0f/64,.0002f);
+    if(!left&&!right&&!circle&&!glyph)return false;
+    IDirect3DBaseTexture9* prior=nullptr;
+    if(FAILED(d->lpVtbl->GetTexture(d,0,&prior))||!prior)return false;
+    const BadgeId id=DescribeBadge(prior,false);
+    if((left||right)&&IdentityMatches(id,{16,16,0x59fdb2167dfe773cULL}))coinPanelEdges|=left?1u:2u;
+    bool done=false;
+    if(circle&&IdentityMatches(id,observedCircle)&&CoinArt(d)){
+        coinCircle=true;out=D3D_OK;done=true; if(coinCircleWitness++<5)Log("Coin Toss witness circle y=%.2f rgba=%08lx edges=%u",q.y0,q.color,coinPanelEdges);if(!coinCircleReported){coinCircleReported=true;Log("Coin Toss: suppressed the gray choice marker using fixed panel geometry.");}
+    }else if(glyph&&IdentityMatches(id,{256,64,0xdfcffc7b02a4ab59ULL})){
+        if(coinGlyphWitness++<8)Log("Coin Toss witness glyph xy=%.2f %.2f rgba=%08lx",q.x0,q.y0,q.color); if((q.color&0xffffffu)==0){out=D3D_OK;done=true;}
+        else if(gray>=0x80&&c==gray*0x010101u){
+            BYTE replacement[6*32];memcpy(replacement,v,sizeof(replacement));
+            for(UINT j=0;j<6;++j){
+                BYTE* dst=replacement+j*32;
+                float xy[2],uv[2];memcpy(xy,dst,8);memcpy(uv,dst+q.uv,8);
+                const float cx=(q.x0+q.x1)*.5f,cy=(q.y0+q.y1)*.5f; xy[0]=cx+(xy[0]>cx?15.0f:-15.0f);
+                xy[1]=cy+(xy[1]>cy?15.0f:-15.0f);
+                uv[0]=uv[0]>(q.u0+q.u1)*.5f?1.0f:0.f;
+                uv[1]=uv[1]>(q.v0+q.v1)*.5f?1.0f:0.f;
+                const DWORD tint=q.color|0x00ffffffu;memcpy(dst,xy,8);memcpy(dst+q.uv,uv,8);memcpy(dst+q.colorOffset,&tint,4);
+            }
+            if(auto* t=CoinArt(d)){
+                if(SUCCEEDED(originalSet(d,0,reinterpret_cast<IDirect3DBaseTexture9*>(t)))){
+                    out=realDPUP(d,p,n,replacement,stride);originalSet(d,0,prior);done=true;
+                    if(!coinReported){coinReported=true;Log("Coin Toss: drew the scoped controller A badge.");}
+                }
+            }
+        }
+    }
+    prior->lpVtbl->Release(prior);
+    return done;
+}
+
 HRESULT STDMETHODCALLTYPE OnDPUP(IDirect3DDevice9* d,D3DPRIMITIVETYPE p,UINT count,const void* v,UINT stride){
-    TraceUp(d,3,p,count,v,VertexCount(p,count),stride);DrawScope scope(d,count==2&&(p==D3DPT_TRIANGLESTRIP||p==D3DPT_TRIANGLEFAN||p==D3DPT_TRIANGLELIST)?v:nullptr,stride,VertexCount(p,count));ButtonOnlyScope button(d,p,count,v,stride);return realDPUP(d,p,count,v,stride);
+    HRESULT coinResult=D3D_OK;if(CoinTossDraw(d,p,count,v,stride,coinResult))return coinResult;TraceUp(d,3,p,count,v,VertexCount(p,count),stride);DrawScope scope(d,count==2&&(p==D3DPT_TRIANGLESTRIP||p==D3DPT_TRIANGLEFAN||p==D3DPT_TRIANGLELIST)?v:nullptr,stride,VertexCount(p,count));ButtonOnlyScope button(d,p,count,v,stride);return realDPUP(d,p,count,v,stride);
 }
 HRESULT STDMETHODCALLTYPE OnDIPUP(IDirect3DDevice9* d,D3DPRIMITIVETYPE p,UINT m,UINT n,UINT count,const void* i,D3DFORMAT f,const void* v,UINT stride){
     TraceUp(d,4,p,count,v,n,stride);DrawScope scope(d,count==2&&m==0&&(p==D3DPT_TRIANGLESTRIP||p==D3DPT_TRIANGLEFAN||p==D3DPT_TRIANGLELIST)?v:nullptr,stride,n);return realDIPUP(d,p,m,n,count,i,f,v,stride);
 }
 void Tick(IDirect3DDevice9* d){
     if(!enabled||d!=device||(renderThread&&renderThread!=GetCurrentThreadId()))return;
-    const bool pressed=developerPreview&&SameProcessWindow(GetForegroundWindow())&&(GetAsyncKeyState(VK_CONTROL)&0x8000)&&(GetAsyncKeyState(VK_F10)&0x8000);
+    coinPanelEdges=0;coinCircle=false;const bool pressed=developerPreview&&SameProcessWindow(GetForegroundWindow())&&(GetAsyncKeyState(VK_CONTROL)&0x8000)&&(GetAsyncKeyState(VK_F10)&0x8000);
     if(pressed&&!keyWasDown){
         if(wanted)RestoreHd();
         else{wanted=true;loadedStamp={};nextPoll=0;++badgeEpoch;captureCount=0;observedCount=0;PathsFromAtlas();}

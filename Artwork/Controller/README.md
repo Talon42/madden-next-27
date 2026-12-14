@@ -11,3 +11,7 @@ Jacob verified in Patch 6 Practice Play Call that the new black badges displayed
 ## Dead ends and boundaries
 
 Practice Play Call is scene 11/11 in data0/UIS_GRP_ALL.dat. The targeted scene edit that cleared the gray/white vertex alpha values crashed entering Practice before toggling the preview. Repacking with stock tables, unchanged size and unchanged offsets still crashed. Restoring only the stock scene, without changing the enlarged font or preview DLL, stopped the crash. Do not bundle either scene patch. Keep shared formation sprites, text, digits, keyboard prompts and nonmatching draw calls untouched. On-field receiver icons are a separate resource in data1/STADATA.dat (PASSICON); do not infer receiver input mappings from this menu atlas.
+
+## Coin Toss
+
+The kickoff Coin Toss reuses the black A cell from the final Xbox Play Call sheet. The player gets the badge on their turn; the stock gray marker is hidden on player and CPU turns. See [controller packaging](../../Controller%20Config/Artwork%20Packaging.md) for the font and renderer changes.

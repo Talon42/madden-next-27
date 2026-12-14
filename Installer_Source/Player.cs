@@ -218,7 +218,7 @@ class Player {
    }
    try{
     using(var k=lm.CreateSubKey(key)){
-     k.SetValue("Install Dir",root);
+     k.SetValue("Install Dir",patch ? root : GameInstallDirectory(root));
      k.SetValue("Locale","en_us");
      k.SetValue("Language","English");
      k.SetValue("DisplayName","Madden NFL 2005");
@@ -231,6 +231,7 @@ class Player {
      if(docs.Length==0)throw new IOException("Documents is unavailable.");
      if(Directory.GetFileSystemEntries(docs,"Madden NFL 2005").Length!=0)
       throw new IOException("An existing Documents folder or link would conflict with portable saves. Move it aside first.");
+     RepairDefaultMusicPath();
      Link(link,Path.Combine(root,"Saves"));linked=true;
      StartGameWithXboxDefaults();
      foreach(var p in Process.GetProcessesByName("mainapp"))p.WaitForExit();
@@ -247,6 +248,39 @@ class Player {
   if(directory?!Directory.Exists(path):!File.Exists(path))return false;
   return (File.GetAttributes(path)&FileAttributes.ReparsePoint)==0;
  }
+ internal static string GameInstallDirectory(string path){
+  // EA appends some relative defaults (including Music) directly to this value.
+  return Path.GetFullPath(path).TrimEnd(Path.DirectorySeparatorChar,Path.AltDirectorySeparatorChar)+Path.DirectorySeparatorChar;
+ }
+ internal static bool RepairDefaultMusicPath(){
+  string saves=Path.Combine(root,"Saves"), music=Path.Combine(root,"Music");
+  string ini=Path.Combine(saves,"madden.ini");
+  for(var folder=new DirectoryInfo(root);folder!=null;folder=folder.Parent)
+   if((folder.Attributes&FileAttributes.ReparsePoint)!=0)return false;
+  if(!Plain(saves,true)||!Plain(music,true)||!Plain(ini,false)||new FileInfo(ini).Length>65536)return false;
+  var encoding=System.Text.Encoding.GetEncoding(28591);
+  string text=encoding.GetString(File.ReadAllBytes(ini));
+  if(text.IndexOf('\0')>=0)return false;
+  var options=System.Text.RegularExpressions.Regex.Matches(text,
+   "(?m)^MP3 Path String \\[1024\\][ \\t]*=[ \\t]*\"([^\"\\r\\n]*)\"[ \\t]*(?://[^\\r\\n]*)?\\r?$");
+  if(options.Count!=1)return false;
+  var value=options[0].Groups[1];
+  string bad=GameInstallDirectory(root).TrimEnd(Path.DirectorySeparatorChar)+"Music";
+  if(!String.Equals(value.Value,bad,StringComparison.OrdinalIgnoreCase))return false;
+  // Keep the existing ANSI-encoded prefix exactly; only insert the separator.
+  string corrected=value.Value.Insert(value.Length-"Music".Length,Path.DirectorySeparatorChar.ToString());
+  string next=text.Substring(0,value.Index)+corrected+text.Substring(value.Index+value.Length);
+  string temp=Path.Combine(saves,".m05-music-"+Guid.NewGuid().ToString("N")+".tmp");
+  try{
+   using(var f=new FileStream(temp,FileMode.CreateNew,FileAccess.Write,FileShare.None)){
+    byte[] bytes=encoding.GetBytes(next);
+    f.Write(bytes,0,bytes.Length);
+   }
+   File.Replace(temp,ini,null);
+  }finally{if(File.Exists(temp))File.Delete(temp);}
+  return true;
+ }
+
  internal static bool PrepareBorderlessProfile(){
   // Never create a stock profile or choose a graphics device on the player's behalf.
   // Only normalize the known option of an existing profile for the installed mod.

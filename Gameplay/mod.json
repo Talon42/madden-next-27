@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "gameplay-kickoff",
+  "name": "35-yard Kickoffs and Kickoff Touchbacks",
+  "version": "1.0.0",
+  "category": "Standard",
+  "dependencies": [
+    {
+      "id": "borderless-window",
+      "version": ">=1.2.6 <2.0.0"
+    }
+  ],
+  "conflicts": [],
+  "assets": [
+    {
+      "id": "gameplay-dll",
+      "path": "Local/Assets/Gameplay.dll",
+      "sha256": "e861c869cf22d38036714fae5e75ecf5b3dc56e8594b53fb19cc8a397367ee70"
+    },
+    {
+      "id": "gameplay-ini",
+      "path": "Runtime/Gameplay.release.ini",
+      "sha256": "fb7c9a45a676d349531d5719763583c1856770ffeb1d20b6680f74ec1aedfd4a"
+    }
+  ],
+  "operations": [
+    {
+      "type": "addFile",
+      "target": "Gameplay.dll",
+      "expectedSha256": "absent",
+      "resultSha256": "e861c869cf22d38036714fae5e75ecf5b3dc56e8594b53fb19cc8a397367ee70",
+      "asset": "gameplay-dll"
+    },
+    {
+      "type": "addFile",
+      "target": "Gameplay.ini",
+      "expectedSha256": "absent",
+      "resultSha256": "fb7c9a45a676d349531d5719763583c1856770ffeb1d20b6680f74ec1aedfd4a",
+      "asset": "gameplay-ini"
+    }
+  ]
+}

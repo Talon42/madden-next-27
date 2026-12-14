@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "id": "controller-config",
   "name": "Xbox Controller Config and Artwork",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "category": "Standard",
   "dependencies": [
     {
       "id": "borderless-window",
-      "version": ">=1.2.1 <2.0.0"
+      "version": ">=1.2.3 <2.0.0"
     }
   ],
   "conflicts": [],
@@ -60,7 +60,7 @@
     {
       "id": "button-font",
       "path": "Local/Assets/button-font.bdelta",
-      "sha256": "fb8ff266ab04b8d86391ae226a635e323d2e7ae085955806cc3a1808d651f190"
+      "sha256": "d03003b9d27b17f9fcc559de02abf74abad9648bd98f66e12c58df14ff5786c1"
     },
     {
       "id": "receiver-badges",
@@ -136,7 +136,7 @@
       "type": "binaryDelta",
       "target": "data0/UIS_LIB_FONTS.dat",
       "expectedSha256": "c3bacdb9d26e1686c496c256421f4d7241a7703d2c4aa7338ea3d293b09e03be",
-      "resultSha256": "29193dac84af734452777be716565c8cf960863b4fbe4d7088e5b6949472f2b2",
+      "resultSha256": "61608117111c9a838a2c5bfa3ca432baff9dee950da3d84e884751d297ac87ec",
       "asset": "button-font"
     },
     {

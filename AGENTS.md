@@ -28,3 +28,7 @@ For exact commands and available fixtures, see the [project README](README.md).
 Keep authored graphics and art notes under Artwork, grouped by what they replace. Xbox source images, masters and final PNGs live in Artwork/Controller/Xbox. Controller scripts, runtime headers, DLLs, bindings and installer payloads belong in Controller Config; do not create a second root controller artwork package.
 
 Use [Artwork/README.md](Artwork/README.md) for the artwork workspace and proposed archive composition contract. The current whole-file conflict policy remains in force until member-level support is implemented and verified. Keep large masters, generated archives and local pack files in ignored local storage.
+
+## Gameplay rules
+
+Keep gameplay-rule source under Gameplay, with one directory per ruleset. The versioned Gameplay.dll entry point is optional and is loaded by the existing Native Display d3d9.dll; do not put gameplay logic in the graphics DLL or add another manifest that writes d3d9.dll. Each gameplay patch must target a supported executable hash, validate the exact code or data it expects, and leave stock play intact when it cannot verify a match. Rules own their configuration, supported builds, patch checks and reported status. Register each rule explicitly in Gameplay/Runtime/ModuleRegistry.cpp. Keep the central runtime rule-agnostic, report partial or failed initialization in Gameplay.log, and use live polling only for development. See Gameplay/README.md for testing and packaging.

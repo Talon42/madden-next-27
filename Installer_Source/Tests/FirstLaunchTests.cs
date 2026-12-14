@@ -41,6 +41,8 @@ class FirstLaunchTests {
   }
   string saves=Path.Combine(actual,"Saves");
   if(Directory.Exists(saves))Directory.Delete(saves,false);
+  string music=Path.Combine(actual,"Music");
+  if(Directory.Exists(music))Directory.Delete(music,false);
   Directory.Delete(actual,false);
  }
  static string markerPath;
@@ -75,8 +77,33 @@ class FirstLaunchTests {
   foreach(string value in new[]{@"..\test.exe",@"C:\test.exe","test.exe:stream.exe","CON.exe",@"folder.\test.exe","LPT1.dat.exe",@"\test.exe","test.cmd","play.exe","mainapp.exe","patch.exe"})
    Reject(()=>path.Invoke(null,new object[]{value}));
   TestBorderlessProfile();
+  TestPortableMusicPath();
   Console.WriteLine("PASS: missing/empty Vanilla receipt, valid first-launch setup, marker skips same version, new version prompts, owner and duplicates rejected, 11 unsafe/reserved executable cases rejected");
  }
+ static void TestPortableMusicPath(){
+  string saves=Path.Combine(root,"Saves"),music=Path.Combine(root,"Music"),ini=Path.Combine(saves,"madden.ini");
+  Directory.CreateDirectory(saves);
+  if(File.Exists(ini))File.Delete(ini);
+  if(Player.GameInstallDirectory(root)!=root+Path.DirectorySeparatorChar||
+     Player.GameInstallDirectory(root+Path.DirectorySeparatorChar)!=root+Path.DirectorySeparatorChar)
+   throw new Exception("Wrong legacy Install Dir separator");
+  if(Player.RepairDefaultMusicPath()||File.Exists(ini))throw new Exception("Fresh profile was created");
+  string head="// keep \u00e9\r\nMP3 Path String [1024] = \"",tail="\"  // keep this\r\nMP3 Selection [Off/Sequential/Random] = Random\r\n";
+  string bad=head+root+"Music"+tail;
+  var enc=System.Text.Encoding.GetEncoding(28591);
+  File.WriteAllBytes(ini,enc.GetBytes(bad));
+  if(Player.RepairDefaultMusicPath())throw new Exception("Missing Music directory unexpectedly accepted");
+  Directory.CreateDirectory(music);
+  if(!Player.RepairDefaultMusicPath()||enc.GetString(File.ReadAllBytes(ini))!=head+music+tail||
+     Player.RepairDefaultMusicPath())throw new Exception("Legacy music path did not normalize exactly once");
+  foreach(string value in new[]{head+@"C:\Personal Music"+tail,bad+bad}){
+   File.WriteAllBytes(ini,enc.GetBytes(value));
+   if(Player.RepairDefaultMusicPath()||enc.GetString(File.ReadAllBytes(ini))!=value)
+    throw new Exception("Custom or ambiguous audio path was changed");
+  }
+  Console.WriteLine("PASS: legacy Install Dir separator and exact existing music-path repair; custom and ambiguous paths preserved.");
+ }
+
  static void TestBorderlessProfile(){
   string cfg=Path.Combine(root,"MaddenDisplay.ini"),dll=Path.Combine(root,"d3d9.dll"),saves=Path.Combine(root,"Saves");
   string ini=Path.Combine(saves,"madden.ini");

@@ -1,0 +1,2 @@
+# The release catalog pins the raw Windows INI bytes.
+Gameplay/Runtime/Gameplay.release.ini text eol=crlf

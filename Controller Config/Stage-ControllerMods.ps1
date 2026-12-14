@@ -17,7 +17,7 @@ function Hash($file){(Get-FileHash -Algorithm SHA256 -LiteralPath $file).Hash.To
 function RequireHash($file,$expected){if((Hash $file) -ne $expected){throw "Unexpected bytes: $file"}}
 $deltas=@(
  @{id='button-labels';path='data0/DB_TEMPLATES.dat';old='14506eb0c7d200a49bfbed9e773a63e31f0fac72a9fd2b6ba2fc5214ee63c2ae';new='37efb84feef0953bd2d259069bb9b3a96fa25ccc18921b795dd6070630b45aea'},
- @{id='button-font';path='data0/UIS_LIB_FONTS.dat';old='c3bacdb9d26e1686c496c256421f4d7241a7703d2c4aa7338ea3d293b09e03be';new='29193dac84af734452777be716565c8cf960863b4fbe4d7088e5b6949472f2b2'},
+ @{id='button-font';path='data0/UIS_LIB_FONTS.dat';old='c3bacdb9d26e1686c496c256421f4d7241a7703d2c4aa7338ea3d293b09e03be';new='61608117111c9a838a2c5bfa3ca432baff9dee950da3d84e884751d297ac87ec'},
  @{id='receiver-badges';path='data1/STADATA.dat';old='7ca1962d5561f1fd3d98b367da8c633b3e6ca615a6d5ee07828d5e417a073fcb';new='dfdda534e5996a4a7c3d0df74f4ba18ba623057a372b5fcc934d83a97664ed45'}
 )
 try{
@@ -55,6 +55,12 @@ try{
      & $python (Join-Path $PSScriptRoot 'Tools\Make-NativeMenuFonts.py') $old $new $candidate
      if($LASTEXITCODE){throw 'Scoped native font generation failed'}
      $new=Join-Path $candidate 'UIS_LIB_FONTS.dat'
+   }
+   if($entry.id -eq 'button-font' -and (Hash $new) -eq '29193dac84af734452777be716565c8cf960863b4fbe4d7088e5b6949472f2b2'){
+     $coinFont=Join-Path $stage 'CoinTossFonts.dat'
+     & $python (Join-Path $PSScriptRoot 'Tools\Make-CoinTossFont.py') $new $coinFont
+     if($LASTEXITCODE){throw 'Coin Toss glyph generation failed'}
+     $new=$coinFont
    }
    RequireHash $new $entry.new
    & $python $gen $old $new (Join-Path $local ($entry.id+'.bdelta'))

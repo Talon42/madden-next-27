@@ -11,6 +11,7 @@
 #include <new>
 #include <cstring>
 #include "DisplayChoice.h"
+#include "GameplayLoader.h"
 
 namespace {
 static_assert(sizeof(void*) == 4, "Madden 05 is a 32-bit game.");
@@ -266,10 +267,13 @@ HRESULT STDMETHODCALLTYPE ScaleFrontendScissor(IDirect3DDevice9* d,const RECT* r
          (rect->top==313 && rect->bottom==513) ||
          // Practice Setup uses the same 250x200 shape, with a two-pixel gutter.
          (rect->top==315 && rect->bottom==515));
+    // Select Sides has narrower panels than Select Teams and Practice Setup.
+    const bool sidePanels=rect->left==42 && rect->right==282 &&
+        ((rect->top==103 && rect->bottom==313) || (rect->top==313 && rect->bottom==523));
     const bool legacyFull=rect->left==0 && rect->top==0 && rect->right==800 && rect->bottom==600;
     const bool firstRunScene=(requestedScene.w==934 && requestedScene.h==584) ||
         (requestedScene.w==640 && requestedScene.h==480);
-    if((!legacyScene && !(firstRunScene && (teamPanels||legacyFull))) ||
+    if((!legacyScene && !(firstRunScene && (teamPanels||sidePanels||legacyFull))) ||
         actualScene.w<800||actualScene.h<600||(actualScene.w==800&&actualScene.h==600)||
         rect->left<0||rect->top<0||rect->right>800||rect->bottom>600)
         return realScissor(d,rect);
@@ -333,12 +337,14 @@ void LogFrame(HRESULT hr){
 }
 #include "../../Controller Config/Display Runtime/TextureLab.h"
 HRESULT STDMETHODCALLTYPE PresentToHost(IDirect3DDevice9* d,const RECT* src,const RECT* dst,HWND window,const RGNDATA* dirty){
+    GameplayLoader::Tick();
     if(d==presentDevice && hostWindow){
         RenderSnapshot(d,src,dst);const HRESULT hr=realPresent(d,src,dst,hostWindow,dirty);TextureLab::Tick(presentDevice);LogFrame(hr);return hr;
     }
     return realPresent(d,src,dst,window,dirty);
 }
 HRESULT STDMETHODCALLTYPE ChainToHost(IDirect3DSwapChain9* s,const RECT* src,const RECT* dst,HWND window,const RGNDATA* dirty,DWORD flags){
+    GameplayLoader::Tick();
     if(s==presentChain && hostWindow){
         if(presentDevice)RenderSnapshot(presentDevice,src,dst);const HRESULT hr=realChain(s,src,dst,hostWindow,dirty,flags);TextureLab::Tick(presentDevice);LogFrame(hr);return hr;
     }
@@ -627,6 +633,7 @@ HRESULT STDMETHODCALLTYPE Create(IDirect3D9* obj,UINT adapter,D3DDEVTYPE type,HW
 IDirect3D9Vtbl apiTable={Query,Add,ReleaseApi,Register,Count,Id,ModeCount,EnumMode,Display,Type,Format,Msaa,Depth,Convert,Caps,AdapterMonitor,Create};
 }
 extern "C" IDirect3D9* WINAPI M05Create9(UINT sdk) {
+    GameplayLoader::Tick();
     auto fn=SystemFn<IDirect3D9*(WINAPI*)(UINT)>("Direct3DCreate9");
     if(!fn) return nullptr;
     IDirect3D9* obj=fn(sdk);
@@ -636,6 +643,7 @@ extern "C" IDirect3D9* WINAPI M05Create9(UINT sdk) {
     return a ? &a->iface : obj;
 }
 extern "C" HRESULT WINAPI M05Create9Ex(UINT sdk,IDirect3D9Ex** out){
+    GameplayLoader::Tick();
     auto fn=SystemFn<HRESULT(WINAPI*)(UINT,IDirect3D9Ex**)>("Direct3DCreate9Ex");
     Log("Direct3DCreate9Ex passed through without modification");
     return fn ? fn(sdk,out) : E_NOTIMPL;
