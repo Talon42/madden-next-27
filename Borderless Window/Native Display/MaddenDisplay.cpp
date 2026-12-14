@@ -2,6 +2,9 @@
 #define CINTERFACE
 #include <windows.h>
 #include <d3d9.h>
+#include <windowsx.h>
+#include <tlhelp32.h>
+#include <detours.h>
 #include <cstdio>
 #include <cstdarg>
 #include <new>
@@ -76,44 +79,132 @@ void Actual(IDirect3DDevice9* d) {
     if(SUCCEEDED(s->lpVtbl->GetPresentParameters(s,&p))) Params("actual swap chain",p);
     s->lpVtbl->Release(s);
 }
-bool Border(HWND h) {
-    if(!SameProcessWindow(h) || IsIconic(h)) return false;
-    MONITORINFO info={sizeof(info)};
-    const HMONITOR targetMonitor=primaryMonitor
-        ? MonitorFromPoint(POINT{0,0},MONITOR_DEFAULTTOPRIMARY)
-        : MonitorFromWindow(h,MONITOR_DEFAULTTONEAREST);
-    if(!GetMonitorInfoW(targetMonitor,&info)) return false;
-    RECT r=info.rcMonitor, before={};
-    const LONG_PTR style=GetWindowLongPtrW(h,GWL_STYLE), ex=GetWindowLongPtrW(h,GWL_EXSTYLE);
-    if(!GetWindowRect(h,&before)) return false;
-    if(EqualRect(&before,&r) && (style&WS_OVERLAPPEDWINDOW)==0){
-        Log("borderless placement already matches %ldx%ld; no redundant resize",r.right-r.left,r.bottom-r.top);
-        return true;
-    }
-    SetWindowLongPtrW(h,GWL_STYLE,(style&~static_cast<LONG_PTR>(WS_OVERLAPPEDWINDOW))|WS_POPUP);
-    SetWindowLongPtrW(h,GWL_EXSTYLE,ex&~static_cast<LONG_PTR>(WS_EX_CLIENTEDGE|WS_EX_WINDOWEDGE|WS_EX_DLGMODALFRAME));
-    if(!SetWindowPos(h,nullptr,r.left,r.top,r.right-r.left,r.bottom-r.top,SWP_FRAMECHANGED|SWP_NOZORDER|SWP_NOACTIVATE)) {
-        SetWindowLongPtrW(h,GWL_STYLE,style);
-        SetWindowLongPtrW(h,GWL_EXSTYLE,ex);
-        SetWindowPos(h,nullptr,before.left,before.top,before.right-before.left,before.bottom-before.top,SWP_FRAMECHANGED|SWP_NOZORDER|SWP_NOACTIVATE);
-        return false;
-    }
-    RECT actual={}; GetWindowRect(h,&actual);
-    char monitor[64]={};
-    MONITORINFOEXA target={};target.cbSize=sizeof(target);
-    if(GetMonitorInfoA(MonitorFromWindow(h,MONITOR_DEFAULTTONEAREST),&target)) strcpy_s(monitor,target.szDevice);
-    Log("borderless HWND=%p monitor=%s actual=%ldx%ld expected=%ldx%ld",h,monitor,
-        actual.right-actual.left,actual.bottom-actual.top,r.right-r.left,r.bottom-r.top);
-    RECT client={};
-    POINT origin={};
-    if(GetClientRect(h,&client) && ClientToScreen(h,&origin))
-        Log("borderless client=%ldx%ld origin=(%ld,%ld)",client.right,client.bottom,origin.x,origin.y);
-    return EqualRect(&actual,&r)!=FALSE;
-}
+using PresentFn=HRESULT (STDMETHODCALLTYPE*)(IDirect3DDevice9*,const RECT*,const RECT*,HWND,const RGNDATA*);
+using ChainFn=HRESULT (STDMETHODCALLTYPE*)(IDirect3DSwapChain9*,const RECT*,const RECT*,HWND,const RGNDATA*,DWORD);
+PresentFn realPresent=nullptr,presentEntry=nullptr;
+ChainFn realChain=nullptr,chainEntry=nullptr;
+IDirect3DDevice9* presentDevice=nullptr;
+IDirect3DSwapChain9* presentChain=nullptr;
+HWND ownerWindow=nullptr,hostWindow=nullptr;
 constexpr UINT_PTR placementTimer=0x4D3035;
-void CALLBACK PlaceLater(HWND window,UINT,UINT_PTR id,DWORD) {
-    KillTimer(window,id);
-    if(!Border(window)) Log("borderless placement was not verified");
+constexpr wchar_t hostClass[]=L"Madden05NativePresentation";
+LONG presents=0,warps=0;
+decltype(&SetCursorPos) realSetCursor=SetCursorPos;
+decltype(&SetPhysicalCursorPos) realPhysicalCursor=SetPhysicalCursorPos;
+bool KeepHostCursor(int x,int y){
+    if(!hostWindow || !ownerWindow || GetForegroundWindow()!=ownerWindow)return false;
+    if(GetWindowThreadProcessId(ownerWindow,nullptr)!=GetCurrentThreadId())return false;
+    const LONG n=InterlockedIncrement(&warps);
+    if(n<=8 || n%300==0)Log("kept host pointer instead of game warp to (%d,%d), count=%ld",x,y,n);
+    return true;
+}
+BOOL WINAPI NoHostWarp(int x,int y){return KeepHostCursor(x,y)?TRUE:realSetCursor(x,y);}
+BOOL WINAPI NoPhysicalHostWarp(int x,int y){return KeepHostCursor(x,y)?TRUE:realPhysicalCursor(x,y);}
+
+void LogFrame(HRESULT hr){
+    const LONG n=InterlockedIncrement(&presents);
+    if(n<=3 || n%900==0)Log("native host present #%ld HRESULT=0x%08lx",n,hr);
+}
+HRESULT STDMETHODCALLTYPE PresentToHost(IDirect3DDevice9* d,const RECT* src,const RECT* dst,HWND window,const RGNDATA* dirty){
+    if(d==presentDevice && hostWindow){
+        const HRESULT hr=realPresent(d,src,dst,hostWindow,dirty);LogFrame(hr);return hr;
+    }
+    return realPresent(d,src,dst,window,dirty);
+}
+HRESULT STDMETHODCALLTYPE ChainToHost(IDirect3DSwapChain9* s,const RECT* src,const RECT* dst,HWND window,const RGNDATA* dirty,DWORD flags){
+    if(s==presentChain && hostWindow){
+        const HRESULT hr=realChain(s,src,dst,hostWindow,dirty,flags);LogFrame(hr);return hr;
+    }
+    return realChain(s,src,dst,window,dirty,flags);
+}
+bool InstallPresentation(IDirect3DDevice9* d){
+    IDirect3DSwapChain9* chain=nullptr;
+    if(FAILED(d->lpVtbl->GetSwapChain(d,0,&chain)) || !chain)return false;
+    const auto deviceEntry=d->lpVtbl->Present;
+    const auto swapEntry=chain->lpVtbl->Present;
+    if(presentEntry!=nullptr){
+        if(presentEntry!=deviceEntry || chainEntry!=swapEntry){chain->lpVtbl->Release(chain);return false;}
+        presentDevice=d;presentChain=chain;chain->lpVtbl->Release(chain);return true;
+    }
+    realPresent=deviceEntry;realChain=swapEntry;
+    HANDLE threads[128]={};size_t count=0;
+    HANDLE scan=CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD,0);
+    if(scan==INVALID_HANDLE_VALUE){chain->lpVtbl->Release(chain);return false;}
+    THREADENTRY32 row={sizeof(row)};
+    bool ok=Thread32First(scan,&row)!=FALSE;
+    if(ok) do {
+        if(row.th32OwnerProcessID!=GetCurrentProcessId() || row.th32ThreadID==GetCurrentThreadId())continue;
+        if(count==_countof(threads)){ok=false;break;}
+        HANDLE h=OpenThread(THREAD_SUSPEND_RESUME|THREAD_GET_CONTEXT|THREAD_SET_CONTEXT|THREAD_QUERY_INFORMATION,FALSE,row.th32ThreadID);
+        if(!h){if(GetLastError()==ERROR_INVALID_PARAMETER)continue;ok=false;break;}
+        threads[count++]=h;
+    }while(Thread32Next(scan,&row));
+    CloseHandle(scan);
+    if(ok && DetourTransactionBegin()==NO_ERROR){
+        ok=DetourUpdateThread(GetCurrentThread())==NO_ERROR;
+        for(size_t i=0;i<count && ok;++i)ok=DetourUpdateThread(threads[i])==NO_ERROR;
+        if(ok)ok=DetourAttach(&(PVOID&)realPresent,PresentToHost)==NO_ERROR &&
+            DetourAttach(&(PVOID&)realChain,ChainToHost)==NO_ERROR &&
+            DetourAttach(&(PVOID&)realSetCursor,NoHostWarp)==NO_ERROR &&
+            DetourAttach(&(PVOID&)realPhysicalCursor,NoPhysicalHostWarp)==NO_ERROR;
+        if(ok)ok=DetourTransactionCommit()==NO_ERROR;else DetourTransactionAbort();
+    }else ok=false;
+    for(size_t i=0;i<count;++i)CloseHandle(threads[i]);
+    if(ok){presentEntry=deviceEntry;chainEntry=swapEntry;presentDevice=d;presentChain=chain;}
+    chain->lpVtbl->Release(chain);
+    return ok;
+}
+bool IsMouseMessage(UINT msg){
+    return msg==WM_MOUSEMOVE || msg==WM_MOUSEWHEEL || msg==WM_MOUSEHWHEEL ||
+        msg==WM_LBUTTONUP || msg==WM_LBUTTONDOWN || msg==WM_LBUTTONDBLCLK ||
+        msg==WM_RBUTTONUP || msg==WM_RBUTTONDOWN || msg==WM_RBUTTONDBLCLK ||
+        msg==WM_MBUTTONUP || msg==WM_MBUTTONDOWN || msg==WM_MBUTTONDBLCLK ||
+        msg==WM_XBUTTONUP || msg==WM_XBUTTONDOWN || msg==WM_XBUTTONDBLCLK;
+}
+LRESULT CALLBACK HostProc(HWND h,UINT msg,WPARAM w,LPARAM l){
+    if(msg==WM_ERASEBKGND)return 1;
+    if(msg==WM_MOUSEACTIVATE){
+        if(ownerWindow && GetForegroundWindow()!=ownerWindow)SetForegroundWindow(ownerWindow);
+        return MA_NOACTIVATE;
+    }
+    if(msg==WM_NCDESTROY && h==hostWindow)hostWindow=nullptr;
+    if(IsMouseMessage(msg) && SameProcessWindow(ownerWindow)){
+        RECT target={},source={};
+        if(GetClientRect(h,&target)&&GetClientRect(ownerWindow,&source)&&target.right>0&&target.bottom>0){
+            POINT p={GET_X_LPARAM(l),GET_Y_LPARAM(l)};
+            const bool wheel=msg==WM_MOUSEWHEEL || msg==WM_MOUSEHWHEEL;
+            if(wheel)ScreenToClient(h,&p);
+            p.x=MulDiv(p.x,source.right,target.right);p.y=MulDiv(p.y,source.bottom,target.bottom);
+            if(wheel)ClientToScreen(ownerWindow,&p);
+            PostMessageW(ownerWindow,msg,w,MAKELPARAM(p.x,p.y));
+            if(msg==WM_LBUTTONUP)Log("host forwarded click to original client=%ld,%ld",p.x,p.y);
+            return 0;
+        }
+    }
+    return DefWindowProcW(h,msg,w,l);
+}
+void CALLBACK PlaceLater(HWND source,UINT,UINT_PTR id,DWORD){
+    KillTimer(source,id);
+    if(!SameProcessWindow(source) || !presentDevice)return;
+    ownerWindow=source;
+    MONITORINFO mi={sizeof(mi)};
+    const HMONITOR mon=primaryMonitor?MonitorFromPoint(POINT{0,0},MONITOR_DEFAULTTOPRIMARY):
+        MonitorFromWindow(source,MONITOR_DEFAULTTONEAREST);
+    if(!GetMonitorInfoW(mon,&mi))return;
+    if(!hostWindow){
+        WNDCLASSW wc={};wc.lpszClassName=hostClass;wc.hInstance=GetModuleHandleW(nullptr);
+        wc.lpfnWndProc=HostProc;wc.style=CS_DBLCLKS;wc.hCursor=LoadCursorW(nullptr,MAKEINTRESOURCEW(32512));
+        if(!RegisterClassW(&wc) && GetLastError()!=ERROR_CLASS_ALREADY_EXISTS)return;
+        hostWindow=CreateWindowExW(WS_EX_TOOLWINDOW|WS_EX_NOACTIVATE,hostClass,L"",WS_POPUP,
+            mi.rcMonitor.left,mi.rcMonitor.top,mi.rcMonitor.right-mi.rcMonitor.left,
+            mi.rcMonitor.bottom-mi.rcMonitor.top,ownerWindow,nullptr,wc.hInstance,nullptr);
+    }
+    if(hostWindow && SetWindowPos(hostWindow,HWND_TOP,mi.rcMonitor.left,mi.rcMonitor.top,
+        mi.rcMonitor.right-mi.rcMonitor.left,mi.rcMonitor.bottom-mi.rcMonitor.top,SWP_NOACTIVATE|SWP_SHOWWINDOW)){
+        RECT r={};GetClientRect(hostWindow,&r);
+        MONITORINFOEXA info={};info.cbSize=sizeof(info);GetMonitorInfoA(mon,&info);
+        Log("native host HWND=%p monitor=%s client=%ldx%ld owner=%p",hostWindow,info.szDevice,r.right,r.bottom,ownerWindow);
+    }else Log("native host window could not be presented");
 }
 struct Api {
     IDirect3D9 iface;
@@ -189,7 +280,7 @@ HRESULT STDMETHODCALLTYPE Create(IDirect3D9* obj,UINT adapter,D3DDEVTYPE type,HW
     if(SUCCEEDED(hr) && out && *out) {
         Actual(*out);
         wnd=MainWindow(p->hDeviceWindow,h);
-        if(mode==3 && wnd && !SetTimer(wnd,placementTimer,350,PlaceLater)){
+        if(mode==3 && wnd && (!InstallPresentation(*out) || !SetTimer(wnd,placementTimer,350,PlaceLater))){
             Log("could not schedule borderless placement");
         }
     }

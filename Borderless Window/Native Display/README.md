@@ -1,12 +1,12 @@
 # Madden 05 native display prototype
 
-An original 32-bit DLL for the isolated Windows PC copy of Madden NFL 2005 Patch 6. It uses the system Direct3D 9 runtime and has no third-party runtime dependency. It does not modify mainapp.exe, the portable launcher, or the game's disc handling. It wraps device creation only; it does not yet intercept device Reset, add a menu entry, or correct the camera/HUD aspect ratio.
+An original 32-bit DLL for Madden NFL 2005 Patch 6. It uses the system Direct3D 9 runtime and statically links Microsoft Detours 4.0.1 for process-local hooks; no separate hook DLL is required. It does not modify mainapp.exe, Play.exe, or the game's disc handling. It does not yet intercept device Reset, add a menu entry, or correct the camera/HUD aspect ratio.
 
 ## Build and use on a test copy
 
-1. With Visual Studio C++ x86 tools and the Windows SDK installed, run `BuildNative.cmd`. The ignored output is `bin/d3d9.dll`.
+1. With Visual Studio C++ x86 tools and the Windows SDK installed, run `BuildNative.cmd`. It fetches and checks the pinned Microsoft Detours v4.0.1 source into ignored bin storage; set MADDEN_DETOURS_ROOT to an existing checkout of that exact revision to build offline. The output is `bin/d3d9.dll`.
 2. In a separate working game copy, place the built DLL beside mainapp.exe, and copy `MaddenDisplay.example.ini` there as `MaddenDisplay.ini`. Do not overwrite an existing Direct3D wrapper.
-3. Start with `Mode=1` to log the untouched request, or use `Mode=3` to request a windowed device and place the window without borders. Width and Height both zero preserve the game's requested backbuffer; both nonzero request an override. Launch with the normal portable Play.exe, not the older sidecar. Diagnostics go to `MaddenDisplay.log`.
+3. Start with `Mode=1` to log the untouched request, or use `Mode=3` to request a windowed device and present directly into a borderless window on the selected monitor. Width and Height both zero preserve the game's requested backbuffer; both nonzero request an override. Launch with the normal portable Play.exe, not the older sidecar. Diagnostics go to `MaddenDisplay.log`.
 4. With the test game closed, remove only the added DLL and INI to roll back; `Mode=0` also passes device creation through unchanged.
 
 ## Test log: December 13, 2026
@@ -43,3 +43,11 @@ The first live attempt accepted 2560×1440 and later returned a Direct3D invalid
 - The traced Play Now down/up reached the game window at client (497,549), over the displayed button; Win32 cursor coordinates matched the message coordinates, but the menu did not advance. A click on the title screen did advance. This rules out Windows delivering the tested button click to the wrong window and leaves Madden's own menu input path as the next target.
 - The early-placement candidate set the client to 2560x1440 before device creation, but the test window did not get foreground and its menu behavior was not verified. An on-time foreground check is required before drawing a conclusion about input.
 - The framed control opened Select Teams after clicking the visible Play Now row. It used the stock render dimensions without borderless placement; the same test input failed on the borderless candidate.
+
+## 1440p borderless presentation with working mouse input
+
+Mode 3 keeps the original game-owned window and its input geometry. It creates an owned, non-activating borderless presentation window and directs the real Direct3D 9 backbuffer to it. The host forwards mouse events in the original window's coordinates. While the original game is in the foreground, the mod prevents its own UI thread from recentering the real cursor back inside that small window. Other processes and other display modes are not hooked.
+
+The isolated Patch 6 game received a genuine 2560x1440 backbuffer; the second output window filled the Windows primary monitor at 2560x1440. Direct3D reported success when presenting repeatedly. Real Windows mouse input opened Play Now → Select Teams, and the right arrow changed the away team from Carolina to New England. A second fresh Play.exe launch repeated 1440p presentation and reached Select Teams. The graphics picker did not appear on either validated launch. Historical results above describe earlier prototypes, not this implementation.
+
+Related implementations: [ThirteenAG's engine-window lifecycle](https://github.com/ThirteenAG/WidescreenFixesPack/blob/master/source/NFSMostWanted.WidescreenFix/Windowed.ixx) keeps window creation and style changes consistent with engine state. [NBA Live 2005's native frontend mouse mapping](https://github.com/muratcansarkalkan/NBALiveLauncher/blob/2fd6aba/GameLive2005.cpp#L364-L459) pairs a widescreen render transform with its own mapping to a 640×480 logical UI; its executable offsets are not portable to Madden. Our host avoids changing Madden's native input geometry rather than copying either game's offsets.

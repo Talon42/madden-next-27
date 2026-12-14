@@ -18,6 +18,8 @@ int main(){
  if(!RegisterClassW(&wc))return 3;
  HWND win=CreateWindowW(wc.lpszClassName,L"Madden 1440p regression fixture",WS_OVERLAPPEDWINDOW,secondary.left+10,secondary.top+10,800,600,nullptr,nullptr,wc.hInstance,nullptr);
  if(!win)return 4;
+ RECT original={};GetWindowRect(win,&original);
+ IDirect3DDevice9* finalDevice=nullptr;
  int failed=0;
  for(int attempt=0;attempt<2;++attempt){
      D3DPRESENT_PARAMETERS p={};
@@ -31,7 +33,7 @@ int main(){
      if(FAILED(hr)||!device){failed=5;break;}
      IDirect3DSwapChain9* chain=nullptr;D3DPRESENT_PARAMETERS observed={};
      if(FAILED(device->GetSwapChain(0,&chain))||!chain){device->Release();failed=6;break;}
-     hr=chain->GetPresentParameters(&observed);chain->Release();device->Release();
+     hr=chain->GetPresentParameters(&observed);chain->Release(); if(attempt==1)finalDevice=device;else device->Release();
      printf("Fixture %d actual %ux%u windowed=%d\n",attempt+1,observed.BackBufferWidth,observed.BackBufferHeight,observed.Windowed);
      if(FAILED(hr)||!observed.Windowed||observed.BackBufferWidth!=2560||observed.BackBufferHeight!=1440){failed=7;break;}
  }
@@ -44,9 +46,15 @@ int main(){
      Sleep(10);
    }
    MONITORINFO i={sizeof(i)}; RECT r={},client={}; POINT pt={};
-   if(!GetMonitorInfoW(expected,&i) || !GetWindowRect(win,&r) || !GetClientRect(win,&client) || !ClientToScreen(win,&pt))failed=9;
+   HWND host=FindWindowW(L"Madden05NativePresentation",nullptr);
+   if(!host || GetWindow(host,GW_OWNER)!=win || !GetMonitorInfoW(expected,&i) || !GetWindowRect(host,&r) ||
+        !GetClientRect(host,&client) || !ClientToScreen(host,&pt))failed=9;
+   RECT unchanged={};GetWindowRect(win,&unchanged);
+   if(!EqualRect(&original,&unchanged))failed=10;
+   if(!failed && finalDevice && FAILED(finalDevice->Present(nullptr,nullptr,nullptr,nullptr)))failed=11;
    printf("Fixture primary=%d location=(%ld,%ld) client=%ldx%ld origin=(%ld,%ld) expected=(%ld,%ld)\n",primary,r.left,r.top,client.right,client.bottom,pt.x,pt.y,i.rcMonitor.left,i.rcMonitor.top);
    if(!EqualRect(&r,&i.rcMonitor) || client.right!=r.right-r.left || client.bottom!=r.bottom-r.top)failed=9;
  }
+ if(finalDevice)finalDevice->Release();
  direct->Release();DestroyWindow(win);return failed;
 }
