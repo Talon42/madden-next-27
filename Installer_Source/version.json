@@ -1,0 +1,12 @@
+{
+  "CDROMDriveLetter": "L",
+  "exeFile": "mainapp.exe",
+  "fileMappings": [
+    {
+      "source": "L:\\*",
+      "target": ".\\*"
+    }
+  ],
+  "logging": false,
+  "CDROMVolumeName": "MADDEN05"
+}

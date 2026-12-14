@@ -1,0 +1,22 @@
+# Madden 05 Mods: contributor instructions
+
+Scope: this repository. The game installation is not the development workspace.
+
+## Layout
+
+- `Installer_Source/`: portable baseline builder, manifest installer and tests. The official patches, existing portable `version.dll` and required launch/configuration components remain baseline inputs, not discoverable mods.
+- `Installer_Source/Local/BaselineAssets/`: locally supplied baseline inputs. Discs and original game assets stay outside the repository.
+- One immediate subfolder per mod, with a versioned `mod.json` in that folder. See [mod manifest v1](MOD-MANIFEST.md) and [Borderless Window](Borderless%20Window/README.md).
+- `<mod>/Local/Assets/`: local installer payloads. Check in source, instructions, fixtures made from synthetic inputs, and manifests; do not commit game files, saves, binaries, large assets, release archives, traces or playable installs.
+- Use ignored `Local/` folders for builds and temporary work. Use fresh disposable destinations when verifying. Do not patch the original media, baseline or a known-working installation in place.
+
+## Mandatory workflow
+
+1. Before designing a fix, look for documented analogous issues and established solutions upstream. Record sources and what is applicable in the mod README or research notes.
+2. Define the smallest independent module and choose **Core** (required project-wide enhancement, still separate from the installer) or **Standard** (optional feature). Give it a stable ID. Add `mod.json`, human-readable build, staging, installation and rollback instructions, and supported baseline/build requirements. Include origin/licensing and exact staging steps for all external or offline assets.
+3. Declare dependencies, conflicts and all writes. Pin the raw SHA-256 of each asset, the original hash or explicit absence of every target, and the expected result hash. Prefer native declarative operations; only use an audited, explicitly trusted script if none fits. Declare whole-file conflicts even for edits to a single key or archive member. Do not loosen preconditions to make a dirty build succeed.
+4. Run the installer tests and dry-run Vanilla Portable, Core Only, Full and the applicable Custom selections. Include positive and negative tests for known conflicts, missing or altered assets, dependencies and unexpected file content. Verify that a conflict fails instead of silently overriding another mod. For a declared first-launch tool, verify its receipt hash, one-time prompt, and normal-user launch before elevation.
+5. Apply to a fresh disposable portable install and run the verifier. Launch the integrated game and exercise affected features plus at least game startup and one representative gameplay flow. Record profile, build manifest, tested cases and any limitations. Rebuild a vanilla install to recover rather than modifying original media or treating unknown files as stock.
+6. Inspect staged Git paths, keep generated binaries and playable files local, bump the mod version when manifest behavior or payload bytes change, and commit source/docs/tests only. Do not change a published version's pinned hashes to make an unrelated local build install.
+
+For exact commands and available fixtures, see the [project README](README.md).

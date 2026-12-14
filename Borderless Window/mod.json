@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "borderless-window",
+  "name": "Borderless Window and Resolution",
+  "version": "1.1.0",
+  "category": "Standard",
+  "firstLaunch": { "target": "Madden 05 Display Settings.exe" },
+  "dependencies": [],
+  "conflicts": [],
+  "assets": [
+    {
+      "id": "display-dll",
+      "path": "Local/Assets/d3d9.dll",
+      "sha256": "24486ecfed91d902b8541d6e78f94898ac6bb79b2f7c75bcfe7afe581e7a92b4"
+    },
+    {
+      "id": "settings-exe",
+      "path": "Local/Assets/Madden 05 Display Settings.exe",
+      "sha256": "20e1f95326173eb60662b2a4c2b4586c2ecec1fa11b5704bb8367f8d2a80731b"
+    },
+    {
+      "id": "display-ini",
+      "path": "Local/Assets/MaddenDisplay.ini",
+      "sha256": "4f4078c9bacc51a0eaa5bc74152a332cde3d1c4663d4c130285e2637d3c212cf"
+    },
+    {
+      "id": "detours-license",
+      "path": "Local/Assets/Detours-LICENSE.md",
+      "sha256": "f854ae8aabc0404652b48a2b3bf7f21ec174c69d73f5596934c20884eb0639ef"
+    }
+  ],
+  "operations": [
+    {
+      "type": "addFile",
+      "target": "d3d9.dll",
+      "expectedSha256": "absent",
+      "resultSha256": "24486ecfed91d902b8541d6e78f94898ac6bb79b2f7c75bcfe7afe581e7a92b4",
+      "asset": "display-dll"
+    },
+    {
+      "type": "addFile",
+      "target": "Madden 05 Display Settings.exe",
+      "expectedSha256": "absent",
+      "resultSha256": "20e1f95326173eb60662b2a4c2b4586c2ecec1fa11b5704bb8367f8d2a80731b",
+      "asset": "settings-exe"
+    },
+    {
+      "type": "addFile",
+      "target": "MaddenDisplay.ini",
+      "expectedSha256": "absent",
+      "resultSha256": "4f4078c9bacc51a0eaa5bc74152a332cde3d1c4663d4c130285e2637d3c212cf",
+      "asset": "display-ini"
+    },
+    {
+      "type": "addFile",
+      "target": "MaddenDisplay-Detours-LICENSE.md",
+      "expectedSha256": "absent",
+      "resultSha256": "f854ae8aabc0404652b48a2b3bf7f21ec174c69d73f5596934c20884eb0639ef",
+      "asset": "detours-license"
+    }
+  ]
+}

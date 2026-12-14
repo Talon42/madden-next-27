@@ -2,6 +2,29 @@
 
 The current Patch 6 mod puts Madden in a borderless window and controls the **actual** menu and field render resolution. It includes a monitor and resolution picker with automatic desktop sizing and presets through 3840×2160. It does not replace the game's executable or launcher.
 
+## Install with the manifest installer
+
+This is the Standard mod `borderless-window`, v1.0.0. Select **Full** or **Custom** with `borderless-window`; **Vanilla Portable** and **Core Only** leave it out. The manifest adds the Direct3D DLL, settings picker, default configuration, and Detours notice beside the game; it will reject any existing file at those paths rather than replace another wrapper or a user's settings.
+
+Stage the release bytes without touching any game directory. From this folder:
+
+```powershell
+.\Stage-ModAssets.ps1 -VerifiedPackage '.\Local\DisplayRelease\Package'
+# Or use Native Display\bin plus the checked-in config/license:
+.\Stage-ModAssets.ps1
+```
+
+`-VerifiedPackage` can point to any directory containing the extracted, verified release ZIP; for relative paths, run from the mod folder. The script verifies all four original hashes before copying to ignored `Local/Assets/` and refuses to replace locally staged bytes that differ. A fresh C++ build may produce different binaries because of toolchain or linker metadata. For this version, retain the verified release package and use it in preference to changing hashes. For a new release, test the exact compiled files and preview, bump the mod version, update the asset and operation result hashes, retain the new package, and rerun staging and integrated verification.
+
+From the repository root, with the installer compiled and a clean portable baseline available:
+
+```powershell
+& '.\Installer_Source\Local\Build\Madden05ModTool.exe' plan --mods . --profile Custom --select borderless-window --baseline '<clean portable game>'
+```
+
+For a fresh install and rollback, follow the [project instructions](../README.md). Preserve any customized `MaddenDisplay.ini` separately before rebuilding. The manual preview steps below remain a separate option for a disposable test copy.
+
+
 ## Use the preview
 
 1. Close Madden. Use a separate working Patch 6 copy when testing, and back up any existing `d3d9.dll` or `MaddenDisplay.ini`. Do not stack another Direct3D wrapper with this DLL.
@@ -27,3 +50,5 @@ The current Patch 6 mod puts Madden in a borderless window and controls the **ac
 - The Direct3D fixture also passed 720p, automatic sizing across mixed-DPI displays, and fallback when the selected display was missing.
 
 See [build and test instructions](Native%20Display/README.md) and [verification history](Research/Implementation%20and%20Test%20History.md). There are no game files, proprietary assets, saves, or binaries in Git.
+
+On a clean install, Madden can show its stock first-run device dialog. Choose **Use desktop window** if prompted. If the freshly generated profile opens to a black window on a later launch, close the game and check that `Windowed Mode [Yes/No] = Yes` in the local `Saves/madden.ini`. Choose actual render resolution in the separate display settings app.

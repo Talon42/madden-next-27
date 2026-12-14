@@ -15,3 +15,14 @@ test-game-path.txt
 *.big
 *.zip
 *.7z
+
+# Installer-local copyrighted artwork, generated output and saved games
+/Installer_Source/cover.png
+/Installer_Source/Preview.png
+*.msi
+*.cab
+*.viv
+*.fsh
+*.usr
+madden05-build.json
+.madden05-firstlaunch-*.done
