@@ -17,6 +17,7 @@ Gameplay::ModuleResult KickoffFixture(const ModuleContext&) {
 namespace Kickoff {
 ModuleResult Tick(const ModuleContext& ctx) { return KickoffFixture(ctx); }
 }
+namespace Overtime { ModuleResult Tick(const ModuleContext&) {return {ModuleStatus::Stock};} }
 namespace Touchbacks {
 ModuleResult Tick(const ModuleContext& ctx) {
     ++touchbackCalls;

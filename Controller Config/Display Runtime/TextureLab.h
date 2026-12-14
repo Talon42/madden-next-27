@@ -1,6 +1,7 @@
 #pragma once
 #include <wincodec.h>
 #include "PlayCallAtlas.generated.h"
+#include "PlayCallCache.h"
 
 // This proof is opt-in via a game-local directory. It never writes game archives.
 namespace TextureLab {
@@ -203,8 +204,10 @@ constexpr UINT Scale=4, HD=AtlasSize*Scale, CellCount=_countof(Cells);
 struct MatchSlot {
     IDirect3DTexture9* stock=nullptr,*preview=nullptr;
     bool reversed=false;
+    std::uint64_t lastUse=0;
 };
 MatchSlot matches[8];
+std::uint64_t matchUse=0;
 std::unique_ptr<DWORD[]> pixelsHD;
 bool wanted=false,keyWasDown=false,firstDraw=false;
 FILETIME loadedStamp{};
@@ -217,7 +220,7 @@ decltype(IDirect3DDevice9Vtbl::DrawIndexedPrimitiveUP) realDIPUP=nullptr;
 UINT Count(){UINT n=0;for(auto& s:matches)if(s.stock)++n;return n;}
 void AttachDevice(IDirect3DDevice9* d){
     if(d==device)return;
-    for(auto& s:matches){Release(s.preview);Release(s.stock);s.reversed=false;}
+    for(auto& s:matches){Release(s.preview);Release(s.stock);s.reversed=false;s.lastUse=0;}matchUse=0;
     Release(transparentBadge);Release(coinArt);badgeReported=false;device=d;renderThread=0;reports=0;firstDraw=false;if(d&&bundledBadges){wanted=true;loadedStamp={};nextPoll=0;}
 }
 bool IsGlyphPixel(UINT x,UINT y){
@@ -272,25 +275,33 @@ void RestoreHd(){
 MatchSlot* MatchTexture(IDirect3DBaseTexture9* base){
     if(!base || base->lpVtbl->GetType(base)!=D3DRTYPE_TEXTURE)return nullptr;
     auto* t=reinterpret_cast<IDirect3DTexture9*>(base);
-    for(auto& s:matches)if(s.stock==t)return &s;
+    for(auto& s:matches)if(s.stock==t){s.lastUse=++matchUse;return &s;}
     DWORD prior=0,bytes=sizeof(prior);
     if(SUCCEEDED(t->lpVtbl->GetPrivateData(t,inspected,&prior,&bytes)))return nullptr;
-    DWORD tested=1;
-    t->lpVtbl->SetPrivateData(t,inspected,&tested,sizeof(tested),0);
     D3DSURFACE_DESC info{};
-    if(FAILED(t->lpVtbl->GetLevelDesc(t,0,&info))||info.Width!=AtlasSize||info.Height!=AtlasSize)return nullptr;
+    if(FAILED(t->lpVtbl->GetLevelDesc(t,0,&info)))return nullptr;
+    const auto reject=[&](){
+        const DWORD tested=1;
+        t->lpVtbl->SetPrivateData(t,inspected,&tested,sizeof(tested),0);
+    };
+    if(info.Width!=AtlasSize||info.Height!=AtlasSize||info.Format!=D3DFMT_A8R8G8B8){
+        reject();return nullptr;
+    }
     Pixels data{};
-    if(info.Format!=D3DFMT_A8R8G8B8||!ReadAtlas(t,data,info))return nullptr;
+    if(!ReadAtlas(t,data,info))return nullptr;
     const bool straight=AlphaFingerprint(data,false)==Fingerprint;
     const bool flipped=AlphaFingerprint(data,true)==Fingerprint;
-    if(!straight&&!flipped)return nullptr;
-    for(auto& s:matches)if(!s.stock){
-        s.stock=t;t->lpVtbl->AddRef(t);s.reversed=!straight;
-        if(wanted&&pixelsHD)s.preview=BuildHdTexture(s,pixelsHD.get());
-        Log("TextureLab: recognized native Play Call atlas copy %u.",Count());
-        return &s;
-    }
-    return nullptr;
+    if(!straight&&!flipped){reject();return nullptr;}
+
+    // The engine recreates these atlases across matches. Store only negatives
+    // on the texture object, so a positive can reenter after LRU eviction.
+    auto& s=matches[PlayCallCache::Victim(matches)];
+    const bool recycled=s.stock!=nullptr;
+    Release(s.preview);Release(s.stock);
+    s.stock=t;t->lpVtbl->AddRef(t);s.reversed=!straight;s.lastUse=++matchUse;
+    if(wanted&&pixelsHD)s.preview=BuildHdTexture(s,pixelsHD.get());
+    if(reports++<24)Log("TextureLab: recognized native Play Call atlas; cached=%u recycled=%u.",Count(),unsigned(recycled));
+    return &s;
 }
 HRESULT STDMETHODCALLTYPE Hook(IDirect3DDevice9* d,DWORD stage,IDirect3DBaseTexture9* base) {
     if(enabled&&d==device&&stage==0){

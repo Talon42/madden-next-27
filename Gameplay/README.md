@@ -6,7 +6,7 @@ Gameplay rules live here instead of in the graphics DLL. Native Display looks fo
 
 Run Build-Test.ps1 on Windows after the Native Display build has provided its pinned x86 Detours dependency. It compiles the development DLLs into Local/RuntimeTest, checks the gameplay export, and runs rule and startup-log tests without starting Madden. Local/SplitTest is the historical 1.1.9.0 release input; development builds do not overwrite it or any pinned installer payload. Detours 4.0.1 is statically linked; the Native Display mod ships its MIT license. Keep generated binaries and game captures in ignored Local folders.
 
-For installer 1.1.9.0, the two DLLs were staged from the exact artifacts deployed to the test game. Compare their SHA-256 hashes to the manifest pins before copying. Stage Gameplay.dll in Gameplay/Local/Assets and the loader-enabled d3d9.dll in Borderless Window/Local/Assets. Borderless Window remains the only mod that owns d3d9.dll; Gameplay/mod.json depends on Borderless Window 1.2.6 or later in the same major version and owns only Gameplay.dll and Gameplay.ini. The installer rejects missing, altered or overlapping payloads. Bump the appropriate mod version and pins together when either binary changes.
+Installer 1.1.9.0 used the two DLLs from the original gameplay test. Installer 1.1.10.0 uses the modular Gameplay.dll from Local/RuntimeTest with the existing Native Display loader. Compare their SHA-256 hashes to the manifest pins before copying. Stage Gameplay.dll in Gameplay/Local/Assets and the loader-enabled d3d9.dll in Borderless Window/Local/Assets. Borderless Window remains the only mod that owns d3d9.dll; Gameplay/mod.json depends on Borderless Window 1.2.7 or later in the same major version and owns only Gameplay.dll and Gameplay.ini. The installer rejects missing, altered or overlapping payloads. Bump the appropriate mod version and pins together when either binary changes.
 
 ## Rules and validation
 
@@ -25,6 +25,12 @@ Gameplay.cpp owns startup and tick timing, not gameplay settings. Configuration.
 
 A new rule owns its keys and defaults, allowed game versions, expected code/data checks, patch state, and status/details. Add its source to Build-Test.ps1 and its callback to ModuleRegistry.cpp. Startup-only rules stop receiving callbacks after a final status; pending rules may retry within the existing three-second startup window. Live reload is development-only. Document overlapping game code/data before registering a rule; give shared changes one owner. Keep a single Gameplay.dll and the existing MaddenGameplayTickV1 export.
 
-## Startup diagnostics (development build)
+## Startup diagnostics
 
-Gameplay.log lives beside Play.exe and is replaced on each game launch. It reports the game build/hash, whether Gameplay.ini was found, the live-reload setting, and a separate outcome for each rule. For example, an active 35-yard tee and a failed kickoff touchback hook are reported separately; the final line warns that not all rules applied. If the log cannot be written, diagnostics fall back to Windows debugger output. It is not a gameplay trace, records no player data, and there is no per-play logging. Do not bundle the log.
+Starting in installer 1.1.10.0 (gameplay-kickoff 1.1.0), Gameplay.log lives beside Play.exe and is replaced on each game launch. It reports the game build/hash, whether Gameplay.ini was found, the live-reload setting, and a separate outcome for each rule. For example, an active 35-yard tee and a failed kickoff touchback hook are reported separately; the final line warns that not all rules applied. If the log cannot be written, diagnostics fall back to Windows debugger output. The release records no per-play trace by default. Do not bundle the log.
+
+## Overtime (installer 1.1.11.0)
+
+The release enables the reply-possession rules by default. After an opening touchdown the opponent can answer; once both have had a chance with the score tied, the next score wins. A settled reply turnover can end the game if the other team still leads. The clock uses the configured quarter length up to 10 minutes. This implements regular-season-style overtime on US Patch 6; postseason continuation and resuming a save made in overtime are not supported by this module. See [Overtime research and verification](Overtime/Research.md) for tested cases and limits.
+
+To use stock overtime, close Madden, set [Overtime] Enabled=0 in Gameplay.ini, and restart. This does not change the 35/35 kickoff rules or the 20-yard punt touchback. Keep Trace=0 unless collecting a local diagnostic. The existing Gameplay.log still reports startup status.

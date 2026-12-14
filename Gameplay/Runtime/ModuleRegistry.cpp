@@ -3,6 +3,7 @@
 
 namespace Kickoff { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&); }
 namespace Touchbacks { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&); }
+namespace Overtime { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&); }
 
 Gameplay::ModuleSummary Gameplay::TickModules(ModuleEntry* modules,std::size_t count,const ModuleContext& context) {
     ModuleSummary summary;
@@ -24,6 +25,7 @@ Gameplay::ModuleSummary Gameplay::TickRegisteredModules(const ModuleContext& con
     static ModuleEntry modules[]={
         {L"kickoff-touchback",Touchbacks::Tick},
         {L"kickoff-tee",Kickoff::Tick},
+        {L"overtime",Overtime::Tick},
     };
     return TickModules(modules,_countof(modules),context);
 }

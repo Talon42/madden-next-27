@@ -54,3 +54,5 @@ Press **Alt+Enter** while Madden has focus to switch to a movable window. Drag i
 See [build and test instructions](Native%20Display/README.md) and [verification history](Research/Implementation%20and%20Test%20History.md). There are no game files, proprietary assets, saves, or binaries in Git.
 
 On a clean install, Madden can show its stock first-run device dialog. Choose **Use desktop window** if prompted. If the freshly generated profile opens to a black window on a later launch, close the game and check that `Windowed Mode [Yes/No] = Yes` in the local `Saves/madden.ini`. Choose actual render resolution in the separate display settings app.
+
+Installer 1.1.11.0 also includes the Native Display Play Call atlas cache fix. It recycles old atlas entries so new matches can reuse colored Xbox glyphs. Coin Toss artwork and the separate green player markers are unchanged.
