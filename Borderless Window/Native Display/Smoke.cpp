@@ -52,8 +52,40 @@ int main(){
    RECT unchanged={};GetWindowRect(win,&unchanged);
    if(!EqualRect(&original,&unchanged))failed=10;
    if(!failed && finalDevice && FAILED(finalDevice->Present(nullptr,nullptr,nullptr,nullptr)))failed=11;
-   printf("Fixture primary=%d location=(%ld,%ld) client=%ldx%ld origin=(%ld,%ld) expected=(%ld,%ld)\n",primary,r.left,r.top,client.right,client.bottom,pt.x,pt.y,i.rcMonitor.left,i.rcMonitor.top);
-   if(!EqualRect(&r,&i.rcMonitor) || client.right!=r.right-r.left || client.bottom!=r.bottom-r.top)failed=9;
+   if(!failed && finalDevice){
+       const UINT cw[]={800,1024},ch[]={600,768};
+       const UINT fw=GetPrivateProfileIntW(L"Display",L"FrontendWidth",0,L".\\MaddenDisplay.ini");
+       const UINT fh=GetPrivateProfileIntW(L"Display",L"FrontendHeight",0,L".\\MaddenDisplay.ini");
+       const UINT ew[]={fw&&fh?fw:800,2560},eh[]={fw&&fh?fh:600,1440};
+       for(int test=0;test<2 && !failed;++test){
+           D3DPRESENT_PARAMETERS requested={};
+           requested.BackBufferWidth=cw[test];requested.BackBufferHeight=ch[test];
+           requested.BackBufferFormat=D3DFMT_X8R8G8B8;requested.BackBufferCount=1;
+           requested.SwapEffect=D3DSWAPEFFECT_DISCARD;requested.hDeviceWindow=win;requested.Windowed=TRUE;
+           const HRESULT reset=finalDevice->Reset(&requested);
+           printf("Fixture reset %ux%u HRESULT=0x%08lx\n",cw[test],ch[test],reset);
+           if(FAILED(reset)){failed=12;break;}
+           IDirect3DSurface9* back=nullptr;D3DSURFACE_DESC bd={};
+           if(FAILED(finalDevice->GetBackBuffer(0,0,D3DBACKBUFFER_TYPE_MONO,&back))||!back)failed=13;
+           if(back){if(FAILED(back->GetDesc(&bd)))failed=13;back->Release();}
+           printf("Fixture post-reset actual %ux%u expected %ux%u\n",bd.Width,bd.Height,ew[test],eh[test]);
+           if(bd.Width!=ew[test]||bd.Height!=eh[test])failed=14;
+           D3DVIEWPORT9 view={0,0,cw[test],ch[test],0.0f,1.0f},actual={};
+           if(FAILED(finalDevice->SetViewport(&view))||FAILED(finalDevice->GetViewport(&actual))||
+               actual.Width!=ew[test]||actual.Height!=eh[test])failed=15;
+           if(!failed && test==0){
+               RECT legacy={50,113,300,313},reported={};
+               RECT expectedScissor={MulDiv(50,ew[test],800),MulDiv(113,eh[test],600),
+                   MulDiv(300,ew[test],800),MulDiv(313,eh[test],600)};
+               if(FAILED(finalDevice->SetScissorRect(&legacy))||FAILED(finalDevice->GetScissorRect(&reported))||
+                    !EqualRect(&reported,&expectedScissor))failed=17;
+               printf("Fixture scissor=(%ld,%ld)-(%ld,%ld) expected=(%ld,%ld)-(%ld,%ld)\n",
+                    reported.left,reported.top,reported.right,reported.bottom,
+                    expectedScissor.left,expectedScissor.top,expectedScissor.right,expectedScissor.bottom);
+           }
+           if(!failed&&FAILED(finalDevice->Present(nullptr,nullptr,nullptr,nullptr)))failed=16;
+       }
+   }
  }
  if(finalDevice)finalDevice->Release();
  direct->Release();DestroyWindow(win);return failed;

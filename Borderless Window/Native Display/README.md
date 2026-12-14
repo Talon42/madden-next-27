@@ -1,6 +1,6 @@
 # Madden 05 native display prototype
 
-An original 32-bit DLL for Madden NFL 2005 Patch 6. It uses the system Direct3D 9 runtime and statically links Microsoft Detours 4.0.1 for process-local hooks; no separate hook DLL is required. It does not modify mainapp.exe, Play.exe, or the game's disc handling. It does not yet intercept device Reset, add a menu entry, or correct the camera/HUD aspect ratio.
+An original 32-bit DLL for Madden NFL 2005 Patch 6. It uses the system Direct3D 9 runtime and statically links Microsoft Detours 4.0.1 for process-local hooks; no separate hook DLL is required. It does not modify mainapp.exe, Play.exe, or the game's disc handling. It keeps the configured gameplay and frontend resolutions across device Reset while preserving the movie mode. It does not add a menu entry or correct the camera/HUD aspect ratio.
 
 ## Build and use on a test copy
 
@@ -51,3 +51,19 @@ Mode 3 keeps the original game-owned window and its input geometry. It creates a
 The isolated Patch 6 game received a genuine 2560x1440 backbuffer; the second output window filled the Windows primary monitor at 2560x1440. Direct3D reported success when presenting repeatedly. Real Windows mouse input opened Play Now → Select Teams, and the right arrow changed the away team from Carolina to New England. A second fresh Play.exe launch repeated 1440p presentation and reached Select Teams. The graphics picker did not appear on either validated launch. Historical results above describe earlier prototypes, not this implementation.
 
 Related implementations: [ThirteenAG's engine-window lifecycle](https://github.com/ThirteenAG/WidescreenFixesPack/blob/master/source/NFSMostWanted.WidescreenFix/Windowed.ixx) keeps window creation and style changes consistent with engine state. [NBA Live 2005's native frontend mouse mapping](https://github.com/muratcansarkalkan/NBALiveLauncher/blob/2fd6aba/GameLive2005.cpp#L364-L459) pairs a widescreen render transform with its own mapping to a 640×480 logical UI; its executable offsets are not portable to Madden. Our host avoids changing Madden's native input geometry rather than copying either game's offsets.
+
+## Internal render resolution after Reset
+
+Before changing the patch, we checked [Microsoft’s Direct3D Reset documentation](https://learn.microsoft.com/en-us/windows/win32/api/d3d9/nf-d3d9-idirect3ddevice9-reset) and compared [ThirteenAG’s Reset handling](https://github.com/ThirteenAG/d3d9-wrapper/blob/master/source/dllmain.cpp) and [NBA Live’s separate frontend mouse transform](https://github.com/muratcansarkalkan/NBALiveLauncher/blob/2fd6aba/GameLive2005.cpp#L364-L459). Those are references, not drop-in Madden fixes.
+
+The old build created a 2560×1440 device, but Madden reset it to 640×480 at startup, to 800×600 for menus, and to 1024×768 on entering the default match. The borderless output window was stretching those smaller render areas. Device construction alone is not a rendering-resolution test.
+
+Forcing 2560×1440 for the whole frontend produced a 2560×1440 backbuffer, main target and viewport, but the Select Sides panels were empty or incomplete. The previous build filled those panels and started the same matchup. Do not treat the all-mode prototype as working.
+
+The scene-aware patch preserves the 640×480 movie and 800×600 frontend modes by default. Set both FrontendWidth and FrontendHeight to change the 800×600 frontend; the tested installation uses 2560×1440. When the game requests its larger gameplay mode, it preserves the configured 2560×1440 through Reset. Testing through the same Play.exe → Play Now → Select Sides → Play Game path verified the actual backbuffer, main render target and viewport at 2560×1440 on the field. The small 128×128 auxiliary target was left alone. Original texture resolution and 16:9 camera/HUD layout remain separate issues.
+
+### Verified 1440p frontend clipping correction
+
+The 1600×1200 comparison showed a sharp cut exactly at the old 800×600 boundary. Tracing confirmed that during Select Teams and Select Sides, Madden enables the [Direct3D 9 scissor test](https://learn.microsoft.com/en-us/windows/win32/direct3d9/scissor-test) and still sends clips like 0,0–800,600 and 50,113–300,313. The patch now scales those legacy rectangles into the configured frontend dimensions, only on the main backbuffer. It does not scale auxiliary render targets, already-full-size rectangles, or movie clips. Frontend mouse coordinates are also mapped into the configured render dimensions.
+
+The combined 2560×1440 frontend and on-field build showed team logos, names and controls in Select Teams, accepted mouse clicks through Select Sides and Play Game, and rendered the resulting match at 2560×1440. The movie and low-resolution texture files themselves were not changed. Source investigation compared Microsoft’s documented behavior with existing wrapper Reset handling and NBA Live’s separate frontend input transform before testing Madden-specific changes.

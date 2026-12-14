@@ -8,6 +8,7 @@
 #include <cstdio>
 #include <cstdarg>
 #include <new>
+#include <cstring>
 
 namespace {
 static_assert(sizeof(void*) == 4, "Madden 05 is a 32-bit game.");
@@ -15,7 +16,7 @@ HMODULE realD3D;
 INIT_ONCE initialized = INIT_ONCE_STATIC_INIT;
 wchar_t logPath[MAX_PATH];
 int mode;   // 0: pass through, 1: trace, 2: windowed, 3: borderless
-UINT width, height; LONG attemptCounter; bool primaryMonitor;
+UINT width, height,frontendWidth,frontendHeight; LONG attemptCounter; bool primaryMonitor;
 
 BOOL CALLBACK Init(PINIT_ONCE, PVOID, PVOID*) {
     wchar_t system[MAX_PATH], game[MAX_PATH], ini[MAX_PATH];
@@ -34,6 +35,9 @@ BOOL CALLBACK Init(PINIT_ONCE, PVOID, PVOID*) {
     const UINT raw = GetPrivateProfileIntW(L"Display",L"Mode",0,ini);
     mode = raw<=3 ? static_cast<int>(raw) : 0;
     primaryMonitor = GetPrivateProfileIntW(L"Display",L"PrimaryMonitor",1,ini) != 0;
+    frontendWidth=GetPrivateProfileIntW(L"Display",L"FrontendWidth",0,ini);
+    frontendHeight=GetPrivateProfileIntW(L"Display",L"FrontendHeight",0,ini);
+    if(frontendWidth<800 || frontendHeight<600 || frontendWidth>4096 || frontendHeight>2160)frontendWidth=frontendHeight=0;
     width = GetPrivateProfileIntW(L"Display",L"Width",0,ini);
     height = GetPrivateProfileIntW(L"Display",L"Height",0,ini);
     if (width<640 || height<480 || width>4096 || height>2160) width=height=0;
@@ -89,6 +93,7 @@ HWND ownerWindow=nullptr,hostWindow=nullptr;
 constexpr UINT_PTR placementTimer=0x4D3035;
 constexpr wchar_t hostClass[]=L"Madden05NativePresentation";
 LONG presents=0,warps=0;
+UINT menuInputWidth=0,menuInputHeight=0;
 decltype(&SetCursorPos) realSetCursor=SetCursorPos;
 decltype(&SetPhysicalCursorPos) realPhysicalCursor=SetPhysicalCursorPos;
 bool KeepHostCursor(int x,int y){
@@ -101,19 +106,156 @@ bool KeepHostCursor(int x,int y){
 BOOL WINAPI NoHostWarp(int x,int y){return KeepHostCursor(x,y)?TRUE:realSetCursor(x,y);}
 BOOL WINAPI NoPhysicalHostWarp(int x,int y){return KeepHostCursor(x,y)?TRUE:realPhysicalCursor(x,y);}
 
+using ResetFn=HRESULT (STDMETHODCALLTYPE*)(IDirect3DDevice9*,D3DPRESENT_PARAMETERS*);
+using TargetFn=HRESULT (STDMETHODCALLTYPE*)(IDirect3DDevice9*,DWORD,IDirect3DSurface9*);
+using ViewportFn=HRESULT (STDMETHODCALLTYPE*)(IDirect3DDevice9*,const D3DVIEWPORT9*);
+using StretchFn=HRESULT (STDMETHODCALLTYPE*)(IDirect3DDevice9*,IDirect3DSurface9*,const RECT*,IDirect3DSurface9*,const RECT*,D3DTEXTUREFILTERTYPE);
+ResetFn realReset=nullptr;
+TargetFn realTarget=nullptr;
+ViewportFn realViewport=nullptr;
+StretchFn realStretch=nullptr;
+using ScissorFn=HRESULT (STDMETHODCALLTYPE*)(IDirect3DDevice9*,const RECT*);
+using StateFn=HRESULT (STDMETHODCALLTYPE*)(IDirect3DDevice9*,D3DRENDERSTATETYPE,DWORD);
+ScissorFn realScissor=nullptr;
+StateFn realState=nullptr;
+struct Size { UINT w,h; };
+Size ReadSize(IDirect3DSurface9* surface){
+    D3DSURFACE_DESC d={};
+    return surface&&SUCCEEDED(surface->lpVtbl->GetDesc(surface,&d)) ? Size{d.Width,d.Height}:Size{};
+}
+struct ShapeKey { DWORD a,b,c,d,e; };
+bool FirstShape(const ShapeKey& key){
+    static ShapeKey keys[160]={};static size_t count=0;
+    for(size_t i=0;i<count;++i)if(!memcmp(&keys[i],&key,sizeof(key)))return false;
+    if(count==_countof(keys))return false;
+    keys[count++]=key;return true;
+}
+void RenderSnapshot(IDirect3DDevice9* d,const RECT* src,const RECT* dst){
+    if(presents>=24 && presents%300!=0)return;
+    IDirect3DSurface9* back=nullptr,*target=nullptr;
+    Size b={},r={};D3DVIEWPORT9 v={};
+    if(SUCCEEDED(d->lpVtbl->GetBackBuffer(d,0,0,D3DBACKBUFFER_TYPE_MONO,&back))&&back){
+        b=ReadSize(back);back->lpVtbl->Release(back);
+    }
+    if(SUCCEEDED(d->lpVtbl->GetRenderTarget(d,0,&target))&&target){
+        r=ReadSize(target);target->lpVtbl->Release(target);
+    }
+    d->lpVtbl->GetViewport(d,&v);
+    if(FirstShape({6,b.w,b.h,v.Width,v.Height})||presents%300==0)
+        Log("render snapshot frame=%ld buffer=%ux%u target=%ux%u viewport=%u,%u:%ux%u present-src=%ldx%ld present-dst=%ldx%ld",
+            presents,b.w,b.h,r.w,r.h,v.X,v.Y,v.Width,v.Height,
+            src?src->right-src->left:0,src?src->bottom-src->top:0,
+            dst?dst->right-dst->left:0,dst?dst->bottom-dst->top:0);
+}
+Size requestedScene={},actualScene={};
+HRESULT STDMETHODCALLTYPE TraceReset(IDirect3DDevice9* d,D3DPRESENT_PARAMETERS* p){
+    if(d!=presentDevice||!p||!width||!height)return realReset(d,p);
+    Params("Reset requested",*p);
+    Size nativeSize={p->BackBufferWidth,p->BackBufferHeight};
+    if(!nativeSize.w || !nativeSize.h){
+        RECT r={};HWND window=p->hDeviceWindow ? p->hDeviceWindow : ownerWindow;
+        if(window && GetClientRect(window,&r))nativeSize={static_cast<UINT>(r.right),static_cast<UINT>(r.bottom)};
+    }
+    D3DPRESENT_PARAMETERS local=*p;
+    Modify(local);
+    if(nativeSize.w<=800 && nativeSize.h<=600){
+        local.BackBufferWidth=nativeSize.w;
+        local.BackBufferHeight=nativeSize.h;
+        if(nativeSize.w==800 && nativeSize.h==600 && frontendWidth && frontendHeight){
+            local.BackBufferWidth=frontendWidth;
+            local.BackBufferHeight=frontendHeight;
+        }
+    }
+    const Size configured={local.BackBufferWidth,local.BackBufferHeight};
+    Params("Reset selected scene resolution",local);
+    const HRESULT hr=realReset(d,&local);
+    Log("Reset result=0x%08lx",hr);
+    if(SUCCEEDED(hr)){
+        requestedScene=nativeSize;
+        actualScene=configured;menuInputWidth=actualScene.w;menuInputHeight=actualScene.h;
+        *p=local;
+        IDirect3DSwapChain9* swap=nullptr;
+        if(SUCCEEDED(d->lpVtbl->GetSwapChain(d,0,&swap))&&swap){
+            presentChain=swap;swap->lpVtbl->Release(swap);
+        }
+        Actual(d);
+    }
+    return hr;
+}
+HRESULT STDMETHODCALLTYPE ScaleFrontendScissor(IDirect3DDevice9* d,const RECT* rect){
+    if(d!=presentDevice || !rect)return realScissor(d,rect);
+    const bool first=FirstShape({7,static_cast<DWORD>(rect->left),static_cast<DWORD>(rect->top),static_cast<DWORD>(rect->right),static_cast<DWORD>(rect->bottom)});
+    if(first)Log("SetScissorRect=%ld,%ld-%ld,%ld frame=%ld",rect->left,rect->top,rect->right,rect->bottom,presents);
+    if(requestedScene.w!=800||requestedScene.h!=600||!actualScene.w||!actualScene.h||
+            (actualScene.w==800&&actualScene.h==600)||rect->left<0||rect->top<0||rect->right>800||rect->bottom>600)
+        return realScissor(d,rect);
+    IDirect3DSurface9* rt=nullptr,*bb=nullptr;
+    const bool target=SUCCEEDED(d->lpVtbl->GetRenderTarget(d,0,&rt))&&rt;
+    const bool back=SUCCEEDED(d->lpVtbl->GetBackBuffer(d,0,0,D3DBACKBUFFER_TYPE_MONO,&bb))&&bb;
+    const bool full=target&&back&&rt==bb;
+    if(rt)rt->lpVtbl->Release(rt);
+    if(bb)bb->lpVtbl->Release(bb);
+    if(!full)return realScissor(d,rect);
+    const RECT scaled={MulDiv(rect->left,actualScene.w,800),MulDiv(rect->top,actualScene.h,600),
+        MulDiv(rect->right,actualScene.w,800),MulDiv(rect->bottom,actualScene.h,600)};
+    if(first)Log("scaled legacy frontend scissor to %ld,%ld-%ld,%ld",scaled.left,scaled.top,scaled.right,scaled.bottom);
+    return realScissor(d,&scaled);
+}
+HRESULT STDMETHODCALLTYPE TraceRenderState(IDirect3DDevice9* d,D3DRENDERSTATETYPE state,DWORD value){
+    if(d==presentDevice && (state==D3DRS_SCISSORTESTENABLE || state==D3DRS_STENCILENABLE) &&
+         FirstShape({8,static_cast<DWORD>(state),value,0,0}))
+        Log("clip render state %u=%lu frame=%ld",state,value,presents);
+    return realState(d,state,value);
+}
+HRESULT STDMETHODCALLTYPE TraceTarget(IDirect3DDevice9* d,DWORD index,IDirect3DSurface9* target){
+    if(d==presentDevice && index==0){
+        const Size s=ReadSize(target);
+        if(FirstShape({1,s.w,s.h,0,0}))Log("SetRenderTarget[0]=%ux%u frame=%ld",s.w,s.h,presents);
+    }
+    return realTarget(d,index,target);
+}
+HRESULT STDMETHODCALLTYPE TraceViewport(IDirect3DDevice9* d,const D3DVIEWPORT9* v){
+    if(d!=presentDevice||!v)return realViewport(d,v);
+    if(FirstShape({2,v->X,v->Y,v->Width,v->Height}))Log("SetViewport=%u,%u:%ux%u frame=%ld",v->X,v->Y,v->Width,v->Height,presents);
+    if(!actualScene.w || !actualScene.h || !requestedScene.w || !requestedScene.h || v->X || v->Y ||
+            v->Width!=requestedScene.w || v->Height!=requestedScene.h ||
+            (v->Width==actualScene.w&&v->Height==actualScene.h))return realViewport(d,v);
+    IDirect3DSurface9* target=nullptr,*back=nullptr;
+    const bool targetOK=SUCCEEDED(d->lpVtbl->GetRenderTarget(d,0,&target))&&target;
+    const bool backOK=SUCCEEDED(d->lpVtbl->GetBackBuffer(d,0,0,D3DBACKBUFFER_TYPE_MONO,&back))&&back;
+    const bool isBack=targetOK&&backOK&&target==back;
+    if(target)target->lpVtbl->Release(target);
+    if(back)back->lpVtbl->Release(back);
+    if(!isBack)return realViewport(d,v);
+    D3DVIEWPORT9 full=*v;
+    full.Width=actualScene.w;full.Height=actualScene.h;
+    const HRESULT hr=realViewport(d,&full);
+    if(FirstShape({4,v->Width,v->Height,full.Width,full.Height}))
+        Log("full backbuffer viewport %ux%u -> %ux%u result=0x%08lx",v->Width,v->Height,full.Width,full.Height,hr);
+    return SUCCEEDED(hr)?hr:realViewport(d,v);
+}
+HRESULT STDMETHODCALLTYPE TraceStretch(IDirect3DDevice9* d,IDirect3DSurface9* source,const RECT* sr,IDirect3DSurface9* dest,const RECT* dr,D3DTEXTUREFILTERTYPE f){
+    if(d==presentDevice){
+        Size a=ReadSize(source),b=ReadSize(dest);
+        if(sr)a=Size{static_cast<UINT>(sr->right-sr->left),static_cast<UINT>(sr->bottom-sr->top)};
+        if(dr)b=Size{static_cast<UINT>(dr->right-dr->left),static_cast<UINT>(dr->bottom-dr->top)};
+        if(FirstShape({3,a.w,a.h,b.w,b.h}))Log("StretchRect %ux%u -> %ux%u frame=%ld",a.w,a.h,b.w,b.h,presents);
+    }
+    return realStretch(d,source,sr,dest,dr,f);
+}
 void LogFrame(HRESULT hr){
     const LONG n=InterlockedIncrement(&presents);
     if(n<=3 || n%900==0)Log("native host present #%ld HRESULT=0x%08lx",n,hr);
 }
 HRESULT STDMETHODCALLTYPE PresentToHost(IDirect3DDevice9* d,const RECT* src,const RECT* dst,HWND window,const RGNDATA* dirty){
     if(d==presentDevice && hostWindow){
-        const HRESULT hr=realPresent(d,src,dst,hostWindow,dirty);LogFrame(hr);return hr;
+        RenderSnapshot(d,src,dst);const HRESULT hr=realPresent(d,src,dst,hostWindow,dirty);LogFrame(hr);return hr;
     }
     return realPresent(d,src,dst,window,dirty);
 }
 HRESULT STDMETHODCALLTYPE ChainToHost(IDirect3DSwapChain9* s,const RECT* src,const RECT* dst,HWND window,const RGNDATA* dirty,DWORD flags){
     if(s==presentChain && hostWindow){
-        const HRESULT hr=realChain(s,src,dst,hostWindow,dirty,flags);LogFrame(hr);return hr;
+        if(presentDevice)RenderSnapshot(presentDevice,src,dst);const HRESULT hr=realChain(s,src,dst,hostWindow,dirty,flags);LogFrame(hr);return hr;
     }
     return realChain(s,src,dst,window,dirty,flags);
 }
@@ -127,6 +269,9 @@ bool InstallPresentation(IDirect3DDevice9* d){
         presentDevice=d;presentChain=chain;chain->lpVtbl->Release(chain);return true;
     }
     realPresent=deviceEntry;realChain=swapEntry;
+    realReset=d->lpVtbl->Reset;realTarget=d->lpVtbl->SetRenderTarget;
+    realViewport=d->lpVtbl->SetViewport;realStretch=d->lpVtbl->StretchRect;
+    realScissor=d->lpVtbl->SetScissorRect;realState=d->lpVtbl->SetRenderState;
     HANDLE threads[128]={};size_t count=0;
     HANDLE scan=CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD,0);
     if(scan==INVALID_HANDLE_VALUE){chain->lpVtbl->Release(chain);return false;}
@@ -146,7 +291,13 @@ bool InstallPresentation(IDirect3DDevice9* d){
         if(ok)ok=DetourAttach(&(PVOID&)realPresent,PresentToHost)==NO_ERROR &&
             DetourAttach(&(PVOID&)realChain,ChainToHost)==NO_ERROR &&
             DetourAttach(&(PVOID&)realSetCursor,NoHostWarp)==NO_ERROR &&
-            DetourAttach(&(PVOID&)realPhysicalCursor,NoPhysicalHostWarp)==NO_ERROR;
+            DetourAttach(&(PVOID&)realPhysicalCursor,NoPhysicalHostWarp)==NO_ERROR &&
+            DetourAttach(&(PVOID&)realReset,TraceReset)==NO_ERROR &&
+            DetourAttach(&(PVOID&)realTarget,TraceTarget)==NO_ERROR &&
+            DetourAttach(&(PVOID&)realViewport,TraceViewport)==NO_ERROR &&
+            DetourAttach(&(PVOID&)realStretch,TraceStretch)==NO_ERROR &&
+            DetourAttach(&(PVOID&)realScissor,ScaleFrontendScissor)==NO_ERROR &&
+            DetourAttach(&(PVOID&)realState,TraceRenderState)==NO_ERROR;
         if(ok)ok=DetourTransactionCommit()==NO_ERROR;else DetourTransactionAbort();
     }else ok=false;
     for(size_t i=0;i<count;++i)CloseHandle(threads[i]);
@@ -174,7 +325,10 @@ LRESULT CALLBACK HostProc(HWND h,UINT msg,WPARAM w,LPARAM l){
             POINT p={GET_X_LPARAM(l),GET_Y_LPARAM(l)};
             const bool wheel=msg==WM_MOUSEWHEEL || msg==WM_MOUSEHWHEEL;
             if(wheel)ScreenToClient(h,&p);
-            p.x=MulDiv(p.x,source.right,target.right);p.y=MulDiv(p.y,source.bottom,target.bottom);
+            // Madden computes frontend hit targets from the actual dimensions it
+            // re-reads after Reset, not from its original 800x600 HWND.
+            p.x=MulDiv(p.x,menuInputWidth ? menuInputWidth : source.right,target.right);
+            p.y=MulDiv(p.y,menuInputHeight ? menuInputHeight : source.bottom,target.bottom);
             if(wheel)ClientToScreen(ownerWindow,&p);
             PostMessageW(ownerWindow,msg,w,MAKELPARAM(p.x,p.y));
             if(msg==WM_LBUTTONUP)Log("host forwarded click to original client=%ld,%ld",p.x,p.y);

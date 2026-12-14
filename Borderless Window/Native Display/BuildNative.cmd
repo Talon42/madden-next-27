@@ -19,7 +19,7 @@ if not exist "%MADDEN_DETOURS_ROOT%\lib.X86\detours.lib" (
     )
     popd
 )
-cl /I"%MADDEN_DETOURS_ROOT%\include" /nologo /W4 /O2 /MT /EHsc /LD /Fobin\MaddenDisplay.obj MaddenDisplay.cpp user32.lib "%MADDEN_DETOURS_ROOT%\lib.X86\detours.lib" /link /DEF:MaddenDisplay.def /OUT:bin\d3d9.dll
+cl /I"%MADDEN_DETOURS_ROOT%\include" /nologo /W4 /O2 /MT /EHsc /LD /Fobin\MaddenDisplay.obj MaddenDisplay.cpp user32.lib "%MADDEN_DETOURS_ROOT%\lib.X86\detours.lib" /link /DEF:MaddenDisplay.def /IMPLIB:bin\MaddenDisplay.lib /OUT:bin\d3d9.dll
 set "ERR=%errorlevel%"
 popd
 exit /b %ERR%
