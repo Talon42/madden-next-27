@@ -4,6 +4,6 @@ Windows PC mods and tools for Madden NFL 2005. Each mod gets its own top-level f
 
 | Mod | Status |
 | --- | --- |
-| [Borderless Window](Borderless%20Window/) | Windows prototype tested; Madden gameplay and the in-game Video Settings toggle are not verified. |
+| [Borderless Window](Borderless%20Window/) | Patch 6 preview: borderless, monitor picker, and verified menu and gameplay rendering through 4K. |
 
 Keep game installs, EA assets, disc images, saves, local paths, and build outputs out of Git. Test on a separate game copy.

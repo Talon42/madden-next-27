@@ -1,5 +1,7 @@
 # Madden 05 startup and resolution trace
 
+
+Historical research. See the [current implementation and tests](Implementation%20and%20Test%20History.md) for later results.
 Windows 11, Patch 6, December 13, 2026. Launched a separate portable copy via its existing Play.exe. The test profile was seeded with only the existing settings database for the matched runs; no franchise saves were copied.
 
 ## Results
@@ -11,6 +13,6 @@ Windows 11, Patch 6, December 13, 2026. Launched a separate portable copy via it
 - Windows Performance Recorder captured file and registry activity in the initial attempt and file activity in the matched startup runs. Raw traces remain local; they are not suitable for Git because they include system-wide events.
 - All isolated game and launcher processes exited, the recorder was stopped, and the real INI's SHA-256 was unchanged.
 
-## Next diagnostic
+## Diagnostic proposed at the time
 
 Identify the effective Direct3D 9 backbuffer size and windowed/fullscreen flag at device creation/reset. Compare a focused, matched pair with one accepted in-game resolution change and a graceful quit of the test copy to separate startup settings selection from output scaling and INI regeneration.
