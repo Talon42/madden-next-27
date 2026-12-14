@@ -1,3 +1,5 @@
+> Historical prototype: superseded by [the final Xbox artwork](../README.md). Do not use this catalog for a release. The old manifest is preserved as manifest.historical.json so discovery cannot install it.
+
 # Xbox controller label preview
 
 This is an opt-in, DAT-only preview for the generic Game Pad configuration tested with an Xbox controller. It is intentionally outside the default standalone installer catalog.

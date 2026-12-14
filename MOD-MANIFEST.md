@@ -30,6 +30,7 @@ Except for `script`, each operation has `target` (relative to the staged game ro
 | --- | --- |
 | `addFile` | `asset`. Target must be absent; result hash must match payload. |
 | `replaceFile` | `asset`. Existing file must match its precondition; result hash must match payload. |
+| `binaryDelta` | Uses a manifest asset with original-relative copy and literal runs. Validates input, asset and output SHA-256; supports resizing. |
 | `binaryPatch` | `offset` (nonnegative zero-based byte offset), `beforeHex` and `afterHex` (nonempty, equal-length plain hex bytes). Checks whole-file hashes and the bytes at the offset; no splicing or file growth. |
 | `patchIni` | `section`, `key`, `value`. Empty section means root. Updates everything after the matched `=`, including any inline comment, or adds a missing section/key. Rejects duplicate targeted sections/keys; preserves recognized encoding/BOM and existing line delimiters. |
 | `archiveReplace` | `entry` (relative member path inside an existing ZIP, BIGF or BIG4 archive) and `asset`. Replaces one existing member, preserves other entries, rejects unsafe or ambiguous names and checks whole-archive hashes. BIG replacements write the raw on-disk member payload; they do not recompress proprietary payloads. Madden 05 primarily uses a distinct TERF container for game assets. Native TERF editing is not implemented; use an audited deterministic adapter script or a known-good complete replacement archive. |
@@ -57,3 +58,13 @@ See the [borderless manifest](Borderless%20Window/mod.json) for a working four-f
 - [WinGet manifest schema](https://learn.microsoft.com/windows/package-manager/package/manifest): separately pin payload identities and hashes.
 - [Debian package relationships](https://www.debian.org/doc/debian-policy/ch-relationships.html): fail on cross-package file ownership conflicts rather than overwriting silently.
 - [OpenSAGE BIG format](https://github.com/OpenSAGE/Docs/blob/master/file-formats/big/index.rst) and [unvivtool parser](https://github.com/bfut/unvivtool/blob/main/libnfsviv.h): BIGF/BIG4 directory and payload layout. [Madden08 Explorer TERF reader](https://github.com/futurepr0n/Madden08-Explorer/blob/main/Madden08.API/src/IO/TerfReader.cs) documents a different container.
+
+### Binary delta assets
+
+Generate a delta from two exact local files with:
+
+    python Installer_Source/Tools/Make-BinaryDelta.py <original> <modified> <new-output.bdelta>
+
+Pin the delta asset, original target and resulting target separately using SHA-256. Use deltas for local modifications to game data instead of shipping full copies of the modified archives. Inspect delta size before packaging: unrelated files have few reusable spans and can produce a large literal-only delta.
+
+The little-endian stream starts with eight ASCII bytes M05DLTA1, an unsigned 64-bit output length and an unsigned 32-bit run count. Each run contains one kind byte and an unsigned 64-bit length. Kind 0 copies from an unsigned 64-bit offset in the original target; kind 1 contains that many literal bytes. Runs are nonempty, must exactly fill the declared output, and must consume the entire delta. The installer bounds output at 8 GiB and the run count at 1,000,000, rejects out-of-range copies and truncated, unknown or trailing data, and verifies the streamed result before atomic replacement. Delta assets do not run code and still exclusively claim the whole target for conflict detection.

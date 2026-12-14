@@ -1,0 +1,2 @@
+# Preserve the byte-exact release INI (mixed line endings are intentional).
+Xidi.ini -text whitespace=cr-at-eol

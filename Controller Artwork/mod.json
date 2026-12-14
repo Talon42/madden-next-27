@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "controller-artwork",
+  "name": "Xbox Play Call and Receiver Artwork",
+  "version": "1.0.0",
+  "category": "Standard",
+  "dependencies": [
+    {
+      "id": "borderless-window",
+      "version": ">=1.2.0 <2.0.0"
+    },
+    {
+      "id": "controller-config",
+      "version": "1.0.0"
+    }
+  ],
+  "conflicts": [],
+  "assets": [
+    {
+      "id": "playcall-hd",
+      "path": "Local/Assets/PlayCall-Badges.png",
+      "sha256": "890c8a418b694473dabdb81a1b2c58879bbbc001ab4dc2ec65833de510ed7aed"
+    },
+    {
+      "id": "button-labels",
+      "path": "Local/Assets/button-labels.bdelta",
+      "sha256": "743ef1fb86c6d85229736f684baf610cb2883d3f7053899b15373605c61e5523"
+    },
+    {
+      "id": "button-font",
+      "path": "Local/Assets/button-font.bdelta",
+      "sha256": "5a6bd85d165601959c678724ec009146b90a3d5584fbed08e036cfb9bee36bed"
+    },
+    {
+      "id": "receiver-badges",
+      "path": "Local/Assets/receiver-badges.bdelta",
+      "sha256": "c4828b2474410971718462132f3b567633b9f1ad345a07d149aa9771ac0c2cd7"
+    }
+  ],
+  "operations": [
+    {
+      "type": "addFile",
+      "target": "ControllerArtwork/PlayCall-Badges.png",
+      "expectedSha256": "absent",
+      "resultSha256": "890c8a418b694473dabdb81a1b2c58879bbbc001ab4dc2ec65833de510ed7aed",
+      "asset": "playcall-hd"
+    },
+    {
+      "type": "binaryDelta",
+      "target": "data0/DB_TEMPLATES.dat",
+      "expectedSha256": "f7bd44684608106e8ab5a87d823a5fba2c6470be459389d0190a7426e11de041",
+      "resultSha256": "37efb84feef0953bd2d259069bb9b3a96fa25ccc18921b795dd6070630b45aea",
+      "asset": "button-labels"
+    },
+    {
+      "type": "binaryDelta",
+      "target": "data0/UIS_LIB_FONTS.dat",
+      "expectedSha256": "c3bacdb9d26e1686c496c256421f4d7241a7703d2c4aa7338ea3d293b09e03be",
+      "resultSha256": "818f95bbf47461d2702caaf6998d7df5eee43219b78c0f4f596d74e9a2d18ec5",
+      "asset": "button-font"
+    },
+    {
+      "type": "binaryDelta",
+      "target": "data1/STADATA.dat",
+      "expectedSha256": "7ca1962d5561f1fd3d98b367da8c633b3e6ca615a6d5ee07828d5e417a073fcb",
+      "resultSha256": "dfdda534e5996a4a7c3d0df74f4ba18ba623057a372b5fcc934d83a97664ed45",
+      "asset": "receiver-badges"
+    }
+  ]
+}

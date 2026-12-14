@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -214,6 +214,10 @@ public static class ModPlanner {
                 op.Asset = AssetId(row, mod);
                 if (op.Type == "addFile" && op.ExpectedSha256 != "absent") throw Error("addFile must declare expectedSha256 'absent'.");
                 if (op.ResultSha256 != mod.Assets[op.Asset].Sha256) throw Error(op.Type + " resultSha256 must equal its asset SHA-256.");
+                break;
+            case "binaryDelta":
+                Keys(row, common.Concat(new[] { "asset" }).ToArray());
+                op.Asset = AssetId(row, mod);
                 break;
             case "binaryPatch":
                 Keys(row, common.Concat(new[] { "offset", "beforeHex", "afterHex" }).ToArray());

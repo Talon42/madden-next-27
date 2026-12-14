@@ -11,3 +11,7 @@ Active source for the Windows x86 Madden NFL 2005 Patch 6 display mod. The DLL u
 5. Run the [preview packager](../Release/) to make a distribution ZIP. It takes only the two built mod files, config, docs, and license. Build artifacts and the fixture are not shipped.
 
 `MaddenDisplay.example.ini` is for development; `Mode=1` traces startup without forcing a mode. The release starts in borderless desktop-match mode. In fixed mode, Width/Height control gameplay and FrontendWidth/FrontendHeight control menus. `Mode=0` disables the patch on the next launch. See the [current player instructions](../README.md) and [research and test history](../Research/Implementation%20and%20Test%20History.md) for limitations and earlier experiments.
+
+## Controller artwork runtime
+
+TextureLab.h and PlayCallAtlas.generated.h extend the same display DLL (there is no competing d3d9 wrapper). The installed controller artwork activates the verified selective button path by default; Vanilla/Borderless-only builds without the artwork file do not activate it. The optional developer MaddenTextureLab.ini keeps Ctrl+F10 and file reloads available. Do not ship the developer INI, texture captures, or diagnostic marker files. See [gray circle findings](../../Artwork/Controller/README.md).

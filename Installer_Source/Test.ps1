@@ -15,14 +15,21 @@ try {
 }finally{$w.Dispose()}
 if($PreviewOnly){return}
 if(!$Media){throw 'Specify -Media with the complete owned retail source folder, or use -PreviewOnly.'}
-$engine=$a.GetType('Setup')
-$report=[Action[string,int]]{param($msg,$pct) Write-Host "$pct% $msg"}
-$files=$engine::Find((Resolve-Path -LiteralPath $Media).Path,$report)
-$target=$engine::Destination($test,('Extraction-'+(Get-Date -Format 'yyyyMMdd-HHmmss')))
-New-Item -ItemType Directory -Path $target|Out-Null
-$engine::Extract($files,$target,$report)
-$missing=Get-Content -LiteralPath (Join-Path $target 'common_filelist.txt')|Where-Object {
- !(Test-Path -LiteralPath (Join-Path $target ($_.Substring(4).Replace('*.* /s',''))))
-}
-if($missing){throw "Missing extracted files: $missing"}
-Get-FileHash -LiteralPath (Join-Path $target 'mainapp.exe'),(Join-Path $target 'patch.exe')
+. (Join-Path $PSScriptRoot 'TestWorkspace.ps1')
+$owned=New-OwnedInstallRun $PSScriptRoot 'Extract'
+try {
+ $engine=$a.GetType('Setup')
+ $report=[Action[string,int]]{param($msg,$pct) "$pct% $msg" | Tee-Object -FilePath $owned.Log -Append | Write-Host}
+ $files=$engine::Find((Resolve-Path -LiteralPath $Media).Path,$report)
+ $target=$owned.Game
+ New-Item -ItemType Directory -Path $target|Out-Null
+ $engine::Extract($files,$target,$report)
+ $missing=Get-Content -LiteralPath (Join-Path $target 'common_filelist.txt')|Where-Object {
+  !(Test-Path -LiteralPath (Join-Path $target ($_.Substring(4).Replace('*.* /s',''))))
+ }
+ if($missing){throw "Missing extracted files: $missing"}
+ Get-FileHash -LiteralPath (Join-Path $target 'mainapp.exe'),(Join-Path $target 'patch.exe') | Tee-Object -FilePath $owned.Log -Append
+}catch{
+ $_.ToString()|Add-Content -LiteralPath $owned.Log
+ throw
+}finally{Remove-OwnedInstallRun $owned}

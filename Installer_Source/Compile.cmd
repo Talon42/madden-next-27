@@ -11,11 +11,11 @@ if not exist Local\Build mkdir Local\Build
 set "out=%CD%\Local\Build"
 set "bundle=%out%\catalog-%RANDOM%-%RANDOM%.zip"
 set "candidate=%out%\setup-%RANDOM%-%RANDOM%.exe"
-"%compiler%" /nologo /target:winexe /optimize+ /r:System.Web.Extensions.dll /out:"%out%\Play.exe" /win32manifest:Player.manifest Player.cs || goto fail
+"%compiler%" /nologo /target:winexe /platform:x86 /optimize+ /r:System.Web.Extensions.dll /out:"%out%\Play.exe" /win32manifest:Player.manifest Player.cs "..\Controller Config\Launcher\XboxConfig1.cs" || goto fail
 call :build /target:exe /main:ModCli /out:"%out%\Madden05ModTool.exe" || goto fail
 "%out%\Madden05ModTool.exe" bundle --mods "%CD%\.." --dest "%bundle%" || goto fail
 call :build /target:winexe /main:Window /out:"%candidate%" /resource:"%bundle%",BundledMods.zip || goto fail
-"%out%\Madden05ModTool.exe" verify-bundle --setup "%candidate%" || goto fail
+if /I not "%~1"=="build-only" "%out%\Madden05ModTool.exe" verify-bundle --setup "%candidate%" || goto fail
 move /y "%candidate%" "%out%\Madden05Setup.exe" >nul || goto fail
 del "%bundle%"
 echo Built standalone installer and developer CLI in "%out%".

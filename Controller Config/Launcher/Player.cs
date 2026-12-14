@@ -1,0 +1,318 @@
+using System;
+using System.IO;
+using System.Threading;
+using System.Diagnostics;
+using System.Windows.Forms;
+using System.Security.Cryptography;
+using Microsoft.Win32;
+using System.Collections.Generic;
+using System.Web.Script.Serialization;
+
+class Player {
+ const string key=@"SOFTWARE\EA SPORTS\Madden NFL 2005";
+ const string patched="D809321038AEFA0E0CEBA439475820293F5DC17A5096A52D4F0E5DD4F133CFEB";
+ static string root=AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\');
+ static string Hash(string name){
+  using(var s=File.OpenRead(Path.Combine(root,name)))
+  using(var sha=SHA256.Create())return BitConverter.ToString(sha.ComputeHash(s)).Replace("-","");
+ }
+ static bool EngineMatchesInstall(){
+  string actual=Hash("mainapp.exe");
+  if(actual==patched)return true;
+  string receipt=Path.Combine(root,"madden05-build.json");
+  if(!File.Exists(receipt)||new FileInfo(receipt).Length>32*1024*1024)return false;
+  // Local integrity receipt, not a security signature or a game authentication change.
+  var json=new JavaScriptSerializer{MaxJsonLength=32*1024*1024,RecursionLimit=64};
+  var doc=json.DeserializeObject(File.ReadAllText(receipt)) as IDictionary<string,object>;
+  object version,kind,baseline,files;
+  if(doc==null||!doc.TryGetValue("schemaVersion",out version)||!(version is int)||(int)version!=1||
+     !doc.TryGetValue("recordKind",out kind)||(kind as string)!="installation"||
+     !doc.TryGetValue("baselinePatchedMainappSha256",out baseline)||!String.Equals(baseline as string,patched,StringComparison.OrdinalIgnoreCase)||
+     !doc.TryGetValue("files",out files)||!(files is object[]))return false;
+  int matches=0;
+  foreach(object row in (object[])files){
+   var entry=row as IDictionary<string,object>;object path,owner,hash;
+   if(entry!=null&&entry.TryGetValue("path",out path)&&String.Equals(path as string,"mainapp.exe",StringComparison.OrdinalIgnoreCase)){
+    if(!entry.TryGetValue("sha256",out hash)||!String.Equals(hash as string,actual,StringComparison.OrdinalIgnoreCase)||
+       !entry.TryGetValue("owner",out owner)||String.IsNullOrEmpty(owner as string))return false;
+    matches++;
+   }
+  }
+  return matches==1;
+ }
+ sealed class FirstLaunchTool{
+  public string Id,Version,Target,Path,Hash,Marker;
+ }
+ static IDictionary<string,object> ReadReceipt(){
+  string receipt=Path.Combine(root,"madden05-build.json");
+  if(!File.Exists(receipt))return null;
+  if(new FileInfo(receipt).Length>32*1024*1024||
+     (File.GetAttributes(receipt)&FileAttributes.ReparsePoint)!=0)
+   throw new IOException("The installation receipt is not a normal file.");
+  var serializer=new JavaScriptSerializer{MaxJsonLength=32*1024*1024,RecursionLimit=64};
+  var doc=serializer.DeserializeObject(File.ReadAllText(receipt)) as IDictionary<string,object>;
+  object version;
+  if(doc==null||!doc.TryGetValue("schemaVersion",out version)||!(version is int)||(int)version!=1||
+     Field(doc,"recordKind")!="installation")throw new IOException("Invalid Madden installation receipt.");
+  return doc;
+ }
+ static string Field(IDictionary<string,object> doc,string key){
+  object value;
+  return doc!=null&&doc.TryGetValue(key,out value)?value as string:null;
+ }
+ static bool Same(string a,string b){return String.Equals(a,b,StringComparison.OrdinalIgnoreCase);}
+ static bool IsDigest(string value){
+  if(value==null||value.Length!=64)return false;
+  foreach(char c in value)if(!Uri.IsHexDigit(c))return false;
+  return true;
+ }
+ static string Sha(Stream stream){
+  using(var sha=SHA256.Create())return BitConverter.ToString(sha.ComputeHash(stream)).Replace("-","");
+ }
+ static string SafeExecutable(string relative){
+  if(String.IsNullOrEmpty(relative)||relative.IndexOf(':')>=0||Path.IsPathRooted(relative)||
+     !Same(Path.GetExtension(relative),".exe"))
+   throw new IOException("An installed first-launch tool does not have a safe relative executable path.");
+  string full=root;
+  // Verify the installation itself is not reached through a junction or symlink.
+  for(var folder=new DirectoryInfo(root);folder!=null;folder=folder.Parent)
+   if((folder.Attributes&FileAttributes.ReparsePoint)!=0)throw new IOException("Move the installed game out of the linked folder before running setup.");
+  string[] parts=relative.Replace('/','\\').Split('\\');
+  if(Same(parts[0],"play.exe")||Same(parts[0],"mainapp.exe")||Same(parts[0],"patch.exe"))
+   throw new IOException("A first-launch tool cannot be the installed launcher, patch, or game.");
+  foreach(string segment in parts){
+   string device=segment.Split('.')[0].TrimEnd(' ').ToUpperInvariant();
+   bool reserved=device=="CON"||device=="PRN"||device=="AUX"||device=="NUL"||device=="CONIN$"||device=="CONOUT$"||
+    (device.Length==4&&(device.StartsWith("COM",StringComparison.Ordinal)||device.StartsWith("LPT",StringComparison.Ordinal))&&
+     "0123456789\u00B9\u00B2\u00B3".IndexOf(device[3])>=0);
+   if(segment.Length==0||segment.EndsWith(".",StringComparison.Ordinal)||segment.EndsWith(" ",StringComparison.Ordinal)||
+      segment.IndexOfAny(Path.GetInvalidFileNameChars())>=0||reserved)
+    throw new IOException("An installed first-launch tool has an unsafe path component.");
+   full=Path.Combine(full,segment);
+   if((File.GetAttributes(full)&FileAttributes.ReparsePoint)!=0)throw new IOException("An installed first-launch tool uses a linked path.");
+  }
+  if((File.GetAttributes(full)&FileAttributes.Directory)!=0)throw new IOException("An installed first-launch tool is not a file.");
+  return full;
+ }
+ static List<FirstLaunchTool> PendingTools(){
+  var result=new List<FirstLaunchTool>();
+  var doc=ReadReceipt();
+  object raw;
+  if(doc==null||!doc.TryGetValue("firstLaunch",out raw))return result;
+  var rows=raw as object[];
+  if(rows==null)throw new IOException("Invalid first-launch entries in the Madden installation receipt.");
+  if(rows.Length==0)return result;
+  if(!doc.TryGetValue("files",out raw)||!(raw is object[]))throw new IOException("No installed file records for Madden first-launch setup.");
+  var installed=new Dictionary<string,IDictionary<string,object>>(StringComparer.OrdinalIgnoreCase);
+  foreach(object row in (object[])raw){
+   var file=row as IDictionary<string,object>;
+   string path=Field(file,"path");
+   if(!String.IsNullOrEmpty(path)){
+    path=path.Replace('/','\\');
+    if(installed.ContainsKey(path))throw new IOException("Duplicate installed file in the Madden installation receipt.");
+    installed.Add(path,file);
+   }
+  }
+  var targets=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+  foreach(object row in rows){
+   var entry=row as IDictionary<string,object>;
+   var tool=new FirstLaunchTool{Id=Field(entry,"modId"),Version=Field(entry,"version"),Target=Field(entry,"target"),Hash=Field(entry,"sha256")};
+   if(String.IsNullOrWhiteSpace(tool.Id)||String.IsNullOrWhiteSpace(tool.Version)||!IsDigest(tool.Hash)||String.IsNullOrEmpty(tool.Target))
+    throw new IOException("Incomplete first-launch entry in the Madden installation receipt.");
+   tool.Target=tool.Target.Replace('/','\\');
+   IDictionary<string,object> file;
+   if(!targets.Add(tool.Target)||!installed.TryGetValue(tool.Target,out file)||!Same(Field(file,"owner"),tool.Id)||
+      !Same(Field(file,"sha256"),tool.Hash))throw new IOException("First-launch tool does not match its installed file record.");
+   using(var value=new MemoryStream(System.Text.Encoding.UTF8.GetBytes(tool.Id.ToUpperInvariant()+"\0"+tool.Version+"\0"+tool.Target.ToUpperInvariant()+"\0"+tool.Hash.ToUpperInvariant())))
+    tool.Marker=Path.Combine(root,".madden05-firstlaunch-"+Sha(value)+".done");
+   if(File.Exists(tool.Marker)&&(File.GetAttributes(tool.Marker)&(FileAttributes.ReparsePoint|FileAttributes.Directory))==0)continue;
+   tool.Path=SafeExecutable(tool.Target);
+   result.Add(tool);
+  }
+  return result;
+ }
+ static bool FirstLaunch(bool elevated){
+  var tools=PendingTools();
+  if(tools.Count==0)return true;
+  if(elevated)return MessageBox.Show(
+   "First-launch settings cannot run with administrator rights. Close this and open play.exe normally to run setup, or choose Yes to start Madden without running setup now.",
+   "Madden first-launch setup",MessageBoxButtons.YesNo,MessageBoxIcon.Information,MessageBoxDefaultButton.Button2)==DialogResult.Yes;
+  foreach(var tool in tools){
+   // Deny writers/deletion through verification and Process.Start.
+   using(var input=new FileStream(tool.Path,FileMode.Open,FileAccess.Read,FileShare.Read)){
+    if(!Same(Sha(input),tool.Hash))throw new IOException("First-launch tool has changed since installation: "+tool.Target);
+    var choice=MessageBox.Show("Open "+tool.Target+" ("+tool.Id+") before starting Madden?\n\nYes: Open settings now.\nNo: Skip this first-launch step.\nCancel: Do not start Madden.",
+     "Madden first-launch setup",MessageBoxButtons.YesNoCancel,MessageBoxIcon.Question,MessageBoxDefaultButton.Button1);
+    if(choice==DialogResult.Cancel)return false;
+    if(choice==DialogResult.Yes){
+     var info=new ProcessStartInfo(tool.Path){UseShellExecute=false,WorkingDirectory=root};
+     using(var process=Process.Start(info)){
+      process.WaitForExit();
+      if(process.ExitCode!=0)throw new IOException(tool.Target+" exited with code "+process.ExitCode+". First-launch setup was not marked complete.");
+     }
+    }
+   }
+   // Create only; never follow or overwrite an existing marker.
+   using(var marker=new FileStream(tool.Marker,FileMode.CreateNew,FileAccess.Write,FileShare.Read)){}
+  }
+  return true;
+ }
+ static bool IsElevated(){
+  using(var identity=System.Security.Principal.WindowsIdentity.GetCurrent()){
+   return new System.Security.Principal.WindowsPrincipal(identity).IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator);
+  }
+ }
+ static int Elevate(string arg){
+  var info=new ProcessStartInfo(Application.ExecutablePath,arg){UseShellExecute=true,Verb="runas",WorkingDirectory=root};
+  using(var process=Process.Start(info)){process.WaitForExit();return process.ExitCode;}
+ }
+
+ static int Start(string file,string args){
+  var info=new ProcessStartInfo(Path.Combine(root,file),args){UseShellExecute=false,WorkingDirectory=root};
+  using(var process=Process.Start(info)){process.WaitForExit();return process.ExitCode;}
+ }
+ internal static bool SupportedXidiIni(string hash){
+  // These configs differ only in [Log] Enabled. No mapper or axis changes are accepted.
+  return hash=="2E7E125F16EE38C75A35F5B58667F61B27220631AE3CF079B1E583A03200CAF9" ||
+         hash=="D33A29766E2D52BAAD1D516419CF4BE7289421D0C755935549BD9FFF34AC8DC7";
+ }
+ static void StartGameWithXboxDefaults(){
+  string exe=Path.Combine(root,"mainapp.exe");
+  bool supported=Hash("mainapp.exe")==patched;
+  using(var p=Process.Start(new ProcessStartInfo(exe,"-launcher"){UseShellExecute=false,WorkingDirectory=root})){
+   if(supported){
+    bool squareXidi=false;
+    try {
+     squareXidi=Hash("dinput8.dll")=="7F2A1C7616515153D899B726C8ECF72D5FA81C27A9D14B5C394CDD2E09F325C5" &&
+      Hash("Xidi.32.dll")=="771C991CFBF7D02DC58EB1A83CA39A68B1A029446CFEF1F8875150DE6ACA38A8" &&
+      SupportedXidiIni(Hash("Xidi.ini"));
+    }catch(IOException){}
+    string result=XboxConfig1.TryApply(p,exe,squareXidi);
+    try{File.WriteAllText(Path.Combine(root,"MaddenXboxConfig1-test.log"),result);}catch(IOException){}
+   }
+   p.WaitForExit();
+  }
+ }
+
+ static void Link(string path,string saves){
+  Directory.CreateDirectory(saves);
+  var info=new ProcessStartInfo(Path.Combine(Environment.SystemDirectory,"cmd.exe"),"/d /v:off /c mklink /J \"%M05LINK%\" \"%M05SAVES%\""){
+   CreateNoWindow=true,UseShellExecute=false};
+  info.EnvironmentVariables["M05LINK"]=path;
+  info.EnvironmentVariables["M05SAVES"]=saves;
+  using(var p=Process.Start(info)){p.WaitForExit();if(p.ExitCode!=0)throw new IOException("Cannot link the portable Saves folder.");}
+ }
+ static void Run(bool patch){
+  if(patch){
+   if(Hash("patch.exe")!="22532205C1C7FB306C661F3919E25A617D8CEA5B85B2AB315DBF97955A05B389" ||
+      Hash("mainapp.exe")!="EB097CDDC415670506E996929993B50718DCA01F7B7A8E0DCDC231EDA08455B3")throw new IOException("Unexpected patch or base game version.");
+  }else if(!EngineMatchesInstall())throw new IOException("mainapp.exe does not match Patch 6 or this install's recorded modded executable.");
+  foreach(string name in new[]{"mainapp","Madden05","patch"})
+   if(Process.GetProcessesByName(name).Length>0)throw new IOException("Close "+name+".exe and try again.");
+  string docs=Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+  string link=Path.Combine(docs,"Madden NFL 2005");
+  bool linked=false;
+  using(var lm=RegistryKey.OpenBaseKey(RegistryHive.LocalMachine,RegistryView.Registry32)){
+   using(var existing=lm.OpenSubKey(key)){
+    if(existing!=null)throw new IOException("An existing Madden registry installation would conflict with portable setup. No registry settings were changed.");
+   }
+   try{
+    using(var k=lm.CreateSubKey(key)){
+     k.SetValue("Install Dir",root);
+     k.SetValue("Locale","en_us");
+     k.SetValue("Language","English");
+     k.SetValue("DisplayName","Madden NFL 2005");
+     k.SetValue("Installed",1);
+    }
+    if(patch){
+     int result=Start("patch.exe","");
+     if(result!=0||Hash("mainapp.exe")!=patched)throw new IOException("Patch 6 could not be verified. EA exit code "+result+".");
+    }else{
+     if(docs.Length==0)throw new IOException("Documents is unavailable.");
+     if(Directory.GetFileSystemEntries(docs,"Madden NFL 2005").Length!=0)
+      throw new IOException("An existing Documents folder or link would conflict with portable saves. Move it aside first.");
+     Link(link,Path.Combine(root,"Saves"));linked=true;
+     StartGameWithXboxDefaults();
+     foreach(var p in Process.GetProcessesByName("mainapp"))p.WaitForExit();
+    }
+   }finally{
+    try{if(linked&&(File.GetAttributes(link)&FileAttributes.ReparsePoint)!=0)Directory.Delete(link,false);}
+    finally{lm.DeleteSubKeyTree(key,false);}
+   }
+  }
+ }
+ [System.Runtime.InteropServices.DllImport("kernel32.dll",CharSet=System.Runtime.InteropServices.CharSet.Unicode)]
+ static extern uint GetPrivateProfileInt(string section,string name,int fallback,string path);
+ static bool Plain(string path,bool directory){
+  if(directory?!Directory.Exists(path):!File.Exists(path))return false;
+  return (File.GetAttributes(path)&FileAttributes.ReparsePoint)==0;
+ }
+ internal static bool PrepareBorderlessProfile(){
+  // Never create a stock profile or choose a graphics device on the player's behalf.
+  // Only normalize the known option of an existing profile for the installed mod.
+  for(var folder=new DirectoryInfo(root);folder!=null;folder=folder.Parent)
+   if((folder.Attributes&FileAttributes.ReparsePoint)!=0)return false;
+  string config=Path.Combine(root,"MaddenDisplay.ini"),saves=Path.Combine(root,"Saves");
+  string stock=Path.Combine(saves,"madden.ini"),dll=Path.Combine(root,"d3d9.dll");
+  if(!Plain(config,false)||!Plain(saves,true)||!Plain(stock,false)||!Plain(dll,false)||
+     GetPrivateProfileInt("Display","Mode",0,config)!=3||new FileInfo(stock).Length>65536)
+   return false;
+  var receipt=ReadReceipt();
+  object rows;
+  if(receipt==null||!receipt.TryGetValue("files",out rows)||!(rows is object[]))return false;
+  int matches=0;
+  foreach(var row in (object[])rows){
+   var entry=row as IDictionary<string,object>;
+   if(Same(Field(entry,"path"),"d3d9.dll")&&Same(Field(entry,"owner"),"borderless-window")&&
+      Same(Field(entry,"sha256"),Hash("d3d9.dll")))matches++;
+  }
+  if(matches!=1)return false;
+  var encoding=System.Text.Encoding.GetEncoding(28591);
+  string contents=encoding.GetString(File.ReadAllBytes(stock));
+  if(contents.IndexOf('\0')>=0)return false;
+  var options=System.Text.RegularExpressions.Regex.Matches(contents,
+   @"(?m)^(Windowed Mode \[Yes/No\][ \t]*=[ \t]*)(Yes|No)(?=[ \t]*(?://[^\r\n]*)?\r?$)");
+  if(options.Count!=1 || options[0].Groups[2].Value!="No")return false;
+  var value=options[0].Groups[2];
+  string adjusted=contents.Substring(0,value.Index)+"Yes"+contents.Substring(value.Index+value.Length);
+  string temp=Path.Combine(saves,".m05-profile-"+Guid.NewGuid().ToString("N")+".tmp");
+  try{
+   using(var f=new FileStream(temp,FileMode.CreateNew,FileAccess.Write,FileShare.None)){
+    byte[] bytes=encoding.GetBytes(adjusted);
+    f.Write(bytes,0,bytes.Length);
+   }
+   File.Replace(temp,stock,null);
+  }finally{if(File.Exists(temp))File.Delete(temp);}
+  return true;
+ }
+ [STAThread] static int Main(string[] args){
+  bool patch=args.Length==1&&args[0]=="--patch";
+  bool child=args.Length==1&&args[0]=="--run-game";
+  try{
+   if(args.Length!=0&&!patch&&!child)throw new IOException("Unknown Madden launcher argument.");
+   bool elevated=IsElevated();
+   if(!patch&&!child){
+    bool firstLaunchOwner;
+    using(var firstLaunchGate=new Mutex(true,@"Local\Madden05PortableFirstLaunch",out firstLaunchOwner)){
+     if(!firstLaunchOwner)throw new IOException("A Madden launcher is already active.");
+     if(!FirstLaunch(elevated))return 0;
+     if(Process.GetProcessesByName("mainapp").Length==0)PrepareBorderlessProfile();
+     if(!elevated)return Elevate("--run-game");
+    }
+   }else if(!elevated){
+    // Never allow a normal-user --run-game invocation to bypass first-launch setup.
+    return child?Main(new string[0]):Elevate("--patch");
+   }
+   bool owner;
+   using(var gate=new Mutex(true,@"Global\Madden05PortableSession",out owner)){
+    if(!owner)throw new IOException("A Madden session is already active.");
+    Run(patch);
+   }
+   return 0;
+  }catch(Exception ex){
+   if(patch)File.WriteAllText(Path.Combine(root,"setup-error.txt"),ex.Message);
+   else MessageBox.Show(ex.Message,"Madden NFL 2005",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+   return 1;
+  }
+ }
+}

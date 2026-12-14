@@ -1,3 +1,4 @@
+#include <memory>
 #define WIN32_LEAN_AND_MEAN
 #define CINTERFACE
 #include <windows.h>
@@ -327,15 +328,16 @@ void LogFrame(HRESULT hr){
     const LONG n=InterlockedIncrement(&presents);
     if(n<=3 || n%900==0)Log("native host present #%ld HRESULT=0x%08lx",n,hr);
 }
+#include "TextureLab.h"
 HRESULT STDMETHODCALLTYPE PresentToHost(IDirect3DDevice9* d,const RECT* src,const RECT* dst,HWND window,const RGNDATA* dirty){
     if(d==presentDevice && hostWindow){
-        RenderSnapshot(d,src,dst);const HRESULT hr=realPresent(d,src,dst,hostWindow,dirty);LogFrame(hr);return hr;
+        RenderSnapshot(d,src,dst);const HRESULT hr=realPresent(d,src,dst,hostWindow,dirty);TextureLab::Tick(presentDevice);LogFrame(hr);return hr;
     }
     return realPresent(d,src,dst,window,dirty);
 }
 HRESULT STDMETHODCALLTYPE ChainToHost(IDirect3DSwapChain9* s,const RECT* src,const RECT* dst,HWND window,const RGNDATA* dirty,DWORD flags){
     if(s==presentChain && hostWindow){
-        if(presentDevice)RenderSnapshot(presentDevice,src,dst);const HRESULT hr=realChain(s,src,dst,hostWindow,dirty,flags);LogFrame(hr);return hr;
+        if(presentDevice)RenderSnapshot(presentDevice,src,dst);const HRESULT hr=realChain(s,src,dst,hostWindow,dirty,flags);TextureLab::Tick(presentDevice);LogFrame(hr);return hr;
     }
     return realChain(s,src,dst,window,dirty,flags);
 }
@@ -346,12 +348,12 @@ bool InstallPresentation(IDirect3DDevice9* d){
     const auto swapEntry=chain->lpVtbl->Present;
     if(presentEntry!=nullptr){
         if(presentEntry!=deviceEntry || chainEntry!=swapEntry){chain->lpVtbl->Release(chain);return false;}
-        presentDevice=d;presentChain=chain;chain->lpVtbl->Release(chain);return true;
+        presentDevice=d;presentChain=chain;if(TextureLab::enabled)TextureLab::AttachDevice(d);chain->lpVtbl->Release(chain);return true;
     }
     realPresent=deviceEntry;realChain=swapEntry;
     realReset=d->lpVtbl->Reset;realTarget=d->lpVtbl->SetRenderTarget;
     realViewport=d->lpVtbl->SetViewport;realStretch=d->lpVtbl->StretchRect;
-    realScissor=d->lpVtbl->SetScissorRect;realState=d->lpVtbl->SetRenderState;
+    realScissor=d->lpVtbl->SetScissorRect;realState=d->lpVtbl->SetRenderState;TextureLab::enabled=TextureLab::EnabledAtStartup();TextureLab::originalSet=d->lpVtbl->SetTexture;TextureLab::realDP=d->lpVtbl->DrawPrimitive;TextureLab::realDIP=d->lpVtbl->DrawIndexedPrimitive;TextureLab::realDPUP=d->lpVtbl->DrawPrimitiveUP;TextureLab::realDIPUP=d->lpVtbl->DrawIndexedPrimitiveUP;
     HANDLE threads[128]={};size_t count=0;
     HANDLE scan=CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD,0);
     if(scan==INVALID_HANDLE_VALUE){chain->lpVtbl->Release(chain);return false;}
@@ -378,10 +380,10 @@ bool InstallPresentation(IDirect3DDevice9* d){
             DetourAttach(&(PVOID&)realStretch,TraceStretch)==NO_ERROR &&
             DetourAttach(&(PVOID&)realScissor,ScaleFrontendScissor)==NO_ERROR &&
             DetourAttach(&(PVOID&)realState,TraceRenderState)==NO_ERROR;
-        if(ok)ok=DetourTransactionCommit()==NO_ERROR;else DetourTransactionAbort();
+        if(ok && TextureLab::enabled)ok=DetourAttach(&(PVOID&)TextureLab::originalSet,TextureLab::Hook)==NO_ERROR && DetourAttach(&(PVOID&)TextureLab::realDP,TextureLab::OnDP)==NO_ERROR && DetourAttach(&(PVOID&)TextureLab::realDIP,TextureLab::OnDIP)==NO_ERROR && DetourAttach(&(PVOID&)TextureLab::realDPUP,TextureLab::OnDPUP)==NO_ERROR && DetourAttach(&(PVOID&)TextureLab::realDIPUP,TextureLab::OnDIPUP)==NO_ERROR; if(ok)ok=DetourTransactionCommit()==NO_ERROR;else DetourTransactionAbort();
     }else ok=false;
     for(size_t i=0;i<count;++i)CloseHandle(threads[i]);
-    if(ok){presentEntry=deviceEntry;chainEntry=swapEntry;presentDevice=d;presentChain=chain;}
+    if(ok){presentEntry=deviceEntry;chainEntry=swapEntry;presentDevice=d;presentChain=chain;if(TextureLab::enabled){TextureLab::AttachDevice(d);Log("Controller badges: runtime atlas support active.");}}
     chain->lpVtbl->Release(chain);
     return ok;
 }

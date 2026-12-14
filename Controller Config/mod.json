@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "id": "controller-config",
+  "name": "Xbox Controller Config 1",
+  "version": "1.0.0",
+  "category": "Standard",
+  "dependencies": [],
+  "conflicts": [],
+  "assets": [
+    {
+      "id": "xidi-dinput8",
+      "path": "Local/Assets/dinput8.dll",
+      "sha256": "7f2a1c7616515153d899b726c8ecf72d5fa81c27a9d14b5c394cdd2e09f325c5"
+    },
+    {
+      "id": "xidi-core",
+      "path": "Local/Assets/Xidi.32.dll",
+      "sha256": "771c991cfbf7d02dc58eb1a83ca39a68b1a029446cfef1f8875150de6aca38a8"
+    },
+    {
+      "id": "xidi-config",
+      "path": "Local/Assets/Xidi.ini",
+      "sha256": "d33a29766e2d52baad1d516419cf4be7289421d0c755935549bd9fff34ac8dc7"
+    },
+    {
+      "id": "xidi-notice-license",
+      "path": "Local/Assets/LICENSE",
+      "sha256": "67d6602b211972d9648f1d82a15d538332d3c434d17da786fb01a7c90ce149db"
+    },
+    {
+      "id": "xidi-notice-boost-license",
+      "path": "Local/Assets/Boost_LICENSE",
+      "sha256": "beb8e42e9d6b4284e03304d05a81a0755200a965fc8d0a5e0aea1e84cf805d6e"
+    },
+    {
+      "id": "xidi-notice-hookshot-license",
+      "path": "Local/Assets/Hookshot_LICENSE",
+      "sha256": "6c9de1f585b401176901c1716457033f84f0755538cb21b4ddeae01f90ba9f3c"
+    },
+    {
+      "id": "xidi-notice-xstdbitset-license",
+      "path": "Local/Assets/XstdBitSet_LICENSE",
+      "sha256": "beb8e42e9d6b4284e03304d05a81a0755200a965fc8d0a5e0aea1e84cf805d6e"
+    }
+  ],
+  "operations": [
+    {
+      "type": "addFile",
+      "target": "dinput8.dll",
+      "expectedSha256": "absent",
+      "resultSha256": "7f2a1c7616515153d899b726c8ecf72d5fa81c27a9d14b5c394cdd2e09f325c5",
+      "asset": "xidi-dinput8"
+    },
+    {
+      "type": "addFile",
+      "target": "Xidi.32.dll",
+      "expectedSha256": "absent",
+      "resultSha256": "771c991cfbf7d02dc58eb1a83ca39a68b1a029446cfef1f8875150de6aca38a8",
+      "asset": "xidi-core"
+    },
+    {
+      "type": "addFile",
+      "target": "Xidi.ini",
+      "expectedSha256": "absent",
+      "resultSha256": "d33a29766e2d52baad1d516419cf4be7289421d0c755935549bd9fff34ac8dc7",
+      "asset": "xidi-config"
+    },
+    {
+      "type": "addFile",
+      "target": "ThirdParty/Xidi/LICENSE",
+      "expectedSha256": "absent",
+      "resultSha256": "67d6602b211972d9648f1d82a15d538332d3c434d17da786fb01a7c90ce149db",
+      "asset": "xidi-notice-license"
+    },
+    {
+      "type": "addFile",
+      "target": "ThirdParty/Xidi/Boost_LICENSE",
+      "expectedSha256": "absent",
+      "resultSha256": "beb8e42e9d6b4284e03304d05a81a0755200a965fc8d0a5e0aea1e84cf805d6e",
+      "asset": "xidi-notice-boost-license"
+    },
+    {
+      "type": "addFile",
+      "target": "ThirdParty/Xidi/Hookshot_LICENSE",
+      "expectedSha256": "absent",
+      "resultSha256": "6c9de1f585b401176901c1716457033f84f0755538cb21b4ddeae01f90ba9f3c",
+      "asset": "xidi-notice-hookshot-license"
+    },
+    {
+      "type": "addFile",
+      "target": "ThirdParty/Xidi/XstdBitSet_LICENSE",
+      "expectedSha256": "absent",
+      "resultSha256": "beb8e42e9d6b4284e03304d05a81a0755200a965fc8d0a5e0aea1e84cf805d6e",
+      "asset": "xidi-notice-xstdbitset-license"
+    }
+  ]
+}

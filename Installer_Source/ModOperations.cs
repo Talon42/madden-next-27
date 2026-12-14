@@ -160,6 +160,7 @@ public static class ModOperations
             case "addFile": Copy(asset, file, false); break;
             case "replaceFile": Copy(asset, file, true); break;
             case "binaryPatch": PatchBytes(file, op); break;
+            case "binaryDelta": ApplyBinaryDelta(file, asset, mod.Assets[op.Asset].Sha256, op); break;
             case "patchIni": PatchIni(file, op); break;
             case "archiveReplace":
                 if (EaBigArchive.IsBig(file)) EaBigArchive.Replace(file, op.Entry, asset, op.ResultSha256, RelativePath);
@@ -170,6 +171,79 @@ public static class ModOperations
         CheckHash(SafePath(stage, op.Target), op.ResultSha256, "Output hash");
     }
 
+
+    private static void ApplyBinaryDelta(string file, string asset, string assetSha, ModOperation op)
+    {
+        const ulong MaxOutput = 8UL * 1024 * 1024 * 1024;
+        const uint MaxRuns = 1000000;
+        string temp = file + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        bool created = false;
+        try
+        {
+            using (var original = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read))
+            using (var delta = new FileStream(asset, FileMode.Open, FileAccess.Read, FileShare.Read))
+            using (var reader = new BinaryReader(delta, Encoding.ASCII, true))
+            {
+                CheckHash(file, op.ExpectedSha256, "Locked delta base hash");
+                CheckHash(asset, assetSha, "Locked delta asset hash");
+                if (Encoding.ASCII.GetString(reader.ReadBytes(8)) != "M05DLTA1")
+                    throw new IOException("Invalid binary delta signature.");
+                ulong outputLength = reader.ReadUInt64();
+                uint count = reader.ReadUInt32();
+                if (outputLength > MaxOutput || count > MaxRuns || count > outputLength ||
+                    count > (ulong)(delta.Length - delta.Position) / 9)
+                    throw new IOException("Binary delta exceeds its bounds.");
+                using (var output = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                {
+                    created = true;
+                    var buffer = new byte[65536];
+                    ulong remaining = outputLength;
+                    for (uint i = 0; i < count; ++i)
+                    {
+                        byte kind = reader.ReadByte();
+                        ulong run = reader.ReadUInt64();
+                        if (run == 0 || run > remaining)
+                            throw new IOException("Invalid binary delta run length.");
+                        Stream input;
+                        if (kind == 0)
+                        {
+                            ulong offset = reader.ReadUInt64();
+                            if (offset > (ulong)original.Length || run > (ulong)original.Length - offset)
+                                throw new IOException("Binary delta copies outside its original input.");
+                            original.Position = (long)offset;
+                            input = original;
+                        }
+                        else if (kind == 1)
+                        {
+                            if (run > (ulong)(delta.Length - delta.Position))
+                                throw new IOException("Truncated binary delta literal.");
+                            input = delta;
+                        }
+                        else throw new IOException("Unknown binary delta run type.");
+                        remaining -= run;
+                        while (run > 0)
+                        {
+                            int read = input.Read(buffer, 0, (int)Math.Min(run, (ulong)buffer.Length));
+                            if (read == 0) throw new EndOfStreamException("Truncated binary delta run.");
+                            output.Write(buffer, 0, read);
+                            run -= (ulong)read;
+                        }
+                    }
+                    if (remaining != 0 || delta.Position != delta.Length)
+                        throw new IOException("Binary delta output length or trailing bytes do not match.");
+                    output.Flush(true);
+                }
+            }
+            CheckHash(temp, op.ResultSha256, "Binary delta result hash");
+            CheckHash(file, op.ExpectedSha256, "Pre-replacement delta base hash");
+            File.Replace(temp, file, null);
+            created = false;
+        }
+        finally
+        {
+            if (created) File.Delete(temp);
+        }
+    }
     private static byte[] Hex(string value)
     {
         if (String.IsNullOrEmpty(value) || value.Length % 2 != 0 || !Regex.IsMatch(value, @"\A[0-9a-fA-F]+\z"))

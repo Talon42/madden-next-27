@@ -41,15 +41,23 @@ The installed madden05-build.json records the retail hashes, exact baseline comp
 
 The standalone installer does not bundle installation scripts. A reviewed developer-only installation script can be run through the CLI against an explicit catalog and only with its exact trusted mod ID. Even then it is local code, not an OS sandbox. The runner exposes a disposable work folder containing only declared inputs and will not copy undeclared outputs into the installation. Multiple mods claiming the same Windows path, including one archive, are rejected instead of silently composed. Built-in archive support is ZIP and BIGF/BIG4; Madden's TERF files require a reviewed adapter script or a verified complete replacement.
 
+## Controller release packaging
+
+The shared installer launcher invokes the version-pinned Config 1 module only when the supported Patch 6 engine, official Win32 Xidi binaries, and an approved Xidi.ini are present. Vanilla Portable without those optional assets keeps its original launch behavior. See [Controller Config](../Controller%20Config/README.md) and [Controller Artwork](../Controller%20Artwork/README.md) for sources, attribution, staging and manual acceptance.
+
+Use Pack.ps1 with -BuildOnly when the recipient will do the installer test. The build still validates the manifest catalog as part of embedding it, but skips the separate bundle verification command and does not install or start Madden.
+
 ## Verification commands
 
 - Tests/Run.ps1: synthetic dependency, profile, conflict, path, patch, ZIP/BIG and trusted-script tests, including a 5,000-mod dependency chain.
 - Madden05ModTool.exe verify-bundle --setup <setup.exe>: checks the isolated embedded catalog and validates Vanilla Portable, Core Only and Full without game media.
-- Test.ps1 -PreviewOnly: writes a GUI preview under Local/Integration from an existing build. With -Media it tests verified disc extraction into a disposable folder.
+- Test.ps1 -PreviewOnly: writes a GUI preview under Local/Integration from an existing build. With -Media it verifies extraction in scratch and removes the extracted files when the test ends.
 - RollbackTest.ps1 -Media <owned-media-folder>: simulates the wrong Patch 6 input and checks that the incomplete destination is removed.
-- LiveTest.ps1 -Media <owned-media-folder> -Profile Full -Catalog <staged-catalog>: creates and verifies a fresh, local integration test copy. Launch its Play.exe, not the live game, to verify runtime behavior.
+- LiveTest.ps1 -Media <owned-media-folder> -Profile Full -Catalog <staged-catalog>: verifies a complete install, saves its verification log and build receipt in Local/Integration/Logs, and removes the automatically created game copy in a finally block. For interactive gameplay, pass an explicit new -Destination outside Installer_Source; the caller owns and removes that copy.
 
 First-launch tools are opened before the portable game process requests elevation; this follows Microsoft's [administrator broker model](https://learn.microsoft.com/windows/win32/secauthz/administrator-broker-model). If Play.exe is itself started as administrator, it offers to defer the settings tool rather than launch it elevated.
+
+Test scripts keep disposable game files in _Installer Test Scratch next to Madden Mods, not under Installer_Source. Normal success and failure remove each owned run. If PowerShell is killed outright, remove the orphaned run only after verifying its ownership marker and that it is no longer in use.
 
 ## Migration validation
 

@@ -7,7 +7,7 @@ Color is RGBA. Mask PNGs use white with transparent cutouts for tinting. Mask SV
 
 Raw binary samples are headerless, row-major, four bits per alpha value, quantized to 16 levels. The first pixel uses the low nibble for the FNTS sample and the high nibble for the MMAP sample. The white RGBA palette belongs to the texture sample. No offsets, dimensions, metrics, palette headers or archive indexes are included. These are inputs for a future packer. The sheet is not laid out like GAMEDATA member 75.
 
-Avoid editing shared digit glyphs. Verify per-control font selection and multi-digit bindings before integrating. The in-game monochrome preview uses the inner artwork; the RGBA versions have not been integrated.
+Avoid editing shared digit glyphs. Verify per-control font selection and multi-digit bindings before integrating. The early monochrome preview used the inner artwork. See the [final Xbox artwork](../README.md) for the now-verified RGBA Play Call assets.
 
 ## Madden 05 Config 1 (Rushing)
 
