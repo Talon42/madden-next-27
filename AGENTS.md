@@ -25,4 +25,6 @@ For exact commands and available fixtures, see the [project README](README.md).
 
 ## Artwork packs
 
+Keep authored graphics and art notes under Artwork, grouped by what they replace. Xbox source images, masters and final PNGs live in Artwork/Controller/Xbox. Controller scripts, runtime headers, DLLs, bindings and installer payloads belong in Controller Config; do not create a second root controller artwork package.
+
 Use [Artwork/README.md](Artwork/README.md) for the artwork workspace and proposed archive composition contract. The current whole-file conflict policy remains in force until member-level support is implemented and verified. Keep large masters, generated archives and local pack files in ignored local storage.

@@ -1,4 +1,4 @@
-# Controller Config 1
+# Controller Config 1 and Xbox prompts
 
 The approved Xbox layout is the default Config 1 on the supported Madden NFL 2005 Patch 6 build. There is no Custom.1 requirement and no dependency on reWASD. Xidi supplies one virtual DirectInput controller to Madden from XInput. This is game-local, not a Windows driver install.
 
@@ -29,4 +29,4 @@ Use the Win32 DInput8 wrapper and core library from [Xidi v5.0.0](https://github
 | Verified test Play.exe | 2E90E756E52A29822E77EDFD541EBD9EEF502E7598708AC008AF6D44A223E9E0 |
 
 
-The production launcher entry point is Installer_Source/Player.cs; it compiles against Launcher/XboxConfig1.cs and only engages the controller patch when all three known Xidi inputs match. The launcher is installed as the baseline Play.exe so its existing receipt and first-launch verification remain intact; the controller-config manifest supplies the optional runtime inputs. See the Controller Artwork package for the shared staging command. The optional test snapshot in Launcher/Player.cs remains the reference for the verified local run.
+The production launcher entry point is Installer_Source/Player.cs; it compiles against Launcher/XboxConfig1.cs and only engages the controller patch when all three known Xidi inputs match. The launcher is installed as the baseline Play.exe so its existing receipt and first-launch verification remain intact; the controller-config manifest supplies the optional runtime inputs. See [Artwork Packaging](Artwork%20Packaging.md) for the staging command. This folder owns the controller code, archive patch tools and combined manifest. [Artwork/Controller/Xbox](../Artwork/Controller/Xbox/README.md) holds source graphics and final PNGs. The combined package depends on Borderless Window for the shared display DLL; the developer can still plan Borderless alone. The optional test snapshot in Launcher/Player.cs remains the reference for the verified local run.

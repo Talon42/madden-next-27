@@ -7,10 +7,10 @@ param(
 )
 $ErrorActionPreference='Stop'
 $repo=Split-Path -Parent $PSScriptRoot
-$config=Join-Path $repo 'Controller Config'
-$art=Join-Path $repo 'Controller Artwork'
+$config=$PSScriptRoot
+
 $python=(Get-Command python -CommandType Application -ErrorAction Stop|Select-Object -First 1).Source
-$gen=Join-Path $PSScriptRoot 'Tools\Make-BinaryDelta.py'
+$gen=Join-Path $repo 'Installer_Source\Tools\Make-BinaryDelta.py'
 $stage=Join-Path ([IO.Path]::GetTempPath()) ('MaddenControllerAssets-'+[guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $stage|Out-Null
 function Hash($file){(Get-FileHash -Algorithm SHA256 -LiteralPath $file).Hash.ToLowerInvariant()}
@@ -21,8 +21,8 @@ $deltas=@(
  @{id='receiver-badges';path='data1/STADATA.dat';old='7ca1962d5561f1fd3d98b367da8c633b3e6ca615a6d5ee07828d5e417a073fcb';new='dfdda534e5996a4a7c3d0df74f4ba18ba623057a372b5fcc934d83a97664ed45'}
 )
 try{
- $local=Join-Path $stage 'Config';$localArt=Join-Path $stage 'Art'
- New-Item -ItemType Directory -Path $local,$localArt|Out-Null
+ $local=Join-Path $stage 'Assets'
+ New-Item -ItemType Directory -Path $local|Out-Null
  Add-Type -AssemblyName System.IO.Compression.FileSystem
  $zip=[IO.Compression.ZipFile]::OpenRead((Resolve-Path -LiteralPath $XidiZip).ProviderPath)
  try{
@@ -41,7 +41,7 @@ try{
  }
  $png=Join-Path $repo 'Artwork\Controller\Xbox\Final\PlayCall-Badges.png'
  RequireHash $png '890c8a418b694473dabdb81a1b2c58879bbbc001ab4dc2ec65833de510ed7aed'
- Copy-Item -LiteralPath $png -Destination $localArt
+ Copy-Item -LiteralPath $png -Destination $local
  foreach($entry in $deltas){
    $old=Join-Path $BaselineGame $entry.path;$new=Join-Path $ApprovedGame $entry.path
    RequireHash $old $entry.old
@@ -57,32 +57,23 @@ try{
      $new=Join-Path $candidate 'UIS_LIB_FONTS.dat'
    }
    RequireHash $new $entry.new
-   & $python $gen $old $new (Join-Path $localArt ($entry.id+'.bdelta'))
+   & $python $gen $old $new (Join-Path $local ($entry.id+'.bdelta'))
    if($LASTEXITCODE){throw "Delta generation failed: $($entry.id)"}
  }
- $packs=@(
-  @{root=$config;source=$local},
-  @{root=$art;source=$localArt}
- )
- foreach($pack in $packs){
-   $manifest=Get-Content -LiteralPath (Join-Path $pack.root 'mod.json') -Raw|ConvertFrom-Json
-   foreach($asset in $manifest.assets){
-     $name=Split-Path -Leaf $asset.path
-     if($asset.path -cne "Local/Assets/$name"){throw 'Unexpected controller asset path'}
-     RequireHash (Join-Path $pack.source $name) $asset.sha256
-     $target=Join-Path $pack.root $asset.path
-     if((Test-Path -LiteralPath $target) -and (Hash $target) -ne $asset.sha256){throw "Refusing to overwrite different staged bytes: $target"}
-   }
+ $manifest=Get-Content -LiteralPath (Join-Path $config 'mod.json') -Raw|ConvertFrom-Json
+ $dest=Join-Path $config 'Local\Assets'
+ foreach($asset in $manifest.assets){
+   $name=Split-Path -Leaf $asset.path
+   if($asset.path -cne "Local/Assets/$name"){throw 'Unexpected controller asset path'}
+   RequireHash (Join-Path $local $name) $asset.sha256
+   $target=Join-Path $dest $name
+   if((Test-Path -LiteralPath $target) -and (Hash $target) -ne $asset.sha256){throw "Refusing to overwrite different staged bytes: $target"}
  }
- foreach($pack in $packs){
-   $manifest=Get-Content -LiteralPath (Join-Path $pack.root 'mod.json') -Raw|ConvertFrom-Json
-   $dest=Join-Path $pack.root 'Local\Assets'
-   New-Item -ItemType Directory -Path $dest -Force|Out-Null
-   foreach($asset in $manifest.assets){
-     $name=Split-Path -Leaf $asset.path;$target=Join-Path $dest $name
-     if(!(Test-Path -LiteralPath $target)){[IO.File]::Copy((Join-Path $pack.source $name),$target,$false)}
-     RequireHash $target $asset.sha256
-   }
+ New-Item -ItemType Directory -Path $dest -Force|Out-Null
+ foreach($asset in $manifest.assets){
+   $name=Split-Path -Leaf $asset.path;$target=Join-Path $dest $name
+   if(!(Test-Path -LiteralPath $target)){[IO.File]::Copy((Join-Path $local $name),$target,$false)}
+   RequireHash $target $asset.sha256
  }
  'Controller assets staged; no game files changed.'
 } finally{

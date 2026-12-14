@@ -1,6 +1,6 @@
 # Xbox Config 1 release work
 
-The requested source of truth is [Config1Bindings.json](../Config1Bindings.json). It defines a clean Xbox controller mapping with no duplicate buttons within a gameplay category. Start/Select refer to physical Menu/View; L3/R3 are stick clicks. Receiver order is the order of the three receiver rows in stock Config 1, then the two existing LB/RB receivers. LT/RT remain unchanged.
+The requested source of truth is [Config1Bindings.json](../../Config1Bindings.json). It defines a clean Xbox controller mapping with no duplicate buttons within a gameplay category. Start/Select refer to physical Menu/View; L3/R3 are stick clicks. Receiver order is the order of the three receiver rows in stock Config 1, then the two existing LB/RB receivers. LT/RT remain unchanged.
 
 ## What is proven
 

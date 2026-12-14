@@ -262,7 +262,10 @@ HRESULT STDMETHODCALLTYPE ScaleFrontendScissor(IDirect3DDevice9* d,const RECT* r
     // issue its fixed 800x600 Select Teams clipping rectangles.
     const bool legacyScene=requestedScene.w==800 && requestedScene.h==600;
     const bool teamPanels=rect->left==50 && rect->right==300 &&
-        ((rect->top==113 && rect->bottom==313)||(rect->top==313 && rect->bottom==513));
+        ((rect->top==113 && rect->bottom==313) ||
+         (rect->top==313 && rect->bottom==513) ||
+         // Practice Setup uses the same 250x200 shape, with a two-pixel gutter.
+         (rect->top==315 && rect->bottom==515));
     const bool legacyFull=rect->left==0 && rect->top==0 && rect->right==800 && rect->bottom==600;
     const bool firstRunScene=(requestedScene.w==934 && requestedScene.h==584) ||
         (requestedScene.w==640 && requestedScene.h==480);
@@ -328,7 +331,7 @@ void LogFrame(HRESULT hr){
     const LONG n=InterlockedIncrement(&presents);
     if(n<=3 || n%900==0)Log("native host present #%ld HRESULT=0x%08lx",n,hr);
 }
-#include "TextureLab.h"
+#include "../../Controller Config/Display Runtime/TextureLab.h"
 HRESULT STDMETHODCALLTYPE PresentToHost(IDirect3DDevice9* d,const RECT* src,const RECT* dst,HWND window,const RGNDATA* dirty){
     if(d==presentDevice && hostWindow){
         RenderSnapshot(d,src,dst);const HRESULT hr=realPresent(d,src,dst,hostWindow,dirty);TextureLab::Tick(presentDevice);LogFrame(hr);return hr;

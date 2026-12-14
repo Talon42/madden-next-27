@@ -1,10 +1,15 @@
 {
   "schemaVersion": 1,
   "id": "controller-config",
-  "name": "Xbox Controller Config 1",
-  "version": "1.0.0",
+  "name": "Xbox Controller Config and Artwork",
+  "version": "1.1.0",
   "category": "Standard",
-  "dependencies": [],
+  "dependencies": [
+    {
+      "id": "borderless-window",
+      "version": ">=1.2.1 <2.0.0"
+    }
+  ],
   "conflicts": [],
   "assets": [
     {
@@ -41,6 +46,26 @@
       "id": "xidi-notice-xstdbitset-license",
       "path": "Local/Assets/XstdBitSet_LICENSE",
       "sha256": "beb8e42e9d6b4284e03304d05a81a0755200a965fc8d0a5e0aea1e84cf805d6e"
+    },
+    {
+      "id": "playcall-hd",
+      "path": "Local/Assets/PlayCall-Badges.png",
+      "sha256": "890c8a418b694473dabdb81a1b2c58879bbbc001ab4dc2ec65833de510ed7aed"
+    },
+    {
+      "id": "button-labels",
+      "path": "Local/Assets/button-labels.bdelta",
+      "sha256": "743ef1fb86c6d85229736f684baf610cb2883d3f7053899b15373605c61e5523"
+    },
+    {
+      "id": "button-font",
+      "path": "Local/Assets/button-font.bdelta",
+      "sha256": "fb8ff266ab04b8d86391ae226a635e323d2e7ae085955806cc3a1808d651f190"
+    },
+    {
+      "id": "receiver-badges",
+      "path": "Local/Assets/receiver-badges.bdelta",
+      "sha256": "c4828b2474410971718462132f3b567633b9f1ad345a07d149aa9771ac0c2cd7"
     }
   ],
   "operations": [
@@ -92,6 +117,34 @@
       "expectedSha256": "absent",
       "resultSha256": "beb8e42e9d6b4284e03304d05a81a0755200a965fc8d0a5e0aea1e84cf805d6e",
       "asset": "xidi-notice-xstdbitset-license"
+    },
+    {
+      "type": "addFile",
+      "target": "ControllerArtwork/PlayCall-Badges.png",
+      "expectedSha256": "absent",
+      "resultSha256": "890c8a418b694473dabdb81a1b2c58879bbbc001ab4dc2ec65833de510ed7aed",
+      "asset": "playcall-hd"
+    },
+    {
+      "type": "binaryDelta",
+      "target": "data0/DB_TEMPLATES.dat",
+      "expectedSha256": "14506eb0c7d200a49bfbed9e773a63e31f0fac72a9fd2b6ba2fc5214ee63c2ae",
+      "resultSha256": "37efb84feef0953bd2d259069bb9b3a96fa25ccc18921b795dd6070630b45aea",
+      "asset": "button-labels"
+    },
+    {
+      "type": "binaryDelta",
+      "target": "data0/UIS_LIB_FONTS.dat",
+      "expectedSha256": "c3bacdb9d26e1686c496c256421f4d7241a7703d2c4aa7338ea3d293b09e03be",
+      "resultSha256": "29193dac84af734452777be716565c8cf960863b4fbe4d7088e5b6949472f2b2",
+      "asset": "button-font"
+    },
+    {
+      "type": "binaryDelta",
+      "target": "data1/STADATA.dat",
+      "expectedSha256": "7ca1962d5561f1fd3d98b367da8c633b3e6ca615a6d5ee07828d5e417a073fcb",
+      "resultSha256": "dfdda534e5996a4a7c3d0df74f4ba18ba623057a372b5fcc934d83a97664ed45",
+      "asset": "receiver-badges"
     }
   ]
 }

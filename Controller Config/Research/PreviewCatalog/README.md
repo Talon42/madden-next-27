@@ -1,4 +1,4 @@
-> Historical prototype: superseded by [the final Xbox artwork](../README.md). Do not use this catalog for a release. The old manifest is preserved as manifest.historical.json so discovery cannot install it.
+> Historical prototype: superseded by [the final Xbox artwork](../../../Artwork/Controller/Xbox/README.md). Do not use this catalog for a release. The old manifest is preserved as manifest.historical.json so discovery cannot install it.
 
 # Xbox controller label preview
 
@@ -11,7 +11,7 @@ This is an opt-in, DAT-only preview for the generic Game Pad configuration teste
 
 ## Developer use (letter-only manifest)
 
-Point the developer CLI's `--mods` at this `PreviewCatalog` directory and pass `--profile Full` to plan against a clean Patch 6 portable copy. To combine it with Borderless in a private test build, stage both packages in one explicit developer catalog and validate conflicts; do not add the preview to the standard release yet. Full ordinary setup is unchanged.
+In the original preview, point the developer CLI's `--mods` at this `PreviewCatalog` directory and pass `--profile Full` to plan against a clean Patch 6 portable copy. To combine it with Borderless in a private test build, stage both packages in one explicit developer catalog and validate conflicts; do not add the preview to the standard release yet. Full ordinary setup is unchanged.
 
 For an in-place test, close the game, verify the stock file hash in the first manifest operation, and keep an exact copy before applying the staged patch. Verify the resulting SHA-256 against the last operation. To roll back, close the game and restore that original file only. No save or controller mapping needs to be reset. Local tools, diagnostic images, and full archives belong in the ignored `_Texture Tools` folder.
 
