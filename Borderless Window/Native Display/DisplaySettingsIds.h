@@ -1,0 +1,8 @@
+#pragma once
+#define IDD_DISPLAY 100
+#define IDC_MONITOR 101
+#define IDC_RESOLUTION 102
+#define IDC_WIDTH 103
+#define IDC_HEIGHT 104
+#define IDC_SUMMARY 105
+#define IDC_ENABLED 106

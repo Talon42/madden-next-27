@@ -9,6 +9,7 @@
 #include <cstdarg>
 #include <new>
 #include <cstring>
+#include "DisplayChoice.h"
 
 namespace {
 static_assert(sizeof(void*) == 4, "Madden 05 is a 32-bit game.");
@@ -16,7 +17,9 @@ HMODULE realD3D;
 INIT_ONCE initialized = INIT_ONCE_STATIC_INIT;
 wchar_t logPath[MAX_PATH];
 int mode;   // 0: pass through, 1: trace, 2: windowed, 3: borderless
-UINT width, height,frontendWidth,frontendHeight; LONG attemptCounter; bool primaryMonitor;
+UINT width, height,frontendWidth,frontendHeight; LONG attemptCounter; bool primaryMonitor,autoResolution,resolvedDisplay;
+wchar_t configuredMonitor[CCHDEVICENAME];
+HMONITOR selectedMonitor;
 
 BOOL CALLBACK Init(PINIT_ONCE, PVOID, PVOID*) {
     wchar_t system[MAX_PATH], game[MAX_PATH], ini[MAX_PATH];
@@ -35,6 +38,10 @@ BOOL CALLBACK Init(PINIT_ONCE, PVOID, PVOID*) {
     const UINT raw = GetPrivateProfileIntW(L"Display",L"Mode",0,ini);
     mode = raw<=3 ? static_cast<int>(raw) : 0;
     primaryMonitor = GetPrivateProfileIntW(L"Display",L"PrimaryMonitor",1,ini) != 0;
+    wchar_t resolutionMode[24]={};
+    GetPrivateProfileStringW(L"Display",L"ResolutionMode",L"Fixed",resolutionMode,_countof(resolutionMode),ini);
+    autoResolution=(_wcsicmp(resolutionMode,L"Desktop")==0);
+    GetPrivateProfileStringW(L"Display",L"Monitor",L"",configuredMonitor,_countof(configuredMonitor),ini);
     frontendWidth=GetPrivateProfileIntW(L"Display",L"FrontendWidth",0,ini);
     frontendHeight=GetPrivateProfileIntW(L"Display",L"FrontendHeight",0,ini);
     if(frontendWidth<800 || frontendHeight<600 || frontendWidth>4096 || frontendHeight>2160)frontendWidth=frontendHeight=0;
@@ -64,6 +71,23 @@ HWND MainWindow(HWND a, HWND b) {
     HWND h=SameProcessWindow(a) ? a : b;
     if(h) h=GetAncestor(h,GA_ROOT);
     return SameProcessWindow(h) ? h : nullptr;
+}
+void ResolveDisplay(HWND game){
+    if(resolvedDisplay || mode<2 || (!game && !primaryMonitor && !configuredMonitor[0]))return;
+    resolvedDisplay=true;
+    MaddenDisplay::PhysicalDpi dpi;
+    selectedMonitor=MaddenDisplay::PickMonitor(configuredMonitor,game,primaryMonitor);
+    MONITORINFOEXW info={};
+    MaddenDisplay::Info(selectedMonitor,info);
+    if(autoResolution){
+        const auto detected=MaddenDisplay::MonitorPixels(selectedMonitor);
+        auto result=MaddenDisplay::Capped(detected);
+        if(!MaddenDisplay::Valid(result))
+            result=MaddenDisplay::Valid({width,height}) ? MaddenDisplay::Size{width,height}:MaddenDisplay::Size{1920,1080};
+        width=frontendWidth=result.width;height=frontendHeight=result.height;
+        Log("Desktop resolution: physical=%ux%u configured render=%ux%u",detected.width,detected.height,width,height);
+    }
+    Log("Selected display=%ls render=%ux%u frontend=%ux%u",info.szDevice,width,height,frontendWidth,frontendHeight);
 }
 void Params(const char* phase, const D3DPRESENT_PARAMETERS& p) {
     Log("%s: backbuffer=%ux%u windowed=%d format=%d refresh=%u hwnd=%p",phase,
@@ -342,8 +366,10 @@ void CALLBACK PlaceLater(HWND source,UINT,UINT_PTR id,DWORD){
     if(!SameProcessWindow(source) || !presentDevice)return;
     ownerWindow=source;
     MONITORINFO mi={sizeof(mi)};
-    const HMONITOR mon=primaryMonitor?MonitorFromPoint(POINT{0,0},MONITOR_DEFAULTTOPRIMARY):
-        MonitorFromWindow(source,MONITOR_DEFAULTTONEAREST);
+    MaddenDisplay::PhysicalDpi dpi;
+    MONITORINFOEXW selected={};
+    const HMONITOR mon=MaddenDisplay::Info(selectedMonitor,selected) ? selectedMonitor :
+        MaddenDisplay::PickMonitor(configuredMonitor,source,primaryMonitor);
     if(!GetMonitorInfoW(mon,&mi))return;
     if(!hostWindow){
         WNDCLASSW wc={};wc.lpszClassName=hostClass;wc.hInstance=GetModuleHandleW(nullptr);
@@ -401,6 +427,7 @@ HRESULT STDMETHODCALLTYPE Create(IDirect3D9* obj,UINT adapter,D3DDEVTYPE type,HW
     if(!p) return d->lpVtbl->CreateDevice(d,adapter,type,h,flags,p,out);
     const LONG attempt=InterlockedIncrement(&attemptCounter);
     HWND wnd=MainWindow(p->hDeviceWindow,h);
+    ResolveDisplay(wnd);
     RECT client={};
     if(wnd) GetClientRect(wnd,&client);
     Log("CreateDevice #%ld adapter=%u type=%u behavior=0x%08lx caller=%lu windowThread=%lu focus=%p foreground=%p client=%ldx%ld",

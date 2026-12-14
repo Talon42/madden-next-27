@@ -2,6 +2,7 @@
 #include <windows.h>
 #include <d3d9.h>
 #include <cstdio>
+#include "DisplayChoice.h"
 static BOOL CALLBACK FindOther(HMONITOR m,HDC,LPRECT,LPARAM l){
  MONITORINFO i={sizeof(i)};
  if(GetMonitorInfoW(m,&i) && !(i.dwFlags&MONITORINFOF_PRIMARY)){*reinterpret_cast<RECT*>(l)=i.rcMonitor;return FALSE;}
@@ -19,6 +20,23 @@ int main(){
  HWND win=CreateWindowW(wc.lpszClassName,L"Madden 1440p regression fixture",WS_OVERLAPPEDWINDOW,secondary.left+10,secondary.top+10,800,600,nullptr,nullptr,wc.hInstance,nullptr);
  if(!win)return 4;
  RECT original={};GetWindowRect(win,&original);
+ const wchar_t* ini=L".\\MaddenDisplay.ini";
+ wchar_t monitor[CCHDEVICENAME]={},mode[24]={};
+ GetPrivateProfileStringW(L"Display",L"Monitor",L"",monitor,_countof(monitor),ini);
+ GetPrivateProfileStringW(L"Display",L"ResolutionMode",L"Fixed",mode,_countof(mode),ini);
+ const bool primary=GetPrivateProfileIntW(L"Display",L"PrimaryMonitor",1,ini)!=0;
+ const bool automatic=_wcsicmp(mode,L"Desktop")==0;
+ HMONITOR expected=nullptr;
+ MaddenDisplay::Size configured={GetPrivateProfileIntW(L"Display",L"Width",0,ini),GetPrivateProfileIntW(L"Display",L"Height",0,ini)};
+ {
+    MaddenDisplay::PhysicalDpi physical;
+    expected=MaddenDisplay::PickMonitor(monitor,win,primary);
+    if(automatic){
+        const auto native=MaddenDisplay::Capped(MaddenDisplay::MonitorPixels(expected));
+        configured=MaddenDisplay::Valid(native)?native:(MaddenDisplay::Valid(configured)?configured:MaddenDisplay::Size{1920,1080});
+    }
+ }
+ if(!MaddenDisplay::Valid(configured))return 18;
  IDirect3DDevice9* finalDevice=nullptr;
  int failed=0;
  for(int attempt=0;attempt<2;++attempt){
@@ -35,20 +53,21 @@ int main(){
      if(FAILED(device->GetSwapChain(0,&chain))||!chain){device->Release();failed=6;break;}
      hr=chain->GetPresentParameters(&observed);chain->Release(); if(attempt==1)finalDevice=device;else device->Release();
      printf("Fixture %d actual %ux%u windowed=%d\n",attempt+1,observed.BackBufferWidth,observed.BackBufferHeight,observed.Windowed);
-     if(FAILED(hr)||!observed.Windowed||observed.BackBufferWidth!=2560||observed.BackBufferHeight!=1440){failed=7;break;}
+     if(FAILED(hr)||!observed.Windowed||observed.BackBufferWidth!=configured.width||observed.BackBufferHeight!=configured.height){failed=7;break;}
  }
  if(!failed){
-   const bool primary=GetPrivateProfileIntW(L"Display",L"PrimaryMonitor",1,L".\\MaddenDisplay.ini")!=0;
-   const HMONITOR expected=primary?MonitorFromPoint(POINT{0,0},MONITOR_DEFAULTTOPRIMARY):MonitorFromRect(&secondary,MONITOR_DEFAULTTONEAREST);
-   const ULONGLONG until=GetTickCount64()+1050;
+const ULONGLONG until=GetTickCount64()+1050;
    while(GetTickCount64()<until){
      MSG msg;while(PeekMessageW(&msg,nullptr,0,0,PM_REMOVE)){TranslateMessage(&msg);DispatchMessageW(&msg);}
      Sleep(10);
    }
    MONITORINFO i={sizeof(i)}; RECT r={},client={}; POINT pt={};
    HWND host=FindWindowW(L"Madden05NativePresentation",nullptr);
+   {
+   MaddenDisplay::PhysicalDpi physical;
    if(!host || GetWindow(host,GW_OWNER)!=win || !GetMonitorInfoW(expected,&i) || !GetWindowRect(host,&r) ||
         !GetClientRect(host,&client) || !ClientToScreen(host,&pt))failed=9;
+   }
    RECT unchanged={};GetWindowRect(win,&unchanged);
    if(!EqualRect(&original,&unchanged))failed=10;
    if(!failed && finalDevice && FAILED(finalDevice->Present(nullptr,nullptr,nullptr,nullptr)))failed=11;
@@ -56,7 +75,7 @@ int main(){
        const UINT cw[]={800,1024},ch[]={600,768};
        const UINT fw=GetPrivateProfileIntW(L"Display",L"FrontendWidth",0,L".\\MaddenDisplay.ini");
        const UINT fh=GetPrivateProfileIntW(L"Display",L"FrontendHeight",0,L".\\MaddenDisplay.ini");
-       const UINT ew[]={fw&&fh?fw:800,2560},eh[]={fw&&fh?fh:600,1440};
+       const UINT ew[]={automatic?configured.width:(fw&&fh?fw:800),configured.width},eh[]={automatic?configured.height:(fw&&fh?fh:600),configured.height};
        for(int test=0;test<2 && !failed;++test){
            D3DPRESENT_PARAMETERS requested={};
            requested.BackBufferWidth=cw[test];requested.BackBufferHeight=ch[test];
