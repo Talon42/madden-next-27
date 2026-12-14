@@ -1,9 +1,13 @@
 [CmdletBinding()]
-param([ValidatePattern('^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$')][string]$Label='preview',[switch]$BuildOnly)
+param([switch]$BuildOnly)
 $ErrorActionPreference='Stop'
-$release=Join-Path (Join-Path $PSScriptRoot 'Local\Releases') ("Madden05-Setup-"+$Label)
+$version=(Get-Content -LiteralPath (Join-Path $PSScriptRoot 'InstallerReleaseVersion.txt') -Raw).Trim()
+if($version -notmatch '\A(?:0|[1-9][0-9]{0,8})(?:\.(?:0|[1-9][0-9]{0,8})){3}\z'){
+ throw 'InstallerReleaseVersion.txt must contain four dot-separated numbers, e.g. 1.1.0.0.'
+}
+$release=Join-Path (Join-Path $PSScriptRoot 'Local\Releases') ("MaddenInstaller_"+$version)
 $build=Join-Path $PSScriptRoot 'Local\Build'
-if(Test-Path -LiteralPath $release){throw 'Choose a new release label; packaging never overwrites an existing folder.'}
+if(Test-Path -LiteralPath $release){throw "Installer version $version already exists. Bump InstallerReleaseVersion.txt; releases are never overwritten."}
 if($BuildOnly){ & (Join-Path $PSScriptRoot 'Compile.cmd') build-only }else{ & (Join-Path $PSScriptRoot 'Compile.cmd') }
 if($LASTEXITCODE){throw 'Standalone setup build failed. No release was created.'}
 New-Item -ItemType Directory -Path $release | Out-Null

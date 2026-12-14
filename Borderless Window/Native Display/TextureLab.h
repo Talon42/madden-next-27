@@ -301,16 +301,53 @@ HRESULT STDMETHODCALLTYPE Hook(IDirect3DDevice9* d,DWORD stage,IDirect3DBaseText
 }
 // The actual draw can use a cached binding. Substitute on that draw only,
 // then restore the original handle so the engine's state cache stays valid.
+
+// Keep the game's bitmap font sampling for ordinary text. Only use the
+// replacement atlas on an unambiguous single controller glyph draw.
+bool BadgeTexCoordOffset(IDirect3DDevice9* d,UINT& off){
+    IDirect3DVertexDeclaration9* decl=nullptr;
+    if(FAILED(d->lpVtbl->GetVertexDeclaration(d,&decl))||!decl)return false;
+    D3DVERTEXELEMENT9 elements[MAXD3DDECLLENGTH+1]{};UINT size=_countof(elements);
+    HRESULT hr=decl->lpVtbl->GetDeclaration(decl,elements,&size);decl->lpVtbl->Release(decl);
+    if(FAILED(hr))return false;
+    for(UINT i=0;i<size&&i<_countof(elements);++i){
+        const auto& e=elements[i];
+        if(e.Stream==0&&e.Usage==D3DDECLUSAGE_TEXCOORD&&e.UsageIndex==0&&e.Type==D3DDECLTYPE_FLOAT2){
+            off=e.Offset;return true;
+        }
+    }
+    return false;
+}
+bool BadgeUvBounds(const void* data,UINT stride,UINT count,UINT off,bool reversed){
+    if(!data||count<4||count>6||stride<8||stride>128||off>stride-8)return false;
+    float loX=1000,loY=1000,hiX=-1000,hiY=-1000;
+    for(UINT i=0;i<count;++i){
+        float uv[2];memcpy(uv,static_cast<const BYTE*>(data)+i*stride+off,8);
+        if(!(uv[0]>=0&&uv[0]<=1&&uv[1]>=0&&uv[1]<=1))return false;
+        const float x=uv[0]*AtlasSize,y=(reversed?1.0f-uv[1]:uv[1])*AtlasSize;
+        if(x<loX)loX=x;if(x>hiX)hiX=x;if(y<loY)loY=y;if(y>hiY)hiY=y;
+    }
+    constexpr float epsilon=.75f;
+    if(hiX-loX<float(W)-2.0f||hiY-loY<float(H)-2.0f)return false;
+    for(const auto& c:Cells){
+        if(loX>=c.x-epsilon&&hiX<=c.x+W+epsilon&&loY>=c.y-epsilon&&hiY<=c.y+H+epsilon)return true;
+    }
+    return false;
+}
+bool BadgeAtlasDraw(IDirect3DDevice9* d,const MatchSlot& slot,const void* data,UINT stride,UINT count){
+    UINT off=0;
+    return BadgeTexCoordOffset(d,off)&&BadgeUvBounds(data,stride,count,off,slot.reversed);
+}
 struct DrawScope {
     IDirect3DDevice9* d;
     IDirect3DBaseTexture9* before=nullptr;
     bool bound=false;
-    explicit DrawScope(IDirect3DDevice9* deviceForDraw):d(deviceForDraw){
+    explicit DrawScope(IDirect3DDevice9* deviceForDraw,const void* vertices=nullptr,UINT stride=0,UINT count=0):d(deviceForDraw){
         if(!enabled||!wanted||!pixelsHD||d!=device||
            (renderThread&&renderThread!=GetCurrentThreadId()))return;
         if(FAILED(d->lpVtbl->GetTexture(d,0,&before))||!before)return;
         MatchSlot* slot=MatchTexture(before);
-        if(slot&&slot->preview)
+        if(slot&&slot->preview&&vertices&&BadgeAtlasDraw(d,*slot,vertices,stride,count))
             bound=SUCCEEDED(originalSet(d,0,reinterpret_cast<IDirect3DBaseTexture9*>(slot->preview)));
         if(!slot&&unified&&IdentityMatches(DescribeBadge(before,false),badgeId)){
             if(auto* blank=TransparentBadge()){
@@ -320,7 +357,7 @@ struct DrawScope {
         }
         if(!slot&&!unified&&captureDir[0]&&captureCount<384 &&
            GetFileAttributesW(captureDir)!=INVALID_FILE_ATTRIBUTES)DescribeBadge(before,true);
-        if(slot&&bound&&!firstDraw){firstDraw=true;Log("TextureLab: native draw used the 512x512 preview; native position/UV unchanged.");}
+        if(slot&&bound&&!firstDraw){firstDraw=true;Log("TextureLab: matched only the controller glyph UVs; other text draws keep their native texture.");}
     }
     ~DrawScope(){
         if(bound)originalSet(d,0,before);
@@ -472,10 +509,10 @@ HRESULT STDMETHODCALLTYPE OnDIP(IDirect3DDevice9* d,D3DPRIMITIVETYPE p,INT b,UIN
     const long long start=static_cast<long long>(b)+m;TraceBuffered(d,2,p,count,start>=0&&start<=0x7fffffff?INT(start):-1,n);DrawScope scope(d);return realDIP(d,p,b,m,n,i,count);
 }
 HRESULT STDMETHODCALLTYPE OnDPUP(IDirect3DDevice9* d,D3DPRIMITIVETYPE p,UINT count,const void* v,UINT stride){
-    TraceUp(d,3,p,count,v,VertexCount(p,count),stride);DrawScope scope(d);ButtonOnlyScope button(d,p,count,v,stride);return realDPUP(d,p,count,v,stride);
+    TraceUp(d,3,p,count,v,VertexCount(p,count),stride);DrawScope scope(d,count==2&&(p==D3DPT_TRIANGLESTRIP||p==D3DPT_TRIANGLEFAN||p==D3DPT_TRIANGLELIST)?v:nullptr,stride,VertexCount(p,count));ButtonOnlyScope button(d,p,count,v,stride);return realDPUP(d,p,count,v,stride);
 }
 HRESULT STDMETHODCALLTYPE OnDIPUP(IDirect3DDevice9* d,D3DPRIMITIVETYPE p,UINT m,UINT n,UINT count,const void* i,D3DFORMAT f,const void* v,UINT stride){
-    TraceUp(d,4,p,count,v,n,stride);DrawScope scope(d);return realDIPUP(d,p,m,n,count,i,f,v,stride);
+    TraceUp(d,4,p,count,v,n,stride);DrawScope scope(d,count==2&&m==0&&(p==D3DPT_TRIANGLESTRIP||p==D3DPT_TRIANGLEFAN||p==D3DPT_TRIANGLELIST)?v:nullptr,stride,n);return realDIPUP(d,p,m,n,count,i,f,v,stride);
 }
 void Tick(IDirect3DDevice9* d){
     if(!enabled||d!=device||(renderThread&&renderThread!=GetCurrentThreadId()))return;

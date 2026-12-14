@@ -16,8 +16,8 @@ New-Item -ItemType Directory -Path $stage|Out-Null
 function Hash($file){(Get-FileHash -Algorithm SHA256 -LiteralPath $file).Hash.ToLowerInvariant()}
 function RequireHash($file,$expected){if((Hash $file) -ne $expected){throw "Unexpected bytes: $file"}}
 $deltas=@(
- @{id='button-labels';path='data0/DB_TEMPLATES.dat';old='f7bd44684608106e8ab5a87d823a5fba2c6470be459389d0190a7426e11de041';new='37efb84feef0953bd2d259069bb9b3a96fa25ccc18921b795dd6070630b45aea'},
- @{id='button-font';path='data0/UIS_LIB_FONTS.dat';old='c3bacdb9d26e1686c496c256421f4d7241a7703d2c4aa7338ea3d293b09e03be';new='818f95bbf47461d2702caaf6998d7df5eee43219b78c0f4f596d74e9a2d18ec5'},
+ @{id='button-labels';path='data0/DB_TEMPLATES.dat';old='14506eb0c7d200a49bfbed9e773a63e31f0fac72a9fd2b6ba2fc5214ee63c2ae';new='37efb84feef0953bd2d259069bb9b3a96fa25ccc18921b795dd6070630b45aea'},
+ @{id='button-font';path='data0/UIS_LIB_FONTS.dat';old='c3bacdb9d26e1686c496c256421f4d7241a7703d2c4aa7338ea3d293b09e03be';new='29193dac84af734452777be716565c8cf960863b4fbe4d7088e5b6949472f2b2'},
  @{id='receiver-badges';path='data1/STADATA.dat';old='7ca1962d5561f1fd3d98b367da8c633b3e6ca615a6d5ee07828d5e417a073fcb';new='dfdda534e5996a4a7c3d0df74f4ba18ba623057a372b5fcc934d83a97664ed45'}
 )
 try{
@@ -44,7 +44,19 @@ try{
  Copy-Item -LiteralPath $png -Destination $localArt
  foreach($entry in $deltas){
    $old=Join-Path $BaselineGame $entry.path;$new=Join-Path $ApprovedGame $entry.path
-   RequireHash $old $entry.old;RequireHash $new $entry.new
+   RequireHash $old $entry.old
+   if($entry.id -eq 'button-labels'){
+     $new=Join-Path $stage 'DB_TEMPLATES.dat'
+     & $python (Join-Path $PSScriptRoot 'Tools\Make-PlayCallLabels.py') $old $new
+     if($LASTEXITCODE){throw 'Patch 6 label generation failed'}
+   }
+   if($entry.id -eq 'button-font' -and (Hash $new) -eq '818f95bbf47461d2702caaf6998d7df5eee43219b78c0f4f596d74e9a2d18ec5'){
+     $candidate=Join-Path $stage 'ScopedFont'
+     & $python (Join-Path $PSScriptRoot 'Tools\Make-NativeMenuFonts.py') $old $new $candidate
+     if($LASTEXITCODE){throw 'Scoped native font generation failed'}
+     $new=Join-Path $candidate 'UIS_LIB_FONTS.dat'
+   }
+   RequireHash $new $entry.new
    & $python $gen $old $new (Join-Path $localArt ($entry.id+'.bdelta'))
    if($LASTEXITCODE){throw "Delta generation failed: $($entry.id)"}
  }

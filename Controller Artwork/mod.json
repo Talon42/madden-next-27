@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "id": "controller-artwork",
   "name": "Xbox Play Call and Receiver Artwork",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "category": "Standard",
   "dependencies": [
     {
       "id": "borderless-window",
-      "version": ">=1.2.0 <2.0.0"
+      "version": ">=1.2.1 <2.0.0"
     },
     {
       "id": "controller-config",
@@ -29,7 +29,7 @@
     {
       "id": "button-font",
       "path": "Local/Assets/button-font.bdelta",
-      "sha256": "5a6bd85d165601959c678724ec009146b90a3d5584fbed08e036cfb9bee36bed"
+      "sha256": "fb8ff266ab04b8d86391ae226a635e323d2e7ae085955806cc3a1808d651f190"
     },
     {
       "id": "receiver-badges",
@@ -48,7 +48,7 @@
     {
       "type": "binaryDelta",
       "target": "data0/DB_TEMPLATES.dat",
-      "expectedSha256": "f7bd44684608106e8ab5a87d823a5fba2c6470be459389d0190a7426e11de041",
+      "expectedSha256": "14506eb0c7d200a49bfbed9e773a63e31f0fac72a9fd2b6ba2fc5214ee63c2ae",
       "resultSha256": "37efb84feef0953bd2d259069bb9b3a96fa25ccc18921b795dd6070630b45aea",
       "asset": "button-labels"
     },
@@ -56,7 +56,7 @@
       "type": "binaryDelta",
       "target": "data0/UIS_LIB_FONTS.dat",
       "expectedSha256": "c3bacdb9d26e1686c496c256421f4d7241a7703d2c4aa7338ea3d293b09e03be",
-      "resultSha256": "818f95bbf47461d2702caaf6998d7df5eee43219b78c0f4f596d74e9a2d18ec5",
+      "resultSha256": "29193dac84af734452777be716565c8cf960863b4fbe4d7088e5b6949472f2b2",
       "asset": "button-font"
     },
     {
