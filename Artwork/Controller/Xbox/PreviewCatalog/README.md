@@ -24,7 +24,7 @@ The separate, DAT-only local preview uses the inner strokes from the supplied ma
 Verified on the Windows Patch 6 test install:
 - Controller Configuration > Rushing shows all ten symbols in Config 1 and reflects the existing bindings in Custom.
 - Practice Play Call shows A, B, X and the Menu icon (Flip Play); jersey numbers remain unchanged.
-- Post-snap receiver prompts remain numeric. Changing the generic EVBN labels was not enough to affect that separate on-field display. The gray badge did not use the two tested COMMON texture candidates. Color artwork and receiver replacement remain unimplemented.
+- This menu-only preview did not change receiver numbers. Changing the generic EVBN labels was not enough to affect that separate on-field display, and the gray badge did not use the two tested COMMON texture candidates. See the separate native receiver preview below.
 
 Reproduce with the local ignored runner: from the repo, run Python 3 with Pillow and pass the stock Patch 6 DB and font archives (not the files currently installed in the test game), the source art directory, and a new output folder:
 
@@ -35,3 +35,18 @@ Inputs are pinned by SHA-256. The builder verifies the DB's checksums, existing 
 - UIS_LIB_FONTS.dat SHA-256: 1cae74e58a195578d891c3ee9dc9b7f112993b4b7693cb796e63aaef531fdefb
 
 Back up both files before adding the preview and verify both after swapping. On this test installation, the exact pre-preview files are saved under "_Texture Tools/ExistingIconsRollback-20261213-230839". Restore both together with the game closed to return to the A/B/X/Y text preview. No complete DATs, capture frames, or texture tools are tracked.
+
+## Native full-color receiver preview (local)
+
+In US Patch 6 data1/STADATA.dat, zero-based member 153 is the generic round receiver bank. It is a codec-5-compressed MMAP with indexed 64×64 PASSICON0 through PASSICON12 sprites. This preview replaces slots 0–7 with A, B, X, Y, LB, RB, View, and Menu from Glyphs/color/64. Stock uses one-based printed labels on zero-based sprite slots. Other icons, keyboard/alternate gamepad banks, and all 283 other archive members are unchanged. The edited bank uses raw storage (codec 0); palette changes only use indices unused by untouched sprites.
+
+Verified in Windows Practice: the supplied green A, red B, blue X, and LB/RB artwork was visible in play art before the snap. Jacob confirmed it stayed visible after the snap and matched the buttons. This test does not prove alternate controller banks or represent a release; Controller Configuration and Play Call remain monochrome. No bindings, executable patches, or wrappers were added.
+
+Local rebuild (Python 3 with Pillow, using the ignored tool):
+
+    python "_Texture Tools/Gameplay/make-xbox-receiver-preview.py" "<stock>/data1/STADATA.dat" "Artwork/Controller/Xbox/Glyphs" "<new-output>"
+
+- Stock STADATA SHA-256: 7ca1962d5561f1fd3d98b367da8c633b3e6ca615a6d5ee07828d5e417a073fcb
+- Verified preview SHA-256: dfdda534e5996a4a7c3d0df74f4ba18ba623057a372b5fcc934d83a97664ed45
+- With the game closed, restore data1/STADATA.dat from _Texture Tools/Gameplay/ReceiverArtPreview/Rollback-STADATA-stock.dat to remove the receiver art and keep the menu preview.
+- Do not distribute or track the complete archive. The release package still needs a small patch or asset-driven installation operation and an integrated installer test.
