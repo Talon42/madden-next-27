@@ -25,7 +25,9 @@
     "1": "A",
     "2": "B",
     "3": "X",
-    "4": "Y"
+    "4": "Y",
+    "5": "LB",
+    "6": "RB"
   },
   "sizes": [
     16,
@@ -33,5 +35,25 @@
     32,
     64,
     128
+  ],
+  "confirmedMaddenNamedLabels": {
+    "Select": "LS",
+    "Start": "RS"
+  },
+  "notDetectedInMaddenAssign": [
+    "LT",
+    "RT"
+  ],
+  "confirmedWindowsAxisInputs": [
+    "LT",
+    "RT"
+  ],
+  "confirmedWindowsButtonIds": {
+    "7": "View",
+    "8": "Menu"
+  },
+  "gameplayUnverifiedWindowsIds": [
+    7,
+    8
   ]
 }
