@@ -26,3 +26,15 @@ test-game-path.txt
 *.usr
 madden05-build.json
 .madden05-firstlaunch-*.done
+
+# Local controller texture tools, extracted game data and test output
+/_Texture Tools/
+
+# Original Xbox glyph kit's tiny encoded samples, not stock game assets
+!/Artwork/Controller/Xbox/Glyphs/raw/A-16x16-low.bin
+!/Artwork/Controller/Xbox/Glyphs/raw/B-16x16-low.bin
+!/Artwork/Controller/Xbox/Glyphs/raw/X-16x16-low.bin
+!/Artwork/Controller/Xbox/Glyphs/raw/Y-16x16-low.bin
+!/Artwork/Controller/Xbox/Glyphs/raw/font-64x64-low.bin
+!/Artwork/Controller/Xbox/Glyphs/raw/texture-64x64-high.bin
+!/Artwork/Controller/Xbox/Glyphs/raw/white-rgba.bin

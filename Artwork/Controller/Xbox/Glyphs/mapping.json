@@ -1,0 +1,37 @@
+{
+  "version": "1.0",
+  "order": "row-major, zero-based",
+  "columns": 4,
+  "rows": 4,
+  "tiles": [
+    "A",
+    "B",
+    "X",
+    "Y",
+    "LB",
+    "RB",
+    "LT",
+    "RT",
+    "View",
+    "Menu",
+    "LS",
+    "RS",
+    "Up",
+    "Down",
+    "Left",
+    "Right"
+  ],
+  "confirmedMaddenButtons": {
+    "1": "A",
+    "2": "B",
+    "3": "X",
+    "4": "Y"
+  },
+  "sizes": [
+    16,
+    24,
+    32,
+    64,
+    128
+  ]
+}
