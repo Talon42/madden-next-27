@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "gameplay-kickoff",
   "name": "Gameplay Rules: Kickoffs, Touchbacks and Overtime",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "category": "Standard",
   "dependencies": [
     {
@@ -15,12 +15,12 @@
     {
       "id": "gameplay-dll",
       "path": "Local/Assets/Gameplay.dll",
-      "sha256": "a87b98c6789292d667ad0b229718f6f20890fe15b69400ecd1f73bc6c5f31903"
+      "sha256": "4179ef01a8634d7eca6dafe189334d9b1ada20e131b8b9c0c3bc2b6fcd75b1a6"
     },
     {
       "id": "gameplay-ini",
       "path": "Runtime/Gameplay.release.ini",
-      "sha256": "bf32b974c98fd9bfc9272d6aa52ff19d4619198aa19f728d1b3cb9f225d2a107"
+      "sha256": "11f650f9e98b9a6c98a7d4eeb503e25bfa4e4658c6ab1ddb3b9aefbfed9f3a3b"
     }
   ],
   "operations": [
@@ -28,14 +28,14 @@
       "type": "addFile",
       "target": "Gameplay.dll",
       "expectedSha256": "absent",
-      "resultSha256": "a87b98c6789292d667ad0b229718f6f20890fe15b69400ecd1f73bc6c5f31903",
+      "resultSha256": "4179ef01a8634d7eca6dafe189334d9b1ada20e131b8b9c0c3bc2b6fcd75b1a6",
       "asset": "gameplay-dll"
     },
     {
       "type": "addFile",
       "target": "Gameplay.ini",
       "expectedSha256": "absent",
-      "resultSha256": "bf32b974c98fd9bfc9272d6aa52ff19d4619198aa19f728d1b3cb9f225d2a107",
+      "resultSha256": "11f650f9e98b9a6c98a7d4eeb503e25bfa4e4658c6ab1ddb3b9aefbfed9f3a3b",
       "asset": "gameplay-ini"
     }
   ]

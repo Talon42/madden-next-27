@@ -19,6 +19,8 @@ cl /nologo /std:c++17 /W4 /MT /EHsc "$PSScriptRoot\Runtime\RulesTests.cpp" /Fe:R
 RulesTests.exe || exit /b 1
 cl /nologo /std:c++17 /W4 /WX /MT /EHsc "$PSScriptRoot\Overtime\OvertimeRulesTests.cpp" /Fe:OvertimeRulesTests.exe || exit /b 1
 OvertimeRulesTests.exe || exit /b 1
+cl /nologo /std:c++17 /W4 /WX /O2 /MT /EHsc /I"$detours\include" "$PSScriptRoot\Overtime\PlaycallingHookTests.cpp" "$PSScriptRoot\Runtime\Configuration.cpp" "$detours\lib.X86\detours.lib" /Fe:PlaycallingHookTests.exe || exit /b 1
+PlaycallingHookTests.exe || exit /b 1
 cl /nologo /std:c++17 /W4 /WX /MT /EHsc "$root\Controller Config\Display Runtime\PlayCallCacheTests.cpp" /Fe:PlayCallCacheTests.exe || exit /b 1
 PlayCallCacheTests.exe || exit /b 1
 if not exist fixtures mkdir fixtures

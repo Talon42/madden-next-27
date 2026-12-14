@@ -34,3 +34,9 @@ Starting in installer 1.1.10.0 (gameplay-kickoff 1.1.0), Gameplay.log lives besi
 The release enables the reply-possession rules by default. After an opening touchdown the opponent can answer; once both have had a chance with the score tied, the next score wins. A settled reply turnover can end the game if the other team still leads. The clock uses the configured quarter length up to 10 minutes. This implements regular-season-style overtime on US Patch 6; postseason continuation and resuming a save made in overtime are not supported by this module. See [Overtime research and verification](Overtime/Research.md) for tested cases and limits.
 
 To use stock overtime, close Madden, set [Overtime] Enabled=0 in Gameplay.ini, and restart. This does not change the 35/35 kickoff rules or the 20-yard punt touchback. Keep Trace=0 unless collecting a local diagnostic. The existing Gameplay.log still reports startup status.
+
+## Score-aware overtime playcalling (installer 1.1.12.0)
+
+On the initial possession, the offensive playcaller favors scrimmage plays through third down and uses Madden's native kick decision on fourth. A reply offense down one or two can kick to win. Down three, it favors a touchdown while retaining the tying kick. Down four through eight, it asks the offense selector for a scrimmage play even on fourth down. Regulation, manual play selection, and native sudden-death playcalling are unchanged.
+
+In the development test, the CPU took a fourth-down field goal on the tied opening drive and went for fourth-and-14 while down seven on the reply. The installer has the same decision logic but none of the fixture shortcuts, save bootstraps, or test saves. A complete inspection of all native selection paths, especially Ask Madden and edge-case special teams decisions, remains unverified; see the overtime research notes. To use stock playcalling with the overtime rules still active, set [Overtime] ModernAI=0 and restart. Trace is off by default.

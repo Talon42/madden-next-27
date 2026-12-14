@@ -1,5 +1,5 @@
 #include "OvertimeRules.h"
-#include "PossessionRules.h"
+#include "PlaycallingAI.h"
 #include <cassert>
 #include <initializer_list>
 
@@ -11,6 +11,86 @@ static_assert(RegularPeriodSeconds(600)==600);
 static_assert(RegularPeriodSeconds(660)==600);
 static_assert(RegularPeriodSeconds(900)==600);
 int main() {
+    for (unsigned team : {0u,1u}) {
+        PossessionRules rules;
+        rules.Begin(0);
+        auto check=[&](int down,int yards,int goal,int seconds,int expected) {
+            PlayContext c{{},0,short(down),short(yards),short(goal),5,short(seconds),short(seconds),short(seconds)};
+            AdjustPlayCall(rules,team,down,seconds,0,0,c);
+            const bool changed=c.quarter!=5;
+            assert(changed==(expected!=0));
+            assert(c.down==(expected?expected:down) && c.quarter==(expected?4:5));
+            assert(c.distance==yards && c.seconds==(expected && seconds<60?60:seconds) && c.toGoal==goal);
+        };
+        check(1,10,30,200,0);
+        rules.Observe(0,team,0,0);
+        rules.Observe(1,team,0,0);
+        for(int d : {1,2,3}) check(d,10,28,200,d);
+        check(4,6,35,16,0);
+        check(3,1,4,1,3);
+        check(4,1,4,200,0);
+        check(4,7,35,16,0);
+        check(4,2,36,90,0);
+        check(4,1,4,15,0);
+        check(6,1,2,60,0);
+        auto reply=rules;
+        reply.Observe(0,team,team?0:3,team?3:0);
+        assert(reply.stage==PossessionRules::Stage::ReplyKick);
+        rules.Observe(1,1-team,0,0);
+        check(1,10,25,240,0);
+        rules=reply;
+        check(1,10,25,240,0);
+    }
+    // Compare the full reply policy across both orientations, down, clock,
+    // distance and field position. The live game state never gets edited.
+    for (unsigned replyTeam : {0u,1u}) {
+        for (int deficit : {1,2,3,4,5,6,7,8,9}) {
+            PossessionRules rules;
+            rules.opening=1-replyTeam;
+            rules.stage=PossessionRules::Stage::ReplyDrive;
+            rules.entryScore=14;
+            const unsigned h=14+(replyTeam==1?deficit:0), a=14+(replyTeam==0?deficit:0);
+            for (int down : {1,2,3,4}) for (int yards : {1,6,7,30,99})
+            for (int goal : {4,35,36,99}) for (int time : {1,15,16,59,60,300,600}) {
+                PlayContext c{{},short(-deficit),short(down),short(yards),short(goal),5,
+                              short(time),short(time),short(time)};
+                const auto call=AdjustPlayCall(rules,replyTeam,down,time,h,a,c);
+                const bool mustGo=deficit>=4 && deficit<=8;
+                const bool favorsTD=mustGo || (deficit==3 && time>15 &&
+                                                (down!=4 || (yards<=6 && goal<=35)));
+                assert(call==(mustGo?PlayPolicy::MustGo:
+                             deficit<3?PlayPolicy::WinningKick:
+                             deficit==3?PlayPolicy::TyingKick:PlayPolicy::Native));
+                assert(c.down==(favorsTD && down==4?3:down));
+                assert(c.quarter==(favorsTD?4:5));
+                assert(c.distance==yards && c.toGoal==goal && c.margin==-deficit);
+                assert(c.seconds==(mustGo && time<60?60:time));
+                assert(c.halfSeconds==c.seconds && c.gameSeconds==c.seconds);
+            }
+        }
+    }
+    PossessionRules replyRules;
+    replyRules.opening=0; replyRules.stage=PossessionRules::Stage::ReplyDrive;
+    PlayContext edge{{},-7,4,30,90,5,1,1,1};
+    auto checkNative=[&](unsigned offense,unsigned time,unsigned h,unsigned a) {
+        auto c=edge;
+        assert(AdjustPlayCall(replyRules,offense,4,time,h,a,c)==PlayPolicy::Native);
+        assert(c.down==edge.down && c.quarter==edge.quarter && c.seconds==edge.seconds);
+    };
+    checkNative(0,1,0,7); // wrong offense / possession already turned over
+    checkNative(1,1,3,0); // stale score record
+    checkNative(1,0,7,0); // expired OT
+    edge.gameSeconds=2;
+    checkNative(1,1,7,0); // unexpected decision-record shape
+    edge.gameSeconds=1;
+    edge.quarter=4;
+    checkNative(1,1,7,0); // regulation
+    edge.quarter=5;
+    replyRules.stage=PossessionRules::Stage::ReplyKick;
+    checkNative(1,1,7,0); // kickoff unresolved
+    replyRules.stage=PossessionRules::Stage::Stock;
+    edge.margin=0;
+    checkNative(1,1,7,7); // tied in sudden death
     PossessionRules trial;
     trial.Begin(0);
     assert(!trial.Observe(2,0,0,0)); // the final Q4 down still present
