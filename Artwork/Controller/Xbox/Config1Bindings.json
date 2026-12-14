@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "status": "requested; not an installed binding change",
+  "preset": "Game Pad Config 1",
+  "releaseDefault": true,
+  "controllerLayout": "Xbox",
+  "physicalButtonIdsOneBased": {
+    "A": 1, "B": 2, "X": 3, "Y": 4, "LB": 5, "RB": 6,
+    "View": 7, "Menu": 8, "L3": 9, "R3": 10
+  },
+  "aliases": { "Start": "Menu", "Select": "View", "LS": "L3", "RS": "R3" },
+  "allCategories": [
+    { "action": "Pause", "button": "Menu" },
+    { "action": "Timeout", "button": "View" }
+  ],
+  "Passing": [
+    { "action": "Throw to receiver slot 1", "button": "A" },
+    { "action": "Throw to receiver slot 2", "button": "X" },
+    { "action": "Throw to receiver slot 3", "button": "B" },
+    { "action": "Throw ball away", "button": "L3" },
+    { "action": "Throw to receiver slot 5", "button": "LB" },
+    { "action": "Throw to receiver slot 6", "button": "RB" },
+    { "action": "Bring up/down passing icons", "button": "Y" },
+    { "action": "Pump fake", "button": "R3" }
+  ],
+  "Rushing": [
+    { "action": "Dive", "button": "X" },
+    { "action": "Sprint", "button": "A" },
+    { "action": "Spin", "button": "B" },
+    { "action": "Cover up ball", "button": "Y" },
+    { "action": "Juke left", "button": "LB" },
+    { "action": "Juke right", "button": "RB" },
+    { "action": "Stiff arm left", "button": "L3" },
+    { "action": "Stiff arm right", "button": "R3" }
+  ],
+  "Receiving": [
+    { "action": "Dive", "button": "X" },
+    { "action": "Take control of closest receiver", "button": "A" },
+    { "action": "Sprint", "button": "B" },
+    { "action": "Catch", "button": "Y" }
+  ],
+  "Blocking": [
+    { "action": "Cut block", "button": "X" },
+    { "action": "Switch to closest blocker/receiver", "button": "A" },
+    { "action": "Sprint / power block", "button": "B" },
+    { "action": "Jump", "button": "Y" }
+  ],
+  "Defense": [
+    { "action": "Dive", "button": "X" },
+    { "action": "Take control of closest defender", "button": "A" },
+    { "action": "Sprint / shove", "button": "B" },
+    { "action": "Jump / catch", "button": "Y" },
+    { "action": "Swat ball", "button": "LB" },
+    { "action": "Strafe", "button": "RB" },
+    { "action": "Strip ball (left-stick assignment)", "button": "L3" },
+    { "action": "Strip ball (right-stick assignment)", "button": "R3" }
+  ]
+}
