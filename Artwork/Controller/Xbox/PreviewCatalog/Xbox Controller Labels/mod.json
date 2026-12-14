@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "id": "xbox-controller-labels-preview",
+  "name": "Xbox Controller Labels (Preview)",
+  "version": "0.1.0",
+  "category": "Standard",
+  "dependencies": [],
+  "conflicts": [],
+  "assets": [],
+  "operations": [
+    {
+      "type": "binaryPatch",
+      "target": "data0/DB_TEMPLATES.dat",
+      "expectedSha256": "14506EB0C7D200A49BFBED9E773A63E31F0FAC72A9FD2B6BA2FC5214EE63C2AE",
+      "resultSha256": "B459452B0CB725842DD04A5EC7A061F18FB60B618D9B4FC92F2B4243F82E2452",
+      "offset": 629196,
+      "beforeHex": "31",
+      "afterHex": "41"
+    },
+    {
+      "type": "binaryPatch",
+      "target": "data0/DB_TEMPLATES.dat",
+      "expectedSha256": "B459452B0CB725842DD04A5EC7A061F18FB60B618D9B4FC92F2B4243F82E2452",
+      "resultSha256": "02A62A2DEA42CC632B0DABC6B871FADC667F849FEDA09C3308B4905567959826",
+      "offset": 629216,
+      "beforeHex": "32",
+      "afterHex": "42"
+    },
+    {
+      "type": "binaryPatch",
+      "target": "data0/DB_TEMPLATES.dat",
+      "expectedSha256": "02A62A2DEA42CC632B0DABC6B871FADC667F849FEDA09C3308B4905567959826",
+      "resultSha256": "F955C7D84F19E37A29A0377A8642BAE6589DD261202A3CF229BA3D3A10A0295C",
+      "offset": 629236,
+      "beforeHex": "33",
+      "afterHex": "58"
+    },
+    {
+      "type": "binaryPatch",
+      "target": "data0/DB_TEMPLATES.dat",
+      "expectedSha256": "F955C7D84F19E37A29A0377A8642BAE6589DD261202A3CF229BA3D3A10A0295C",
+      "resultSha256": "39A24738FB587A60B91A209E36800D44344B932E7E629931A69B69BFBC912D8B",
+      "offset": 629256,
+      "beforeHex": "34",
+      "afterHex": "59"
+    },
+    {
+      "type": "binaryPatch",
+      "target": "data0/DB_TEMPLATES.dat",
+      "expectedSha256": "39A24738FB587A60B91A209E36800D44344B932E7E629931A69B69BFBC912D8B",
+      "resultSha256": "569391FD0FFD982559E3D1E53DF8B76A8CF32F88D08F8D44CE5F849A115DB8E3",
+      "offset": 630356,
+      "beforeHex": "31",
+      "afterHex": "41"
+    },
+    {
+      "type": "binaryPatch",
+      "target": "data0/DB_TEMPLATES.dat",
+      "expectedSha256": "569391FD0FFD982559E3D1E53DF8B76A8CF32F88D08F8D44CE5F849A115DB8E3",
+      "resultSha256": "F2BB299B3343514AE178FCFEEC8357241556AF5A442419CC83D605B3917A4B2F",
+      "offset": 630376,
+      "beforeHex": "32",
+      "afterHex": "42"
+    },
+    {
+      "type": "binaryPatch",
+      "target": "data0/DB_TEMPLATES.dat",
+      "expectedSha256": "F2BB299B3343514AE178FCFEEC8357241556AF5A442419CC83D605B3917A4B2F",
+      "resultSha256": "DEA6509AC88B6677B58979D24B34137E1A2703722B64242DD712CA1EA690ED23",
+      "offset": 630396,
+      "beforeHex": "33",
+      "afterHex": "58"
+    },
+    {
+      "type": "binaryPatch",
+      "target": "data0/DB_TEMPLATES.dat",
+      "expectedSha256": "DEA6509AC88B6677B58979D24B34137E1A2703722B64242DD712CA1EA690ED23",
+      "resultSha256": "380981C14C7D0748C4B50301EEEB058D214FEC60399B0C646567FDF12C874605",
+      "offset": 630416,
+      "beforeHex": "34",
+      "afterHex": "59"
+    },
+    {
+      "type": "binaryPatch",
+      "target": "data0/DB_TEMPLATES.dat",
+      "expectedSha256": "380981C14C7D0748C4B50301EEEB058D214FEC60399B0C646567FDF12C874605",
+      "resultSha256": "F7BD44684608106E8AB5A87D823A5FBA2C6470BE459389D0190A7426E11DE041",
+      "offset": 630676,
+      "beforeHex": "D15A45C5",
+      "afterHex": "FCC22BA2"
+    }
+  ]
+}
