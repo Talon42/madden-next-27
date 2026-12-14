@@ -218,6 +218,50 @@ class Player {
    }
   }
  }
+ [System.Runtime.InteropServices.DllImport("kernel32.dll",CharSet=System.Runtime.InteropServices.CharSet.Unicode)]
+ static extern uint GetPrivateProfileInt(string section,string name,int fallback,string path);
+ static bool Plain(string path,bool directory){
+  if(directory?!Directory.Exists(path):!File.Exists(path))return false;
+  return (File.GetAttributes(path)&FileAttributes.ReparsePoint)==0;
+ }
+ internal static bool PrepareBorderlessProfile(){
+  // Never create a stock profile or choose a graphics device on the player's behalf.
+  // Only normalize the known option of an existing profile for the installed mod.
+  for(var folder=new DirectoryInfo(root);folder!=null;folder=folder.Parent)
+   if((folder.Attributes&FileAttributes.ReparsePoint)!=0)return false;
+  string config=Path.Combine(root,"MaddenDisplay.ini"),saves=Path.Combine(root,"Saves");
+  string stock=Path.Combine(saves,"madden.ini"),dll=Path.Combine(root,"d3d9.dll");
+  if(!Plain(config,false)||!Plain(saves,true)||!Plain(stock,false)||!Plain(dll,false)||
+     GetPrivateProfileInt("Display","Mode",0,config)!=3||new FileInfo(stock).Length>65536)
+   return false;
+  var receipt=ReadReceipt();
+  object rows;
+  if(receipt==null||!receipt.TryGetValue("files",out rows)||!(rows is object[]))return false;
+  int matches=0;
+  foreach(var row in (object[])rows){
+   var entry=row as IDictionary<string,object>;
+   if(Same(Field(entry,"path"),"d3d9.dll")&&Same(Field(entry,"owner"),"borderless-window")&&
+      Same(Field(entry,"sha256"),Hash("d3d9.dll")))matches++;
+  }
+  if(matches!=1)return false;
+  var encoding=System.Text.Encoding.GetEncoding(28591);
+  string contents=encoding.GetString(File.ReadAllBytes(stock));
+  if(contents.IndexOf('\0')>=0)return false;
+  var options=System.Text.RegularExpressions.Regex.Matches(contents,
+   @"(?m)^(Windowed Mode \[Yes/No\][ \t]*=[ \t]*)(Yes|No)(?=[ \t]*(?://[^\r\n]*)?\r?$)");
+  if(options.Count!=1 || options[0].Groups[2].Value!="No")return false;
+  var value=options[0].Groups[2];
+  string adjusted=contents.Substring(0,value.Index)+"Yes"+contents.Substring(value.Index+value.Length);
+  string temp=Path.Combine(saves,".m05-profile-"+Guid.NewGuid().ToString("N")+".tmp");
+  try{
+   using(var f=new FileStream(temp,FileMode.CreateNew,FileAccess.Write,FileShare.None)){
+    byte[] bytes=encoding.GetBytes(adjusted);
+    f.Write(bytes,0,bytes.Length);
+   }
+   File.Replace(temp,stock,null);
+  }finally{if(File.Exists(temp))File.Delete(temp);}
+  return true;
+ }
  [STAThread] static int Main(string[] args){
   bool patch=args.Length==1&&args[0]=="--patch";
   bool child=args.Length==1&&args[0]=="--run-game";
@@ -229,6 +273,7 @@ class Player {
     using(var firstLaunchGate=new Mutex(true,@"Local\Madden05PortableFirstLaunch",out firstLaunchOwner)){
      if(!firstLaunchOwner)throw new IOException("A Madden launcher is already active.");
      if(!FirstLaunch(elevated))return 0;
+     if(Process.GetProcessesByName("mainapp").Length==0)PrepareBorderlessProfile();
      if(!elevated)return Elevate("--run-game");
     }
    }else if(!elevated){

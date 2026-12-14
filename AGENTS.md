@@ -8,6 +8,7 @@ Scope: this repository. The game installation is not the development workspace.
 - `Installer_Source/Local/BaselineAssets/`: locally supplied baseline inputs. Discs and original game assets stay outside the repository.
 - One immediate subfolder per mod, with a versioned `mod.json` in that folder. See [mod manifest v1](MOD-MANIFEST.md) and [Borderless Window](Borderless%20Window/README.md).
 - `<mod>/Local/Assets/`: local installer payloads. Check in source, instructions, fixtures made from synthetic inputs, and manifests; do not commit game files, saves, binaries, large assets, release archives, traces or playable installs.
+- The standalone release contains only Madden05Setup.exe. Build its embedded catalog from verified, manifest-declared payloads. The public GUI always installs the full bundle; profile selection and dry runs are developer CLI functions. Keep the developer CLI, working catalogs, test assets and external artwork packs out of this release.
 - Use ignored `Local/` folders for builds and temporary work. Use fresh disposable destinations when verifying. Do not patch the original media, baseline or a known-working installation in place.
 
 ## Mandatory workflow
@@ -20,3 +21,7 @@ Scope: this repository. The game installation is not the development workspace.
 6. Inspect staged Git paths, keep generated binaries and playable files local, bump the mod version when manifest behavior or payload bytes change, and commit source/docs/tests only. Do not change a published version's pinned hashes to make an unrelated local build install.
 
 For exact commands and available fixtures, see the [project README](README.md).
+
+## Artwork packs
+
+Use [Artwork/README.md](Artwork/README.md) for the artwork workspace and proposed archive composition contract. The current whole-file conflict policy remains in force until member-level support is implemented and verified. Keep large masters, generated archives and local pack files in ignored local storage.

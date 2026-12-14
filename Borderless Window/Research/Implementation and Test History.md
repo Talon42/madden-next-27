@@ -81,3 +81,20 @@ Research: [NFS Most Wanted's resolution selector](https://github.com/ThirteenAG/
 The build produces bin/Madden 05 Display Settings.exe. Its --self-test covers validation and atomic INI writes, and the D3D9 smoke can test fixed 720p and 4K, automatic physical sizing, missing-monitor fallback, and both frontend/gameplay resets.
 
 Tested release picker: saving 4K using the actual dialog wrote 3840×2160 to both frontend and gameplay. The saved file then drove a fresh Play.exe session through Select Teams, Select Sides and into a match. The real backbuffer, main render target and viewport all measured 3840×2160, presented on a 2560×1440 test monitor. Separate hardware fixtures passed 1280×720, 3840×2160, automatic sizing on the primary and 200%-scaled secondary displays, and fallback when the selected monitor was missing.
+
+## First-launch split-window regression
+
+A fresh portable profile accepted the stock Select Device dialog and produced a 2560x1440 primary-monitor presentation host. Its original D3D/input window remained visible on the second monitor, leaving a black window there. Rendering itself was healthy. The native fix keeps the original game window beneath the presentation host after placement and restores that pairing after D3D resets, without taking foreground focus or replacing the game window. This follows the distinction in Microsoft's [Direct3D 9 device window documentation](https://learn.microsoft.com/en-us/windows/win32/direct3d9/working-with-device-windows).
+
+- The dual-monitor fixture deliberately starts the game window on the second display, moves it back off the host before a reset, and confirms alignment and forwarded clicks at 2560x1440.
+- A clean real game launch, after accepting the stock desktop HAL defaults, moved the game window's origin from the secondary to the primary. The native log confirmed a 2560x1440 presentation and mapped a click from the host to the real game window.
+- A fresh profile with only a locally generated VIDEO.GUID did not show Select Device, but switched to a 640x480 backbuffer and did not reliably accept the test click. Adding the stock windowed/resolution keys on that clean profile did not fix the fallback. No prompt-suppression workaround or machine-specific GUID is included. Display Settings remains the mod's resolution and monitor control; the stock prompt remains the game's device setup.
+
+## Play Now on a fresh display profile
+
+A stock Select Device acceptance can retain a 934x584 native request while the mod renders at 2560x1440. Select Teams still emits 800x600-era clipping rectangles; the old correction only ran after an 800x600 reset. The correction now also recognizes the observed team-panel rectangles and full legacy clip in this startup path and keeps the existing backbuffer-only guard. Verified in the D3D9 fixture and visually in a fresh game: both team logos, team controls, ratings, and Select Sides were visible at 1440p.
+
+
+## Saved-profile startup
+
+A repeat launch could create two D3D devices and forward clicks before any reset updated input dimensions. It could also request exclusive 640x480 even though the mod targets 1440p. The DLL now sets input dimensions on device creation and retains the configured frontend size on a 640x480 reset. The standalone launcher applies the proven stock Windowed Mode=Yes workaround only to existing, unambiguous profiles with an enabled, receipt-matched Borderless mod. A clean profile still uses the stock setup path; no driver ID or user configuration is bundled.

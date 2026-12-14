@@ -10,6 +10,16 @@ public static class ModCli {
             var opts=Read(args);
             string verb=args[0].ToLowerInvariant();
             string catalog=Get(opts,"mods",ModInstall.DefaultCatalog());
+            if(verb=="bundle"){
+                Keys(opts,"mods","dest");BundledCatalog.Build(catalog,Required(opts,"dest"));
+                Console.WriteLine("Verified catalog bundled, using only manifest-declared payloads.");
+                return 0;
+            }
+            if(verb=="verify-bundle"){
+                Keys(opts,"setup");BundledCatalog.Verify(System.Reflection.Assembly.LoadFile(Required(opts,"setup")));
+                Console.WriteLine("Embedded catalog and all mod asset checksums verified.");
+                return 0;
+            }
             if(verb=="verify"){
                 Keys(opts,"dest");ModInstall.VerifyInstall(Required(opts,"dest"));
                 Console.WriteLine("Portable baseline components and all recorded mod outputs verified.");
@@ -57,7 +67,9 @@ public static class ModCli {
         Console.WriteLine("  plan [--mods <catalog>] [--profile <profile>] [--select ids] [--baseline <stock game>] [--media <owned media folder>] [--manifest <new JSON file>]");
         Console.WriteLine("  install --media <owned media folder> --dest <new game folder> [--mods <catalog>] [--profile <profile>] [--select ids] [--trust-script ids]");
         Console.WriteLine("  verify --dest <completed game folder>");
-        Console.WriteLine("  catalog --mods <catalog> --dest <new companion Mods folder>");
+        Console.WriteLine("  catalog --mods <catalog> --dest <new local staged catalog>");
+        Console.WriteLine("  bundle --mods <catalog> --dest <new bundle.zip>");
+        Console.WriteLine("  verify-bundle --setup <Madden05Setup.exe>");
         Console.WriteLine("Profiles: VanillaPortable (default), CoreOnly, Full, Custom. Separate exact mod IDs with commas.");
         Console.WriteLine("Plan never launches Patch 6 or scripts, and does not write to the game/destination.");
     }

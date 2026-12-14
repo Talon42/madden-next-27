@@ -30,7 +30,7 @@ class FirstLaunchTests {
      (File.GetAttributes(actual)&FileAttributes.ReparsePoint)!=0)
    throw new IOException("Refusing to clean up unverified test fixture path.");
   // No recursive deletion or glob matching; permit only the files the fixture itself created.
-  foreach(string file in new[]{ "madden05-build.json", "Madden 05 Display Settings.exe", markerPath }){
+  foreach(string file in new[]{ "madden05-build.json", "Madden 05 Display Settings.exe", "MaddenDisplay.ini", "d3d9.dll", @"Saves\madden.ini", markerPath }){
    if(String.IsNullOrEmpty(file))continue;
    string target=Path.Combine(actual,file);
    if(File.Exists(target)){
@@ -39,6 +39,8 @@ class FirstLaunchTests {
     File.Delete(target);
    }
   }
+  string saves=Path.Combine(actual,"Saves");
+  if(Directory.Exists(saves))Directory.Delete(saves,false);
   Directory.Delete(actual,false);
  }
  static string markerPath;
@@ -72,6 +74,34 @@ class FirstLaunchTests {
   Reject(()=>pending.Invoke(null,null));
   foreach(string value in new[]{@"..\test.exe",@"C:\test.exe","test.exe:stream.exe","CON.exe",@"folder.\test.exe","LPT1.dat.exe",@"\test.exe","test.cmd","play.exe","mainapp.exe","patch.exe"})
    Reject(()=>path.Invoke(null,new object[]{value}));
+  TestBorderlessProfile();
   Console.WriteLine("PASS: missing/empty Vanilla receipt, valid first-launch setup, marker skips same version, new version prompts, owner and duplicates rejected, 11 unsafe/reserved executable cases rejected");
+ }
+ static void TestBorderlessProfile(){
+  string cfg=Path.Combine(root,"MaddenDisplay.ini"),dll=Path.Combine(root,"d3d9.dll"),saves=Path.Combine(root,"Saves");
+  string ini=Path.Combine(saves,"madden.ini");
+  Directory.CreateDirectory(saves);
+  File.WriteAllText(cfg,"[Display]\r\nMode=3\r\n");
+  File.WriteAllText(dll,"fixture bytes; never loaded");
+  string sha;
+  using(var stream=File.OpenRead(dll))
+  using(var digest=System.Security.Cryptography.SHA256.Create())sha=BitConverter.ToString(digest.ComputeHash(stream)).Replace("-","");
+  Put(new object[0],new object[]{new{path="d3d9.dll",owner="borderless-window",sha256=sha}});
+  if(Player.PrepareBorderlessProfile()||File.Exists(ini))throw new Exception("Fresh stock profile was created.");
+  const string stock="// preserve byte \u00e9\r\nWindowed Mode [Yes/No] = No  // keep this\r\nVideo Resolution = 1024";
+  var enc=System.Text.Encoding.GetEncoding(28591);
+  File.WriteAllBytes(ini,enc.GetBytes(stock));
+  if(!Player.PrepareBorderlessProfile()||enc.GetString(File.ReadAllBytes(ini))!=stock.Replace("= No","= Yes")||Player.PrepareBorderlessProfile())
+   throw new Exception("Wrong stock INI edit or not idempotent.");
+  File.WriteAllText(cfg,"[Display]\r\nMode=0\r\n");
+  File.WriteAllBytes(ini,enc.GetBytes(stock));
+  if(Player.PrepareBorderlessProfile()||enc.GetString(File.ReadAllBytes(ini))!=stock)throw new Exception("Mod-disabled INI changed.");
+  File.WriteAllText(cfg,"[Display]\r\nMode=3\r\n");
+  Put(new object[0],new object[0]);
+  if(Player.PrepareBorderlessProfile())throw new Exception("Untracked DLL triggered stock INI edit.");
+  Put(new object[0],new object[]{new{path="d3d9.dll",owner="borderless-window",sha256=sha}});
+  File.WriteAllBytes(ini,enc.GetBytes(stock+"\r\nWindowed Mode [Yes/No] = No"));
+  if(Player.PrepareBorderlessProfile())throw new Exception("Ambiguous INI edited.");
+  Console.WriteLine("PASS: repeat-launch changes only the stock Windowed Mode byte range, and skips clean, disabled, untracked or ambiguous profiles.");
  }
 }

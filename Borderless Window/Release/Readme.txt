@@ -9,6 +9,8 @@ A display-only mod. This package does not include the game or a game launcher.
 5. Start Madden normally. In the tested portable setup, use your existing Play.exe. Changes apply on restart; the picker does not change Windows display settings.
 6. Leave the game's original gameplay resolution at 1024 x 768 or higher with this mod enabled. That menu shows the game's request, not the actual render resolution selected by the mod. Original movies and textures may still look soft.
 
+Press Alt+Enter while Madden is focused to make the window movable. Drag it to another monitor, then press Alt+Enter again for borderless there. Your current render resolution and saved display preference stay the same.
+
 To undo, clear Enable borderless display and save, or restore the DLL and INI you backed up. If there were no previous mod files, remove only this package's d3d9.dll, MaddenDisplay.ini, and settings executable.
 
 Build, source, troubleshooting, and test notes: https://github.com/Talon42/madden-05-mods

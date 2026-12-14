@@ -4,7 +4,7 @@ The current Patch 6 mod puts Madden in a borderless window and controls the **ac
 
 ## Install with the manifest installer
 
-This is the Standard mod `borderless-window`, v1.0.0. Select **Full** or **Custom** with `borderless-window`; **Vanilla Portable** and **Core Only** leave it out. The manifest adds the Direct3D DLL, settings picker, default configuration, and Detours notice beside the game; it will reject any existing file at those paths rather than replace another wrapper or a user's settings.
+The standalone installer always includes this Standard mod. The developer CLI can also exercise individual profiles. See mod.json for the current version. The manifest adds the Direct3D DLL, settings picker, default configuration, and Detours notice beside the game; it will reject any existing file at those paths rather than replace another wrapper or a user's settings.
 
 Stage the release bytes without touching any game directory. From this folder:
 
@@ -30,6 +30,8 @@ For a fresh install and rollback, follow the [project instructions](../README.md
 1. Close Madden. Use a separate working Patch 6 copy when testing, and back up any existing `d3d9.dll` or `MaddenDisplay.ini`. Do not stack another Direct3D wrapper with this DLL.
 2. Extract the preview files next to `mainapp.exe`. Open **Madden 05 Display Settings.exe**, choose a monitor and resolution, then save.
 3. Restart using your regular launcher. The tested portable install uses **Play.exe**, not the retired `Play Borderless.exe` sidecar.
+
+Press **Alt+Enter** while Madden has focus to switch to a movable window. Drag it by its title bar, then press **Alt+Enter** again to fill the new monitor. This changes presentation for the current session, not the configured resolution or saved monitor.
 
 `Match monitor (automatic)` uses the monitor's physical desktop resolution up to the render limits. A disconnected selected display falls back to the primary monitor at the next launch. The picker does not change Windows display settings. Madden's old in-game resolution list is not extended; keep the stock gameplay request at 1024×768 or higher with this override. Original textures and movies, camera aspect ratio, and a native 4K menu control are separate work.
 

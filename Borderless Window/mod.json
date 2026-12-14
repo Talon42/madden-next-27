@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "borderless-window",
   "name": "Borderless Window and Resolution",
-  "version": "1.1.0",
+  "version": "1.1.4",
   "category": "Standard",
   "firstLaunch": { "target": "Madden 05 Display Settings.exe" },
   "dependencies": [],
@@ -11,7 +11,7 @@
     {
       "id": "display-dll",
       "path": "Local/Assets/d3d9.dll",
-      "sha256": "24486ecfed91d902b8541d6e78f94898ac6bb79b2f7c75bcfe7afe581e7a92b4"
+      "sha256": "646c7ecc0cc564794d386b8657f9776ffbd967ff6aa0fd45daf550c966eae021"
     },
     {
       "id": "settings-exe",
@@ -34,7 +34,7 @@
       "type": "addFile",
       "target": "d3d9.dll",
       "expectedSha256": "absent",
-      "resultSha256": "24486ecfed91d902b8541d6e78f94898ac6bb79b2f7c75bcfe7afe581e7a92b4",
+      "resultSha256": "646c7ecc0cc564794d386b8657f9776ffbd967ff6aa0fd45daf550c966eae021",
       "asset": "display-dll"
     },
     {

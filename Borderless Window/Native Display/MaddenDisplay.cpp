@@ -116,6 +116,46 @@ IDirect3DSwapChain9* presentChain=nullptr;
 HWND ownerWindow=nullptr,hostWindow=nullptr;
 constexpr UINT_PTR placementTimer=0x4D3035;
 constexpr wchar_t hostClass[]=L"Madden05NativePresentation";
+constexpr UINT togglePresentation=WM_APP+0x305;
+constexpr DWORD framedStyle=WS_OVERLAPPED|WS_CAPTION|WS_SYSMENU|WS_THICKFRAME;
+HHOOK ownerMessages=nullptr;
+DWORD ownerHookThread=0;
+bool movableWindow=false,altReturnHeld=false;
+void AlignNativeOwner(HWND source,HWND host);
+void ToggleHost(HWND h);
+LRESULT CALLBACK WatchOwnerMessages(int code,WPARAM w,LPARAM l){
+    if(code==HC_ACTION && w==PM_REMOVE && hostWindow && ownerWindow){
+        auto& msg=*reinterpret_cast<MSG*>(l);
+        const bool down=msg.message==WM_SYSKEYDOWN||msg.message==WM_KEYDOWN;
+        const bool up=msg.message==WM_SYSKEYUP||msg.message==WM_KEYUP;
+        if((down||up) && msg.wParam==VK_RETURN && GetAncestor(msg.hwnd,GA_ROOT)==ownerWindow &&
+           GetForegroundWindow()==ownerWindow && IsWindowEnabled(ownerWindow)){
+            const bool alt=(msg.lParam&(1L<<29))!=0;
+            if(down&&!alt)altReturnHeld=false;
+            if((down&&alt) || (up&&altReturnHeld)){
+                if(down){
+                    if((msg.lParam&(1L<<30))==0)PostMessageW(hostWindow,togglePresentation,0,0);
+                    altReturnHeld=true;
+                }else altReturnHeld=false;
+                // Never send Alt+Enter's Return to the game as a menu action or
+                // let TranslateMessage generate a system character/beep.
+                msg.message=WM_NULL;msg.wParam=0;msg.lParam=0;
+            }
+        }
+    }
+    return CallNextHookEx(nullptr,code,w,l);
+}
+void WatchOwner(HWND source){
+    const DWORD thread=GetWindowThreadProcessId(source,nullptr);
+    if(ownerMessages && ownerHookThread==thread)return;
+    if(ownerMessages){UnhookWindowsHookEx(ownerMessages);ownerMessages=nullptr;}
+    if(thread==GetCurrentThreadId()){
+        ownerMessages=SetWindowsHookExW(WH_GETMESSAGE,WatchOwnerMessages,nullptr,thread);
+        if(ownerMessages)ownerHookThread=thread;
+        else Log("could not enable Alt+Enter on the game window thread, error=%lu",GetLastError());
+    }
+}
+void CALLBACK PlaceLater(HWND source,UINT,UINT_PTR id,DWORD);
 LONG presents=0,warps=0;
 UINT menuInputWidth=0,menuInputHeight=0;
 decltype(&SetCursorPos) realSetCursor=SetCursorPos;
@@ -173,7 +213,11 @@ void RenderSnapshot(IDirect3DDevice9* d,const RECT* src,const RECT* dst){
 }
 Size requestedScene={},actualScene={};
 HRESULT STDMETHODCALLTYPE TraceReset(IDirect3DDevice9* d,D3DPRESENT_PARAMETERS* p){
-    if(d!=presentDevice||!p||!width||!height)return realReset(d,p);
+    if(d!=presentDevice||!p||!width||!height){
+        const HRESULT hr=realReset(d,p);
+        if(FAILED(hr))Log("Reset pass-through result=0x%08lx device=%p presentation=%p",hr,d,presentDevice);
+        return hr;
+    }
     Params("Reset requested",*p);
     Size nativeSize={p->BackBufferWidth,p->BackBufferHeight};
     if(!nativeSize.w || !nativeSize.h){
@@ -185,7 +229,7 @@ HRESULT STDMETHODCALLTYPE TraceReset(IDirect3DDevice9* d,D3DPRESENT_PARAMETERS* 
     if(nativeSize.w<=800 && nativeSize.h<=600){
         local.BackBufferWidth=nativeSize.w;
         local.BackBufferHeight=nativeSize.h;
-        if(nativeSize.w==800 && nativeSize.h==600 && frontendWidth && frontendHeight){
+        if(((nativeSize.w==800 && nativeSize.h==600)||(nativeSize.w==640 && nativeSize.h==480)) && frontendWidth && frontendHeight){
             local.BackBufferWidth=frontendWidth;
             local.BackBufferHeight=frontendHeight;
         }
@@ -203,6 +247,9 @@ HRESULT STDMETHODCALLTYPE TraceReset(IDirect3DDevice9* d,D3DPRESENT_PARAMETERS* 
             presentChain=swap;swap->lpVtbl->Release(swap);
         }
         Actual(d);
+        // Restore the pairing after EA repositions its HWND during a device reset.
+        if(hostWindow && SameProcessWindow(ownerWindow))
+            SetTimer(ownerWindow,placementTimer,100,PlaceLater);
     }
     return hr;
 }
@@ -210,8 +257,17 @@ HRESULT STDMETHODCALLTYPE ScaleFrontendScissor(IDirect3DDevice9* d,const RECT* r
     if(d!=presentDevice || !rect)return realScissor(d,rect);
     const bool first=FirstShape({7,static_cast<DWORD>(rect->left),static_cast<DWORD>(rect->top),static_cast<DWORD>(rect->right),static_cast<DWORD>(rect->bottom)});
     if(first)Log("SetScissorRect=%ld,%ld-%ld,%ld frame=%ld",rect->left,rect->top,rect->right,rect->bottom,presents);
-    if(requestedScene.w!=800||requestedScene.h!=600||!actualScene.w||!actualScene.h||
-            (actualScene.w==800&&actualScene.h==600)||rect->left<0||rect->top<0||rect->right>800||rect->bottom>600)
+    // On clean desktop-device startup EA can reset at 934x584 and still
+    // issue its fixed 800x600 Select Teams clipping rectangles.
+    const bool legacyScene=requestedScene.w==800 && requestedScene.h==600;
+    const bool teamPanels=rect->left==50 && rect->right==300 &&
+        ((rect->top==113 && rect->bottom==313)||(rect->top==313 && rect->bottom==513));
+    const bool legacyFull=rect->left==0 && rect->top==0 && rect->right==800 && rect->bottom==600;
+    const bool firstRunScene=(requestedScene.w==934 && requestedScene.h==584) ||
+        (requestedScene.w==640 && requestedScene.h==480);
+    if((!legacyScene && !(firstRunScene && (teamPanels||legacyFull))) ||
+        actualScene.w<800||actualScene.h<600||(actualScene.w==800&&actualScene.h==600)||
+        rect->left<0||rect->top<0||rect->right>800||rect->bottom>600)
         return realScissor(d,rect);
     IDirect3DSurface9* rt=nullptr,*bb=nullptr;
     const bool target=SUCCEEDED(d->lpVtbl->GetRenderTarget(d,0,&rt))&&rt;
@@ -342,7 +398,15 @@ LRESULT CALLBACK HostProc(HWND h,UINT msg,WPARAM w,LPARAM l){
         if(ownerWindow && GetForegroundWindow()!=ownerWindow)SetForegroundWindow(ownerWindow);
         return MA_NOACTIVATE;
     }
-    if(msg==WM_NCDESTROY && h==hostWindow)hostWindow=nullptr;
+    if(msg==togglePresentation && h==hostWindow){ToggleHost(h);return 0;}
+    if(msg==WM_EXITSIZEMOVE && movableWindow)AlignNativeOwner(ownerWindow,h);
+    if(msg==WM_CLOSE && movableWindow && SameProcessWindow(ownerWindow)){
+        PostMessageW(ownerWindow,WM_CLOSE,0,0);return 0;
+    }
+    if(msg==WM_NCDESTROY && h==hostWindow){
+        hostWindow=nullptr;movableWindow=altReturnHeld=false;
+        if(ownerMessages){UnhookWindowsHookEx(ownerMessages);ownerMessages=nullptr;ownerHookThread=0;}
+    }
     if(IsMouseMessage(msg) && SameProcessWindow(ownerWindow)){
         RECT target={},source={};
         if(GetClientRect(h,&target)&&GetClientRect(ownerWindow,&source)&&target.right>0&&target.bottom>0){
@@ -353,18 +417,95 @@ LRESULT CALLBACK HostProc(HWND h,UINT msg,WPARAM w,LPARAM l){
             // re-reads after Reset, not from its original 800x600 HWND.
             p.x=MulDiv(p.x,menuInputWidth ? menuInputWidth : source.right,target.right);
             p.y=MulDiv(p.y,menuInputHeight ? menuInputHeight : source.bottom,target.bottom);
+            // p now expresses game/render coordinates, not the host's DPI.
+            // Match the recipient's awareness when posting so Windows does
+            // not virtualize the coordinates again on a mixed-DPI display.
+            const auto originalDpi=SetThreadDpiAwarenessContext(GetWindowDpiAwarenessContext(ownerWindow));
             if(wheel)ClientToScreen(ownerWindow,&p);
             PostMessageW(ownerWindow,msg,w,MAKELPARAM(p.x,p.y));
+            if(originalDpi)SetThreadDpiAwarenessContext(originalDpi);
             if(msg==WM_LBUTTONUP)Log("host forwarded click to original client=%ld,%ld",p.x,p.y);
             return 0;
         }
     }
     return DefWindowProcW(h,msg,w,l);
 }
+void AlignNativeOwner(HWND source,HWND host){
+    // Keep the game's real D3D/DirectInput HWND alive and focusable, but do
+    // not let it remain as a second visible black window on another display.
+    // Move only the owner, never a modal device dialog or the desktop focus.
+    if(!SameProcessWindow(source)||GetWindow(host,GW_OWNER)!=source||
+       !IsWindowVisible(source)||!IsWindowEnabled(source)||IsIconic(source))return;
+    MaddenDisplay::PhysicalDpi dpi;
+    RECT bounds={},current={};
+    if(!GetWindowRect(host,&bounds)||!GetWindowRect(source,&current))return;
+    if(current.left>=bounds.left&&current.top>=bounds.top&&
+       current.right<=bounds.right&&current.bottom<=bounds.bottom)return;
+    const LONG oldWidth=current.right-current.left,oldHeight=current.bottom-current.top;
+    const LONG maxWidth=bounds.right-bounds.left,maxHeight=bounds.bottom-bounds.top;
+    if(oldWidth<=0||oldHeight<=0||maxWidth<=0||maxHeight<=0)return;
+    const LONG fittedWidth=oldWidth<maxWidth?oldWidth:maxWidth;
+    const LONG fittedHeight=oldHeight<maxHeight?oldHeight:maxHeight;
+    const UINT flags=SWP_NOACTIVATE|SWP_NOZORDER|SWP_NOOWNERZORDER|
+        ((fittedWidth==oldWidth&&fittedHeight==oldHeight)?SWP_NOSIZE:0);
+    if(!SetWindowPos(source,nullptr,bounds.left,bounds.top,fittedWidth,fittedHeight,flags)){
+        Log("could not align native owner error=%lu",GetLastError());return;
+    }
+    // Windows can enlarge Madden's legacy DPI-unaware window during a
+    // monitor transition. Refit once from its measured destination size,
+    // after Windows has picked the new monitor/DPI for that HWND.
+    RECT aligned={};
+    if(GetWindowRect(source,&aligned) && (aligned.right>bounds.right||aligned.bottom>bounds.bottom)){
+        const LONG measuredWidth=aligned.right-aligned.left,measuredHeight=aligned.bottom-aligned.top;
+        if(!SetWindowPos(source,nullptr,bounds.left,bounds.top,measuredWidth<maxWidth?measuredWidth:maxWidth,
+                         measuredHeight<maxHeight?measuredHeight:maxHeight,flags&~SWP_NOSIZE))
+            Log("could not refit native owner after DPI change error=%lu",GetLastError());
+    }
+    Log("aligned native owner (%ld,%ld) -> (%ld,%ld) behind presentation host",
+        current.left,current.top,bounds.left,bounds.top);
+}
+RECT FitFramedWindow(const RECT& work){
+    const LONG roomW=work.right-work.left,roomH=work.bottom-work.top;
+    const LONG maxW=roomW*3/4,maxH=roomH*3/4;
+    const int renderW=actualScene.w?actualScene.w:width?width:800;
+    const int renderH=actualScene.h?actualScene.h:height?height:600;
+    LONG w=maxW,h=MulDiv(maxW,renderH,renderW);
+    if(h>maxH){h=maxH;w=MulDiv(maxH,renderW,renderH);}
+    const LONG x=work.left+(roomW-w)/2,y=work.top+(roomH-h)/2;
+    return RECT{x,y,x+w,y+h};
+}
+void ToggleHost(HWND h){
+    if(h!=hostWindow || !SameProcessWindow(ownerWindow) || !IsWindowEnabled(ownerWindow) ||
+       GetForegroundWindow()!=ownerWindow || IsIconic(ownerWindow))return;
+    MaddenDisplay::PhysicalDpi dpi;
+    HMONITOR monitor=MonitorFromWindow(h,MONITOR_DEFAULTTONEAREST);
+    MONITORINFOEXW info={};
+    if(!MaddenDisplay::Info(monitor,info))return;
+    const bool framed=!movableWindow;
+    const RECT bounds=framed?FitFramedWindow(info.rcWork):info.rcMonitor;
+    const LONG next=framed?framedStyle:WS_POPUP;
+    SetLastError(0);
+    const LONG previous=SetWindowLongW(h,GWL_STYLE,next|WS_VISIBLE);
+    if(!previous&&GetLastError()){Log("could not toggle presentation frame, error=%lu",GetLastError());return;}
+    if(!SetWindowPos(h,nullptr,bounds.left,bounds.top,bounds.right-bounds.left,bounds.bottom-bounds.top,
+                     SWP_NOACTIVATE|SWP_NOZORDER|SWP_NOOWNERZORDER|SWP_FRAMECHANGED)){
+        const DWORD error=GetLastError();
+        SetWindowLongW(h,GWL_STYLE,previous);
+        SetWindowPos(h,nullptr,0,0,0,0,SWP_NOACTIVATE|SWP_NOZORDER|SWP_NOMOVE|SWP_NOSIZE|SWP_FRAMECHANGED);
+        Log("could not move toggled presentation frame, error=%lu",error);
+        return;
+    }
+    movableWindow=framed;
+    selectedMonitor=monitor;
+    AlignNativeOwner(ownerWindow,h);
+    Log("Alt+Enter presentation=%s monitor=%ls render stays %ux%u",framed?"windowed":"borderless",
+        info.szDevice,actualScene.w?actualScene.w:width,actualScene.h?actualScene.h:height);
+}
 void CALLBACK PlaceLater(HWND source,UINT,UINT_PTR id,DWORD){
     KillTimer(source,id);
     if(!SameProcessWindow(source) || !presentDevice)return;
     ownerWindow=source;
+    if(hostWindow && movableWindow){AlignNativeOwner(source,hostWindow);return;}
     MONITORINFO mi={sizeof(mi)};
     MaddenDisplay::PhysicalDpi dpi;
     MONITORINFOEXW selected={};
@@ -375,7 +516,7 @@ void CALLBACK PlaceLater(HWND source,UINT,UINT_PTR id,DWORD){
         WNDCLASSW wc={};wc.lpszClassName=hostClass;wc.hInstance=GetModuleHandleW(nullptr);
         wc.lpfnWndProc=HostProc;wc.style=CS_DBLCLKS;wc.hCursor=LoadCursorW(nullptr,MAKEINTRESOURCEW(32512));
         if(!RegisterClassW(&wc) && GetLastError()!=ERROR_CLASS_ALREADY_EXISTS)return;
-        hostWindow=CreateWindowExW(WS_EX_TOOLWINDOW|WS_EX_NOACTIVATE,hostClass,L"",WS_POPUP,
+        hostWindow=CreateWindowExW(WS_EX_TOOLWINDOW|WS_EX_NOACTIVATE,hostClass,L"Madden NFL 2005",WS_POPUP,
             mi.rcMonitor.left,mi.rcMonitor.top,mi.rcMonitor.right-mi.rcMonitor.left,
             mi.rcMonitor.bottom-mi.rcMonitor.top,ownerWindow,nullptr,wc.hInstance,nullptr);
     }
@@ -384,6 +525,8 @@ void CALLBACK PlaceLater(HWND source,UINT,UINT_PTR id,DWORD){
         RECT r={};GetClientRect(hostWindow,&r);
         MONITORINFOEXA info={};info.cbSize=sizeof(info);GetMonitorInfoA(mon,&info);
         Log("native host HWND=%p monitor=%s client=%ldx%ld owner=%p",hostWindow,info.szDevice,r.right,r.bottom,ownerWindow);
+        AlignNativeOwner(ownerWindow,hostWindow);
+        WatchOwner(ownerWindow);
     }else Log("native host window could not be presented");
 }
 struct Api {
@@ -433,6 +576,7 @@ HRESULT STDMETHODCALLTYPE Create(IDirect3D9* obj,UINT adapter,D3DDEVTYPE type,HW
     Log("CreateDevice #%ld adapter=%u type=%u behavior=0x%08lx caller=%lu windowThread=%lu focus=%p foreground=%p client=%ldx%ld",
         attempt,adapter,type,flags,GetCurrentThreadId(),wnd?GetWindowThreadProcessId(wnd,nullptr):0,h,GetForegroundWindow(),client.right-client.left,client.bottom-client.top);
     Params("CreateDevice requested",*p);
+    const Size originalRequest={p->BackBufferWidth,p->BackBufferHeight};
     D3DPRESENT_PARAMETERS local=*p;
     if(mode>=2) {
         Modify(local);
@@ -461,8 +605,16 @@ HRESULT STDMETHODCALLTYPE Create(IDirect3D9* obj,UINT adapter,D3DDEVTYPE type,HW
     if(SUCCEEDED(hr) && out && *out) {
         Actual(*out);
         wnd=MainWindow(p->hDeviceWindow,h);
-        if(mode==3 && wnd && (!InstallPresentation(*out) || !SetTimer(wnd,placementTimer,350,PlaceLater))){
-            Log("could not schedule borderless placement");
+        if(mode==3 && wnd){
+            if(InstallPresentation(*out)){
+                // Warm launches can create a second device and begin presenting
+                // without Reset. Never map clicks to the small hidden owner.
+                requestedScene=originalRequest;
+                actualScene={local.BackBufferWidth,local.BackBufferHeight};
+                menuInputWidth=actualScene.w;menuInputHeight=actualScene.h;
+                Log("presentation device ready: input=%ux%u",menuInputWidth,menuInputHeight);
+                if(!SetTimer(wnd,placementTimer,350,PlaceLater))Log("could not schedule borderless placement");
+            }else Log("could not hook presentation device");
         }
     }
     return hr;

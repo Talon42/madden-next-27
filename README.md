@@ -11,6 +11,6 @@ Keep game installs, EA assets, disc images, saves, local paths, and build output
 
 ## Manifest installer
 
-The [portable installer](Installer_Source/README.md) builds the stock Patch 6 baseline and then installs the selected manifest catalog. It supports Vanilla Portable, Core Only, Full and Custom, plus read-only plans and a reproducible installed-build record. [Manifest v1](MOD-MANIFEST.md) and [AGENTS.md](AGENTS.md) describe the required workflow for future mods.
+The [portable installer](Installer_Source/README.md) ships as one Madden05Setup.exe with the verified manifest catalog and current mod payloads embedded. No adjacent Mods folder is needed. Players still supply their original US retail disc images and Patch 6; setup builds the stock baseline and applies the selected mods. The public installer always installs all bundled mods and records the exact installed build. Profile selection and read-only plans are available in the developer CLI. [Manifest v1](MOD-MANIFEST.md) and [AGENTS.md](AGENTS.md) describe the required workflow for future mods.
 
 Borderless Window is the initial Standard package. Its binary payloads and the baseline installer assets are deliberately local; neither the repository nor a dry run is a playable install.
