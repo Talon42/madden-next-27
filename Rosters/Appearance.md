@@ -12,7 +12,9 @@ PHCL options 0 black, 1 blonde, 2 brown, 3 red, 4 light brown and 5 grey follow 
 
 The PC screenshot confirms separate controls for overall build, visual weight, muscle, fat, shoes, thigh pads, pad height, pad width, pad shelf, flak jacket, and the arms, legs and rear sliders. Keep PMTS visual weight separate from actual PWGT. The field atlas records candidate aliases, including the PMGS rear-muscle versus rear-fat conflict. PMUS is a distinct option with no verified whole-body preset behavior.
 
-Use a coherent set of stock sliders from the nearest same-position donor in height and weight. The initial distance treats one inch as three pounds. This is a preview choice and needs visual checks. Explicit modern body types Standard, Muscular, Heavy, Thin and Lean can refine later donor selection. WLBS agrees with PWGT + 160 wherever both are present. Three omitted PWGT values have WLBS 160 and should be reviewed as source defaults.
+Estimate each slider from the twelve closest stock players at the same position. Distance combines actual weight and height, with one inch weighted like three pounds. Average their slider vectors with closer peers weighted more heavily. Then draw one peer using those same weights and move 65% from the average toward that player's slider vector. Use one seeded draw per source player so the sliders vary together and rebuilds are repeatable.
+
+The CSV shows each baseline slider, the twelve stock player IDs and the player sampled for variation. Distant height and weight combinations use the nearest available examples. This is a fit to stock slider values, so verify the resulting builds in the game. Modern body types may refine a later pass. WLBS agrees with PWGT + 160 wherever both are present. Three omitted PWGT values have WLBS 160 and should be reviewed as source defaults.
 
 ## Equipment
 
