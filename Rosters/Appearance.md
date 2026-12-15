@@ -27,3 +27,9 @@ Numeric labels below come from the Madden 05 PS2 dictionary and are supported wh
 * Guardian caps, flags, towels, hand warmers, backplates and modern brand-specific items have no established direct target field. Review them as omissions or approximations. Avoid encoding missing modern gear as a legacy accessory at random.
 
 Sources include the [Madden 05 PS2 dictionary](https://github.com/procwin/madden-db-tools/tree/7c036cbc043627291dd61e1b3bb565b394916d32/setup), [MaddenAmp player field definitions](https://github.com/keylimesoda/MaddenAmp/blob/f10982720d17b934ec8cd7d3a4dee5e01f6f1acb/MaddenEditor/Core/Record/PlayerRecord.cs) and [period Create-a-Player examples](https://www.supercheats.com/playstation2/walkthroughs/madden2005-walkthrough03.txt).
+
+## Create-a-Player follow-up
+
+Face selection is local to the category. Draw a reproducible random menu index from Light 1–111, Medium 1–49 or Dark 1–275. Use the same source tone category for the face and skin. The menu index and encoded PFEx are distinct until checked against a saved face selection. For one-sided gear with uncertain handedness, use the left side by convention. Copy the same setting into the corresponding turf field for the first preview.
+
+Checked the supplied TESTREAR.ros against the Patch 6 stock roster. Rear muscle moves PMGS from 27 to 99 for Olin Kreutz and 30 to 0 for Brian Urlacher. PFGS remains 25 for Kreutz and 0 for Urlacher. PQGS remains 0 for both. The save establishes PMGS as rear muscle and leaves the Rear Fat mapping provisional because its reported max setting does not appear as a changed candidate field. Separate glove and morale differences were also present.
