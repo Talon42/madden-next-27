@@ -31,10 +31,15 @@ players = read('players')
 ir = {r['PGID'] for r in read('INJY') if r['INIR']=='1'}
 for p in players:
     p['IR_Flag'] = int(p['PGID'] in ir)
+# Madden 05 has no dedicated long snapper position. Filter before ranking.
+excluded = [p for p in players if p['PPOS']=='21']
+players = [p for p in players if p['PPOS']!='21']
 club = [p for p in players if 1 <= int(p['TGID']) <= 32]
 free = sorted((p for p in players if p['TGID']=='1009'),
               key=lambda p: (-int(p['POVR']), int(p['PGID'])))[:300]
-assert len(club)==1964 and len({p['PGID'] for p in club+free})==2264
+assert len(excluded)==41 and len(club)==1932 and len(free)==300
+assert len({p['PGID'] for p in club+free})==2232
+export('excluded_long_snappers',excluded)
 export('top300',free)
 export('candidate_pool',club+free)
 teams = []
