@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Overall distribution · Madden 05</title>
+<style>
+body{margin:4vw auto;width:min(92vw,1150px);font:16px/1.5 system-ui;color:#163347;background:#f5f7f9}
+h1{margin:.3em 0;font-size:clamp(26px,4vw,42px)}small{color:#08755e;letter-spacing:2px;font-weight:700}
+select,input{font:inherit;accent-color:#08755e}select{padding:7px;background:white;border:1px solid #adbdc6;border-radius:5px}
+section{background:white;padding:2%;border-radius:10px;margin-top:20px}svg{width:100%;display:block}
+label{margin-right:18px;display:inline-block}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{padding:6px;text-align:right;border-bottom:1px solid #dce5ec}tr:hover{background:#e4f4ef}
+#summary{font-size:18px;font-weight:600}#detail{min-height:3em}div{overflow:auto}
+</style>
+<small>2026 ROSTERS &nbsp; / &nbsp; MADDEN 05 PC</small>
+<h1>Overall distribution</h1>
+<label>Player pool <select id="pool"><option>Combined</option><option>Teams</option><option>Free agents</option></select></label>
+<p id="summary"></p>
+<section>
+<b style="color:#183e62">━ Madden 05 target</b> &nbsp; <b style="color:#00846b">● Matched</b> &nbsp;
+<label style="color:#bb5318"><input type="checkbox" id="prior" checked>Selective</label>
+<label style="color:#8153ac"><input type="checkbox" id="raw">Unadjusted</label>
+<svg id="plot" viewBox="0 0 1080 385" aria-label="Player counts by exact overall rating"></svg>
+<label>Inspect OVR <input type="range" id="score" min="45" max="99" value="80"></label>
+<p id="detail"></p>
+</section>
+<p>Each row counts one exact rating. Target = stock count × new pool size ÷ stock pool size. Error compares matched counts with the unrounded target. Scores below 45 are empty in stock and matched data.</p>
+<div><table><thead><tr><th>OVR</th><th>05 stock</th><th>Target</th><th>27 source</th><th>05 unadjusted</th><th>05 selective</th><th>05 matched</th><th>Error</th></tr></thead><tbody id="body"></tbody></table></div>
+<script>
+const data=/*DATA*/,el=id=>document.getElementById(id)
+function draw(){
+ const rows=data.filter(r=>r.Pool===el('pool').value), visible=rows.slice(45)
+ const n=k=>rows.reduce((s,r)=>s+r[k],0)
+ el('summary').textContent=n('M05_stock')+' stock players → '+n('M05_matched')+' converted players · '+rows.filter(r=>r.Status.startsWith('Within')).length+' of '+rows.filter(r=>r.M05_stock).length+' populated scores within 10%'
+ const x=i=>52+(i-45)*18.5, fields=[['Scaled_target','#183e62']]
+ if(el('prior').checked)fields.push(['M05_selective','#bb5318'])
+ if(el('raw').checked)fields.push(['M05_unadjusted','#8153ac'])
+ const step=Math.ceil(Math.max(...visible.flatMap(r=>fields.map(([k])=>r[k]).concat(r.M05_matched)))/5)
+ const y=v=>340-62*v/step
+ let svg=''
+ for(let j=0;j<=5;j++)svg+='<path d="M45 '+y(step*j)+'H1060" stroke="#dae5ed"/><text x="4" y="'+(y(step*j)+5)+'">'+step*j+'</text>'
+ for(const r of visible)if(r.OVR%5===0||r.OVR===99)svg+='<text x="'+x(r.OVR)+'" y="370" text-anchor="middle">'+r.OVR+'</text>'
+ for(const [k,color] of fields)svg+='<polyline fill="none" stroke="'+color+'" stroke-width="2.4" points="'+visible.map(r=>x(r.OVR)+','+y(r[k])).join(' ')+'"/>'
+ const i=+el('score').value,r=rows[i]
+ svg+='<path d="M'+x(i)+' 12V340" stroke="#425463" stroke-dasharray="5 4"/>'
+ for(const a of visible)svg+='<circle r="4" fill="#00846b" cx="'+x(a.OVR)+'" cy="'+y(a.M05_matched)+'"/>'
+ el('plot').innerHTML=svg
+ el('detail').textContent=i+' OVR · Target '+r.Scaled_target+' · Matched '+r.M05_matched+' · Selective '+r.M05_selective+' · Unadjusted '+r.M05_unadjusted+' · '+r.Status
+ el('body').innerHTML=rows.filter(a=>a.M05_stock||a.M27_source||a.M05_selective||a.M05_unadjusted).reverse().map(a=>'<tr>'+[a.OVR,a.M05_stock,a.Scaled_target,a.M27_source,a.M05_unadjusted,a.M05_selective,a.M05_matched,a.Relative_error_pct===null?'—':a.Relative_error_pct+'%'].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')
+}
+for(const id of ['score','pool','prior','raw'])el(id).oninput=draw
+draw()
+</script></html>
