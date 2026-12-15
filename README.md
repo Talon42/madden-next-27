@@ -1,4 +1,4 @@
-# MaddenNext27 | PC Edition
+# Madden NEXT 27 | PC Edition
 
 <img src="docs/images/cover.png" alt="Madden Next 2027 PC Edition cover featuring Ray Lewis" width="390">
 
