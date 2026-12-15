@@ -38,3 +38,14 @@ node test.cjs
 The reference repositories are read as data only. Keep both local with their original licenses. audit.py reads the C# declarations without building or running the editor.
 
 The viewer test uses a minimal DOM stub. It checks counts, player search, detail rendering, signed yardage and a season example. Open Atlas.html locally in a browser for visual review.
+
+## Madden 27 source snapshot
+
+Run `python intake27.py` here after generating the stock atlas and placing the supplied ROSTER-Official in Local/M27. The reader pins SHA-256 74156b370de1dd7f421747b015b8a5fd93cf71906b15c0d09bbcd9ebef930264. Header identifies Madden-27-RL5-9280390. Currency and provenance beyond the supplied file are unverified. Keep the input and exports local.
+
+The reader follows the packed tag and modified integer conventions described in [FMTDev's TDB2 parser](https://github.com/FMTDev/FMT.Madden26Plugin/blob/main/Source/Windows/m27converter/streams/TDB2/TDB2Parser.js). It is specific to this FBCHUNKS layout. It reads the zlib stream at byte 74 and checks exact consumption of each gzip appearance payload and all seven top-level tables. No write-back support.
+
+* [Player list](Local/M27/players.csv) includes raw PLAY columns. Empty cells indicate omitted fields. PositionCode treats omitted PPOS as probable QB code 0 for browsing only. Raw PPOS stays blank. Code 21 appears to represent long snappers.
+* [Team counts](Local/M27/team_counts.csv) include 1,964 players assigned to teams plus 1,184 free agents. The 05 stock NFL/FA pool has 2,009 rows. That is a baseline count, not an established hard limit.
+* [Code comparison](Local/M27/PLAY_comparison.csv) compares PLAY only. There are 51 shared codes, 55 source-only and 64 target-only. Same code does not guarantee equivalent meaning or units. Check PLCT for contract details and [equipment](Local/M27/equipment.csv) for named items. Loadout is the zero-based array index. appearance.json preserves nested decoded data.
+* PGID links all players to matching appearance CNID values. DCHT, INJY, PLCT and PRSN have no orphan player keys. No dedicated 05-style career or season stat tables were found. No player selection, conversion, asset replacement or game installation has been performed.
