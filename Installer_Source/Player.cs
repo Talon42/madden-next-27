@@ -171,29 +171,6 @@ class Player {
   var info=new ProcessStartInfo(Path.Combine(root,file),args){UseShellExecute=false,WorkingDirectory=root};
   using(var process=Process.Start(info)){process.WaitForExit();return process.ExitCode;}
  }
- internal static bool SupportedXidiIni(string hash){
-  // These configs differ only in [Log] Enabled. No mapper or axis changes are accepted.
-  return hash=="2E7E125F16EE38C75A35F5B58667F61B27220631AE3CF079B1E583A03200CAF9" ||
-         hash=="D33A29766E2D52BAAD1D516419CF4BE7289421D0C755935549BD9FFF34AC8DC7";
- }
- static void StartGameWithXboxDefaults(){
-  string exe=Path.Combine(root,"mainapp.exe");
-  bool supported=Hash("mainapp.exe")==patched;
-  using(var p=Process.Start(new ProcessStartInfo(exe,"-launcher"){UseShellExecute=false,WorkingDirectory=root})){
-   if(supported){
-    bool squareXidi=false;
-    try {
-     squareXidi=Hash("dinput8.dll")=="7F2A1C7616515153D899B726C8ECF72D5FA81C27A9D14B5C394CDD2E09F325C5" &&
-      Hash("Xidi.32.dll")=="771C991CFBF7D02DC58EB1A83CA39A68B1A029446CFEF1F8875150DE6ACA38A8" &&
-      SupportedXidiIni(Hash("Xidi.ini"));
-    }catch(IOException){}
-    if(squareXidi){string result=XboxConfig1.TryApply(p,exe,true);
-    if(!result.StartsWith("Verified ",StringComparison.Ordinal)){try{File.WriteAllText(Path.Combine(root,"MaddenController.log"),result);}catch(IOException){}}}
-   }
-   p.WaitForExit();
-  }
- }
-
  static void Link(string path,string saves){
   Directory.CreateDirectory(saves);
   var info=new ProcessStartInfo(Path.Combine(Environment.SystemDirectory,"cmd.exe"),"/d /v:off /c mklink /J \"%M05LINK%\" \"%M05SAVES%\""){
@@ -233,7 +210,7 @@ class Player {
       throw new IOException("An existing Documents folder or link would conflict with portable saves. Move it aside first.");
      RepairDefaultMusicPath();
      Link(link,Path.Combine(root,"Saves"));linked=true;
-     StartGameWithXboxDefaults();
+     Start("mainapp.exe","-launcher");
      foreach(var p in Process.GetProcessesByName("mainapp"))p.WaitForExit();
     }
    }finally{

@@ -16,7 +16,7 @@ if not exist Local\Build mkdir Local\Build
 set "out=%CD%\Local\Build"
 set "bundle=%out%\catalog-%RANDOM%-%RANDOM%.zip"
 set "candidate=%out%\setup-%RANDOM%-%RANDOM%.exe"
-"%compiler%" /nologo /target:winexe /platform:x86 /optimize+ /r:System.Web.Extensions.dll /out:"%out%\MaddenNext27.exe" /win32icon:MaddenNext27.ico /win32manifest:Player.manifest Player.cs "..\Controller Config\Launcher\XboxConfig1.cs" || goto fail
+"%compiler%" /nologo /target:winexe /platform:x86 /optimize+ /r:System.Web.Extensions.dll /out:"%out%\MaddenNext27.exe" /win32icon:MaddenNext27.ico /win32manifest:Player.manifest Player.cs || goto fail
 call :build /target:exe /main:ModCli /out:"%out%\Madden05ModTool.exe" || goto fail
 "%out%\Madden05ModTool.exe" bundle --mods "%catalog%" --dest "%bundle%" || goto fail
 call :build /target:winexe /main:Window /out:"%candidate%" /resource:"%bundle%",BundledMods.zip || goto fail

@@ -8,6 +8,10 @@ namespace Overtime { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&)
 namespace Franchise { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&); }
 #endif
 
+#ifdef MADDEN_DEPTH_CHART_RELEASE
+Gameplay::ModuleResult FranchiseDepthChartTick(const Gameplay::ModuleContext&);
+#endif
+
 Gameplay::ModuleSummary Gameplay::TickModules(ModuleEntry* modules,std::size_t count,const ModuleContext& context) {
     ModuleSummary summary;
     for (std::size_t i=0;i<count;++i) {
@@ -31,6 +35,9 @@ Gameplay::ModuleSummary Gameplay::TickRegisteredModules(const ModuleContext& con
         {L"overtime",Overtime::Tick},
 #ifdef MADDEN_FRANCHISE_CANDIDATE
         {L"franchise-2026",Franchise::Tick},
+#endif
+#ifdef MADDEN_DEPTH_CHART_RELEASE
+        {L"franchise-depth-chart",FranchiseDepthChartTick},
 #endif
     };
     return TickModules(modules,_countof(modules),context);

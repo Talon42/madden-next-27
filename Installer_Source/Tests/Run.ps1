@@ -17,7 +17,7 @@ try{
  if($LASTEXITCODE){throw 'Planner tests failed.'}
  & "$out\ModEngineTests.exe"
  if($LASTEXITCODE){throw 'Synthetic mod engine tests failed.'}
- & $compiler /nologo /target:exe /main:FirstLaunchTests "/out:$out\FirstLaunchTests.exe" /r:System.Web.Extensions.dll Player.cs "..\Controller Config\Launcher\XboxConfig1.cs" Tests\FirstLaunchTests.cs
+ & $compiler /nologo /target:exe /main:FirstLaunchTests "/out:$out\FirstLaunchTests.exe" /r:System.Web.Extensions.dll Player.cs Tests\FirstLaunchTests.cs
  if($LASTEXITCODE){throw 'First-launch test compilation failed.'}
  & "$out\FirstLaunchTests.exe"
  if($LASTEXITCODE){throw 'First-launch tests failed.'}

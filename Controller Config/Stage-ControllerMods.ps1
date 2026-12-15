@@ -16,9 +16,9 @@ New-Item -ItemType Directory -Path $stage|Out-Null
 function Hash($file){(Get-FileHash -Algorithm SHA256 -LiteralPath $file).Hash.ToLowerInvariant()}
 function RequireHash($file,$expected){if((Hash $file) -ne $expected){throw "Unexpected bytes: $file"}}
 $deltas=@(
- @{id='button-labels';path='data0/DB_TEMPLATES.dat';old='14506eb0c7d200a49bfbed9e773a63e31f0fac72a9fd2b6ba2fc5214ee63c2ae';new='37efb84feef0953bd2d259069bb9b3a96fa25ccc18921b795dd6070630b45aea'},
+ @{id='button-labels';path='data0/DB_TEMPLATES.dat';old='14506eb0c7d200a49bfbed9e773a63e31f0fac72a9fd2b6ba2fc5214ee63c2ae';new='ae5ec7707efd3580fd31768ea3118bec7ba6a64426ab1d9916dcf659b628a2f0'},
  @{id='button-font';path='data0/UIS_LIB_FONTS.dat';old='c3bacdb9d26e1686c496c256421f4d7241a7703d2c4aa7338ea3d293b09e03be';new='61608117111c9a838a2c5bfa3ca432baff9dee950da3d84e884751d297ac87ec'},
- @{id='receiver-badges';path='data1/STADATA.dat';old='7ca1962d5561f1fd3d98b367da8c633b3e6ca615a6d5ee07828d5e417a073fcb';new='dfdda534e5996a4a7c3d0df74f4ba18ba623057a372b5fcc934d83a97664ed45'}
+ @{id='receiver-badges';path='data1/STADATA.dat';old='7ca1962d5561f1fd3d98b367da8c633b3e6ca615a6d5ee07828d5e417a073fcb';new='60ffb3e8b75baa4b28223dee4d077d7b3bc18d717153f43969a015a90adac0c0'}
 )
 try{
  $local=Join-Path $stage 'Assets'
@@ -35,7 +35,7 @@ try{
  RequireHash "$local\dinput8.dll" '7f2a1c7616515153d899b726c8ecf72d5fa81c27a9d14b5c394cdd2e09f325c5'
  RequireHash "$local\Xidi.32.dll" '771c991cfbf7d02dc58eb1a83ca39a68b1a029446cfef1f8875150de6aca38a8'
  Copy-Item -LiteralPath "$config\Xidi.ini" -Destination $local
- RequireHash "$local\Xidi.ini" 'd33a29766e2d52baad1d516419cf4be7289421d0c755935549bd9fff34ac8dc7'
+ RequireHash "$local\Xidi.ini" 'a2b56f846dc70bfb150b1ef18c4206691bf8fbe0ec895fd690a8ff8307c467bd'
  foreach($license in 'LICENSE','Boost_LICENSE','Hookshot_LICENSE','XstdBitSet_LICENSE'){
   Copy-Item -LiteralPath "$config\ThirdParty\Xidi\$license" -Destination $local
  }
@@ -47,7 +47,7 @@ try{
    RequireHash $old $entry.old
    if($entry.id -eq 'button-labels'){
      $new=Join-Path $stage 'DB_TEMPLATES.dat'
-     & $python (Join-Path $PSScriptRoot 'Tools\Make-PlayCallLabels.py') $old $new
+     & $python (Join-Path $PSScriptRoot 'Tools\Make-PlayCallLabels.py') $old $new --physical-xidi
      if($LASTEXITCODE){throw 'Patch 6 label generation failed'}
    }
    if($entry.id -eq 'button-font' -and (Hash $new) -eq '818f95bbf47461d2702caaf6998d7df5eee43219b78c0f4f596d74e9a2d18ec5'){

@@ -1,4 +1,4 @@
-param([switch]$FranchiseCandidate)
+param([switch]$FranchiseCandidate,[switch]$DepthChartRelease)
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
 $display=Join-Path $root 'Borderless Window\Native Display'
@@ -8,11 +8,16 @@ if(!(Test-Path -LiteralPath "$detours\lib.X86\detours.lib")){throw 'Build pinned
 if((& git -C $detours rev-parse HEAD) -ne 'e4bfd6b03e50de46b47abfbd1e46b384f0c5f833'){throw 'Unexpected Detours source version.'}
 $vs=& (Join-Path ([Environment]::GetEnvironmentVariable('ProgramFiles(x86)')) 'Microsoft Visual Studio\Installer\vswhere.exe') -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
 if(!$vs){throw 'Visual Studio x86/x64 C++ build tools not found.'}
+if($DepthChartRelease -and !$FranchiseCandidate){throw 'Depth chart release requires the verified franchise runtime.'}
 $out=Join-Path $PSScriptRoot 'Local\RuntimeTest'
 $franchiseSources=''
 if($FranchiseCandidate) {
     $out=Join-Path $PSScriptRoot 'Local\FranchiseCandidate'
     $franchiseSources='/DMADDEN_FRANCHISE_CANDIDATE "' + (Join-Path $root 'Franchise\Schedule\FranchiseRuntime.cpp') + '"'
+}
+if($DepthChartRelease) {
+    $out=Join-Path $PSScriptRoot 'Local\FranchiseDepthChartRelease'
+    $franchiseSources+=' /DMADDEN_DEPTH_CHART_RELEASE "'+(Join-Path $root 'Franchise\Depth Chart\PregameDepthChart.cpp')+'"'
 }
 New-Item -Path $out -ItemType Directory -Force | Out-Null
 $runner=@"
@@ -32,6 +37,8 @@ PlayCallCacheTests.exe || exit /b 1
 if not exist fixtures mkdir fixtures
 cl /nologo /std:c++17 /W4 /MT /EHsc "$PSScriptRoot\Runtime\RuntimeTests.cpp" "$PSScriptRoot\Runtime\Configuration.cpp" "$PSScriptRoot\Runtime\Diagnostics.cpp" "$PSScriptRoot\Runtime\GameVersion.cpp" "$PSScriptRoot\Runtime\ModuleRegistry.cpp" advapi32.lib /Fe:fixtures\RuntimeTests.exe || exit /b 1
 fixtures\RuntimeTests.exe || exit /b 1
+cl /nologo /std:c++17 /W4 /WX /O2 /MT /EHsc "$root\Franchise\Depth Chart\ChartTransactionTests.cpp" /Fe:ChartTransactionTests.exe || exit /b 1
+ChartTransactionTests.exe || exit /b 1
 dumpbin /exports Gameplay.dll > Gameplay.exports.txt || exit /b 1
 "@
 $runner | Set-Content -LiteralPath "$out\compile.cmd" -Encoding Ascii

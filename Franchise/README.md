@@ -1,6 +1,7 @@
 # Franchise mode
 
 - [Schedule, calendar and runtime](Schedule/README.md)
+- [CPU depth-chart management](Depth%20Chart/README.md)
 - [2026 roster construction](../Rosters/README.md)
 - [Installer candidate, shared-file ownership and acceptance](Schedule/Installer%20Merge.md)
 

@@ -45,7 +45,7 @@ def verify_db(db):
         need(read_u32(db, stop) == crc(db[start + 40:stop]), f"Wrong DB table checksum at {start:#x}")
 
 
-def build(raw):
+def build(raw, physical_xidi=False):
     need(sha256(raw).hexdigest() == BASE_SHA256, "Expected clean US Patch 6 DB_TEMPLATES.dat")
     header = raw.index(b"DIR1", 16, 512)
     data = raw.index(b"DATA", header, 1024)
@@ -65,6 +65,8 @@ def build(raw):
             pos = base + 20 * i
             need(db[pos:pos + len(stock) + 1] == stock + b"\0", f"Unexpected label at {pos:#x}")
             need(unpack_from("<H", db, pos + 15)[0] == first_id + i, f"Unexpected action ID at {pos:#x}")
+            if physical_xidi and i < 3:
+                token = (0xA3, 0xA1, 0xA2)[i]
             db[pos:pos + 2] = bytes([token, 0])
             allow.update((pos, pos + 1))
     pack_into("<I", db, TABLE_END, crc(db[TABLE_START + 40:TABLE_END]))
@@ -78,8 +80,9 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("baseline", type=Path)
     p.add_argument("output", type=Path)
+    p.add_argument("--physical-xidi", action="store_true")
     a = p.parse_args()
-    result = build(a.baseline.read_bytes())
+    result = build(a.baseline.read_bytes(), a.physical_xidi)
     with a.output.open("xb") as out:
         out.write(result)
     print("Patch 6 Xbox label archive:", sha256(result).hexdigest())

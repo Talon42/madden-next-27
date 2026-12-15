@@ -1,4 +1,63 @@
-﻿# Rosters · 2026 research
+# Rosters
+
+## Current MaddenNext27 roster
+
+The only editing copy is [Local/Current/MaddenNext27.ros](Local/Current/MaddenNext27.ros).
+It comes directly from the installed game's DB_TEMPLATES.dat member 5. The
+snapshot also contains byte-for-byte copies of the two installed archives and a
+hash receipt. Those archives are read-only build inputs, not separate editing
+sources. Current matches all 32 clubs and 572 free agents in the installed roster
+verified by Jacob to play on December 15. Roster00 in the game is a historical
+reorder export, not the editing copy. A franchise save also has its own roster
+and does not update when defaults change.
+
+**One path for edits:** Open MaddenNext27.ros in your roster editor, and make
+ratings edits there only. From this directory, stage both updated archives from
+the same edit:
+
+~~~powershell
+python -B current_roster.py check 'F:\Madden 05\MaddenNext27'
+python -B current_roster.py stage-ratings 'F:\Madden 05\MaddenNext27' --out Local/NextRatings
+~~~
+
+A check that reports pending edits is expected after editing. Staging refuses an
+unexpected install baseline, changed player IDs, or non-rating changes. Use a
+different unused output directory for a later draft. Stage-ratings recalculates
+POVR for edited players using the position-weighted model used for the original
+conversion. That model reproduces the stored overall of all 2,332 players in
+the current NFL/free-agent pool; it is not a claim to emulate every native
+recalculation exactly. Edit underlying ratings, not POVR. Any editor-generated
+POVR is replaced, and PIMP is preserved. A derived-only edit is rejected.
+
+The sweep reranks affected primary-position slots and checks kickoff/return
+roles when their kicking/return attributes change. It preserves slot count,
+cross-position backup assignments, unrelated charts, and ties in existing
+order. Long-snapper and third-down-back cases are flagged for review rather than
+silently guessed. The staging receipt lists overall changes and slot moves.
+Franchise evidence shows later progression can change overall, but does not
+establish a recalculation on initial load, so staging does not rely on one.
+Staging does not change the live install. Roster moves and equipment still need
+a separate reviewed migration.
+
+After applying a verified staged update to the main test install with Madden
+closed and testing a fresh franchise, move the prior Current into Local/History,
+then run the following to recapture verified bytes and check the new reference.
+Do the same after a verified installer update that changes the roster:
+
+~~~powershell
+python -B current_roster.py capture 'F:\Madden 05\MaddenNext27'
+python -B current_roster.py check 'F:\Madden 05\MaddenNext27'
+~~~
+
+Capture never overwrites an existing Current; preserve or resolve any pending
+edits first. No .ros, game archives, exports, or saves belong in Git. Local/History
+holds earlier experiments and rollback receipts. Old diagnostic scripts there
+may refer to their former paths. Do not use them as build inputs. The installed
+roster has the full game-exported depth charts; keep the narrower fixed-slot
+candidate in history for troubleshooting, not as the current roster.
+
+## Historical research (stock and conversion)
+
 
 Proposed Standard module `rosters.2026`. Read-only discovery stage like Franchise/Schedule. No installer manifest, payload or game writes yet. No installation or rollback needed. Keep licensed material, future Madden 27 inputs and exports under ignored Local/.
 
@@ -113,3 +172,23 @@ For a controlled comparison, use stock and converted Week 1 snapshots with ident
 ## Player bio conversion
 
 Run `python bio.py` after capacity.py. [Bio export](Local/M27/bio05.csv) contains age, years pro, height, weight, jersey number, years with team, handedness and draft round/pick. Omitted numeric fields use zero. Height is PLAY.PHGT in inches and weight is appearance WLBS minus 160 in the legacy field. Prefer PLAY height for Harrison Wallace III (72 versus the appearance record's 42). Three 160-pound source defaults are flagged. Convert undrafted 63/511 to legacy 15/63 per the field guide. Forty names need review before writing NUL-terminated legacy fields. College, audio, identity and team IDs require separate lookup or assignment. Career stats are deferred.
+
+### December roster depth pass
+
+The source-controlled tool `balance_builtin_roster.py` stages the starting-roster balance
+pass from the exact pre-balance archives. Madden's in-game 44-player requirements
+use combined T, G, DE and OLB groups; no FB minimum. The pass also gives every
+team 2+ LOLB and 2+ ROLB, retains one K and P and caps rosters at 55. It protects
+three QBs wherever already present when cutting for room. Role-based DE moves
+are tied to team position reports (links in the receipt). Existing attribute
+values do not change; only overall and importance are recalculated for a
+position change. The cap55 receipts confirm returning players' original clubs.
+
+The candidate receipt and CSVs for players, transactions and positional counts
+are in `Local/History/2026-12-15/RosterBalance-Dec15/Candidate`. The previous
+canonical pair and roster are kept next to the candidate for rollback. The
+stage command expects the previous-hash archives and matching Current snapshot,
+refuses a dirty snapshot, and writes only to its supplied output directory.
+Only two installed database archives were replaced; the installer, DLL, draft
+generation and saved franchises were not changed. Gameplay/rollover verification
+requires a new franchise created from the default roster.

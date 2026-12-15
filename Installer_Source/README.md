@@ -88,3 +88,31 @@ Verified: the packaged resources match the supplied cover and official patch SHA
 ## Draft GitHub releases
 
 Use the [approval-only release workflow](RELEASING.md) for an exact numbered installer Jacob has tested and approved. It uploads only the installer to a GitHub draft and never publishes.
+
+### Verified roster catalog prepared for the next installer
+
+The roster-balance candidate is at `Franchise/Schedule/Local/InstallerCandidate-RosterBalance`.
+Its Franchise mod (1.1.0) owns both roster archives; Controller Config (1.2.1)
+depends on that version. Only member 5 of the shared templates archive changed
+relative to the previous installer. Controller labels, franchise scheduling,
+weekly tuning and the pinned gameplay DLL remain unchanged. To recreate the
+candidate, use `Franchise/Schedule/stage_balanced_roster_catalog.py` with the
+verified test installation, the prior local installer catalog and a new output
+directory. All three Franchise baseline input hashes, 20 target ownership
+claims and payload hashes were checked without installing.
+
+The old launcher was flagged by Defender and is not an installer input. The tested replacement removes cross-process memory writes and passed a local scan. Use Franchise/Schedule/Local/InstallerCandidate-Roster-Xidi for the combined build. It pairs Xidi with the physical-button labels, preserves the verified franchise roster, and gives Franchise sole ownership of the shared templates archive. The new installer has not been built or verified.
+
+### MaddenNext27 1.2.2.0
+
+The next installer includes the verified roster balance, Xidi physical-button
+labels and launcher update, and the production franchise depth-chart module.
+Build that DLL with Gameplay/Build-Test.ps1 -FranchiseCandidate -DepthChartRelease.
+Use Franchise/Schedule/stage_depth_chart_catalog.py to combine it with the
+verified InstallerCandidate-Roster-Xidi catalog, then pass the new catalog to
+Pack.ps1. Gameplay 1.5.0 is the sole Gameplay.dll writer. Franchise 1.1.2 owns
+both game databases and Controller 1.3.1 depends on that exact Franchise
+version. The catalog preserves all 20 target ownership claims. It contains
+no depth-chart trace wrapper, diagnostics fixture, save, or developer runner.
+Native and installer synthetic tests, embedded bundle checks and all four CLI
+profiles passed. No fresh install, game launch or GitHub draft was created.

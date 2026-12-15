@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "controller-config",
   "name": "Xbox Controller Config and Artwork",
-  "version": "1.1.1",
+  "version": "1.3.0",
   "category": "Standard",
   "dependencies": [
     {
@@ -25,7 +25,7 @@
     {
       "id": "xidi-config",
       "path": "Local/Assets/Xidi.ini",
-      "sha256": "d33a29766e2d52baad1d516419cf4be7289421d0c755935549bd9fff34ac8dc7"
+      "sha256": "a2b56f846dc70bfb150b1ef18c4206691bf8fbe0ec895fd690a8ff8307c467bd"
     },
     {
       "id": "xidi-notice-license",
@@ -55,7 +55,7 @@
     {
       "id": "button-labels",
       "path": "Local/Assets/button-labels.bdelta",
-      "sha256": "743ef1fb86c6d85229736f684baf610cb2883d3f7053899b15373605c61e5523"
+      "sha256": "70145badbefcd7ca53dbeb4430ec28cef2d50e605addf9f203887e08116b3ff9"
     },
     {
       "id": "button-font",
@@ -65,7 +65,7 @@
     {
       "id": "receiver-badges",
       "path": "Local/Assets/receiver-badges.bdelta",
-      "sha256": "c4828b2474410971718462132f3b567633b9f1ad345a07d149aa9771ac0c2cd7"
+      "sha256": "c8c638316d5b1255829942a17b55a3249edfa6b83cdf4c071a3ee55618421106"
     }
   ],
   "operations": [
@@ -87,7 +87,7 @@
       "type": "addFile",
       "target": "Xidi.ini",
       "expectedSha256": "absent",
-      "resultSha256": "d33a29766e2d52baad1d516419cf4be7289421d0c755935549bd9fff34ac8dc7",
+      "resultSha256": "a2b56f846dc70bfb150b1ef18c4206691bf8fbe0ec895fd690a8ff8307c467bd",
       "asset": "xidi-config"
     },
     {
@@ -129,7 +129,7 @@
       "type": "binaryDelta",
       "target": "data0/DB_TEMPLATES.dat",
       "expectedSha256": "14506eb0c7d200a49bfbed9e773a63e31f0fac72a9fd2b6ba2fc5214ee63c2ae",
-      "resultSha256": "37efb84feef0953bd2d259069bb9b3a96fa25ccc18921b795dd6070630b45aea",
+      "resultSha256": "ae5ec7707efd3580fd31768ea3118bec7ba6a64426ab1d9916dcf659b628a2f0",
       "asset": "button-labels"
     },
     {
@@ -143,7 +143,7 @@
       "type": "binaryDelta",
       "target": "data1/STADATA.dat",
       "expectedSha256": "7ca1962d5561f1fd3d98b367da8c633b3e6ca615a6d5ee07828d5e417a073fcb",
-      "resultSha256": "dfdda534e5996a4a7c3d0df74f4ba18ba623057a372b5fcc934d83a97664ed45",
+      "resultSha256": "60ffb3e8b75baa4b28223dee4d077d7b3bc18d717153f43969a015a90adac0c0",
       "asset": "receiver-badges"
     }
   ]
