@@ -1,0 +1,52 @@
+<!doctype html><meta charset="utf-8"><title>Madden 05 · Roster research</title>
+<style>
+body{font:15px system-ui;color:#172e42;margin:3%;background:#f5f7fa}h1{letter-spacing:-1px}small{color:#076955;font-weight:bold;letter-spacing:2px}
+input,select,button{font:inherit;padding:9px;border:1px solid #abbcca;border-radius:5px;background:white}input{width:32%}button{cursor:pointer;color:#076955}
+table{border-collapse:collapse;width:100%;background:white}td,th{text-align:left;padding:8px;border-bottom:1px solid #dde5eb;vertical-align:top}th{position:sticky;top:0;background:#163247;color:white}tr:hover{background:#e7f6ef}td:last-child{max-width:420px;overflow-wrap:anywhere}#panel{overflow:auto;max-height:72vh}p{line-height:1.5}
+</style>
+<small>MADDEN NFL 2005 &nbsp; / &nbsp; PC STOCK DATA</small>
+<h1>Roster field atlas</h1>
+<p>Offsets and raw values come from the PC files. PS2 labels and inferred meanings need in-game checks. Ranges show observed values only.</p>
+<select id="mode"><option>Fields</option><option>NFL players + free agents</option></select>
+<select id="tab"></select> <input id="query" placeholder="Search code, meaning or category"> <button id="reset">Reset</button>
+<p id="count"></p><div id="panel"></div>
+<script>
+const [fields,players,links]=/*DATA*/;
+const el=id=>document.getElementById(id), mode=el('mode'), tab=el('tab'), q=el('query'), panel=el('panel');
+function grid(keys,rows,click){
+ const t=document.createElement('table'),head=t.createTHead().insertRow(),body=t.createTBody();
+ for(const k of keys)head.appendChild(document.createElement('th')).textContent=k;
+ for(const item of rows){
+ const r=body.insertRow();
+ for(const k of keys)r.insertCell().textContent=item[k]??'';
+ if(click){r.style.cursor='pointer';r.onclick=()=>click(item)}
+ }
+ panel.append(t)
+}
+function detail(p){
+ panel.replaceChildren();el('count').textContent=p.Name+' · '+p.Team+' · '+p.Position+'   ';
+ const back=document.createElement('button');back.textContent='Back to results';back.onclick=show;el('count').append(back);
+ grid(['group','field','meaning','raw','guide'],fields.filter(x=>x.table==='PLAY').map(x=>({...x,raw:p[x.field]})).sort((a,b)=>a.group.localeCompare(b.group)));
+ for(const [name,rows] of Object.entries(links)){
+ const rr=rows.filter(x=>x.PGID===p.PGID);if(!rr.length)continue;
+ panel.appendChild(document.createElement('h3')).textContent=name;grid(Object.keys(rr[0]),rr)
+ }
+ panel.scrollTop=0
+}
+function show(){
+ panel.replaceChildren();const nfl=mode.selectedIndex, key=nfl?'Team':'table';
+ const rows=(nfl?players:fields).filter(x=>(!tab.value||x[key]===tab.value)&&
+ (nfl?[x.Name,x.Position,x.PGID]:[x.table,x.field,x.meaning,x.group,x.evidence]).join(' ').toLowerCase().includes(q.value.toLowerCase()));
+ el('count').textContent=rows.length+(nfl?' players · Select a row for all fields and linked records.':' fields · Member numbers start at zero.');
+ grid(nfl?['Team','Name','Position','PJEN','Overall','Age','YearsPro','PGID','Pounds','Inches','SalaryEstimateUSD','YearsLeft']:
+ ['member','table','field','meaning','group','evidence','bit','bits','type','minimum','maximum','distinct','rows','capacity','guide'],rows,nfl?detail:null);
+ panel.scrollTop=0
+}
+function setup(){
+ const nfl=mode.selectedIndex;q.value='';q.placeholder=nfl?'Name, position or PGID':'Code, meaning or category';
+ tab.replaceChildren(new Option('All',''));
+ for(const v of [...new Set(nfl?players.map(p=>p.Team):fields.map(x=>x.table))].sort())tab.add(new Option(v,v));
+ if(!nfl)tab.value='PLAY';show()
+}
+mode.onchange=el('reset').onclick=setup;tab.onchange=q.oninput=show;setup()
+</script>

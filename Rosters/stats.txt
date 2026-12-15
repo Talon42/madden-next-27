@@ -1,0 +1,59 @@
+PGID Player game ID
+SEYR Season code (63 = 2003, count backwards)
+gmp Games played
+dta Tackles
+dpd Passes defended
+lff Forced fumbles
+lsk Sacks (check scale)
+lbl Blocks
+dtl Tackles for loss
+sin Interceptions
+lfr Fumbles recovered
+lft Fumble return TD
+sit Interception TD
+lfy Fumble return yards
+siy Interception return yards
+slR Long interception return
+kfL Long field goal
+plN Long punt
+kea Extra points attempted
+kfa Field goals attempted
+pya Punt yards
+ktb Kickoff touchbacks
+ptb Punt touchbacks
+knk Kickoffs
+pbl Blocked punts
+kem Extra points made
+kfm Field goals made
+pat Punts
+ppt Punts inside 20
+pny Net punt yards
+rkL Long kick return
+rpL Long punt return
+rka Kick returns
+rpa Punt returns
+rkt Kick return TD
+rpt Punt return TD
+rky Kick return yards
+rpy Punt return yards
+crL Long reception
+alN Long pass
+ulN Long run
+cca Receptions
+asa Times sacked
+aya Passing yards
+cya Receiving yards
+uya Rushing yards
+cyc Yards after catch
+atd Passing TD
+ctd Receiving TD
+utd Rushing TD
+uyh Yards after contact
+acm Completions
+ain Interceptions thrown
+cdr Drops
+aat Pass attempts
+uat Rush attempts
+ubt Broken tackles
+ufu Fumbles
+u2y Runs of 20+ yards
