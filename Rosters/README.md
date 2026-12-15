@@ -77,3 +77,11 @@ Run `python check_ratings.py path/to/save.fra` with one or more stock-based snap
 | ScheduleStockReg | 25 | 780 | 160 | 617 / 0 |
 
 All three are year 0, week index 0. These comparisons demonstrate later changes, but identical initial values cannot distinguish copying from recalculation. Before writing a full roster, test deliberately altered PIMP and POVR independently on a disposable copy, keeping the base ratings constant. Compare against a control at franchise creation, preseason and regular season. No live recalculation test has been run.
+
+## Optional distribution experiments
+
+Run `python -m unittest test_distribution` after generating ratings05.csv. This rebuilds separate trial files. [Distribution report](Local/M27/distribution_trials.csv) compares the original 05 roster, raw conversion and four trials. For each rating it lists percentiles, counts and percentages at 90+, 95+, 98+ and 99 by position and league-wide. Comparisons and fitting exclude free agents because the new pool selects the top 300. Apply the same curves to free agents for consistency.
+
+The [selective trial](Local/M27/trial_selective.csv) keeps original source IDs and adds numeric position for review. For each input, locate its midpoint percentile among modern peers and blend toward the matching legacy percentile. Preserve ties within the same curve. League-wide weights are 90% for awareness, 95% for injury, 60% for stamina and toughness. Other attributes use position groups, pooling paired ends, tackles, interior offensive linemen and outside linebackers. For DE, DT and TE, blend 90% for athletic ratings and 95% for others. Elsewhere use 30% and 50%. Preserve rare source 99s when at most 0.5% of peers share them. Limit each base rating change to ten points. Leave kickers, punters, kick power, kick accuracy, kick return, throw power and throw accuracy alone in all trials. Recalculate Overall and Importance after blending. No Overall targets.
+
+Light, balanced and strong are comparison runs with 40/70/90% blends, multiplied by 0.65 for athletic attributes, without the selective trial's ten-point bound or rare-99 rule. Coefficients are exploratory. Rounding and preserving ties can leave gaps in the upper tail. Review gameplay and remaining high Overall concentrations before adopting a profile. The raw conversion remains authoritative.
