@@ -55,3 +55,19 @@ The reader follows the packed tag and modified integer conventions described in 
 Run `python capacity.py` after intake. [Candidate pool](Local/M27/candidate_pool.csv) excludes [41 long snappers](Local/M27/excluded_long_snappers.csv) with source PLAY.PPOS 21 before ranking (one per club and nine free agents). The 2,232 candidates include 1,932 team players plus [300 free agents](Local/M27/top300.csv) by descending source POVR, then ascending PGID. The 69 OVR tie takes 46 of 63. One selected free agent has INIR set. [Team fit](Local/M27/capacity.csv) compares against zero-based template member 2. IR means an INJY row with INIR=1 linked by PGID.
 
 The filtered roster contains 1,657 non-IR team players and 275 on IR. Arizona needs 67 total slots and 15 injury slots. 29 clubs exceed 55 total and 18 exceed eight IR rows. Patch 6 template member 2 has 55 PLAY and 8 INJY slots. Member 1 has 110 and 16. These counts suggest one-team and two-team layouts. They do not prove runtime enforcement or loading order. Member 5 has 16,756 PLAY slots and 11,571 used. Replacing the 2,009 NFL/FA records yields 11,794 rows. DB_TEAMS team records are tightly sized, including only 281 free agent rows. Rebuild affected members if used. Verify exhibition loading, franchise cutdowns, signings, IR and save/reload before selecting a runtime cap.
+
+## Player ratings
+
+Run `python ratings.py` after capacity.py, then `python -m unittest test_ratings`. [Madden 05 ratings](Local/M27/ratings05.csv) contains source identifiers and 20 ratings only. Copy 18 like-named ratings, rename PBKT to PBTK and round the equally weighted mean of PTAS, PTAM and PTAD to the nearest integer for PTHA at every position. Ignore other modern ratings. The earlier candidate selection still uses the source overall for free-agent ranking.
+
+PIMP and POVR are deliberately absent from this projection. Do not fill them with zero or assume the game rebuilds them on import. [Community field references](https://forums.operationsports.com/forums/forum/football/madden-nfl-football/madden-nfl-old-gen/madden-nfl-old-gen-rosters/507522-madden-roster-editor-v1/page90) identify the codes. The timing evidence comes from the PC files.
+
+Run `python check_ratings.py path/to/save.fra` with one or more stock-based snapshots. The comparison uses POID and both names because franchise PGID changes. All 2,009 stock players matched in the schedule research snapshots.
+
+| Snapshot | SEWT | Changed PIMP | Changed POVR | PIMP / POVR changes with all 20 ratings and position unchanged |
+|---|---:|---:|---:|---:|
+| ScheduleStock | 200 | 0 | 0 | 0 / 0 |
+| Fresh2026 | 0 | 0 | 0 | 0 / 0 |
+| ScheduleStockReg | 25 | 780 | 160 | 617 / 0 |
+
+All three are year 0, week index 0. These comparisons demonstrate later changes, but identical initial values cannot distinguish copying from recalculation. Before writing a full roster, test deliberately altered PIMP and POVR independently on a disposable copy, keeping the base ratings constant. Compare against a control at franchise creation, preseason and regular season. No live recalculation test has been run.
