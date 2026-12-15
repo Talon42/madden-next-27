@@ -23,7 +23,7 @@ def translate(row):
     return result
 
 
-def project():
+def project(expected_count=2232):
     with (SOURCE / 'candidate_pool.csv').open(encoding='utf-8-sig') as f:
         rows = list(csv.DictReader(f))
     depths = {}
@@ -42,8 +42,8 @@ def project():
         ovr = overall(position, ratings)
         output.append(dict(SourcePGID=p['PGID'], Team=p['Team'], Name=p['Name'],
                            **ratings, POVR=ovr, PIMP=importance(position, ovr, depth)))
-    if len(output) != 2232 or len({r['SourcePGID'] for r in output}) != len(output):
-        raise ValueError('Expected the 2,232 unique RL5 candidates')
+    if len(output) != expected_count or len({r['SourcePGID'] for r in output}) != len(output):
+        raise ValueError(f'Expected {expected_count:,} unique RL5 candidates')
     with (SOURCE / 'ratings05.csv').open('w', newline='', encoding='utf-8-sig') as f:
         writer = csv.DictWriter(f, fieldnames=list(output[0]))
         writer.writeheader()

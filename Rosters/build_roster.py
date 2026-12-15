@@ -96,17 +96,17 @@ def member(data,index):
     return data[start:start+size]
 
 
-def indexed(file):
+def indexed(file, expected_count=2232):
     rows = read(SOURCE/file)
     result = {r['SourcePGID']:r for r in rows}
-    need(len(result)==len(rows)==2232,file)
+    need(len(result)==len(rows)==expected_count,file)
     return result
 
 
-def convert(stock,blocked):
-    bio = indexed('bio05.csv')
-    ratings = indexed('ratings05_matched.csv')
-    bodies = indexed('body05_trial.csv')
+def convert(stock,blocked,expected_count=2232):
+    bio = indexed('bio05.csv',expected_count)
+    ratings = indexed('ratings05_matched.csv',expected_count)
+    bodies = indexed('body05_trial.csv',expected_count)
     looks = json.loads((SOURCE/'appearance.json').read_text(encoding='utf8'))
     gear = defaultdict(list)
     for entry in read(SOURCE/'equipment.csv'):
@@ -175,7 +175,7 @@ def convert(stock,blocked):
         crosswalk.append(dict(SourcePGID=source,Team=p['Team'],Name=p['Name'],PGID=pid,
                               PFNA=row['PFNA'],PLNA=row['PLNA'],PSXP=portrait,
                               PreviousPlayer=previous))
-    need(len(lookup)==2232 and all(not available[k] for k in CLUBS),'Slot mismatch')
+    need(len(lookup)==expected_count and all(not available[k] for k in CLUBS),'Slot mismatch')
     return players,lookup,crosswalk
 
 def depth_chart(chart,players,lookup):

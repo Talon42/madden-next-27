@@ -5,7 +5,7 @@ from distribution import SOURCE, read, write
 FIELDS = ('PAGE','PYRP','PHGT','PWGT','PJEN','PYWT','PHAN','PDRO','PDPI')
 
 
-def project():
+def project(expected_count=2232):
     appearance = json.loads((SOURCE/'appearance.json').read_text(encoding='utf8'))
     rows = []
     for player in read(SOURCE/'candidate_pool.csv'):
@@ -34,7 +34,7 @@ def project():
                          SourcePFNA=player['PFNA'],SourcePLNA=player['PLNA'],
                          PositionCode=player['PositionCode'],HeightInches=height,WeightPounds=weight,
                          **values,Review='; '.join(notes)))
-    assert len(rows)==2232 and len({r['SourcePGID'] for r in rows})==len(rows)
+    assert len(rows)==expected_count and len({r['SourcePGID'] for r in rows})==len(rows)
     write('bio05.csv',rows)
     print(len(rows),sum('shortening' in r['Review'] for r in rows))
 

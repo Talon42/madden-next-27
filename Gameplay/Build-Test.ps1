@@ -1,3 +1,4 @@
+param([switch]$FranchiseCandidate)
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
 $display=Join-Path $root 'Borderless Window\Native Display'
@@ -8,12 +9,17 @@ if((& git -C $detours rev-parse HEAD) -ne 'e4bfd6b03e50de46b47abfbd1e46b384f0c5f
 $vs=& (Join-Path ([Environment]::GetEnvironmentVariable('ProgramFiles(x86)')) 'Microsoft Visual Studio\Installer\vswhere.exe') -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
 if(!$vs){throw 'Visual Studio x86/x64 C++ build tools not found.'}
 $out=Join-Path $PSScriptRoot 'Local\RuntimeTest'
+$franchiseSources=''
+if($FranchiseCandidate) {
+    $out=Join-Path $PSScriptRoot 'Local\FranchiseCandidate'
+    $franchiseSources='/DMADDEN_FRANCHISE_CANDIDATE "' + (Join-Path $root 'Franchise\Schedule\FranchiseRuntime.cpp') + '"'
+}
 New-Item -Path $out -ItemType Directory -Force | Out-Null
 $runner=@"
 @echo off
 call "$vs\VC\Auxiliary\Build\vcvars32.bat" || exit /b 1
 cd /d "$out" || exit /b 1
-cl /nologo /std:c++17 /W4 /O2 /MT /EHsc /LD /I"$detours\include" "$PSScriptRoot\Runtime\Gameplay.cpp" "$PSScriptRoot\Runtime\Configuration.cpp" "$PSScriptRoot\Runtime\Diagnostics.cpp" "$PSScriptRoot\Runtime\GameVersion.cpp" "$PSScriptRoot\Runtime\ModuleRegistry.cpp" "$PSScriptRoot\Kickoff\KickoffTee.cpp" "$PSScriptRoot\Touchbacks\KickoffTouchback.cpp" "$PSScriptRoot\Overtime\Overtime.cpp" advapi32.lib "$detours\lib.X86\detours.lib" /link /DEF:"$PSScriptRoot\Runtime\Gameplay.def" /OUT:Gameplay.dll || exit /b 1
+cl /nologo /std:c++17 /W4 /O2 /MT /EHsc /LD /I"$detours\include" "$PSScriptRoot\Runtime\Gameplay.cpp" "$PSScriptRoot\Runtime\Configuration.cpp" "$PSScriptRoot\Runtime\Diagnostics.cpp" "$PSScriptRoot\Runtime\GameVersion.cpp" "$PSScriptRoot\Runtime\ModuleRegistry.cpp" "$PSScriptRoot\Kickoff\KickoffTee.cpp" "$PSScriptRoot\Touchbacks\KickoffTouchback.cpp" "$PSScriptRoot\Overtime\Overtime.cpp" $franchiseSources advapi32.lib "$detours\lib.X86\detours.lib" /link /DEF:"$PSScriptRoot\Runtime\Gameplay.def" /OUT:Gameplay.dll || exit /b 1
 cl /nologo /std:c++17 /W4 /O2 /MT /EHsc /LD /I"$detours\include" "$display\MaddenDisplay.cpp" user32.lib ole32.lib windowscodecs.lib "$detours\lib.X86\detours.lib" /link /DEF:"$display\MaddenDisplay.def" /OUT:d3d9.dll || exit /b 1
 cl /nologo /std:c++17 /W4 /MT /EHsc "$PSScriptRoot\Runtime\RulesTests.cpp" /Fe:RulesTests.exe || exit /b 1
 RulesTests.exe || exit /b 1

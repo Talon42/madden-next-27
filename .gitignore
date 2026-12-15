@@ -38,3 +38,7 @@ madden05-build.json
 !/Controller Config/Research/Glyph Samples/font-64x64-low.bin
 !/Controller Config/Research/Glyph Samples/texture-64x64-high.bin
 !/Controller Config/Research/Glyph Samples/white-rgba.bin
+
+# Python interpreter caches
+__pycache__/
+*.pyc

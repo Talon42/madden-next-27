@@ -4,6 +4,9 @@
 namespace Kickoff { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&); }
 namespace Touchbacks { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&); }
 namespace Overtime { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&); }
+#ifdef MADDEN_FRANCHISE_CANDIDATE
+namespace Franchise { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&); }
+#endif
 
 Gameplay::ModuleSummary Gameplay::TickModules(ModuleEntry* modules,std::size_t count,const ModuleContext& context) {
     ModuleSummary summary;
@@ -26,6 +29,9 @@ Gameplay::ModuleSummary Gameplay::TickRegisteredModules(const ModuleContext& con
         {L"kickoff-touchback",Touchbacks::Tick},
         {L"kickoff-tee",Kickoff::Tick},
         {L"overtime",Overtime::Tick},
+#ifdef MADDEN_FRANCHISE_CANDIDATE
+        {L"franchise-2026",Franchise::Tick},
+#endif
     };
     return TickModules(modules,_countof(modules),context);
 }
