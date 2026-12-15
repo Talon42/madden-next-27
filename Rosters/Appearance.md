@@ -1,0 +1,29 @@
+# Appearance conversion references
+
+Run `python appearance.py` after roster intake and stock extraction. It generates a [legacy field reference](Local/M27/appearance05_reference.csv), a [modern item inventory](Local/M27/equipment27_inventory.csv) and [body slider trials](Local/M27/body05_trial.csv). These are research exports.
+
+## Faces and hair
+
+The observed Create-a-Player categories have 111 Light, 49 Medium and 275 Dark faces. Use a seeded random choice over valid faces in the corresponding category once the menu-to-database lookup is available. The counts do not establish PFEx ranges. Verify SKNT category breaks and PSKI pairing using rendered players before assigning numeric face IDs. Marcelino Ball lacks source SKNT. The appearance archive supplies GENR tokens for a fallback check.
+
+PHCL options 0 black, 1 blonde, 2 brown, 3 red, 4 light brown and 5 grey follow the PS2 dictionary and match PC menu order. PC stock actually uses 0–4. Use only 0 and 2 on Medium or Dark as requested. PHED candidate style codes are in the reference. Portrait work is deferred.
+
+## Body build
+
+The PC screenshot confirms separate controls for overall build, visual weight, muscle, fat, shoes, thigh pads, pad height, pad width, pad shelf, flak jacket, and the arms, legs and rear sliders. Keep PMTS visual weight separate from actual PWGT. The field atlas records candidate aliases, including the PMGS rear-muscle versus rear-fat conflict. PMUS is a distinct option with no verified whole-body preset behavior.
+
+Use a coherent set of stock sliders from the nearest same-position donor in height and weight. The initial distance treats one inch as three pounds. This is a preview choice and needs visual checks. Explicit modern body types Standard, Muscular, Heavy, Thin and Lean can refine later donor selection. WLBS agrees with PWGT + 160 wherever both are present. Three omitted PWGT values have WLBS 160 and should be reviewed as source defaults.
+
+## Equipment
+
+Numeric labels below come from the Madden 05 PS2 dictionary and are supported where possible by stock PC values and Create-a-Player observations. Menu order differs from numeric facemask order.
+
+* PHLM 0, 1 and 2 are the standard helmets. Use masks 0 two-bar, 1 three-bar, 2 half cage, 3 full cage, 7 two-bar RB, 8 three-bar RB, 9 RB Robots or 10 RB Bull. Ban 4 one-bar, 5 thin two-bar and 6 three-bar QB for this conversion. The stock PC file contains values 4–6, so the ban is a roster rule.
+* PHLM 3 is Revolution. PFMK 11 RevoG2B, 12 RevoG3BDU and 13 RevoG2EG. Restrict 12 to OL, DL and LB. Check helmet and mask jointly.
+* PVIS 0 none, 1 clear, 2 dark, 3 amber. Modern Clear and Dark variants are useful candidates. Prizm is a product family and needs a tint lookup.
+* PMPC 0 none, 1 white, 2 black, 3 team color. Reduce hanging and brand variants to color. PNEK 0 none, 1 neck roll, 2 extended black, 3 extended team color. Map named modern rolls to 1 as a starting point.
+* PEYE 0 none and 1 black. PBRE 0 none, 1 white and 2 black. Named EyePaint variants are candidates for PEYE. Combined nose and eye marks need a separate rule.
+* Hands, wrists, elbows, sleeves, shoes, braces and tattoos have enumerated candidates in the CSV. Use modern part type and color where explicit. Verify left/right from SLOT before assigning paired items. The PS2 guide labels the T-prefixed variants turf. MaddenAmp labels them team equipment. Keep this distinction pending a PC test.
+* Guardian caps, flags, towels, hand warmers, backplates and modern brand-specific items have no established direct target field. Review them as omissions or approximations. Avoid encoding missing modern gear as a legacy accessory at random.
+
+Sources include the [Madden 05 PS2 dictionary](https://github.com/procwin/madden-db-tools/tree/7c036cbc043627291dd61e1b3bb565b394916d32/setup), [MaddenAmp player field definitions](https://github.com/keylimesoda/MaddenAmp/blob/f10982720d17b934ec8cd7d3a4dee5e01f6f1acb/MaddenEditor/Core/Record/PlayerRecord.cs) and [period Create-a-Player examples](https://www.supercheats.com/playstation2/walkthroughs/madden2005-walkthrough03.txt).
