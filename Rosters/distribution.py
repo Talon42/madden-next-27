@@ -1,5 +1,6 @@
 """Compare optional distribution adjustments without changing the raw conversion."""
 import csv
+from hashlib import sha256
 from bisect import bisect_left, bisect_right
 from functools import lru_cache
 from ratings import BASE, SOURCE
@@ -33,6 +34,20 @@ def curve(old, new, value):
     return old[i] + (index-i)*(old[min(i+1,len(old)-1)]-old[i])
 
 
+def injury_distribution(stock, raw):
+    """Resample the full empirical CDF separately for clubs and free agents."""
+    result = {}
+    for fa in (False, True):
+        old = sorted(int(r['PINJ']) for r in stock if (r['Team']=='FA') == fa)
+        # Stable neutral tie break, independent of file order and OVR.
+        players = sorted((r for r in raw if (r['Team']=='FA') == fa),
+                         key=lambda r: (int(r['PINJ']), sha256(r['SourcePGID'].encode()).digest()))
+        for i, row in enumerate(players):
+            index = (2*i+1)*len(old)//(2*len(players))
+            result[row['SourcePGID']] = old[index]
+    return result
+
+
 def experiment():
     stock = read(SOURCE.parent/'Stock/NFL.csv')
     raw = read(SOURCE/'ratings05.csv')
@@ -48,7 +63,10 @@ def experiment():
                        and (not group or GROUPS[int(r['PPOS'])]==group))
                 for rows in (stock, raw)]
 
-    variants = {'stock':stock,'raw':raw}
+    injury = injury_distribution(stock, raw)
+    source = [dict(p, PPOS=p['PositionCode'], PBTK=p['PBKT']) for p in pool.values()]
+    variants = {'Madden 05 stock':stock, 'Madden 27 source (selected)':source,
+                '2026 for Madden 05 - unadjusted':raw}
     for name, strength in PROFILES.items():
         result = []
         for r in raw:
@@ -56,6 +74,9 @@ def experiment():
             player = pool[r['SourcePGID']]
             values = {k:int(r[k]) for k in BASE}
             for k,v in values.items():
+                if name == 'selective' and k == 'PINJ':
+                    values[k] = injury[r['SourcePGID']]
+                    continue
                 if k in FIXED or pos in (19,20):
                     continue
                 group = '' if k in GLOBAL else GROUPS[pos]
@@ -64,7 +85,7 @@ def experiment():
                     # Preserve exceptional 99s when scarce, including ties.
                     if v == 99 and new.count(99)/len(new) <= .005:
                         continue
-                    weight = {'PAWR':.90, 'PINJ':.95, 'PSTA':.6, 'PTGH':.6}.get(k)
+                    weight = {'PAWR':.90, 'PSTA':.6, 'PTGH':.6}.get(k)
                     if weight is None:
                         if group in ('DE','DT','TE'):
                             weight = .90 if k in ATHLETIC else .95
@@ -81,7 +102,19 @@ def experiment():
             score = overall(pos,values)
             rank = depths.get((r['SourcePGID'],player['TGID'],pos),0)
             result.append(dict(r, **values, POVR=score, PIMP=importance(pos,score,rank)))
-        variants[name] = result
+        variants['2026 for Madden 05 - '+name] = result
+        if name == 'selective':
+            comparison = []
+            for a,b in zip(raw,result,strict=True):
+                p = pool[a['SourcePGID']]
+                row = dict(SourcePGID=a['SourcePGID'], Team=a['Team'], Name=a['Name'],
+                           Position=POSITIONS[int(a['PPOS'])])
+                for field in ['POVR','PIMP','PINJ','PAWR'] + [k for k in BASE if k not in ('PINJ','PAWR')]:
+                    row['M27_source_'+field] = p['PBKT' if field=='PBTK' else field]
+                    row['M05_unadjusted_'+field] = a[field]
+                    row['M05_selective_'+field] = b[field]
+                comparison.append(row)
+            write('ratings_comparison.csv', comparison)
         write('trial_'+name+'.csv', result)
 
     report = []
