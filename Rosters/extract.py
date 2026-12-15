@@ -1,5 +1,6 @@
 """Read-only Madden 05 PC stock roster explorer. Run from Rosters."""
 import csv
+from audit import audit
 import json
 import zipfile
 import xml.etree.ElementTree as ET
@@ -97,7 +98,7 @@ for n,r in tables.items():
     if 'PGID' in r[0]:
         print(n,len(r),'unmatched',sum(x['PGID'] not in players for x in r))
 print('NFL + FA',len(pool),'identical team rows',sum(x['identical'] for x in summary))
-print('Unknown PLAY',[x['field'] for x in atlas if x['table']=='PLAY' and not x['meaning']])
+print('First-pass unknown PLAY',[x['field'] for x in atlas if x['table']=='PLAY' and not x['meaning']])
 for i in (5,9):
     data=(live/'DB_TEMPLATES.dat').read_bytes()
     _,o,l=archive_layout(data)[1][i]
@@ -112,6 +113,7 @@ for x in atlas:
         x.update(meaning='Field goal '+('attempts' if x['field'][2]=='a' else 'makes')+' by distance group '+x['field'][3],evidence='Inferred')
     if x['field']=='sgYY' and x['table']=='PSNG':
         x.update(meaning='Season team code (check against TGID)',evidence='Inferred')
+audit(atlas,tables,pool,out,write)
 write(out/'fields.csv',atlas)
 related={n:r for n,r in tables.items() if n in ('INJY','DCHT','PICO') or n[:2] in ('PC','PS') and 'PGID' in r[0]}
 for n,rows in related.items():

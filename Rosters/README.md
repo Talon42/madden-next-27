@@ -1,8 +1,10 @@
-# Rosters · 2026 research
+﻿# Rosters · 2026 research
 
 Proposed Standard module `rosters.2026`. Read-only discovery stage like Franchise/Schedule. No installer manifest, payload or game writes yet. No installation or rollback needed. Keep licensed material, future Madden 27 inputs and exports under ignored Local/.
 
 [Open the offline atlas](Local/Stock/Atlas.html) or [browse current NFL teams and free agents](Local/Stock/NFL.csv). Current here means the original game season. Select an NFL row to see equipment, attributes, contract and linked records. Use Fields and select All for the complete index. Raw CSV headers are case sensitive.
+
+See the [second-pass evidence and exceptions](Audit.md) and [before/after comparisons](Local/Stock/crosscheck.csv).
 
 ## Source map
 
@@ -18,7 +20,7 @@ Local/Stock/5 and 9 contain exact member.db files and CSVs for populated tables.
 
 [procwin's MIT-licensed Madden 05 PS2 dictionary](https://github.com/procwin/madden-db-tools/tree/7c036cbc043627291dd61e1b3bb565b394916d32) supplies candidate labels and value guides by code, never PC offsets. Keep the upstream LICENSE with local reference data. Contract dollars assume 10,000 per unit and pounds add 160. Check PVTS/PVSB/PVCO against PTSA/PSBO/PCON before changing them. Distinguish PSKI skin on PLAY from the PSKI table. PFEx and PSXP need PC asset validation. Grass and turf equipment have independent fields.
 
-[FootballIdiot's older PC template work](https://www.footballidiot.com/forum/viewtopic.php?t=24444) suggested checking the sixth member. [Community discussion](https://www.footballidiot.com/forum/viewtopic.php?t=3629) illustrates uncertainty around PUCL, PCEL, PLPL, PSTM, PTEN, PJER, PMUS and PLHY. Leave these eight unchanged until controlled comparisons establish their meaning. Stats labels in stats.txt are hypotheses from code patterns and values, especially unused counters, distance groups and sack scaling. Unresolved ancillary fields stay blank. No runtime loading order, editing or gameplay tests yet.
+[FootballIdiot's older PC template work](https://www.footballidiot.com/forum/viewtopic.php?t=24444) suggested checking the sixth member. See [Audit.md](Audit.md) for revised meanings, hypotheses and disputed equipment labels. No runtime loading order, editing or gameplay tests yet.
 
 ## Rebuild from Rosters
 
@@ -27,8 +29,12 @@ Python 3.14 standard library and Node for the viewer logic smoke test. Supply yo
 ~~~powershell
 git clone https://github.com/procwin/madden-db-tools Local/ref
 git -C Local/ref checkout 7c036cbc043627291dd61e1b3bb565b394916d32
+git clone https://github.com/keylimesoda/MaddenAmp Local/amp
+git -C Local/amp checkout f10982720d17b934ec8cd7d3a4dee5e01f6f1acb
 python extract.py
 node test.cjs
 ~~~
+
+The reference repositories are read as data only. Keep both local with their original licenses. audit.py reads the C# declarations without building or running the editor.
 
 The viewer test uses a minimal DOM stub. It checks counts, player search, detail rendering, signed yardage and a season example. Open Atlas.html locally in a browser for visual review.
