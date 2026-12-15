@@ -25,7 +25,7 @@ function New-OwnedInstallRun([string]$SourceRoot,[string]$Kind) {
     $id=[guid]::NewGuid().ToString('N')
     $run=Join-Path $scratch "run-$id"
     Assert-Inside $scratch $run
-    New-Item -ItemType Directory -Path $run|Out-Null
+    [IO.Directory]::CreateDirectory($run)|Out-Null
     Set-Content -LiteralPath (Join-Path $run '.madden-test-owner') -Value $id -Encoding ascii
     $prefix=Join-Path $logs ('{0}-{1}-{2}' -f $Kind,(Get-Date -Format 'yyyyMMdd-HHmmss'),$id.Substring(0,8))
     [pscustomobject]@{Root=$scratch;Run=$run;Id=$id;Game=(Join-Path $run 'Game');Log=($prefix+'.log');Receipt=($prefix+'.receipt.json')}
@@ -50,6 +50,21 @@ function Assert-TestDestinationOutsideSource([string]$SourceRoot,[string]$Destin
     Assert-RealPathChain $p
     $p
 }
+function Remove-EmptyInstallerScratch([string]$Path) {
+    $full=[IO.Path]::GetFullPath($Path)
+    if([IO.Path]::GetFileName($full) -cne '_Installer Test Scratch'){throw 'Unexpected installer scratch folder name'}
+    Assert-RealPathChain $full
+    if(!(Test-Path -LiteralPath $full -PathType Container)){return}
+    $resolved=(Resolve-Path -LiteralPath $full -ErrorAction Stop).ProviderPath
+    if($resolved -ne $full){throw 'Installer scratch path mismatch'}
+    # Never recurse on the shared parent. A sibling run or user file is not ours.
+    if(Get-ChildItem -LiteralPath $resolved -Force -ErrorAction Stop | Select-Object -First 1){return}
+    try { [IO.Directory]::Delete($resolved,$false) }
+    catch [IO.IOException] {
+        # Tolerate another run creating a child or removing the parent first.
+        if([IO.Directory]::Exists($resolved) -and !(Get-ChildItem -LiteralPath $resolved -Force -ErrorAction Stop | Select-Object -First 1)){throw}
+    }
+}
 function Remove-OwnedInstallRun($Owned) {
     Assert-Inside $Owned.Root $Owned.Run
     $checked=(Resolve-Path -LiteralPath $Owned.Run -ErrorAction Stop).ProviderPath
@@ -58,4 +73,5 @@ function Remove-OwnedInstallRun($Owned) {
     $marker=Join-Path $checked '.madden-test-owner'
     if(!(Test-Path -LiteralPath $marker -PathType Leaf) -or (Get-Content -LiteralPath $marker -Raw).Trim() -ne $Owned.Id){throw 'Ownership marker mismatch'}
     Remove-Item -LiteralPath $checked -Recurse -Force -ErrorAction Stop
+    Remove-EmptyInstallerScratch $Owned.Root
 }

@@ -32,7 +32,7 @@ $live=Join-Path $fake 'LiveTest.ps1'
 $scratch=Join-Path $fixture '_Installer Test Scratch'
 $logs=Join-Path $fake 'Local\Integration\Logs'
 & $live -Media ignored -Profile VanillaPortable
-if(@(Get-ChildItem -LiteralPath $scratch -Directory -Force).Count -ne 0){throw 'Success left a generated game behind'}
+if(Test-Path -LiteralPath $scratch){throw 'Success left a generated scratch parent behind'}
 if(@(Get-ChildItem -LiteralPath $logs -Filter '*.receipt.json').Count -ne 1){throw 'Success failed to preserve its receipt'}
 $prior=$env:MADDEN_TEST_FIXTURE_FAIL
 try {
@@ -41,7 +41,7 @@ try {
   & $live -Media ignored -Profile VanillaPortable
   throw 'Expected the failed verification to propagate'
  }catch{if($_.Exception.Message -ne 'Integrated installation verification failed.'){throw}}
- if(@(Get-ChildItem -LiteralPath $scratch -Directory -Force).Count -ne 0){throw 'Failure left a generated game behind'}
+ if(Test-Path -LiteralPath $scratch){throw 'Failure left a generated scratch parent behind'}
 }finally{$env:MADDEN_TEST_FIXTURE_FAIL=$prior}
 try{
  & $live -Media ignored -Profile VanillaPortable -Destination (Join-Path $fake 'MustNotCreate')
@@ -55,7 +55,16 @@ $marker=Join-Path $run.Run '.madden-test-owner'
 Set-Content -LiteralPath $marker -Value 'wrong'
 try{Remove-OwnedInstallRun $run;throw 'Bad marker should be rejected'}catch{if($_.Exception.Message -ne 'Ownership marker mismatch'){throw}}
 Set-Content -LiteralPath $marker -Value $run.Id
+$sibling=New-OwnedInstallRun $fake 'Sibling'
+$sentinel=Join-Path $scratch 'keep.txt'
+Set-Content -LiteralPath $sentinel -Value 'caller-owned'
 Remove-OwnedInstallRun $run
+if(!(Test-Path -LiteralPath $sibling.Run)){throw 'Sibling installer test run was removed'}
+Remove-OwnedInstallRun $sibling
+if(!(Test-Path -LiteralPath $sentinel)){throw 'Caller-owned file in scratch parent was removed'}
+Remove-Item -LiteralPath $sentinel
+Remove-EmptyInstallerScratch $scratch
+if(Test-Path -LiteralPath $scratch){throw 'Empty scratch parent was not removed'}
 Assert-PlainTree $fixture
 $confirmed=(Resolve-Path -LiteralPath $fixture).ProviderPath
 Assert-Inside ([IO.Path]::GetTempPath()) $confirmed
@@ -63,4 +72,4 @@ if($confirmed -ne [IO.Path]::GetFullPath($fixture) -or [IO.Path]::GetFileName($c
  throw 'Synthetic fixture cleanup path mismatch'
 }
 Remove-Item -LiteralPath $confirmed -Recurse -Force
-'PASS: manifest preserved; auto-cleaned success and failure; inside destination and bad ownership rejected; external destination preserved.'
+'PASS: empty scratch parent removed after success and failure; receipts, sibling runs and caller-owned paths preserved; unsafe cleanup rejected.'

@@ -57,7 +57,7 @@ The bundle verifier checks the catalog and its hashes, not the game screens. For
 - Madden05ModTool.exe verify-bundle --setup <setup.exe>: checks the isolated embedded catalog and validates Vanilla Portable, Core Only and Full without game media.
 - Test.ps1 -PreviewOnly: writes a GUI preview under Local/Integration from an existing build. With -Media it verifies extraction in scratch and removes the extracted files when the test ends.
 - RollbackTest.ps1 -Media <owned-media-folder>: substitutes a wrong disc after discovery and checks that the incomplete destination is removed before the patch runs.
-- LiveTest.ps1 -Media <owned-media-folder> -Profile Full -Catalog <staged-catalog>: verifies a complete install, saves its verification log and build receipt in Local/Integration/Logs, and removes the automatically created game copy in a finally block. For interactive gameplay, pass an explicit new -Destination outside Installer_Source; the caller owns and removes that copy.
+- LiveTest.ps1 -Media <owned-media-folder> -Profile Full -Catalog <staged-catalog>: verifies a complete install, saves its verification log and build receipt in Local/Integration/Logs, and removes the automatically created game copy in a finally block and removes the scratch parent if it is empty. For interactive gameplay, pass an explicit new -Destination outside Installer_Source; the caller owns and removes that copy.
 
 First-launch tools are opened before the portable game process requests elevation; this follows Microsoft's [administrator broker model](https://learn.microsoft.com/windows/win32/secauthz/administrator-broker-model). If Play.exe is itself started as administrator, it offers to defer the settings tool rather than launch it elevated.
 
