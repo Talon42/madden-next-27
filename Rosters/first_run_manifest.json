@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "rosters.2026",
+  "name": "2026 Rosters - First Run",
+  "version": "0.1.0",
+  "category": "Standard",
+  "conflicts": [
+    {
+      "id": "controller-config",
+      "version": "*"
+    }
+  ],
+  "assets": [
+    {
+      "id": "db-templates",
+      "path": "Local/Assets/DB_TEMPLATES.dat",
+      "sha256": "7063c6a4970bd50883a5473ebe42e6cbd0bfbc772b775ea85cba758a56a53c6a"
+    },
+    {
+      "id": "db-teams",
+      "path": "Local/Assets/DB_TEAMS.dat",
+      "sha256": "687e11308f14d7c93e3d1dc0c8cd7f313887467470e993e5c09f4e16ae1f1292"
+    }
+  ],
+  "operations": [
+    {
+      "type": "replaceFile",
+      "target": "data0/DB_TEMPLATES.dat",
+      "expectedSha256": "14506eb0c7d200a49bfbed9e773a63e31f0fac72a9fd2b6ba2fc5214ee63c2ae",
+      "resultSha256": "7063c6a4970bd50883a5473ebe42e6cbd0bfbc772b775ea85cba758a56a53c6a",
+      "asset": "db-templates"
+    },
+    {
+      "type": "replaceFile",
+      "target": "data0/DB_TEAMS.dat",
+      "expectedSha256": "ce550fb2c3eacedae235dafb1c5c605d6dedb455f1daa518c7a4f2e6bbe5b639",
+      "resultSha256": "687e11308f14d7c93e3d1dc0c8cd7f313887467470e993e5c09f4e16ae1f1292",
+      "asset": "db-teams"
+    }
+  ]
+}
