@@ -1,22 +1,51 @@
-# Madden 05 Mods
+# Madden27Next | PC Edition
 
-**New here?** Double-click `Mod Menu.cmd` in File Explorer and press **1** for the [beginner guide](START%20HERE.txt). Press **2** to check the mods or **3** to rebuild the launcher and setup. To play, use `Play.exe` in your installed game folder.
+<img src="docs/images/cover.png" alt="Madden Next 2027 PC Edition cover featuring Ray Lewis" width="390">
 
-Windows PC mods and tools for Madden NFL 2005. Each mod gets its own top-level folder with source, instructions, test results, and known limitations.
+Madden27Next is a Windows PC mod for the original Madden NFL 2005. The portable setup includes official Patch 6 and installs the bundled mods together.
 
-| Mod | Status |
-| --- | --- |
-| [Borderless Window](Borderless%20Window/) | Patch 6 preview: borderless, monitor picker, and verified menu and gameplay rendering through 4K. |
-| [Controller Config](Controller%20Config/) | Xbox bindings and button graphics. |
-| [Gameplay](Gameplay/) | Standard kickoffs and kickoff touchbacks at the 35. Punt touchbacks stay at the 20. |
+## Requirements
 
-The [Controller Config package](Controller%20Config/) includes Xbox bindings and installed glyphs. [Artwork/Controller/Xbox](Artwork/Controller/Xbox/README.md) contains their source graphics.
+- The **three original US retail Madden NFL 2005 PC CDs**, available as their original disc-image files. If you've stored all three original images in a single PC ISO, extract the three images to a folder first. The current installer verifies each disc separately and **does not read a single combined game ISO directly**.
+- Windows and a writable location for the new game folder.
+- `Madden27Next.exe`, the setup program. Patch 6 is included; you don't need a separate patch download.
 
-Keep game installs, EA assets, disc images, saves, local paths, and build outputs out of Git. Test on a separate game copy.
+## Install
 
+1. Open **`Madden27Next.exe`**.
+2. Next to **Game media folder**, click **Browse** and select the folder containing the three original disc images. Setup also searches its subfolders.
+3. Under **Install location**, choose where the game should go. Enter a **New game folder name**. Setup creates that folder for you.
+4. Click **Install game**. When the official patch says **Madden NFL 2005 has been successfully updated**, click **OK** and wait for setup to finish.
 
-## Manifest installer
+<img src="docs/images/portable-setup.png" alt="Portable setup: game media folder, install location, and new game folder name" width="690">
 
-The [portable installer](Installer_Source/README.md) ships as one Madden27Next.exe with the verified manifest catalog and current mod payloads embedded. No adjacent Mods folder is needed. Players supply their three original US retail disc images. Setup already includes official Patch 6, builds the baseline and applies the bundled mods. The public installer always installs all bundled mods and records the exact installed build. Profile selection and read-only plans are available in the developer CLI. [Manifest v1](MOD-MANIFEST.md) and [AGENTS.md](AGENTS.md) describe the required workflow for future mods.
+<img src="docs/images/patch-complete.png" alt="Patch completion dialog: click OK to continue setup" width="400">
 
-Borderless Window and Controller Config are Standard packages. Their binary payloads and the baseline installer assets are deliberately local; neither the repository nor a dry run is a playable install.
+## First launch
+
+1. In the new game folder, open **`Play.exe`**. That's the game launcher; `Madden27Next.exe` is the installer.
+2. At **Madden first-launch setup**, click **Yes** to open the display settings.
+3. Choose your monitor and render resolution, then click **Save**.
+4. If Madden shows its one-time graphics settings dialog, **leave everything as-is and click OK**. The screen may stay black through the intro video. Once the intro ends, the game opens on the selected monitor.
+5. On later launches, a small window may appear briefly during the intro. It closes when the main game window opens.
+
+<img src="docs/images/first-launch.png" alt="Madden first-launch setup: choose Yes to configure your display" width="402">
+
+<img src="docs/images/display-settings.png" alt="Display Settings with monitor and render resolution controls and the Save button" width="514">
+
+## Saves, updates, and uninstall
+
+All saves and game settings are in the game folder under **`Saves`**.
+
+**To update:** Close the game and copy the entire `Saves` folder somewhere outside the game folder. Check that the backup is there before deleting the old installation. Run the updated installer, then copy your backed-up `Saves` folder into the new game folder. Keep the backup until you've confirmed your saves load.
+
+**To uninstall:** Close the game and delete the game folder. Back up `Saves` first if you want to keep your progress.
+
+## Development
+
+- [Beginner guide](START%20HERE.txt) and `Mod Menu.cmd` for building and checking local mods
+- [Installer source and build instructions](Installer_Source/README.md)
+- [Borderless display](Borderless%20Window/README.md), [Xbox controls and artwork](Controller%20Config/README.md), [gameplay rules](Gameplay/README.md), and [franchise schedule and roster](Franchise/README.md)
+- [Mod manifest specification](MOD-MANIFEST.md) and [contributor workflow](AGENTS.md)
+
+Keep disc images, patch binaries, saves, playable installs, and build outputs out of Git.
