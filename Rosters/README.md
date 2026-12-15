@@ -58,9 +58,15 @@ The filtered roster contains 1,657 non-IR team players and 275 on IR. Arizona ne
 
 ## Player ratings
 
-Run `python ratings.py` after capacity.py, then `python -m unittest test_ratings`. [Madden 05 ratings](Local/M27/ratings05.csv) contains source identifiers and 20 ratings only. Copy 18 like-named ratings, rename PBKT to PBTK and round the equally weighted mean of PTAS, PTAM and PTAD to the nearest integer for PTHA at every position. Ignore other modern ratings. The earlier candidate selection still uses the source overall for free-agent ranking.
+Run `python ratings.py` after capacity.py, then `python -m unittest test_ratings`. [Madden 05 ratings](Local/M27/ratings05.csv) contains source identifiers and 22 ratings. Copy 18 like-named ratings, rename PBKT to PBTK and round the equally weighted mean of PTAS, PTAM and PTAD to the nearest integer for PTHA at every position. Ignore other modern ratings. The earlier candidate selection still uses the source overall for free-agent ranking.
 
-PIMP and POVR are deliberately absent from this projection. Do not fill them with zero or assume the game rebuilds them on import. [Community field references](https://forums.operationsports.com/forums/forum/football/madden-nfl-football/madden-nfl-old-gen/madden-nfl-old-gen-rosters/507522-madden-roster-editor-v1/page90) identify the codes. The timing evidence comes from the PC files.
+Initialize POVR with the [MaddenAmp positional calculation](https://github.com/keylimesoda/MaddenAmp/blob/f10982720d17b934ec8cd7d3a4dee5e01f6f1acb/MaddenEditor/Core/Record/PlayerRecord.cs#L2650) without height or weight adjustment. Initialize PIMP from this converted Overall using [procwin’s importance estimator](https://github.com/procwin/madden-db-tools/blob/7c036cbc043627291dd61e1b3bb565b394916d32/save_tools.py#L86) and its [position coefficients](https://github.com/procwin/madden-db-tools/blob/7c036cbc043627291dd61e1b3bb565b394916d32/setup/pimp_ratings_calc.pkl). Both values are bounded to 0–99. The original source OVR still determines free-agent selection.
+
+Assume source positions 0–20 correspond to the same numbered 05 positions. Match DCHT by original player ID, team and primary position. Missing numeric fields in DCHT represent zero. The model defaults to depth index 0 when no matching row exists (300 free agents, 275 IR team players and 104 other team players). This is an estimation fallback, not a depth-chart assignment. Recalculate if positions or depth charts change.
+
+Against 2,009 stock PC players, Overall matches 1,643 exactly and all within one. Importance averages 4.87 points absolute error when evaluated with stock Overall. On the converted roster, 122 players reach 99 Overall, including 55 defensive linemen. No distribution rescaling was applied.
+
+Do not assume the game rebuilds these fields on import. [Community field references](https://forums.operationsports.com/forums/forum/football/madden-nfl-football/madden-nfl-old-gen/madden-nfl-old-gen-rosters/507522-madden-roster-editor-v1/page90) identify the codes. The timing evidence comes from the PC files.
 
 Run `python check_ratings.py path/to/save.fra` with one or more stock-based snapshots. The comparison uses POID and both names because franchise PGID changes. All 2,009 stock players matched in the schedule research snapshots.
 
