@@ -16,8 +16,11 @@ public static class ModCli {
                 return 0;
             }
             if(verb=="verify-bundle"){
-                Keys(opts,"setup");BundledCatalog.Verify(System.Reflection.Assembly.LoadFile(Required(opts,"setup")));
-                Console.WriteLine("Embedded catalog and all mod asset checksums verified.");
+                Keys(opts,"setup");
+                var assembly=System.Reflection.Assembly.LoadFile(Required(opts,"setup"));
+                Setup.VerifyEmbeddedPatch(assembly);
+                BundledCatalog.Verify(assembly);
+                Console.WriteLine("Embedded official Patch 6, catalog and all mod asset checksums verified.");
                 return 0;
             }
             if(verb=="verify"){
@@ -69,7 +72,7 @@ public static class ModCli {
         Console.WriteLine("  verify --dest <completed game folder>");
         Console.WriteLine("  catalog --mods <catalog> --dest <new local staged catalog>");
         Console.WriteLine("  bundle --mods <catalog> --dest <new bundle.zip>");
-        Console.WriteLine("  verify-bundle --setup <Madden05Setup.exe>");
+        Console.WriteLine("  verify-bundle --setup <Madden27Next.exe>");
         Console.WriteLine("Profiles: VanillaPortable (default), CoreOnly, Full, Custom. Separate exact mod IDs with commas.");
         Console.WriteLine("Plan never launches Patch 6 or scripts, and does not write to the game/destination.");
     }

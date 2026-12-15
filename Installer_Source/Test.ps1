@@ -4,7 +4,7 @@ $test=Join-Path $PSScriptRoot 'Local\Integration'
 New-Item -ItemType Directory -Path $test -Force|Out-Null
 Add-Type -AssemblyName System.Windows.Forms,System.Drawing
 [Windows.Forms.Application]::EnableVisualStyles()
-$a=[Reflection.Assembly]::LoadFrom((Join-Path $BuildDirectory 'Madden05Setup.exe'))
+$a=[Reflection.Assembly]::LoadFrom((Join-Path $BuildDirectory 'Madden27Next.exe'))
 $w=[Activator]::CreateInstance($a.GetType('Window'))
 try {
  $bitmap=[Drawing.Bitmap]::new($w.ClientSize.Width,$w.ClientSize.Height)

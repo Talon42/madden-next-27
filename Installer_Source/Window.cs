@@ -45,7 +45,7 @@ class Window : Form {
   return t;
  }
  public Window(){
-  Text="Madden NFL 2005  |  Portable Setup";
+  Text="Madden27Next | Portable Setup";
   Font=new Font("Segoe UI",9);
   BackColor=Color.White;
   FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;
@@ -57,9 +57,9 @@ class Window : Form {
    var art=new PictureBox{Image=new Bitmap(photo),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.White};
    art.SetBounds(0,0,410,565);Controls.Add(art);
   }
-  TextAt("MADDEN NFL 2005    /    PC",29,22,9,blue,true);
+  TextAt("MADDEN27NEXT    /    PC",29,22,9,blue,true);
   TextAt("Portable setup",51,53,25,navy,true);
-  TextAt("Select the folder containing all three US disc images and\nPatch 6. Setup searches its subfolders automatically.",108,47,10,gray);
+  TextAt("Select the folder with all three US disc images.\nOfficial Patch 6 is included in this installer.",108,47,10,gray);
   source=Field("Game media folder",163,true);
   parent=Field("Install location",238,true);
   name=Field("New game folder name",313,false);
@@ -70,9 +70,9 @@ class Window : Form {
   bar.SetBounds(448,488,434,6);Controls.Add(bar);
   action=MakeButton("Install game",448,510,434,40,true);
   action.Click+=async delegate{await Run();};
-  source.TextChanged+=delegate{action.Text="Install game";Report("Setup will verify the discs and patch before installing.",0);};
+  source.TextChanged+=delegate{action.Text="Install game";Report("Setup will verify the discs and included patch.",0);};
   parent.TextChanged+=delegate{Preview();};name.TextChanged+=delegate{Preview();};
-  name.Text="Madden NFL 2005";
+  name.Text="Madden27Next";
   AcceptButton=action;
   FormClosing+=delegate(object s,FormClosingEventArgs e){if(busy){e.Cancel=true;MessageBox.Show(this,"Please wait for the current operation to finish.");}};
  }

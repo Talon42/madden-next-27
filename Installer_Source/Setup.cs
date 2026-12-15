@@ -16,13 +16,23 @@ public static class Setup {
  "22532205C1C7FB306C661F3919E25A617D8CEA5B85B2AB315DBF97955A05B389"};
  const string installed="D809321038AEFA0E0CEBA439475820293F5DC17A5096A52D4F0E5DD4F133CFEB";
  public static string[] MediaFingerprints(){return (string[])hashes.Clone();}
+ static string Hash(Stream stream){
+  using(var sha=SHA256.Create())return BitConverter.ToString(sha.ComputeHash(stream)).Replace("-","");
+ }
  static string Hash(string path){
-  using(var s=File.OpenRead(path))
-  using(var sha=SHA256.Create())return BitConverter.ToString(sha.ComputeHash(s)).Replace("-","");
+  using(var s=File.OpenRead(path))return Hash(s);
+ }
+ const string PatchResource="OfficialPatch6.exe";
+ public static void VerifyEmbeddedPatch(Assembly assembly){
+  using(var resource=assembly.GetManifestResourceStream(PatchResource)){
+   if(resource==null||resource.Length!=sizes[3]||Hash(resource)!=hashes[3])
+    throw new IOException("The embedded official Patch 6 failed verification.");
+  }
  }
  public static string[] Find(string root,Action<string,int> progress){
   if(!Directory.Exists(root))throw new IOException("Choose a folder containing your original files.");
-  var found=new string[4];
+  VerifyEmbeddedPatch(Assembly.GetExecutingAssembly());
+  var found=new string[3];
   var pending=new Stack<DirectoryInfo>();
   pending.Push(new DirectoryInfo(root));
   int count=0, skipped=0;
@@ -34,17 +44,17 @@ public static class Setup {
       if((item.Attributes&FileAttributes.ReparsePoint)!=0)continue;
       if(item is DirectoryInfo){pending.Push((DirectoryInfo)item);continue;}
       int i=Array.IndexOf(sizes,((FileInfo)item).Length);
-      if(i<0||found[i]!=null)continue;
-      progress("Checking "+(i==3?"Patch 6":"disc "+(i+1)),count*25);
+      if(i<0||i>=found.Length||found[i]!=null)continue;
+      progress("Checking disc "+(i+1),count*25);
       if(Hash(item.FullName)!=hashes[i])continue;
       found[i]=item.FullName;
-      if(++count==4)return found;
+      if(++count==found.Length)return found;
      }catch(UnauthorizedAccessException){skipped++;}catch(IOException){skipped++;}
     }
    }catch(UnauthorizedAccessException){skipped++;}catch(IOException){skipped++;}
   }
-  var names=new[]{"Disc 1","Disc 2","Disc 3","Patch 6"};
-  throw new IOException("Missing or different US retail files: "+string.Join(", ",names.Where((n,i)=>found[i]==null))+". "+(skipped>0?"Some paths were inaccessible.":"Choose a parent folder containing all four files."));
+  var names=new[]{"Disc 1","Disc 2","Disc 3"};
+  throw new IOException("Missing or different US retail files: "+string.Join(", ",names.Where((n,i)=>found[i]==null))+". "+(skipped>0?"Some paths were inaccessible.":"Choose a parent folder containing all three disc images."));
  }
  public static string Destination(string parent,string name){
   if(!Directory.Exists(parent))throw new IOException("Choose an existing installation location.");
@@ -57,11 +67,13 @@ public static class Setup {
   return path;
  }
  public static void Extract(string[] files,string dest,Action<string,int> progress){
+  if(files==null||files.Length!=3)throw new IOException("Exactly three US retail disc images are required.");
+  VerifyEmbeddedPatch(Assembly.GetExecutingAssembly());
   string[] list=null;
   for(int i=0;i<3;i++){
    progress("Extracting disc "+(i+1)+" of 3",5+i*25);
+   if(Hash(files[i])!=hashes[i])throw new IOException("Disc changed. Scan the source again.");
    using(var disc=new Disc(files[i])){
-    if(Hash(files[i])!=hashes[i])throw new IOException("Disc changed. Scan the source again.");
     var wanted=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
     if(i==0){
      wanted.Add("common_filelist.txt");
@@ -80,8 +92,9 @@ public static class Setup {
    using(var output=File.Open(Path.Combine(dest,name),FileMode.CreateNew))input.CopyTo(output);
 
   string patch=Path.Combine(dest,"patch.exe");
-  File.Copy(files[3],patch);
-  if(Hash(patch)!=hashes[3])throw new IOException("The patch changed. Scan the source again.");
+  using(var input=Assembly.GetExecutingAssembly().GetManifestResourceStream(PatchResource))
+  using(var output=File.Open(patch,FileMode.CreateNew,FileAccess.Write))input.CopyTo(output);
+  if(Hash(patch)!=hashes[3])throw new IOException("The extracted official Patch 6 failed verification.");
  }
  [System.Runtime.InteropServices.DllImport("kernel32.dll",CharSet=System.Runtime.InteropServices.CharSet.Unicode,SetLastError=true)]
  static extern bool CreateDirectory(string path,IntPtr attributes);
