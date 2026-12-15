@@ -1,21 +1,23 @@
-# Madden27Next | PC Edition
+# MaddenNext27 | PC Edition
 
 <img src="docs/images/cover.png" alt="Madden Next 2027 PC Edition cover featuring Ray Lewis" width="390">
 
-Madden27Next is a Windows PC mod for the original Madden NFL 2005. The portable setup includes official Patch 6 and installs the bundled mods together.
+MaddenNext27 is a Windows PC mod for the original Madden NFL 2005. The portable setup includes official Patch 6 and installs the bundled mods together.
 
 ## Requirements
 
 - The **three original US retail Madden NFL 2005 PC CDs**, available as their original disc-image files. If you've stored all three original images in a single PC ISO, extract the three images to a folder first. The current installer verifies each disc separately and **does not read a single combined game ISO directly**.
 - Windows and a writable location for the new game folder.
-- `Madden27Next.exe`, the setup program. Patch 6 is included; you don't need a separate patch download.
+- `MaddenNext27_Installer.exe`, the setup program. Patch 6 is included; you don't need a separate patch download.
 
 ## Install
 
-1. Open **`Madden27Next.exe`**.
+1. Open **`MaddenNext27_Installer.exe`**.
 2. Next to **Game media folder**, click **Browse** and select the folder containing the three original disc images. Setup also searches its subfolders.
 3. Under **Install location**, choose where the game should go. Enter a **New game folder name**. Setup creates that folder for you.
 4. Click **Install game**. When the official patch says **Madden NFL 2005 has been successfully updated**, click **OK** and wait for setup to finish.
+
+The setup window shows the installer version. The screenshot below shows the layout from the previous release.
 
 <img src="docs/images/portable-setup.png" alt="Portable setup: game media folder, install location, and new game folder name" width="690">
 
@@ -23,7 +25,7 @@ Madden27Next is a Windows PC mod for the original Madden NFL 2005. The portable 
 
 ## First launch
 
-1. In the new game folder, open **`Play.exe`**. That's the game launcher; `Madden27Next.exe` is the installer.
+1. In the new game folder, open **`MaddenNext27.exe`**. That's the game launcher; `MaddenNext27_Installer.exe` is the installer.
 2. At **Madden first-launch setup**, click **Yes** to open the display settings.
 3. Choose your monitor and render resolution, then click **Save**.
 4. If Madden shows its one-time graphics settings dialog, **leave everything as-is and click OK**. The screen may stay black through the intro video. Once the intro ends, the game opens on the selected monitor.

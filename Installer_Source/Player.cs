@@ -78,7 +78,7 @@ class Player {
   for(var folder=new DirectoryInfo(root);folder!=null;folder=folder.Parent)
    if((folder.Attributes&FileAttributes.ReparsePoint)!=0)throw new IOException("Move the installed game out of the linked folder before running setup.");
   string[] parts=relative.Replace('/','\\').Split('\\');
-  if(Same(parts[0],"play.exe")||Same(parts[0],"mainapp.exe")||Same(parts[0],"patch.exe"))
+  if(Same(parts[0],"play.exe")||Same(parts[0],"MaddenNext27.exe")||Same(parts[0],"mainapp.exe")||Same(parts[0],"patch.exe"))
    throw new IOException("A first-launch tool cannot be the installed launcher, patch, or game.");
   foreach(string segment in parts){
    string device=segment.Split('.')[0].TrimEnd(' ').ToUpperInvariant();
@@ -135,7 +135,7 @@ class Player {
   var tools=PendingTools();
   if(tools.Count==0)return true;
   if(elevated)return MessageBox.Show(
-   "First-launch settings cannot run with administrator rights. Close this and open play.exe normally to run setup, or choose Yes to start Madden without running setup now.",
+   "First-launch settings cannot run with administrator rights. Close this and open MaddenNext27.exe normally to run setup, or choose Yes to start Madden without running setup now.",
    "Madden first-launch setup",MessageBoxButtons.YesNo,MessageBoxIcon.Information,MessageBoxDefaultButton.Button2)==DialogResult.Yes;
   foreach(var tool in tools){
    // Deny writers/deletion through verification and Process.Start.

@@ -8,9 +8,9 @@ THREE PLACES TO REMEMBER
 
   Madden Mods        Where you make changes.
   Installer_Source\Local\Build  Where option 3 puts the latest build.
-  Madden NFL 2005    Your working game, one folder up. Use Play.exe here.
+  Madden NFL 2005    Use MaddenNext27.exe for new installs, or Play.exe for older ones.
 
-Play.exe starts an installed game. Madden27Next.exe creates a new game
+MaddenNext27.exe starts an installed game. MaddenNext27_Installer.exe creates a new game
 folder. Building either one leaves your current game alone. The setup
 contains a snapshot of the mods, so old setup files stay the same.
 
@@ -20,10 +20,10 @@ I WANT TO BUILD MY LAUNCHER
      If changing the setup window, look at Installer_Source\Window.cs.
   2. Press 3. Wait for a successful build. This runs Compile.cmd, which
      also builds the mod checker and bundles the staged mods into setup.
-  3. Press 6. Play.exe is here, but it needs the installed game around it.
-     To try the build, run Madden27Next.exe, choose the folder holding
+  3. Press 6. MaddenNext27.exe is here, but it needs the installed game around it.
+     To try the build, run MaddenNext27_Installer.exe, choose the folder holding
      your three US disc images (look in _Original Files one
-     level up), and choose a NEW destination. Patch 6 is already included. Start Play.exe there.
+     level up), and choose a NEW destination. Patch 6 is already included. Start MaddenNext27.exe there.
      Keep your working game and saves separate.
 
 If a build fails, files from a previous build may still be there. Read the
@@ -33,7 +33,7 @@ Back up your Local assets separately. Git leaves them out.
 
 I WANT TO CHANGE KICKOFFS
 
-  For one test game, close Madden and open Gameplay.ini beside its Play.exe
+  For one test game, close Madden and open Gameplay.ini beside its MaddenNext27.exe
   in Notepad. Save a backup outside that game folder. Under [Kickoff] use
 
       YardLine=35
@@ -65,7 +65,7 @@ I WANT TO ADD A NEW GAMEPLAY RULE
   3. Press 4. This rebuilds Local\RuntimeTest inside Gameplay and runs
      tests. It needs Visual Studio C++ tools, Git and the pinned Detours
      build from Borderless Window\Native Display. It never starts Madden.
-  4. Test the new Gameplay.dll beside Play.exe in a disposable test game.
+  4. Test the new Gameplay.dll beside MaddenNext27.exe in a disposable test game.
      Check Gameplay.log after launch and exercise the changed plays.
      Leave d3d9.dll with Borderless Window. Only promote a tested DLL.
 
@@ -122,7 +122,7 @@ I WANT TO ADD A SEPARATE MOD
   }
 
   3. Press 2 and look for my-notes. Build and test as above. Look for
-     MyNotes.txt beside Play.exe. Move My Notes outside Madden Mods and
+     MyNotes.txt beside MaddenNext27.exe. Move My Notes outside Madden Mods and
      rebuild to leave it out of future setups.
 
   This adds a file. Madden still needs a way to use it for it to affect
@@ -135,7 +135,7 @@ I WANT A NUMBERED SETUP TO KEEP
   Edit Installer_Source\InstallerReleaseVersion.txt to a higher four-part
   number (e.g. 1.1.10.0 to 1.1.11.0 for a fix). This is separate from the
   mod version. Press 8 and confirm. Pack.ps1 rebuilds setup and keeps only
-  the newest three normal releases. Press 7 again. Only Madden27Next.exe
+  the newest three normal releases. Press 7 again. Only MaddenNext27_Installer.exe
   needs to travel. The player supplies only their three original US discs.
 
   For routine rebuilds just use 3. For verification and detailed tests

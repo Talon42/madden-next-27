@@ -124,7 +124,7 @@ public static class ModPlanner {
         if (!target.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
             throw Error("firstLaunch.target must be an .exe file.");
         var firstPart = target.Split('/')[0];
-        if (new[] { "Play.exe", "patch.exe", "mainapp.exe" }.Contains(firstPart, StringComparer.OrdinalIgnoreCase))
+        if (new[] { "Play.exe", "MaddenNext27.exe", "patch.exe", "mainapp.exe" }.Contains(firstPart, StringComparer.OrdinalIgnoreCase))
             throw Error("firstLaunch.target cannot use a reserved game or launcher executable: " + target);
 
         // Resolve the final writer just as Windows resolves names, then require the

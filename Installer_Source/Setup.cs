@@ -8,6 +8,18 @@ using System.Collections.Generic;
 using System.Text.RegularExpressions;
 
 public static class Setup {
+ public const string LauncherName="MaddenNext27.exe";
+ public static string ReleaseVersion(Assembly assembly){
+  using(var stream=assembly.GetManifestResourceStream("InstallerReleaseVersion.txt")){
+   if(stream==null)throw new IOException("Installer version resource is missing.");
+   using(var reader=new StreamReader(stream)){
+    var version=reader.ReadToEnd().Trim();
+    if(!Regex.IsMatch(version,@"\A(?:0|[1-9][0-9]{0,8})(?:\.(?:0|[1-9][0-9]{0,8})){3}\z"))
+     throw new IOException("Invalid installer version.");
+    return version;
+   }
+  }
+ }
  static readonly long[] sizes={843617712,836509968,793346064,8180858};
  static readonly string[] hashes={
  "2102EB77559F5E8F8D2FA415BB24E8E80CFA8AB0CDCD7BF4869F852AB6F45080",
@@ -87,7 +99,7 @@ public static class Setup {
     if(wanted.Count>0)throw new IOException("Missing disc file: "+wanted.First());
    }
   }
-  foreach(string name in new[]{"Play.exe"})
+  foreach(string name in new[]{LauncherName})
    using(var input=Assembly.GetExecutingAssembly().GetManifestResourceStream(name))
    using(var output=File.Open(Path.Combine(dest,name),FileMode.CreateNew))input.CopyTo(output);
 
@@ -124,7 +136,7 @@ public static class Setup {
  }
  internal static List<ModFileRecord> PortableFingerprints(){
   var hashes=new List<ModFileRecord>();
-  foreach(string name in new[]{"Play.exe","version.dll","version.json"}){
+  foreach(string name in new[]{LauncherName,"version.dll","version.json"}){
    using(var resource=Assembly.GetExecutingAssembly().GetManifestResourceStream(name))
    using(var sha=SHA256.Create()){
     string expected=BitConverter.ToString(sha.ComputeHash(resource)).Replace("-","");
@@ -142,7 +154,7 @@ public static class Setup {
   try{
    Extract(files,dest,progress);
    progress("Applying Patch 6. Follow the Windows and EA prompts.",85);
-   var start=new ProcessStartInfo(Path.Combine(dest,"Play.exe"),"--patch"){
+   var start=new ProcessStartInfo(Path.Combine(dest,LauncherName),"--patch"){
     WorkingDirectory=dest,UseShellExecute=true,Verb="runas"};
    using(var p=Process.Start(start)){
     p.WaitForExit();

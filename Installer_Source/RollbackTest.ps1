@@ -5,7 +5,7 @@ $ErrorActionPreference='Stop'
 $build=Join-Path $PSScriptRoot 'Local\Build'
 $owned=New-OwnedInstallRun $PSScriptRoot 'Rollback'
 try {
- $a=[Reflection.Assembly]::LoadFrom((Join-Path $build 'Madden27Next.exe'))
+ $a=[Reflection.Assembly]::LoadFrom((Join-Path $build 'MaddenNext27_Installer.exe'))
  $engine=$a.GetType('Setup')
  $report=[Action[string,int]]{param($s,$i) $s | Tee-Object -FilePath $owned.Log -Append | Write-Host}
  $files=$engine::Find((Resolve-Path -LiteralPath $Media).Path,$report)

@@ -1,8 +1,8 @@
 [CmdletBinding()]
 param([switch]$BuildOnly,[string]$Catalog,[string]$Patch)
 $ErrorActionPreference='Stop'
-$setupName='Madden27Next.exe'
-$knownNames=@('Madden05Setup.exe',$setupName)
+$setupName='MaddenNext27_Installer.exe'
+$knownNames=@('Madden05Setup.exe','Madden27Next.exe',$setupName)
 $versionPattern='(?:0|[1-9][0-9]{0,8})(?:\.(?:0|[1-9][0-9]{0,8})){3}'
 $version=(Get-Content -LiteralPath (Join-Path $PSScriptRoot 'InstallerReleaseVersion.txt') -Raw).Trim()
 if($version -notmatch "\A$versionPattern\z"){

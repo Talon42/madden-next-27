@@ -38,7 +38,7 @@ public static class ModInstall {
     public const string Version="1.0.0";
     internal const string PatchedEngine="D809321038AEFA0E0CEBA439475820293F5DC17A5096A52D4F0E5DD4F133CFEB";
     static readonly HashSet<string> Reserved=new HashSet<string>(StringComparer.OrdinalIgnoreCase) {
-        "Play.exe","patch.exe","version.dll","version.json","setup-error.txt",ReceiptName
+        Setup.LauncherName,"Play.exe","patch.exe","version.dll","version.json","setup-error.txt",ReceiptName
     };
     static JavaScriptSerializer Json(){
         return new JavaScriptSerializer { MaxJsonLength=32*1024*1024,RecursionLimit=64 };
@@ -97,7 +97,7 @@ public static class ModInstall {
     public static string Describe(PreparedMods plan,bool baselineChecked){
         var s=new StringBuilder();
         s.AppendLine("Profile: "+plan.Profile);
-        s.AppendLine("Baseline: US retail discs, official Patch 6, Play.exe, and unchanged portable loader/configuration.");
+        s.AppendLine("Baseline: US retail discs, official Patch 6, "+Setup.LauncherName+", and unchanged portable loader/configuration.");
         s.AppendLine(plan.Packages.Count+" mods in resolved order; payload checksums verified.");
         s.AppendLine(baselineChecked?"Existing baseline file preconditions checked.":"Initial game-file preconditions will be checked after applying Patch 6. No destination was changed.");
         int n=0;
@@ -160,11 +160,11 @@ public static class ModInstall {
         foreach(var f in record.files)CheckHash(root,f.path,f.sha256);
     }
     static void VerifyBaseline(string root,PortableBuild b){
-        var names=new HashSet<string>(new[]{"Play.exe","version.dll","version.json"},StringComparer.OrdinalIgnoreCase);
+        var names=new HashSet<string>(new[]{Setup.LauncherName,"version.dll","version.json"},StringComparer.OrdinalIgnoreCase);
         if(b.recordKind!="installation"||b.baselineComponents==null||b.baselineComponents.Count!=names.Count)
             throw new IOException("Not a completed install record with all portable components.");
         foreach(var f in b.baselineComponents){
-            if(!names.Remove(f.path))throw new IOException("Unexpected portable component in the record: "+f.path+".");
+            if(!names.Remove(String.Equals(f.path,"Play.exe",StringComparison.OrdinalIgnoreCase)?Setup.LauncherName:f.path))throw new IOException("Unexpected portable component in the record: "+f.path+".");
             CheckHash(root,f.path,f.sha256);
         }
     }

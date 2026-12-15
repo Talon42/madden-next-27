@@ -74,7 +74,7 @@ class FirstLaunchTests {
   Reject(()=>pending.Invoke(null,null));
   Put(new object[]{entry},new object[]{fileRow,fileRow});
   Reject(()=>pending.Invoke(null,null));
-  foreach(string value in new[]{@"..\test.exe",@"C:\test.exe","test.exe:stream.exe","CON.exe",@"folder.\test.exe","LPT1.dat.exe",@"\test.exe","test.cmd","play.exe","mainapp.exe","patch.exe"})
+  foreach(string value in new[]{@"..\test.exe",@"C:\test.exe","test.exe:stream.exe","CON.exe",@"folder.\test.exe","LPT1.dat.exe",@"\test.exe","test.cmd","play.exe","MaddenNext27.exe","mainapp.exe","patch.exe"})
    Reject(()=>path.Invoke(null,new object[]{value}));
   TestBorderlessProfile();
   TestPortableMusicPath();

@@ -45,7 +45,8 @@ class Window : Form {
   return t;
  }
  public Window(){
-  Text="Madden27Next | Portable Setup";
+  string release=Setup.ReleaseVersion(Assembly.GetExecutingAssembly());
+  Text="MaddenNext27 | Portable Setup | v"+release;
   Font=new Font("Segoe UI",9);
   BackColor=Color.White;
   FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;
@@ -57,7 +58,7 @@ class Window : Form {
    var art=new PictureBox{Image=new Bitmap(photo),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.White};
    art.SetBounds(0,0,410,565);Controls.Add(art);
   }
-  TextAt("MADDEN27NEXT    /    PC",29,22,9,blue,true);
+  TextAt("MADDEN NEXT 27    /    PC    /    v"+release+"",29,22,9,blue,true);
   TextAt("Portable setup",51,53,25,navy,true);
   TextAt("Select the folder with all three US disc images.\nOfficial Patch 6 is included in this installer.",108,47,10,gray);
   source=Field("Game media folder",163,true);
@@ -72,7 +73,7 @@ class Window : Form {
   action.Click+=async delegate{await Run();};
   source.TextChanged+=delegate{action.Text="Install game";Report("Setup will verify the discs and included patch.",0);};
   parent.TextChanged+=delegate{Preview();};name.TextChanged+=delegate{Preview();};
-  name.Text="Madden27Next";
+  name.Text="MaddenNext27";
   AcceptButton=action;
   FormClosing+=delegate(object s,FormClosingEventArgs e){if(busy){e.Cancel=true;MessageBox.Show(this,"Please wait for the current operation to finish.");}};
  }
@@ -102,7 +103,7 @@ class Window : Form {
    Report("Searching subfolders for official media...",0);
    var files=await Task.Run(()=>Setup.Find(root,Report));
    await Task.Run(()=>Setup.InstallPlanned(files,path,planned,Report));
-   done=path;Report("Installation complete. Start the game with Play.exe.",100);
+   done=path;Report("Installation complete. Start the game with "+Setup.LauncherName+".",100);
    action.Text="Open game folder";
   }catch(Exception ex){
    Report("Setup stopped. Check the details and try again.",0);
