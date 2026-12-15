@@ -84,3 +84,7 @@ the regular root manifests instead. This is a candidate until its fresh-install
 franchise gameplay checks pass.
 
 Verified: the packaged resources match the supplied cover and official patch SHA-256 hashes. A disposable install sourced only the three disc images, applied the embedded patch, and verified the portable baseline and all 20 mod outputs. The game was not launched in this installation test.
+
+## Draft GitHub releases
+
+Use the [approval-only release workflow](RELEASING.md) for an exact numbered installer Jacob has tested and approved. It uploads only the installer to a GitHub draft and never publishes.
