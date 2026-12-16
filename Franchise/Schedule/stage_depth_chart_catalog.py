@@ -1,4 +1,4 @@
-"""Stage the approved controller/roster catalog with the production depth-chart runtime."""
+"""Stage the production depth-chart or startup-video runtime in an approved catalog."""
 import argparse
 import hashlib
 import json
@@ -26,9 +26,12 @@ def main():
     ap.add_argument("--source", type=Path, required=True)
     ap.add_argument("--dll", type=Path, required=True)
     ap.add_argument("--dest", type=Path, required=True)
+    ap.add_argument("--startup-videos", action="store_true", help="stage both startup skips on the verified 1.2.2.0 catalog")
     args = ap.parse_args()
     expected = {"borderless-window": "1.2.7", "gameplay-kickoff": "1.4.0",
                 "franchise-2026": "1.1.1", "controller-config": "1.3.0"}
+    if args.startup_videos:
+        expected.update({"gameplay-kickoff": "1.5.0", "franchise-2026": "1.1.2", "controller-config": "1.3.1"})
     receipt = read(args.source / "assembly-receipt.json")
     if receipt["modVersions"] != expected or receipt["externalMemoryWrites"]:
         raise ValueError("Unexpected base catalog")
@@ -38,6 +41,10 @@ def main():
             any(s.encode("utf-16le") in dll for s in
                 ("RosterWeekTrace.log", "Gameplay.roster-trace-original.dll"))):
         raise ValueError("Expected production gameplay DLL, not a trace wrapper")
+    marker_name = "SkipStartupVideos.enabled"
+    has_startup = "startup-videos".encode("utf-16le") in dll and marker_name.encode("utf-16le") in dll
+    if has_startup != args.startup_videos:
+        raise ValueError("The requested catalog and startup-video module do not match")
     entries, owners = {}, {}
     for path in sorted(args.source.glob("*/mod.json")):
         m = read(path)
@@ -56,6 +63,8 @@ def main():
     if set(entries) != set(expected) or owners != receipt["targets"]:
         raise ValueError("Catalog ownership changed")
     newver = dict(expected, **{"gameplay-kickoff": "1.5.0", "franchise-2026": "1.1.2", "controller-config": "1.3.1"})
+    if args.startup_videos:
+        newver.update({"gameplay-kickoff": "1.6.0", "franchise-2026": "1.1.3", "controller-config": "1.3.2"})
     args.dest.mkdir()
     sha = hashlib.sha256(dll).hexdigest()
     for mod_id, (path, m) in entries.items():
@@ -64,6 +73,8 @@ def main():
         m["version"] = newver[mod_id]
         if mod_id == "gameplay-kickoff":
             m["name"] = "Gameplay rules and franchise depth charts"
+            if args.startup_videos:
+                m["name"] += " with optional startup video skip"
             next(a for a in m["assets"] if a["id"] == "gameplay-dll")["sha256"] = sha
             next(op for op in m["operations"] if op["target"] == "Gameplay.dll")["resultSha256"] = sha
         for dep in m["dependencies"]:
@@ -79,6 +90,30 @@ def main():
             if digest(output) != a["sha256"].lower():
                 raise ValueError(f"Staged asset hash mismatch: {output}")
         write(target / "mod.json", m)
+    if args.startup_videos:
+        source = Path(__file__).resolve().parents[2] / "Startup Videos" / "Installer"
+        marker_mod = read(source / "mod.json")
+        deps = [{"id": "gameplay-kickoff", "version": "=" + newver["gameplay-kickoff"]}]
+        if marker_mod["id"] != "startup-videos" or marker_mod["dependencies"] != deps:
+            raise ValueError("Unexpected startup-video manifest dependency")
+        destination = args.dest / "Startup Videos"
+        destination.mkdir()
+        marker_target = marker_name.lower()
+        if marker_target in owners or len(marker_mod["operations"]) != 1 or marker_mod["operations"][0]["target"] != marker_name:
+            raise ValueError("Unexpected or conflicting marker target")
+        for asset in marker_mod["assets"]:
+            src = asset_path(source, asset["path"])
+            if digest(src) != asset["sha256"].lower():
+                raise ValueError("Startup marker hash mismatch")
+            dest = asset_path(destination, asset["path"])
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src, dest)
+        write(destination / "mod.json", marker_mod)
+        owners[marker_target] = marker_mod["id"]
+        newver[marker_mod["id"]] = marker_mod["version"]
+        receipt["order"].append(marker_mod["id"])
+        receipt["targets"] = owners
+        entries[marker_mod["id"]] = None
     receipt["prior"] = str(args.source)
     receipt["modVersions"] = newver
     receipt["tested"]["Gameplay.dll"] = sha

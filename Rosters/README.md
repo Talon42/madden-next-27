@@ -1,5 +1,19 @@
 # Rosters
 
+## Opening payroll candidate
+
+[PayrollCandidate-2026](Local/PayrollCandidate-2026) contains both staged archives, the matching roster, [32 team totals](Local/PayrollCandidate-2026/payroll.csv) and a [hash receipt](Local/PayrollCandidate-2026/receipt.json). It builds on TeamRatingsCandidate-2026. Only TEAM.TMSA and its table checksums change. The cap and penalties are unchanged.
+
+From Rosters, reproduce in a new folder with `python -B stage_payroll.py "F:/Madden 05/MaddenNext27/Saves/Saved/Salary.fra" --out Local/PayrollCandidate-Retest`. The pinned opening save supplies native PCSA charges in $10,000 units. Match clubs by abbreviation because TEN and HOU change IDs. A roster or salary change requires a new opening capture and reviewed pins.
+
+The Salary2 release test showed that subtracting 6,005 units from Baltimore's inherited 5,565 wrapped the 19-bit field. The offline replay starts at 35,089 and ends at 29,084 with 2,900 in next year's penalties. Tennessee's CPU signing moves 21,916 to 22,223.
+
+For runtime testing, verify both input hashes against the receipt and stage both archives together under data0 in a disposable copy. Start a new franchise, check all opening totals and repeat the release, save and reload. Existing franchises retain their own TEAM records. Discard the test copy to roll back. Keep the candidate separate from Current until verified.
+
+[Player salary implementation plan](../Franchise/Budgets/Player%20Salary%20Implementation%20Plan.md) · [Contract research](SalaryResearch.md)
+
+See [franchise finances and contract limits](../Franchise/Budgets/README.md) before converting salaries to 2026 dollars.
+
 ## Current MaddenNext27 roster
 
 The only editing copy is [Local/Current/MaddenNext27.ros](Local/Current/MaddenNext27.ros).

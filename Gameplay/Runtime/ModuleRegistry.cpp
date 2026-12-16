@@ -12,6 +12,14 @@ namespace Franchise { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&
 Gameplay::ModuleResult FranchiseDepthChartTick(const Gameplay::ModuleContext&);
 #endif
 
+#ifdef MADDEN_STARTUP_VIDEO_SKIP
+Gameplay::ModuleResult StartupVideosTick(const Gameplay::ModuleContext&);
+#endif
+
+#ifdef MADDEN_EDIT_PLAYER_PRODUCTION
+Gameplay::ModuleResult LabelTraceTick(const Gameplay::ModuleContext&);
+#endif
+
 Gameplay::ModuleSummary Gameplay::TickModules(ModuleEntry* modules,std::size_t count,const ModuleContext& context) {
     ModuleSummary summary;
     for (std::size_t i=0;i<count;++i) {
@@ -30,6 +38,12 @@ Gameplay::ModuleSummary Gameplay::TickModules(ModuleEntry* modules,std::size_t c
 Gameplay::ModuleSummary Gameplay::TickRegisteredModules(const ModuleContext& context) {
     // Explicit registration avoids static constructors and makes order visible.
     static ModuleEntry modules[]={
+#ifdef MADDEN_EDIT_PLAYER_PRODUCTION
+        {L"franchise-edit-player",LabelTraceTick},
+#endif
+#ifdef MADDEN_STARTUP_VIDEO_SKIP
+        {L"startup-videos",StartupVideosTick},
+#endif
         {L"kickoff-touchback",Touchbacks::Tick},
         {L"kickoff-tee",Kickoff::Tick},
         {L"overtime",Overtime::Tick},

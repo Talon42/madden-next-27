@@ -47,6 +47,8 @@ All saves and game settings are in the game folder under **`Saves`**.
 
 - [Beginner guide](START%20HERE.txt) and `Mod Menu.cmd` for building and checking local mods
 - [Installer source and build instructions](Installer_Source/README.md)
+- [Franchise budgets and salary cap](Franchise/Budgets/README.md)
+- [Franchise draft class research and save audit](Franchise/Draft%20Class/README.md)
 - [Borderless display](Borderless%20Window/README.md), [Xbox controls and artwork](Controller%20Config/README.md), [gameplay rules](Gameplay/README.md), and [franchise schedule and roster](Franchise/README.md)
 - [Mod manifest specification](MOD-MANIFEST.md) and [contributor workflow](AGENTS.md)
 

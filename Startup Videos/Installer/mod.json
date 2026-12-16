@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "startup-videos",
+  "name": "Skip startup videos",
+  "version": "1.0.0",
+  "category": "Standard",
+  "dependencies": [
+    {
+      "id": "gameplay-kickoff",
+      "version": "=1.6.0"
+    }
+  ],
+  "conflicts": [],
+  "assets": [
+    {
+      "id": "startup-video-marker",
+      "sha256": "a4c44c7cebffde9d828ff01d8f5e84310fb7c9e8a36c65d3fe4e3880a5291e04",
+      "path": "SkipStartupVideos.enabled"
+    }
+  ],
+  "operations": [
+    {
+      "type": "addFile",
+      "resultSha256": "a4c44c7cebffde9d828ff01d8f5e84310fb7c9e8a36c65d3fe4e3880a5291e04",
+      "expectedSha256": "absent",
+      "asset": "startup-video-marker",
+      "target": "SkipStartupVideos.enabled"
+    }
+  ]
+}

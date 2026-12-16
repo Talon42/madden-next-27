@@ -75,3 +75,15 @@ CPU sampling was blocked by Windows permissions. The call-chain and SQL evidence
 - Live verification: loaded the Week 1 save, simulated the league and user game, exited without saving, reloaded the original save in the same process, simulated the league again and played the user game to kickoff. The trace shows exactly one initial league pass and one reload pass before native Sim setup. Both applied all 31 CPU teams, preserved the manual chart and ratings exactly, and reported zero rejections or rollbacks. Play skipped a redundant pass. Archived trace: Local/RosterWeekTrace-20261215-Week1-ReloadVerified.log.
 - CPU-vs-CPU follow-up, Week 1 slot 3: in the same process the reload triggered a single league pass on the Sim route, applied all 31 CPU teams with no rejection or rollback, and preserved the manual team. Opening the CPU matchup then entered Play (25FB42), reported both teams already ready and reached kickoff. This verifies CPU-vs-CPU coverage after the league pass, not a Play-first league pass.
 - Full regular-season live regression: reloaded Week 1 with the franchise team set to User and simulated through all Week 18 matchups. One 31-team pass per week (one reload pass plus 17 weekly passes), with 247 already-ready checks. Eight same-week changes led to single-team checks; five published changes and three had no lineup/rating difference. No rejections, rollback or unsafe results; manual chart and ratings were verified unchanged on every pass. The combined fingerprint does not identify which inputs caused those eight changes. Archived trace: Local/RosterWeekTrace-20261215-Weeks1to18.log.
+
+## Default-roster team ratings
+
+The RatingsCapture dev build verified the baseline using the player counts
+and all eleven pre-refresh TEAM ratings for each of the 32 clubs, then called
+the native calculator against the current default PLAY/DCHT without writing
+game tables. All 32 passed. Chicago calculated 89 overall, 90 offense,
+87 defense and 85 special teams. Only TEAM rating bits and their checksums
+were changed in template member 5 and each club member; the matching editable
+roster was updated. Installed and read back in MaddenNext27. The temporary
+capture is removed, so no reordering is needed to see the corrected defaults.
+Salaries, player ratings, depth charts, franchise saves, and installer unchanged.

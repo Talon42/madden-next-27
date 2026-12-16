@@ -1,4 +1,4 @@
-param([switch]$FranchiseCandidate,[switch]$DepthChartRelease)
+param([switch]$FranchiseCandidate,[switch]$DepthChartRelease,[switch]$SkipStartupVideos)
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
 $display=Join-Path $root 'Borderless Window\Native Display'
@@ -18,6 +18,11 @@ if($FranchiseCandidate) {
 if($DepthChartRelease) {
     $out=Join-Path $PSScriptRoot 'Local\FranchiseDepthChartRelease'
     $franchiseSources+=' /DMADDEN_DEPTH_CHART_RELEASE "'+(Join-Path $root 'Franchise\Depth Chart\PregameDepthChart.cpp')+'"'
+}
+if($SkipStartupVideos) {
+    if(!$DepthChartRelease){throw 'Use the full verified franchise runtime as the startup mod baseline.'}
+    $out=Join-Path $PSScriptRoot 'Local\StartupVideoTest'
+    $franchiseSources+=' /DMADDEN_STARTUP_VIDEO_SKIP "'+(Join-Path $root 'Startup Videos\StartupVideos.cpp')+'"'
 }
 New-Item -Path $out -ItemType Directory -Force | Out-Null
 $runner=@"
@@ -39,6 +44,8 @@ cl /nologo /std:c++17 /W4 /MT /EHsc "$PSScriptRoot\Runtime\RuntimeTests.cpp" "$P
 fixtures\RuntimeTests.exe || exit /b 1
 cl /nologo /std:c++17 /W4 /WX /O2 /MT /EHsc "$root\Franchise\Depth Chart\ChartTransactionTests.cpp" /Fe:ChartTransactionTests.exe || exit /b 1
 ChartTransactionTests.exe || exit /b 1
+cl /nologo /std:c++17 /W4 /WX /O2 /MT /EHsc "$root\Startup Videos\BootCallsTests.cpp" /Fe:BootCallsTests.exe || exit /b 1
+BootCallsTests.exe || exit /b 1
 dumpbin /exports Gameplay.dll > Gameplay.exports.txt || exit /b 1
 "@
 $runner | Set-Content -LiteralPath "$out\compile.cmd" -Encoding Ascii
