@@ -14,9 +14,13 @@ echo   5  Compare Gameplay files and fingerprints
 echo   6  Open build folder
 echo   7  Open numbered releases
 echo   8  Package a new numbered release
+echo   9  Stage database tables for installer
+echo   0  Import database tables into a test build
 echo   Q  Quit
-choice /c 12345678Q /n /m "Choose 1-8 or Q: "
-if errorlevel 9 goto done
+choice /c 1234567890Q /n /m "Choose a number or Q: "
+if errorlevel 11 goto done
+if errorlevel 10 goto database_test
+if errorlevel 9 goto database_stage
 if errorlevel 8 goto release
 if errorlevel 7 goto releases
 if errorlevel 6 goto buildfolder
@@ -34,7 +38,7 @@ if not exist "Installer_Source\Local\Build\Madden05ModTool.exe" (
  echo Build the tools first with option 3.
  goto menu
 )
-"Installer_Source\Local\Build\Madden05ModTool.exe" plan --mods "%CD%" --profile Full
+"%ps%" -NoProfile -ExecutionPolicy Bypass -File "Installer_Source\Build-FromStage.ps1" -PlanOnly
 goto result
 :build
 call "Installer_Source\Compile.cmd"
@@ -50,6 +54,12 @@ start "" explorer.exe "%CD%\Installer_Source\Local\Build"
 goto menu
 :releases
 start "" explorer.exe "%CD%\Installer_Source\Local\Releases"
+goto menu
+:database_stage
+call "Database\_Stage Installer.cmd"
+goto menu
+:database_test
+call "Database\_Test Import.cmd"
 goto menu
 :release
 echo Version from InstallerReleaseVersion.txt

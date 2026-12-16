@@ -2,7 +2,7 @@
 
 ## What the save establishes
 
-Run `python -B audit_year_two.py` here. It reads SchedulePreseason4.fra and the scratch stock.rollback and active DB_TEMPLATES archives. No writes. The saved MOIN pair is MPSA=7, MCSA=8. SEAI is at SEST=9, SEWT=10, SEWN=3, SEYR=SSYE=1. MOPT.OPBA=1. All 64 active games have results, 16 per week with each team appearing once each week. The four rounds are real. The earlier 34947C success is expected. At 348ADA reaching the week count with SEST 9 selects phase 10 and retains the last index. This is a valid handoff for four rounds.
+The [archived Year 2 diagnostic](../../Database/Research/Schedule/audit_year_two.py) takes the path to an existing fixture folder. It does not create an install. It reads SchedulePreseason4.fra and the scratch stock.rollback and active DB_TEMPLATES archives. No writes. The saved MOIN pair is MPSA=7, MCSA=8. SEAI is at SEST=9, SEWT=10, SEWN=3, SEYR=SSYE=1. MOPT.OPBA=1. All 64 active games have results, 16 per week with each team appearing once each week. The four rounds are real. The earlier 34947C success is expected. At 348ADA reaching the week count with SEST 9 selects phase 10 and retains the last index. This is a valid handoff for four rounds.
 
 ## The separate action
 

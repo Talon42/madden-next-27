@@ -1,0 +1,176 @@
+"""Exercise stock and edited artwork using archive copies, not a game installation."""
+import contextlib
+import io
+import os
+import subprocess
+from pathlib import Path
+import shutil
+import tempfile
+import unittest
+from unittest.mock import patch
+from PIL import Image
+
+import artwork_pipeline as art
+from export_originals import export
+
+ROOT=art.ART
+REL=Path("Franchise/Newspaper")
+TARGET="data0/UIS_LIB_NEWSPAPERIMAGES.dat"
+
+
+@unittest.skipUnless(art.stock_dir(ROOT,"franchise-newspaper-art").exists(),"Stock art inputs are local")
+class NewspaperWorkflow(unittest.TestCase):
+    def test_preview_stage_stale_apply_and_revert(self):
+        with tempfile.TemporaryDirectory(prefix="Madden-Art-fixture-") as temp:
+            work=Path(temp)
+            art_root=work/"Artwork"
+            pack=art_root/REL
+            shutil.copytree(ROOT/REL,pack,ignore=shutil.ignore_patterns("_Research"))
+            shutil.copy2(ROOT/art.INDEX,art_root/art.INDEX)
+            shutil.copytree(art.stock_dir(ROOT,"franchise-newspaper-art"),art.stock_dir(art_root,"franchise-newspaper-art"))
+            game=work/"ArchiveCopies"
+            (game/"data0").mkdir(parents=True)
+            original=(art.stock_dir(art_root,"franchise-newspaper-art")/"UIS_LIB_NEWSPAPERIMAGES.dat").read_bytes()
+            target=game/TARGET
+            target.write_bytes(original)
+            original_png=pack/"Original/Mastheads/032-Chicago.png"
+            saved=original_png.read_bytes()
+            original_png.write_bytes(b"Original folder never contributes to the build")
+            self.assertFalse(art.assemble(art_root)["franchise-newspaper-art"]["archives"])
+            self.assertEqual(export(art_root,"franchise-newspaper-art","032-Chicago.png"),0)
+            self.assertNotEqual(original_png.read_bytes(),saved)
+            original_png.unlink()
+            self.assertEqual(export(art_root,"franchise-newspaper-art","032-Chicago.png"),1)
+            with Image.open(original_png) as restored:
+                self.assertEqual(restored.size,(512,64))
+            path=art_root/"My Website Redesign/Mockups/Replacements/Local Sports/Chicago/032-Chicago.PNG"
+            path.parent.mkdir(parents=True)
+            with Image.open(original_png) as source:
+                image=source.convert("RGBA")
+            image.putpixel((3,3),(255,0,0,255))  # synthetic test pixel, not authored art
+            image.save(path)
+            loose=pack/"Alternate folder/Replacements/032-Chicago.png"
+            loose.parent.mkdir(parents=True)
+            shutil.copy2(path,loose)
+            with self.assertRaisesRegex(ValueError,"Duplicate replacement"):
+                art.assemble(art_root)
+            path.unlink()
+            self.assertTrue(art.assemble(art_root)["franchise-newspaper-art"]["archives"])
+            loose.rename(path)
+            unmatched=loose.with_name("Unknown.png")
+            shutil.copy2(path,unmatched)
+            with self.assertRaisesRegex(ValueError,"No registered stock texture matches"):
+                art.assemble(art_root)
+            unmatched.unlink()
+            made=art.assemble(art_root)["franchise-newspaper-art"]["archives"]
+            self.assertEqual(set(made),{TARGET})
+            entries=art.members(original)
+            self.assertEqual([i for i,(o,n) in enumerate(entries)
+                              if original[o:o+n]!=made[TARGET][o:o+n]],[32])
+            off,n=entries[32]
+            self.assertEqual(art.native_pixels(made[TARGET][off:off+n]).getpixel((3,3)),(255,0,0,255))
+            with self.assertRaisesRegex(ValueError,"not staged"):
+                art.catalog_packages(art_root)
+            with contextlib.redirect_stdout(io.StringIO()):
+                art.stage(art_root,True)
+                manifest=art.catalog_packages(art_root)["franchise-newspaper-art"][1]
+                self.assertEqual([(o["type"],o["target"]) for o in manifest["operations"]],[("binaryDelta",TARGET)])
+                with patch.object(art,"closed"),patch.object(art,"game_valid"):
+                    art.test_import(art_root,game,True)
+                    self.assertEqual(target.read_bytes(),made[TARGET])
+                    [backup]=list((art_root/art.BUILD_DATA/"Backup").glob("*/"+TARGET))
+                    self.assertEqual(backup.read_bytes(),original)
+                    broken=b"unrecognized archive drift"
+                    target.write_bytes(broken)
+                    with self.assertRaisesRegex(ValueError,"Unrecognized game archive"):
+                        art.test_import(art_root,game,True)
+                    self.assertEqual(target.read_bytes(),broken)
+                    target.write_bytes(made[TARGET])
+                    path.unlink()
+                    with self.assertRaisesRegex(ValueError,"stale"):
+                        art.catalog_packages(art_root)
+                    art.test_import(art_root,game,True)
+                    self.assertEqual(target.read_bytes(),original)
+            image.resize((1,1)).save(path)
+            with self.assertRaisesRegex(ValueError,"must be a still PNG"):
+                art.assemble(art_root)
+
+
+@unittest.skipUnless(os.name=="nt" and art.stock_dir(ROOT,"franchise-newspaper-art").exists(),
+                     "Requires Windows export launcher and local references")
+class PortableExport(unittest.TestCase):
+    def test_copied_launcher_and_outside_replacements(self):
+        with tempfile.TemporaryDirectory(prefix="Madden Portable Art ") as tmp:
+            home=Path(tmp)
+            root=home/"Repo Copy"/"Artwork"
+            root.mkdir(parents=True)
+            shutil.copy2(ROOT/art.INDEX,root/art.INDEX)
+            shutil.copytree(ROOT/"_Tools",root/"_Tools")
+            shutil.copytree(art.stock_dir(ROOT,"franchise-newspaper-art"),
+                            art.stock_dir(root,"franchise-newspaper-art"))
+            command_name="Export Originals.cmd"
+            shutil.copy2(ROOT/command_name,root/command_name)
+            for choice in ("032-Chicago.png","franchise-newspaper-art"):
+                result=subprocess.run(["cmd.exe","/d","/c","call",str(root/command_name),choice],
+                                      cwd=home,stdin=subprocess.DEVNULL,capture_output=True,text=True,timeout=20)
+                self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+            exported=root/"ExportOriginals"
+            self.assertEqual(len(list(exported.glob("*.png"))),1)
+            self.assertTrue((exported/"032-Chicago.png").exists())
+            self.assertEqual(len(list((exported/"franchise-newspaper-art").rglob("*.png"))),129)
+            self.assertFalse((root/REL/"Original").exists())
+            (exported/"Replacements").mkdir()
+            (exported/"Replacements/Ignore.png").write_bytes(b"not a PNG")
+            outside=home/"My redesign"
+            outside.mkdir()
+            launcher=outside/"_Export Newspaper Originals.cmd"
+            shutil.copy2(ROOT/REL/launcher.name,launcher)
+            first=outside/"Original"
+            first.mkdir()
+            (first/"keep.txt").write_text("keep")
+            command=["cmd.exe","/d","/c","call",str(launcher),"032-Chicago.png"]
+            env=dict(os.environ,MADDEN_ARTWORK_ROOT=str(root))
+            for run in (2,3):
+                result=subprocess.run(command,cwd=home,env=env,stdin=subprocess.DEVNULL,
+                                      capture_output=True,text=True,timeout=20)
+                self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+                self.assertTrue((outside/f"Original ({run})/Mastheads/032-Chicago.png").exists())
+            self.assertEqual((first/"keep.txt").read_text(),"keep")
+            self.assertEqual(art.workspace_paths(root),[outside])
+            decoy=outside/"Original (2)"/"Replacements"
+            decoy.mkdir()
+            (decoy/"Ignore.png").write_bytes(b"not a PNG")
+            self.assertEqual(art.assemble(root)["franchise-newspaper-art"]["archives"],{})
+            real=outside/"Replacements"/"Subfolder"
+            real.mkdir(parents=True)
+            with Image.open(outside/"Original (3)/Mastheads/032-Chicago.png") as source:
+                image=source.convert("RGBA")
+            image.putpixel((3,3),(255,0,0,255))
+            image.save(real/"032-Chicago.png")
+            with contextlib.redirect_stdout(io.StringIO()):
+                art.stage(root,True)
+            self.assertEqual(set(art.catalog_packages(root)),{"franchise-newspaper-art"})
+
+
+class CentralIndex(unittest.TestCase):
+    def test_export_merges_without_losing_unrelated_entries(self):
+        with tempfile.TemporaryDirectory(prefix="Madden-Art-Index-") as tmp:
+            root=Path(tmp)
+            shutil.copy2(ROOT/art.INDEX,root/art.INDEX)
+            data=art.artwork_index(root)
+            mid="franchise-newspaper-art"
+            pack=data["packs"][mid]
+            before=pack["textures"]
+            row={**before[0],"file":"Story Images/999-Synthetic.png","member":999,
+                 "description":"Synthetic add-only lookup fixture"}
+            art.register_export(root,mid,{**pack,"textures":[row]})
+            result=art.artwork_index(root)["packs"]
+            self.assertEqual(len(result[mid]["textures"]),len(before)+1)
+            self.assertEqual(result["controller-artwork"],data["packs"]["controller-artwork"])
+            self.assertEqual(result[mid]["textures"][-1],row)
+            with self.assertRaisesRegex(ValueError,"review the migration"):
+                art.register_export(root,mid,{**pack,"textures":[{**row,"file":"renamed.png"}]})
+
+
+if __name__=="__main__":
+    unittest.main()

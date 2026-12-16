@@ -34,16 +34,42 @@ if(Test-Path -LiteralPath $releaseRoot){
 }
 if($existing.Count -gt 0 -and $existing[0].Version -gt [version]$version){throw 'Use a version newer than the newest retained installer.'}
 
+$resolvedCatalog=$null
 $oldCatalog=$env:MADDEN_MOD_CATALOG
 $oldPatch=$env:MADDEN_OFFICIAL_PATCH
+$oldDatabaseResolved=$env:MADDEN_DATABASE_CATALOG_RESOLVED
 try {
  if($Catalog){$env:MADDEN_MOD_CATALOG=(Resolve-Path -LiteralPath $Catalog).Path}
+ $repo=Split-Path -Parent $PSScriptRoot
+ $database=Join-Path $repo 'Database'
+ if(Test-Path -LiteralPath $database){
+  $staged=Join-Path $database 'Local\Staged'
+  if(-not (Test-Path -LiteralPath (Join-Path $staged 'receipt.json') -PathType Leaf)){
+   throw 'Database tables are not staged. Run Database\_Stage Installer.cmd first.'
+  }
+  $baseCatalog=if($env:MADDEN_MOD_CATALOG){$env:MADDEN_MOD_CATALOG}else{Join-Path $repo 'Franchise\Budgets\Local\Finance2026\Catalog'}
+  $resolvedCatalog=Join-Path ([IO.Path]::GetTempPath()) ('MaddenNext27-Catalog-'+[Guid]::NewGuid().ToString('N'))
+  & python -B (Join-Path $PSScriptRoot 'Stage-DatabasePayload.py') --catalog $baseCatalog --stage $staged --csv-root $database --output $resolvedCatalog
+  if($LASTEXITCODE){throw 'Database catalog validation failed. No installer was built.'}
+  $env:MADDEN_MOD_CATALOG=$resolvedCatalog
+  $env:MADDEN_DATABASE_CATALOG_RESOLVED="1"
+ }
  if($Patch){$env:MADDEN_OFFICIAL_PATCH=(Resolve-Path -LiteralPath $Patch).Path}
  if($BuildOnly){ & (Join-Path $PSScriptRoot 'Compile.cmd') build-only }else{ & (Join-Path $PSScriptRoot 'Compile.cmd') }
  if($LASTEXITCODE){throw 'Standalone setup build failed. No release was created.'}
 }finally{
  $env:MADDEN_MOD_CATALOG=$oldCatalog
  $env:MADDEN_OFFICIAL_PATCH=$oldPatch
+ $env:MADDEN_DATABASE_CATALOG_RESOLVED=$oldDatabaseResolved
+ if($resolvedCatalog -and (Test-Path -LiteralPath $resolvedCatalog)){
+  $owned=Get-Item -LiteralPath $resolvedCatalog -Force
+  $tmpParent=(Get-Item -LiteralPath ([IO.Path]::GetTempPath()) -Force).FullName.TrimEnd('\')
+  if($owned.Parent.FullName.TrimEnd('\') -eq $tmpParent -and
+     $owned.Name -cmatch '\AMaddenNext27-Catalog-[a-f0-9]{32}\z' -and
+     -not ($owned.Attributes -band [IO.FileAttributes]::ReparsePoint)){
+   Remove-Item -LiteralPath $owned.FullName -Recurse -Force
+  }else{throw "Unexpected temporary installer catalog location: $resolvedCatalog"}
+ }
 }
 New-Item -ItemType Directory -Path $release | Out-Null
 $out=Join-Path $release $setupName

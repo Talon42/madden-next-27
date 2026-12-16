@@ -9,6 +9,7 @@ Start with the README in the feature folder. It tells you what the mod does, wha
 | Kickoffs, touchbacks, overtime | [Gameplay](../Gameplay/README.md) |
 | Skip the intro clips | [Startup Videos](../Startup%20Videos/README.md) |
 | Modern player roster | [Rosters](../Rosters/README.md) |
+| Raw table editing and imports | [Database](../Database/README.md) |
 | Franchise features | [Franchise](../Franchise/README.md) |
 | Package verified mods | [Installer Source](../Installer_Source/README.md) |
 

@@ -1,6 +1,12 @@
 @echo off
 setlocal
 pushd "%~dp0"
+if exist "..\Database\_tables.json" if not defined MADDEN_DATABASE_CATALOG_RESOLVED (
+ powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0Build-FromStage.ps1"
+ if errorlevel 1 goto fail
+ popd
+ exit /b 0
+)
 set "framework=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319"
 set "compiler=%framework%\csc.exe"
 set "assets=%CD%\Local\BaselineAssets"

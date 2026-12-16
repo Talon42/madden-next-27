@@ -42,3 +42,13 @@ madden05-build.json
 # Python interpreter caches
 __pycache__/
 *.pyc
+
+# Artwork exports and machine-specific build files
+/Artwork/**/Original/
+/Artwork/**/Original (*)/
+/Artwork/**/ExportOriginals/
+/Artwork/_BuildData/
+
+# Editable game database exports and local backups
+/Database/*.csv
+/Database/Backup/

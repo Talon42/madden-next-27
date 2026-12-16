@@ -31,6 +31,13 @@ first error. Missing cover.png, version.dll.bin or patch.exe? Check Installer_So
 Local\BaselineAssets. Missing mod file? Check its path in mod.json.
 Back up your Local assets separately. Git leaves them out.
 
+I WANT TO EDIT A DATABASE TABLE
+
+  Open Database and edit the raw CSV for the table you want to change.
+  Press 0 in Mod Menu to import into a closed test game you specify.
+  Press 9 to stage the data for the next installer build, then use 3 or 8.
+  The Database README explains the filenames and which rows to keep intact.
+
 I WANT TO CHANGE KICKOFFS
 
   For one test game, close Madden and open Gameplay.ini beside its MaddenNext27.exe

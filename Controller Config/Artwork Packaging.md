@@ -1,13 +1,15 @@
 # Controller artwork installer package
 
-The source artwork and the verified gray-circle findings are in [Artwork/Controller](../Artwork/Controller/README.md). The controller manifest here packages both Config 1 and its matching glyphs.
+The source artwork and the verified gray-circle findings are in [Artwork/Controller](../Artwork/_Research/Controller/README.md). The controller manifest here packages both Config 1 and its matching glyphs.
 
-- The 512 × 512 Xbox Play Call atlas is authored artwork only. The display DLL merges the ten pinned cells into the native atlas. It never replaces unrelated native pixels.
+- The 512 Ã— 512 Xbox Play Call atlas is authored artwork only. The display DLL merges the ten pinned cells into the native atlas. It never replaces unrelated native pixels.
 - The verified draw filter hides only straight-alpha gray/white button quads of the identified shared circle. Green formation markers and other tints remain untouched. No UIS_GRP_ALL.dat change is installed; both offline scene edits were rejected as crash-prone.
 - Deltas update the known Patch 6 DB_TEMPLATES, UIS_LIB_FONTS, and STADATA archives to the exact locally approved outputs. They carry only literal changes and references to stock input ranges. Do not check in any original or modified EA archive.
 - The display DLL reads ControllerArtwork/PlayCall-Badges.png from the installed game directory and displays the HD artwork by default. Developer preview is still available via a local MaddenTextureLab.ini and Ctrl+F10. Preview settings, source artwork, diagnostics, and scratch captures are not installed.
 
 ## Stage and build
+
+Use [Artwork](../Artwork/README.md) to stage Play Call or receiver replacement PNGs. The installer composer folds them into this package's already owned targets, keeping one writer per file. The baseline staging tool below still provides the approved runtime, fonts, mappings and controller assets.
 
 Run the source-level staging tool with paths to a clean Patch 6 build, the approved artwork build (or a local snapshot of its three modified archives), and the official Xidi ZIP:
 

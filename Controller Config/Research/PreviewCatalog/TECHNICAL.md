@@ -1,4 +1,4 @@
-> Historical prototype: superseded by [the final Xbox artwork](../../../Artwork/Controller/Xbox/README.md). Do not use this catalog for a release. The old manifest is preserved as manifest.historical.json so discovery cannot install it.
+> Historical prototype: superseded by [the final Xbox artwork](../../../Artwork/README.md). Do not use this catalog for a release. The old manifest is preserved as manifest.historical.json so discovery cannot install it.
 
 # Xbox controller label preview
 
@@ -30,7 +30,7 @@ Verified on the Windows Patch 6 test install:
 
 Reproduce with the local ignored runner: from the repo, run Python 3 with Pillow and pass the stock Patch 6 DB and font archives (not the files currently installed in the test game), the source art directory, and a new output folder:
 
-    python "_Texture Tools/Menu/Local/make-existing-icons-preview.py" "<stock>/DB_TEMPLATES.dat" "<stock>/UIS_LIB_FONTS.dat" "Artwork/Controller/Xbox/Glyphs" "<new-output>"
+    python "_Texture Tools/Menu/Local/make-existing-icons-preview.py" "<stock>/DB_TEMPLATES.dat" "<stock>/UIS_LIB_FONTS.dat" "Artwork/_Research/Controller/Development/Glyphs" "<new-output>"
 
 Inputs are pinned by SHA-256. The builder verifies the DB's checksums, existing glyph pixels and descriptors, and new symbol codes; the companion local scene scan is "scan-preview-charset.py". Successful v2 output:
 - DB_TEMPLATES.dat SHA-256: 37efb84feef0953bd2d259069bb9b3a96fa25ccc18921b795dd6070630b45aea
@@ -46,7 +46,7 @@ Verified in Windows Practice: the supplied green A, red B, blue X, and LB/RB art
 
 Local rebuild (Python 3 with Pillow, using the ignored tool):
 
-    python "_Texture Tools/Gameplay/make-xbox-receiver-preview.py" "<stock>/data1/STADATA.dat" "Artwork/Controller/Xbox/Glyphs" "<new-output>"
+    python "_Texture Tools/Gameplay/make-xbox-receiver-preview.py" "<stock>/data1/STADATA.dat" "Artwork/_Research/Controller/Development/Glyphs" "<new-output>"
 
 - Stock STADATA SHA-256: 7ca1962d5561f1fd3d98b367da8c633b3e6ca615a6d5ee07828d5e417a073fcb
 - Verified preview SHA-256: dfdda534e5996a4a7c3d0df74f4ba18ba623057a372b5fcc934d83a97664ed45

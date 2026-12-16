@@ -39,7 +39,8 @@ try{
  foreach($license in 'LICENSE','Boost_LICENSE','Hookshot_LICENSE','XstdBitSet_LICENSE'){
   Copy-Item -LiteralPath "$config\ThirdParty\Xidi\$license" -Destination $local
  }
- $png=Join-Path $repo 'Artwork\Controller\Xbox\Final\PlayCall-Badges.png'
+ $png=Join-Path $repo 'Artwork\_BuildData\Stock\controller-artwork\ApprovedPlayCall.png'
+ if(!(Test-Path -LiteralPath $png -PathType Leaf)){$png=Join-Path $ApprovedGame 'ControllerArtwork\PlayCall-Badges.png'}
  RequireHash $png '890c8a418b694473dabdb81a1b2c58879bbbc001ab4dc2ec65833de510ed7aed'
  Copy-Item -LiteralPath $png -Destination $local
  foreach($entry in $deltas){

@@ -10,3 +10,11 @@ This folder builds `MaddenNext27_Installer.exe`. The public installer always ins
 **Where game edits happen:** the installer applies the mod catalog. Check each [mod guide](../docs/MODS.md) for the specific file, archive member, table, or byte range. Don't add a second owner for a shared file just to get a build through.
 
 **What is in Local?** Inputs, build products, and release copies. Don't delete the whole folder: some files are required to rebuild. See the [technical build and verification guide](TECHNICAL.md) for commands and rollback.
+
+## Include updated database tables
+
+Edit the CSVs in the repo's Database folder, then run Database\_Stage Installer.cmd. It checks the data and prepares three binary deltas; it does not write to Madden or build a setup EXE.
+
+Pack.ps1 checks that the staged CSV hashes still match. It combines the three deltas with the full local finance catalog at Franchise\Budgets\Local\Finance2026\Catalog (or a catalog explicitly supplied with -Catalog). Each database archive gets one writer, while the controller fonts, gameplay DLL, startup marker, and other non-database operations stay in the catalog. The installer applies deltas to the verified Patch 6 originals; it does not bundle the complete EA archives.
+
+If Pack says the Database is missing or stale, rerun _Stage Installer.cmd. If the baseline or catalog files are missing, restore the verified local inputs rather than adjusting hashes. Staging does not approve a release.

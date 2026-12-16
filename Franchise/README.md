@@ -1,6 +1,8 @@
 # Franchise mode
 
-These mods update new franchises without converting existing saves. A feature added to the main test build is not necessarily in the installer yet; check its guide.
+For table values, edit the [raw Database CSVs](../Database/README.md). The feature folders below document the runtime rules and keep links to historical research.
+
+Runtime mods, executable hex edits, DLL hooks and raw binary layout experiments stay with their mods. Research and testing that change or analyze table values belong under [Database/Research](../Database/Research). Changes to default tables do not rewrite existing saves.
 
 | What to change | Start here |
 | --- | --- |

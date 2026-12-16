@@ -1,0 +1,338 @@
+"""Build the canonical raw-table CSVs into three Patch 6 data archives."""
+import argparse
+from collections import Counter
+from datetime import datetime
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+
+from table_codec import CellChange, export_csv, import_csv, read as read_table
+
+ROOT=Path(__file__).resolve().parents[1]
+REPO=ROOT.parent
+EXE_HASH="d809321038aefa0e0ceba439475820293f5dc17a5096a52d4f0e5dd4f133cfeb"
+PATHS={"TEMPLATES":"data0/DB_TEMPLATES.dat","TEAMS":"data0/DB_TEAMS.dat","STREAM":"data0/StreamedData.db"}
+TABLE_NAME=re.compile(r"(TEMPLATES|TEAMS|STREAM)\.([A-Za-z0-9]{4})(?:\.(0|[1-9][0-9]*))?\.csv\Z")
+
+def need(ok, why):
+    if not ok:
+        raise ValueError(why)
+
+def digest(data):
+    return sha256(data).hexdigest()
+
+def read(path):
+    info=path.lstat()
+    need(path.is_file() and not path.is_symlink() and not (getattr(info,"st_file_attributes",0)&0x400),
+         f"Expected a regular file: {path}")
+    return path.read_bytes()
+
+def json_read(path):
+    return json.loads(read(path))
+
+def dump(path, value):
+    path.write_text(json.dumps(value,indent=2,ensure_ascii=True)+"\n",encoding="utf-8")
+
+def spec(name):
+    m=TABLE_NAME.fullmatch(name)
+    need(m is not None,f"Invalid table filename: {name}")
+    alias, table, index=m.groups()
+    need((alias=="STREAM")==(index is None),f"Bad archive member in {name}")
+    return PATHS[alias], int(index) if index is not None else None, table
+
+def registry(root):
+    meta=json_read(root/"_tables.json")
+    need(meta.get("schema")==2,"Unsupported table registry")
+    files=meta["tables"]
+    need(isinstance(files,dict) and files,"Empty or invalid table registry")
+    names={}
+    for name,coordinate in files.items():
+        target=spec(coordinate)
+        short=re.sub(r"\.[0-9]+\.csv$", ".csv", coordinate)
+        if target[0]==PATHS["TEAMS"]:
+            label=meta["team_labels"].get(str(target[1]),"")
+            need(re.fullmatch(r"[A-Z]{2,3}",label) is not None,f"Missing club code for {coordinate}")
+            need(name==f"TEAMS.{label}.{target[2]}.csv",f"Invalid club CSV name: {name}")
+        else:
+            need(name in {coordinate,short},f"Invalid CSV name for {coordinate}: {name}")
+        names[name]=target
+    need(len(set(names.values()))==len(names),"Duplicate game table in registry")
+    need(set(meta["seed"])==set(PATHS.values()),"Registry must pin the three known seed archives")
+    return meta, names
+
+def init(root, game):
+    """One-time capture; never overwrites editable CSVs."""
+    meta,names=registry(root)
+    need(not (root/"Local"/"Seed").exists(),"Seed already exists; do not re-export over canonical tables")
+    need(not any(root.glob("*.csv")),"CSV already exists; refusing to overwrite it")
+    validate_game(game)
+    blobs={name:read(game/name) for name in PATHS.values()}
+    need({k:digest(v) for k,v in blobs.items()}==meta["seed"],"Game differs from audited migration seed")
+    tables={}
+    for name in names:
+        path,index,table=names[name]
+        content=export_csv(blobs[path],index,table)
+        result,changes=import_csv(blobs[path],index,table,content)
+        need(result==blobs[path] and not changes,f"{name} failed the byte-exact round trip")
+        tables[name]=content
+    seed=root/"Local"/"Seed"
+    seed.mkdir(parents=True)
+    try:
+        for path,blob in blobs.items():
+            p=seed/path
+            p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(blob)
+        for name,content in tables.items():
+            with (root/name).open("x",encoding="utf-8-sig",newline="") as out:out.write(content)
+    except Exception:
+        print(f"Initialization interrupted; retain {seed} and inspect which files were written.",file=sys.stderr)
+        raise
+    print(f"Exported {len(tables)} modded tables. Every unchanged table round-tripped byte for byte.")
+
+def compile_tables(root, overlays=None):
+    meta,names=registry(root)
+    actual={p.name for p in root.glob("*.csv")}
+    need(actual==set(names),f"Missing tables: {sorted(set(names)-actual)}; unexpected CSVs: {sorted(actual-set(names))}")
+    seed={p:read(root/"Local"/"Seed"/p) for p in PATHS.values()}
+    need({k:digest(v) for k,v in seed.items()}==meta["seed"],"Seed archives changed; restore the original seed")
+    result=dict(seed)
+    hashes,changes={},{}
+    for name in names:
+        path,index,table=names[name]
+        raw=overlays[name] if overlays and name in overlays else read(root/name)
+        hashes[name]=digest(raw)
+        try: result[path], diff=import_csv(result[path],index,table,raw.decode("utf-8-sig"))
+        except (ValueError,UnicodeError) as exc:raise ValueError(f"{name}: {exc}") from exc
+        if diff:changes[name]=diff
+    # Keeping separate values must not allow a broken roster in either mode.
+    if any(names[name][2] in {"PLAY","DCHT"} for name in changes):
+        validate_rosters(result)
+    seats={"SCAP","SCUE","SCLL","SCML","SCUL","SCCS","SCLB"}
+    for name,diff in changes.items():
+        path,index,table=names[name]
+        touched={c.row for c in diff if c.column in seats}
+        if table=="STAD" and touched:
+            rows=read_table(result[path],index,table).rows
+            for i in touched:
+                row=rows[i]
+                need(row["SCAP"]==sum(row[field] for field in seats-{"SCAP"}),
+                     f"{name} row {i}: SCAP must equal the sum of its seat categories")
+    return seed,result,hashes,changes
+
+
+def validate_rosters(result):
+    for alias, entries in (("TEMPLATES",(5,)),("TEAMS",(*range(32),228))):
+        data=result[PATHS[alias]]
+        for entry in entries:
+            groups={}
+            for p in read_table(data,entry,"PLAY").rows:
+                groups.setdefault(p["TGID"],[]).append(p["PGID"])
+            charts=() if entry==228 else read_table(data,entry,"DCHT").rows
+            slots=Counter()
+            for r in charts:
+                team=r["TGID"]
+                if not 1<=team<=32:
+                    continue
+                key=(team,r["PPOS"],r["ddep"])
+                slots[key]+=1
+                need(r["PGID"] in groups.get(team,()),f"{alias} entry {entry}: depth chart points outside team {team}")
+            need(not slots or max(slots.values())==1,f"{alias} entry {entry}: duplicate depth chart slot")
+            for team, players in groups.items():
+                if team in {*range(1,33),1009}:
+                    need(len(players)==len(set(players)) and (team==1009 or len(players)<=55),
+                         f"{alias} entry {entry}: invalid player count or duplicate IDs on team {team}")
+
+def prepare_tables(root,yes,policy):
+    import table_sync as sync
+    seed,result,hashes,changes=compile_tables(root)
+    overlays,journal=sync.review(root,seed,result,hashes,changes,yes,policy)
+    if overlays:
+        _,result,merged_hashes,changes=compile_tables(root,overlays)
+        sync.verify_snapshot(root,hashes)
+    else:
+        merged_hashes=hashes
+    return seed,result,merged_hashes,changes,overlays,journal,hashes
+
+def observed_changes(root, before, after):
+    _,names=registry(root)
+    result={}
+    for name in names:
+        path,index,table=names[name]
+        if before[path]==after[path]:continue
+        first=read_table(before[path],index,table)
+        last=read_table(after[path],index,table)
+        need(first.columns==last.columns,f"Unexpected schema change: {name}")
+        changes=[]
+        for i,(prev,now) in enumerate(zip(first.rows,last.rows,strict=True)):
+            changes.extend(CellChange(i,col,prev[col],now[col]) for col in first.columns if prev[col]!=now[col])
+        if changes:result[name]=changes
+    return result
+
+def summary(changes, source="the migration seed"):
+    print(f"{sum(len(rows) for rows in changes.values())} cells differ from {source}:")
+    for name,rows in changes.items():
+        cols=Counter(c.column for c in rows)
+        print(" ",name,", ".join(f"{col}: {n}" for col,n in sorted(cols.items())))
+        for c in rows[:4]:
+            print(f"    row {c.row}, {c.column}: {c.before!r} -> {c.after!r}")
+
+def confirm(prompt, yes):
+    if not yes:need(input(prompt+" Type YES to continue: ").strip()=="YES","Cancelled; no files changed")
+
+def plain_dir(path):
+    info=path.lstat()
+    need(path.is_dir() and not path.is_symlink() and not (getattr(info,"st_file_attributes",0)&0x400),
+         f"Expected a regular folder: {path}")
+
+def make_backup(root):
+    """Allocate a dated, local-only backup folder for one run."""
+    parent=root/"Backup"
+    parent.mkdir(exist_ok=True)
+    plain_dir(parent)
+    while True:
+        folder=parent/datetime.now().strftime("%Y-%m-%d_%H-%M-%S-%f")
+        try:
+            folder.mkdir()
+        except FileExistsError:
+            continue
+        return folder
+
+
+def validate_game(game):
+    plain_dir(game);plain_dir(game/"data0")
+    need(not game.is_relative_to(REPO),"Pick a test installation outside the mod repository")
+    need(digest(read(game/"mainapp.exe"))==EXE_HASH,"Not the supported Madden 05 US Patch 6 installation")
+    for path in PATHS.values():read(game/path)
+
+def game_closed():
+    if os.name!="nt":return
+    cmd=["powershell.exe","-NoProfile","-NonInteractive","-Command",
+         "if(Get-Process -Name mainapp,MaddenNext27 -ErrorAction SilentlyContinue){exit 3}else{exit 0}"]
+    need(subprocess.run(cmd,check=False).returncode==0,"Close Madden before importing tables")
+
+def write_payload(folder, result):
+    for path,data in result.items():
+        file=folder/path
+        file.parent.mkdir(parents=True,exist_ok=True)
+        file.write_bytes(data)
+        need(read(file)==data,f"Staged file readback differs: {path}")
+
+def stage(root, yes, policy=None):
+    from table_sync import commit_csvs
+    _,result,hashes,changes,overlays,journal,original=prepare_tables(root,yes,policy)
+    staged=root/"Local"/"Staged"
+    if (staged/"receipt.json").exists():
+        prior=json_read(staged/"receipt.json").get("archives",{})
+        if set(prior)==set(result):
+            old={name:read(staged/name) for name in result}
+            need(all(digest(data)==prior[name]["resultSha256"] for name,data in old.items()),
+                 "Previous stage changed outside the builder")
+            summary(observed_changes(root,old,result),"the last installer stage")
+        else:summary(changes)
+    else:summary(changes)
+    confirm("Stage these tables for the next installer build?",yes)
+    local=root/"Local"
+    with tempfile.TemporaryDirectory(dir=local,prefix="installer-stage-") as tmp:
+        payload=Path(tmp)/"payload";payload.mkdir()
+        write_payload(payload,result)
+        receipt=payload/"receipt.json"
+        dump(receipt,{"schema":1,"files":{p:{"sha256":digest(b)} for p,b in result.items()},"csvs":hashes})
+        subprocess.run([sys.executable,"-B",str(REPO/"Installer_Source"/"Stage-DatabasePayload.py"),
+                        "--output",str(payload),"--receipt",str(receipt)],check=True)
+        commit_csvs(root,overlays,journal,original)
+        target=local/"Staged"
+        previous=None
+        if target.exists():
+            plain_dir(target)
+            previous=Path(tmp)/"previous"
+            target.rename(previous)
+        try:payload.rename(target)
+        except OSError:
+            if previous:previous.rename(target)
+            raise
+    print(f"Validated installer assets staged at {target}. Installer not rebuilt.")
+
+def test_import(root, game, yes, policy=None):
+    game_closed()
+    validate_game(game)
+    from table_sync import commit_csvs
+    seed,result,hashes,changes,overlays,journal,original=prepare_tables(root,yes,policy)
+    key=digest(str(game).casefold().encode())[:16]
+    records=root/"Local"/"Test Imports"/key
+    marker=records/"last.json"
+    old=json_read(marker) if marker.exists() else {}
+    expect=old.get("after",{})
+    live={p:read(game/p) for p in PATHS.values()}
+    desired={p:digest(b) for p,b in result.items()}
+    for path,data in live.items():
+        need(digest(data) in {digest(seed[path]),desired[path],expect.get(path)},
+             f"Unexpected changes in {path}. Restore the known build or a prior backup rather than overwrite them.")
+    updates={p:b for p,b in result.items() if b!=live[p]}
+    print(f"Test build: {game}")
+    summary(observed_changes(root,live,result),"this installation")
+    if not updates:
+        if overlays:
+            confirm("Save the CSV sync without touching the test installation?",yes)
+            commit_csvs(root,overlays,journal,original)
+        print("Every archive already matches. Nothing written.");return
+    print("Files to replace:",", ".join(updates))
+    confirm("Back up and replace these test-build files?",yes)
+    game_closed()
+    for p in live:need(read(game/p)==live[p],f"{p} changed during preview")
+    records.mkdir(parents=True,exist_ok=True)
+    backup=make_backup(root)
+    write_payload(backup,{p:live[p] for p in updates})
+    dump(backup/"receipt.json",{"game":str(game),"before":{p:digest(b) for p,b in live.items()},"after":desired})
+    prepared={}; applied=[]
+    try:
+        for p,b in updates.items():
+            with tempfile.NamedTemporaryFile(dir=(game/p).parent,prefix=".madden-db-",delete=False) as f:
+                prepared[p]=Path(f.name); f.write(b); f.flush(); os.fsync(f.fileno())
+            need(read(prepared[p])==b,f"Prepared archive mismatch: {p}")
+        game_closed()
+        for p in live:need(read(game/p)==live[p],f"{p} changed before apply")
+        commit_csvs(root,overlays,journal,original,backup)
+        for p,f in prepared.items():
+            os.replace(f,game/p)
+            applied.append(p)
+            need(digest(read(game/p))==desired[p],f"Installed verification failed: {p}")
+        temporary=backup/"last.json"
+        dump(temporary,{"game":str(game),"after":desired,"csvs":hashes,"backup":str(backup)})
+        os.replace(temporary,marker)
+    except Exception:
+        for p in reversed(applied):
+            with tempfile.NamedTemporaryFile(dir=(game/p).parent,prefix=".madden-restore-",delete=False) as f:
+                f.write(read(backup/p)); restore=Path(f.name)
+            os.replace(restore,game/p)
+        raise
+    finally:
+        for f in prepared.values():f.unlink(missing_ok=True)
+    print(f"Imported {len(updates)} archive(s). Backup: {backup}. Existing saves were not changed.")
+
+def main():
+    cli=argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--root",type=Path,default=ROOT,help=argparse.SUPPRESS)
+    sub=cli.add_subparsers(dest="mode",required=True)
+    for mode in ("init","stage","test-import","check"):
+        p=sub.add_parser(mode)
+        if mode in ("init","test-import"):p.add_argument("--game",type=Path,required=True)
+        if mode in ("stage","test-import"):
+            p.add_argument("--yes",action="store_true")
+            p.add_argument("--sync-policy",choices=("sync","no-sync"),help="explicit policy for noninteractive operation")
+    a=cli.parse_args()
+    if getattr(a,"sync_policy",None) and not a.yes:cli.error("--sync-policy requires --yes")
+    try:
+        if a.mode=="init":init(a.root,a.game.absolute())
+        elif a.mode=="stage":stage(a.root,a.yes,a.sync_policy)
+        elif a.mode=="test-import":test_import(a.root,a.game.absolute(),a.yes,a.sync_policy)
+        else:
+            _,_,_,changes=compile_tables(a.root); summary(changes)
+    except (OSError,ValueError,subprocess.SubprocessError,EOFError) as e:
+        cli.exit(1,f"Database build stopped: {e}\n")
+
+if __name__=="__main__":
+    main()

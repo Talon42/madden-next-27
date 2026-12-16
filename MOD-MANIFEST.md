@@ -40,6 +40,18 @@ First-launch tools are separate from install scripts. They are not run during pl
 
 Two different mods cannot own the same output path even when they change separate offsets, INI keys or ZIP members. For intentional multi-change composition, put the operations into a single mod, pin the hash chain between each operation, and bump that package's version. Declare judgment-based incompatibilities explicitly (for example, two distinct wrappers with distinct file targets but competing runtime hooks).
 
+## Shared database tables
+
+[Database](Database/README.md) is the editing source for exported game tables, not a discoverable installer package. Its `_tables.json` maps CSVs to their exact game archive, member and table. It does not use the mod manifest schema. Do not add `mod.json` for an individual table.
+
+`Database/_Stage Installer.cmd` combines table edits with the audited existing archive contributions. The resulting catalog uses ordinary v1 `binaryDelta` operations with one owner per file for `data0/DB_TEMPLATES.dat`, `data0/DB_TEAMS.dat` and `data0/StreamedData.db`. The build checks that CSV hashes still match the stage, as well as the original file, delta asset and resulting file hashes. Restage after CSV edits. The installer does not read raw CSVs or run the CSV sync tool.
+
+If a mixed mod also needs to change one of these archives, reconcile that contribution during composition instead of declaring a second writer. Keep unrelated operations in their feature mod. Whole-file conflict checks and the v1 schema are unchanged.
+
+## Artwork packs
+
+Put matching PNGs in `Replacements` under the registered [Artwork packs](Artwork/README.md), then stage with `Artwork/Stage Installer.cmd`. Pack metadata and verified mappings are registered in `Artwork/TextureIndex.json`; `_Research` is not a build input. The installer catalog composer accepts the resulting v1 `binaryDelta` operations after checking the PNG, stock archive, result and payload hashes. The installer does not read PNGs or run the artwork adapter. A stale or conflicting artwork contribution stops the build. Whole-file ownership remains exclusive, including when two mods would write different members of the same archive.
+
 ## Selection and reproducibility
 
 All profiles start from the existing portable baseline. **Vanilla Portable** adds no mods; **Core Only** enables Core mods and rejects dependencies on Standard mods; **Full** enables all; **Custom** enables explicitly selected IDs and their dependencies, with no implicit Core selection. Full and Custom can fail if they select mutually incompatible mods.

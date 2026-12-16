@@ -1,0 +1,1320 @@
+{
+  "schema": 1,
+  "packs": {
+    "controller-artwork": {
+      "folder": "Controller/Xbox",
+      "name": "Xbox Controller Artwork",
+      "adapter": "controller-atlas",
+      "textures": [
+        {
+          "file": "PlayCall-Badges.png",
+          "archive": "ControllerArtwork/PlayCall-Badges.png",
+          "width": 512,
+          "height": 512,
+          "description": "Xbox button sheet used in Play Call and Coin Toss"
+        },
+        {
+          "file": "Receiver-A.png",
+          "archive": "data1/STADATA.dat",
+          "member": 153,
+          "sprite": 0,
+          "width": 64,
+          "height": 64,
+          "description": "A button icon displayed over eligible receivers"
+        },
+        {
+          "file": "Receiver-B.png",
+          "archive": "data1/STADATA.dat",
+          "member": 153,
+          "sprite": 1,
+          "width": 64,
+          "height": 64,
+          "description": "B button icon displayed over eligible receivers"
+        },
+        {
+          "file": "Receiver-X.png",
+          "archive": "data1/STADATA.dat",
+          "member": 153,
+          "sprite": 2,
+          "width": 64,
+          "height": 64,
+          "description": "X button icon displayed over eligible receivers"
+        },
+        {
+          "file": "Receiver-Y.png",
+          "archive": "data1/STADATA.dat",
+          "member": 153,
+          "sprite": 3,
+          "width": 64,
+          "height": 64,
+          "description": "Y button icon displayed over eligible receivers"
+        },
+        {
+          "file": "Receiver-LB.png",
+          "archive": "data1/STADATA.dat",
+          "member": 153,
+          "sprite": 4,
+          "width": 64,
+          "height": 64,
+          "description": "LB button icon displayed over eligible receivers"
+        },
+        {
+          "file": "Receiver-RB.png",
+          "archive": "data1/STADATA.dat",
+          "member": 153,
+          "sprite": 5,
+          "width": 64,
+          "height": 64,
+          "description": "RB button icon displayed over eligible receivers"
+        },
+        {
+          "file": "Receiver-View.png",
+          "archive": "data1/STADATA.dat",
+          "member": 153,
+          "sprite": 6,
+          "width": 64,
+          "height": 64,
+          "description": "View button icon displayed over eligible receivers"
+        },
+        {
+          "file": "Receiver-Menu.png",
+          "archive": "data1/STADATA.dat",
+          "member": 153,
+          "sprite": 7,
+          "width": 64,
+          "height": 64,
+          "description": "Menu button icon displayed over eligible receivers"
+        }
+      ]
+    },
+    "franchise-newspaper-art": {
+      "folder": "Franchise/Newspaper",
+      "name": "Franchise Newspaper Artwork",
+      "adapter": "terf-indexed-mmap",
+      "archiveSha256": {
+        "UIS_LIB_NEWSPAPERIMAGES.dat": "0844b2cafef19e24ec3ecc87b5c4b13b8907af7faa62c9268922b52f9f281834",
+        "UIS_LIB_FRONT_END.dat": "63dcdcd20b20c8380c7862c8342eb8d86800c9b495b0493aae4f4808d9e12d9a"
+      },
+      "textures": [
+        {
+          "file": "Story Images/000.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 0,
+          "width": 128,
+          "height": 128,
+          "nativeMemberSha256": "12abeefe1b135aeaa51d9636ee0ddf3f538239b46e2aa873cc43691d5668a39a",
+          "description": "Goalposts viewed from the end zone; indoor stadium"
+        },
+        {
+          "file": "Story Images/001.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 1,
+          "width": 128,
+          "height": 128,
+          "nativeMemberSha256": "b4421e02cf40a13a39cb473449abaa0ddf2d9762a4203905b4791363bff122aa",
+          "description": "Players on the field under a bright sky"
+        },
+        {
+          "file": "Story Images/002.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 2,
+          "width": 128,
+          "height": 128,
+          "nativeMemberSha256": "960a991135f8969ca9be6f39a40308f738784211375ebfbcd80868e07b8251f7",
+          "description": "Daytime stadium and green field; wide view"
+        },
+        {
+          "file": "Story Images/003.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 3,
+          "width": 128,
+          "height": 128,
+          "nativeMemberSha256": "a40271eb89109088ca209e836f28e9bb00ae1cb79a772fc7353977ed301805c8",
+          "description": "Indoor stadium and field; wide view"
+        },
+        {
+          "file": "Story Images/004.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 4,
+          "width": 128,
+          "height": 128,
+          "nativeMemberSha256": "ff520e67336ce113185840c429d829469316c40af00167b4a60084306fb2bfcc",
+          "description": "Indoor stadium crowd beside the green field"
+        },
+        {
+          "file": "Story Images/005.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 5,
+          "width": 128,
+          "height": 128,
+          "nativeMemberSha256": "2754b6e2dbe99b8fde5427b038bdcd155d7eb1d06a60c1a171b25bc4b4586c7e",
+          "description": "Night game; floodlights over a red-clad crowd"
+        },
+        {
+          "file": "Story Images/006.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 6,
+          "width": 128,
+          "height": 128,
+          "nativeMemberSha256": "618c767c4ad3709797a28c17ba77a2d0bc7da007b0362692963de521371e77a1",
+          "description": "Outdoor stadium upper decks against blue sky"
+        },
+        {
+          "file": "Story Images/007.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 7,
+          "width": 128,
+          "height": 128,
+          "nativeMemberSha256": "c4a02b7c27c5f8f75c507c9e0c4c7175b2a48e44600c9f9207d57f45364ca420",
+          "description": "Daytime stadium bowl with shaded upper decks"
+        },
+        {
+          "file": "Story Images/008.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 8,
+          "width": 128,
+          "height": 128,
+          "nativeMemberSha256": "d2d7625561f0b14305b15f511806e1fe3dd431ca029602d239983b47f750cc05",
+          "description": "Indoor stadium with scoreboard centered over the crowd"
+        },
+        {
+          "file": "Story Images/009.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 9,
+          "width": 128,
+          "height": 128,
+          "nativeMemberSha256": "e937c710da91b6bd6c97f58f463e3dd69ff5b782c899bc79cabcd1240dd44720",
+          "description": "Black-and-white outdoor stadium and clouds"
+        },
+        {
+          "file": "Story Images/010.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 10,
+          "width": 128,
+          "height": 128,
+          "nativeMemberSha256": "6377691e12e4bc590d185109607d48e52f9fd09fbb56a7d797a4ea1f23cfd9bc",
+          "description": "Blank gray bordered story placeholder"
+        },
+        {
+          "file": "Story Images/011.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 11,
+          "width": 128,
+          "height": 128,
+          "nativeMemberSha256": "6377691e12e4bc590d185109607d48e52f9fd09fbb56a7d797a4ea1f23cfd9bc",
+          "description": "Blank gray bordered story placeholder"
+        },
+        {
+          "file": "Story Images/012.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 12,
+          "width": 128,
+          "height": 128,
+          "nativeMemberSha256": "6377691e12e4bc590d185109607d48e52f9fd09fbb56a7d797a4ea1f23cfd9bc",
+          "description": "Blank gray bordered story placeholder"
+        },
+        {
+          "file": "Story Images/013.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 13,
+          "width": 128,
+          "height": 128,
+          "nativeMemberSha256": "6377691e12e4bc590d185109607d48e52f9fd09fbb56a7d797a4ea1f23cfd9bc",
+          "description": "Blank gray bordered story placeholder"
+        },
+        {
+          "file": "Story Images/014.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 14,
+          "width": 128,
+          "height": 128,
+          "nativeMemberSha256": "6377691e12e4bc590d185109607d48e52f9fd09fbb56a7d797a4ea1f23cfd9bc",
+          "description": "Blank gray bordered story placeholder"
+        },
+        {
+          "file": "Story Images/015.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 15,
+          "width": 128,
+          "height": 128,
+          "nativeMemberSha256": "6377691e12e4bc590d185109607d48e52f9fd09fbb56a7d797a4ea1f23cfd9bc",
+          "description": "Blank gray bordered story placeholder"
+        },
+        {
+          "file": "Story Images/016.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 16,
+          "width": 128,
+          "height": 128,
+          "nativeMemberSha256": "6377691e12e4bc590d185109607d48e52f9fd09fbb56a7d797a4ea1f23cfd9bc",
+          "description": "Blank gray bordered story placeholder"
+        },
+        {
+          "file": "Story Images/017.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 17,
+          "width": 128,
+          "height": 128,
+          "nativeMemberSha256": "6377691e12e4bc590d185109607d48e52f9fd09fbb56a7d797a4ea1f23cfd9bc",
+          "description": "Blank gray bordered story placeholder"
+        },
+        {
+          "file": "Story Images/018.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 18,
+          "width": 128,
+          "height": 128,
+          "nativeMemberSha256": "3132cd1c5bafc6c18fc051a61d43ead0ad3007f439ab2ce8befae6e9b2cfef6c",
+          "description": "EA Sports round logo"
+        },
+        {
+          "file": "Story Images/019.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 19,
+          "width": 128,
+          "height": 128,
+          "nativeMemberSha256": "dd2baf38b9bca69c6e0d8035161a067d8bfab92675051e327e06db0cd8266253",
+          "description": "NFL shield"
+        },
+        {
+          "file": "Story Images/020.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 20,
+          "width": 128,
+          "height": 128,
+          "nativeMemberSha256": "75e36ef8b35d7932496af5f03464dc695070093a4460dd34d4a6ef2e6b5f81d0",
+          "description": "NFL Draft shield"
+        },
+        {
+          "file": "Story Images/021.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 21,
+          "width": 128,
+          "height": 128,
+          "nativeMemberSha256": "27dc1a7748cabbd296e66a34789d9ef4ccbda2622ae8d05f2ea2a583cc6e4f02",
+          "description": "Madden 2005 website advertisement"
+        },
+        {
+          "file": "Story Images/022.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 22,
+          "width": 128,
+          "height": 128,
+          "nativeMemberSha256": "45930e921f01d2015c7f070350e9400a42d9457a0e46d624ffd5239cc4d3d8ba",
+          "description": "Madden Challenge website advertisement (slot 22)"
+        },
+        {
+          "file": "Story Images/023.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 23,
+          "width": 128,
+          "height": 128,
+          "nativeMemberSha256": "754e5184096b9231e2775818cde6a1c8e4992871e1415aa9988b8f655cab4b9a",
+          "description": "Madden Challenge website advertisement (slot 23)"
+        },
+        {
+          "file": "Story Images/024.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 24,
+          "width": 128,
+          "height": 128,
+          "nativeMemberSha256": "8e6a8d6fc09e31e9580940abe57b5741d81a52239f0c37cddcf93c8388e9eb31",
+          "description": "Madden 2005 logo on orange field"
+        },
+        {
+          "file": "Story Images/025.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 25,
+          "width": 128,
+          "height": 128,
+          "nativeMemberSha256": "9ed735970b4d62f3cecb440f0d0dd3c25767d555aa0fc42e118ac3389a52c1ea",
+          "description": "Madden 2005 logo on blue field"
+        },
+        {
+          "file": "Story Images/026.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 26,
+          "width": 128,
+          "height": 128,
+          "nativeMemberSha256": "bf2eea527b2e3cf2295670dc83a48ee33188838ac862746b11219f4dd87208e8",
+          "description": "Madden 2005 logo on green field"
+        },
+        {
+          "file": "Story Images/027.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 27,
+          "width": 128,
+          "height": 128,
+          "nativeMemberSha256": "8b9bfe29287e109f76a1dca4d14ad16c9c955c70dd83b3c1cf40e98d505c5613",
+          "description": "USA Today pro football news advertisement; blue background"
+        },
+        {
+          "file": "Story Images/028.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 28,
+          "width": 128,
+          "height": 128,
+          "nativeMemberSha256": "c2963ca5a414f6ca3eacb18420bd8d5bc3b5796ff0a9d3f918c8702f3b00e09f",
+          "description": "USA Today team-versus-team stats advertisement"
+        },
+        {
+          "file": "Story Images/029.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 29,
+          "width": 128,
+          "height": 128,
+          "nativeMemberSha256": "e5a3d4352061674d5ff5559ef9702c9e422c423f4f9392d09730eab35c93f588",
+          "description": "USA Today pro football news advertisement; green background"
+        },
+        {
+          "file": "Story Images/030.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 30,
+          "width": 128,
+          "height": 128,
+          "nativeMemberSha256": "eb90e58bbac3837a97489bfc3e91196f7609e36e2aec7b1a2af4667cce82cb2b",
+          "description": "USA Today pro football news advertisement; purple background"
+        },
+        {
+          "file": "Story Images/031.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 31,
+          "width": 128,
+          "height": 128,
+          "nativeMemberSha256": "ddc199a5b573117e3faba14a6ebf2cc65b3c5878a780eccb0734db6e5fa65af2",
+          "description": "NFL Street 2 advertisement"
+        },
+        {
+          "file": "Mastheads/032-Chicago.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 32,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "f3fb43e8e7a4f5810c5d9044603e296efb919a19f13a78b95ff37c93f88782b2",
+          "description": "Chicago Herald masthead displayed in Chicago franchise news"
+        },
+        {
+          "file": "Mastheads/033-Cincinnati.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 33,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "c36aefa79cc0ddbf5570277d6e0a6bab55ee87e6eeab3f1b868a302c6b08dc7a",
+          "description": "Cincinnati newspaper masthead"
+        },
+        {
+          "file": "Mastheads/034-Orchard-Park.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 34,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "d7a3073345b1c1f2de31fc546253e9aee953fdfeaf62ed946c47ed988c2f98c5",
+          "description": "Orchard Park newspaper masthead"
+        },
+        {
+          "file": "Mastheads/035-Denver.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 35,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "5bcdcbf458a55b927925e1df74381a67e86a6e992a9d122516ff41cd37c044c9",
+          "description": "Denver newspaper masthead"
+        },
+        {
+          "file": "Mastheads/036-Cleveland.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 36,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "06c19cd2c9c330d6cca74317d0713a4bc3118f1277bb733661c1a65bea42be4a",
+          "description": "Cleveland newspaper masthead"
+        },
+        {
+          "file": "Mastheads/037-Tampa.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 37,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "e13ae235fa23fda9d3261ab572293cac70aeec9868becb1b1cb8300bcb946a2f",
+          "description": "Tampa newspaper masthead"
+        },
+        {
+          "file": "Mastheads/038-Glendale.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 38,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "f9d8beead61916b4e354a8243824de3bd7bada1a5a5f125f6e9c8dc3f1dd408c",
+          "description": "Glendale newspaper masthead"
+        },
+        {
+          "file": "Mastheads/039-Inglewood.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 39,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "a4ca305ece0180c35bf303a06e8974e08a507bcb630ea2ca9a10327dfc733600",
+          "description": "Inglewood newspaper masthead"
+        },
+        {
+          "file": "Mastheads/040-Kansas-City.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 40,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "b51196e8943283a0c77653f54c5b5e353a8af1b5f634a67b86b6b86d224795d7",
+          "description": "Kansas City newspaper masthead"
+        },
+        {
+          "file": "Mastheads/041-Indianapolis.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 41,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "b351e9c78818d806e75b88da8c9cb0d8e80c653df51724834b1aeedc9e5c5eb3",
+          "description": "Indianapolis newspaper masthead"
+        },
+        {
+          "file": "Mastheads/042-Arlington.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 42,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "ccdb8748c05b812cea3c14c5be1e67db9bcd8237d3bc0f80da03a930c3a1c16b",
+          "description": "Arlington newspaper masthead"
+        },
+        {
+          "file": "Mastheads/043-Miami-Gardens.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 43,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "c50d8a7091f4c3ca46d7ad7ca4c024f7535b11a7678be521baef48996b7e5a44",
+          "description": "Miami Gardens newspaper masthead"
+        },
+        {
+          "file": "Mastheads/044-Philadelphia.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 44,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "207a349a5e91294010ecaf967e582bbfbed39fbea03967c70e1e58c6b8d706a7",
+          "description": "Philadelphia newspaper masthead"
+        },
+        {
+          "file": "Mastheads/045-Atlanta.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 45,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "312afc0bd00cf5388cdb13570b2f9787ca7fcd60bff5bbbc91a9c5711a254c62",
+          "description": "Atlanta newspaper masthead"
+        },
+        {
+          "file": "Mastheads/046-Santa-Clara.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 46,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "22b89bbcbd239b469f2579fe1100368a9a2b0d357c13ca6550ec13247e4036f1",
+          "description": "Santa Clara newspaper masthead"
+        },
+        {
+          "file": "Mastheads/047-East-Rutherford.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 47,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "161f4f5e66460004b349f99cb9ae58566c4e9c12ea3e68be9ef6f6aaf12a8984",
+          "description": "East Rutherford newspaper masthead"
+        },
+        {
+          "file": "Mastheads/048-Jacksonville.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 48,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "bbf32009b9c02074a3038a39a6c4d2f501ef6d7b199dfc59dd7b67cf826a274c",
+          "description": "Jacksonville newspaper masthead"
+        },
+        {
+          "file": "Mastheads/049-Detroit.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 49,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "a2f372455248e1cabcd2635196862c46916a99a59446e34e4a74f68eec65bc95",
+          "description": "Detroit newspaper masthead"
+        },
+        {
+          "file": "Mastheads/050-Green-Bay.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 50,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "8e928a763c26d0cb8024033db3268b2ff2283213947916887ec689dd6b4ab8a7",
+          "description": "Green Bay newspaper masthead"
+        },
+        {
+          "file": "Mastheads/051-Charlotte.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 51,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "7e8db82879c02330962230e35f42261acdcdbadeaa2c5639ae061302fbeb85fd",
+          "description": "Charlotte newspaper masthead"
+        },
+        {
+          "file": "Mastheads/052-Foxborough.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 52,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "93acf716e96f99585dde8d1da71b51f4e3bab2eaba6a9c0fdb5923a0f2849272",
+          "description": "Foxborough newspaper masthead"
+        },
+        {
+          "file": "Mastheads/053-Paradise.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 53,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "1e7b65d7a6cd3eb6ac648d9e4a19ef821df19c9dd50f57d5278c89afcbf8c56a",
+          "description": "Paradise newspaper masthead"
+        },
+        {
+          "file": "Mastheads/054-Inglewood.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 54,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "2f679c99700c35a0efba34dc84140895cb62b696f9c9856b7f7c7426920ee7d0",
+          "description": "Inglewood newspaper masthead"
+        },
+        {
+          "file": "Mastheads/055-Baltimore.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 55,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "77425a2584889b9822ca8ddda744328194414acfe64f0ce142a1373ca63d49bb",
+          "description": "Baltimore newspaper masthead"
+        },
+        {
+          "file": "Mastheads/056-Landover.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 56,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "c5547ba8b08a95bd32f70ba2460958d14deaed150cd780ac924a2e1efdab6450",
+          "description": "Landover newspaper masthead"
+        },
+        {
+          "file": "Mastheads/057-New-Orleans.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 57,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "e7d4e94753e0c8b209e25e1639a1babc5997719acac5e5a2a76a58ffc817bb1b",
+          "description": "New Orleans newspaper masthead"
+        },
+        {
+          "file": "Mastheads/058-Seattle.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 58,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "651e39edf541cc1fb6faf752d4842bd586b67fa8d21bb1efed1d5851b7f6882f",
+          "description": "Seattle newspaper masthead"
+        },
+        {
+          "file": "Mastheads/059-Pittsburgh.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 59,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "9316b89bf446407c9379e9c4790ab8ed372ddb57fe337b343317ddacc7b22493",
+          "description": "Pittsburgh newspaper masthead"
+        },
+        {
+          "file": "Mastheads/060-Nashville.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 60,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "0f61625ffa1560f49cd4d6fbde47e894e047d53ad3ebc19b368c83fd00070f22",
+          "description": "Nashville newspaper masthead"
+        },
+        {
+          "file": "Mastheads/061-Minneapolis.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 61,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "fef1db39d07d23bcacaf2c63c8cc6d00abdd3681fefae2d9151fc1bc0dccd371",
+          "description": "Minneapolis newspaper masthead"
+        },
+        {
+          "file": "Mastheads/068-Honolulu.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 68,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "00bda2342636c32596888a39ff5b8d8b17e7e6d2f0972689ac56cc48c052c57a",
+          "description": "Honolulu newspaper masthead"
+        },
+        {
+          "file": "Mastheads/069-Houston.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 69,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "429f78c5bddc44960927012b85aa85feb27f79ba502d201d31076e8258491a4e",
+          "description": "Houston newspaper masthead"
+        },
+        {
+          "file": "Mastheads/071-Washington.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 71,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "c5547ba8b08a95bd32f70ba2460958d14deaed150cd780ac924a2e1efdab6450",
+          "description": "Washington newspaper masthead"
+        },
+        {
+          "file": "Mastheads/074-Buffalo.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 74,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "d7a3073345b1c1f2de31fc546253e9aee953fdfeaf62ed946c47ed988c2f98c5",
+          "description": "Buffalo newspaper masthead"
+        },
+        {
+          "file": "Mastheads/090-Los-Angeles.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 90,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "19e129e3e8b53544f4d60576344a10d6e6c65365bfe16899706039fc1849d30d",
+          "description": "Los Angeles newspaper masthead"
+        },
+        {
+          "file": "Mastheads/091-Memphis.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 91,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "a74268396742829831d0132ca7a2808e87fd2b75ef77cd91d24935e8cd0ece6e",
+          "description": "Memphis newspaper masthead"
+        },
+        {
+          "file": "Mastheads/092-Toronto.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 92,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "a38faaf83ee3f1046f0454cee505eadf5b1fa6077d5e043754ddf21280610f53",
+          "description": "Toronto newspaper masthead"
+        },
+        {
+          "file": "Mastheads/093-Anaheim.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 93,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "05ddb3de64666d53ad13a7b7ab735b29236445f3ab8ac7d4a39b0fb3d8f1529c",
+          "description": "Anaheim newspaper masthead"
+        },
+        {
+          "file": "Mastheads/094-Birmingham.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 94,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "259992e8c8621ecb4363865df395143985b85b3ba6cc852a4b93991ca427d3fe",
+          "description": "Birmingham newspaper masthead"
+        },
+        {
+          "file": "Mastheads/095-Milwaukee.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 95,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "68f0fe20db25aebd0c2c9d77fef33ad300af1bab2f8dec233b7a40196ac2eccb",
+          "description": "Milwaukee newspaper masthead"
+        },
+        {
+          "file": "Mastheads/096-San-Antonio.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 96,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "cde812dc07a8b7536bf46bcabd27e8a4fce304becf05f8dd897abad2738a5770",
+          "description": "San Antonio newspaper masthead"
+        },
+        {
+          "file": "Mastheads/097-Portland.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 97,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "3f9bb39816a240c0a80331448bbe2870e6b2835fe6855ed81af5fe576a9c2c02",
+          "description": "Portland newspaper masthead"
+        },
+        {
+          "file": "Mastheads/098-Mexico-City.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 98,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "76f4c81d16ae9f0ec1ccff16094c3a18118cc9f0861e2e1c21f6b6664a3e47f7",
+          "description": "Mexico City newspaper masthead"
+        },
+        {
+          "file": "Mastheads/099-Anchorage.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 99,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "2a0bb7d94b542599ad95903e3b3c2ad1dafa9b77355db2db42055b7a0b3734f4",
+          "description": "Anchorage newspaper masthead"
+        },
+        {
+          "file": "Mastheads/100-Boston.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 100,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "c203c44e78f2ce59da868586423fe1257eeb43e1a89f494c0ff9fa540e066aef",
+          "description": "Boston newspaper masthead"
+        },
+        {
+          "file": "Mastheads/101-Columbus.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 101,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "241a77d69f26a14a6eefdbe1e05f4d434c20342b5ccd1508f63bd018786b1f53",
+          "description": "Columbus newspaper masthead"
+        },
+        {
+          "file": "Mastheads/102-San-Jose.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 102,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "8b9e7f89864f7dbf714289d5f7eaa906bee1cec70a5bf4c281afeb9fa8fbac39",
+          "description": "San Jose newspaper masthead"
+        },
+        {
+          "file": "Mastheads/103-Knoxville.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 103,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "fad51bebc02f5f136ec4041bcda2decd8c22f0178226a771acbc7fd20d1dfb5c",
+          "description": "Knoxville newspaper masthead"
+        },
+        {
+          "file": "Mastheads/104-Des-Moines.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 104,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "9b0e0bbe216e40fe19c0e6202fc46b73493fa5cbd2a23d4d0dfde410493f0784",
+          "description": "Des Moines newspaper masthead"
+        },
+        {
+          "file": "Mastheads/105-Little-Rock.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 105,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "b29c90fffcb375fb713730c21f21e5598a6dd071d6fbcf262c19e8e9aecc1b7a",
+          "description": "Little Rock newspaper masthead"
+        },
+        {
+          "file": "Mastheads/106-Hartford.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 106,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "d680ce4ea126104859613003f7dfd8119708fe50b5e10ad2f8a7212ff7cafaf2",
+          "description": "Hartford newspaper masthead"
+        },
+        {
+          "file": "Mastheads/107-Dover.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 107,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "5935cfe5683f09120587fa8ed3214b6316ca19c446aaa7e0af985be73b08d7da",
+          "description": "Dover newspaper masthead"
+        },
+        {
+          "file": "Mastheads/109-Boise.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 109,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "b76182e1f8c6245da47a3c2a2da9f8258537a57226b9b85883fdb6fca235c1d2",
+          "description": "Boise newspaper masthead"
+        },
+        {
+          "file": "Mastheads/110-Springfield.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 110,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "a618c24be8bb302eca91769b7eb1b16d3f4f943f343684ea6087c7170d593991",
+          "description": "Springfield newspaper masthead"
+        },
+        {
+          "file": "Mastheads/111-Topeka.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 111,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "58a336098525be52d2f8845a44375b91feb81c6670c6d2cf233673b39be0a289",
+          "description": "Topeka newspaper masthead"
+        },
+        {
+          "file": "Mastheads/113-Louisville.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 113,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "58279d34941e9c8f6ec035026577f898d0d1df54f0d5d243e137fe1f43d0b6d0",
+          "description": "Louisville newspaper masthead"
+        },
+        {
+          "file": "Mastheads/114-Augusta.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 114,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "96447236e9eaafadea6b3c02476b6ded5f65fbbff314ed98a0fa615e19e36d5a",
+          "description": "Augusta newspaper masthead"
+        },
+        {
+          "file": "Mastheads/116-Jackson.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 116,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "7ba82792341e290983447e21dbc1f90b036154debbbf6708fcce42f0a6dfff96",
+          "description": "Jackson newspaper masthead"
+        },
+        {
+          "file": "Mastheads/117-Lincoln.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 117,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "36c3334fa6a265887454f05eaf772e29cb83c9ed535cff639598e56de7002529",
+          "description": "Lincoln newspaper masthead"
+        },
+        {
+          "file": "Mastheads/118-Las-Vegas.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 118,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "e51bec7adefc9822167527484017f93c6f267a893c0646a59b2e31d8d3611125",
+          "description": "Las Vegas newspaper masthead"
+        },
+        {
+          "file": "Mastheads/119-Concord.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 119,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "9c0069734d19965a05df9ee4ad9bb26e8ab5a2c47de273faf7da263cfaec34e4",
+          "description": "Concord newspaper masthead"
+        },
+        {
+          "file": "Mastheads/120-Santa-Fe.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 120,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "34f583c91fef8b14f09d581a71dfee5d98b045c08d1caee1d3e7cfe05078cc77",
+          "description": "Santa Fe newspaper masthead"
+        },
+        {
+          "file": "Mastheads/121-Bismarck.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 121,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "a26b03a8b7e0b723914974a313b632fca4854c885b484fb0d09fbbcf198971cd",
+          "description": "Bismarck newspaper masthead"
+        },
+        {
+          "file": "Mastheads/122-Oklahoma-City.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 122,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "d958a35b00f67e199790d119e6109b53a6ec7cccb9976cf4ce05df3b1e84d70a",
+          "description": "Oklahoma City newspaper masthead"
+        },
+        {
+          "file": "Mastheads/123-Salem.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 123,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "7f4bc136feac35b6c1284e6bbdf5c6114b02527d50349599bdec28a06253e93b",
+          "description": "Salem newspaper masthead"
+        },
+        {
+          "file": "Mastheads/124-Providence.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 124,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "e9763a6596ddfd7bf1eaaedbb141f77bffdff203cde33adce61a28c958279dfd",
+          "description": "Providence newspaper masthead"
+        },
+        {
+          "file": "Mastheads/125-Columbia.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 125,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "b3497343600595b72b85448eff2a5e20d680698359432847efe8ba820d87eacf",
+          "description": "Columbia newspaper masthead"
+        },
+        {
+          "file": "Mastheads/126-Pierre.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 126,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "0428e66f2ef77d0969407bfbda42db6101ef105c124e68f7476a80a96b01c00c",
+          "description": "Pierre newspaper masthead"
+        },
+        {
+          "file": "Mastheads/127-Salt-Lake-City.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 127,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "31a822294b2f9eec03300789ee172639d31493afccef5322972409ac54c499d9",
+          "description": "Salt Lake City newspaper masthead"
+        },
+        {
+          "file": "Mastheads/128-Montpelier.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 128,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "528830338dba4ffb8d194a8cd0223ee9e2b11342a2b70d177a49a282280edd5d",
+          "description": "Montpelier newspaper masthead"
+        },
+        {
+          "file": "Mastheads/129-Richmond.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 129,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "c6ef0abf39d15fdb22dc85019179cd7214bf91fd903d717bb42a4e51a720c27f",
+          "description": "Richmond newspaper masthead"
+        },
+        {
+          "file": "Mastheads/130-Charleston.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 130,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "8f6ee3a0da1b61a4ca3a1a0488a70d7d02fd9e652fb3e924572fdcc1188e54f5",
+          "description": "Charleston newspaper masthead"
+        },
+        {
+          "file": "Mastheads/131-Cheyenne.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 131,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "1d5a366732b45b40054ddf27ec7076b4246cc5d41ef4eba2b20bb8692919c193",
+          "description": "Cheyenne newspaper masthead"
+        },
+        {
+          "file": "Mastheads/133-Austin.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 133,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "4b36f40de79e71155f07a0bfab4570a47cb2b211c09f49eba240a24738d26256",
+          "description": "Austin newspaper masthead"
+        },
+        {
+          "file": "Mastheads/134-Orlando.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 134,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "d88114e9139059b12f28dbb6b98927d9a4a40fc645f3f88f4b281a771a5134a7",
+          "description": "Orlando newspaper masthead"
+        },
+        {
+          "file": "Mastheads/135-Davenport.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 135,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "05ff8eb859e71bb3263a614f4dd8c694fc79aba555620291544550b7c8c9c690",
+          "description": "Davenport newspaper masthead"
+        },
+        {
+          "file": "Mastheads/137-Alexandria.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 137,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "8ebcf6b19a44d46c4670538ec43b63ce460c5631678abd645f99d2aefd4f6798",
+          "description": "Alexandria newspaper masthead"
+        },
+        {
+          "file": "Mastheads/144-Tallahassee.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 144,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "8ff77193469a65a3f67077990b028714d1e51b2dcc3edd53187f8ffb86674d8f",
+          "description": "Tallahassee newspaper masthead"
+        },
+        {
+          "file": "Mastheads/145-Charleston.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 145,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "80ba29cb26ad70cd9870aebc167eb945971c832f43365832a3e429f467e5bb63",
+          "description": "Charleston newspaper masthead"
+        },
+        {
+          "file": "Mastheads/146-San-Juan.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 146,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "2da30a93ce1d33cfd3c6a53be9deb131abc9c47ec0fb1065e948ac6ecafac31e",
+          "description": "San Juan newspaper masthead"
+        },
+        {
+          "file": "Mastheads/148-Ottawa.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 148,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "afb7453a19f0eff43dd6e91bc8f680f1b0cb7a92db196e6dc170626bd45fe94b",
+          "description": "Ottawa newspaper masthead"
+        },
+        {
+          "file": "Mastheads/149-Montreal.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 149,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "c06ca73e5ef314564e642a3123ced400962dfde6d429a07929c3bfefdf4c96f3",
+          "description": "Montreal newspaper masthead"
+        },
+        {
+          "file": "Mastheads/150-Vancouver.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 150,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "9eba4342506a220f6d87b0ae53adae43f9113e7277971d1bfeb025444e84fcf5",
+          "description": "Vancouver newspaper masthead"
+        },
+        {
+          "file": "Mastheads/151-Edmonton.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 151,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "c3d109928b2dbd9d6b1384386b7b90f1542b083725494fbf3329e212e840f88f",
+          "description": "Edmonton newspaper masthead"
+        },
+        {
+          "file": "Mastheads/152-Quebec.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 152,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "765f84852bb5a7f546d6b7ea0c6c4aeda0ece37b52f9427448529b6d525f288f",
+          "description": "Quebec newspaper masthead"
+        },
+        {
+          "file": "Mastheads/153-Manhattan.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 153,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "0b0fd066773eb23eca4f63a864662e2661809c489e2f0cda95302d3bc51bb357",
+          "description": "Manhattan newspaper masthead"
+        },
+        {
+          "file": "Mastheads/154-Calgary.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 154,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "30403f3d2ee4ec0498a357b75667e88653d9ac776b9c98f38bf860c8a8a159ed",
+          "description": "Calgary newspaper masthead"
+        },
+        {
+          "file": "Mastheads/155-Winnipeg.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 155,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "bcf6d896889909cb8f634ea594b242dcebee80e0278559979dc9326f36b84358",
+          "description": "Winnipeg newspaper masthead"
+        },
+        {
+          "file": "Mastheads/156-Sacramento.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 156,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "ce6a094c590efb6574901864d69a2cff6f565fef8f4d5846dd515ce89bb67052",
+          "description": "Sacramento newspaper masthead"
+        },
+        {
+          "file": "Mastheads/157-Dallas.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 157,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "ccdb8748c05b812cea3c14c5be1e67db9bcd8237d3bc0f80da03a930c3a1c16b",
+          "description": "Dallas newspaper masthead"
+        },
+        {
+          "file": "Mastheads/158-El-Paso.png",
+          "archive": "data0/UIS_LIB_NEWSPAPERIMAGES.dat",
+          "member": 158,
+          "width": 512,
+          "height": 64,
+          "nativeMemberSha256": "c66341cd96aac5faf2b048b23b947b25bea7605168719f08a7d859975166e13b",
+          "description": "El Paso newspaper masthead"
+        },
+        {
+          "file": "Screen Parts/153-Paper-Torn-Edge.png",
+          "archive": "data0/UIS_LIB_FRONT_END.dat",
+          "member": 153,
+          "width": 32,
+          "height": 8,
+          "nativeMemberSha256": "0b8f607658be31c90c0b1857d3e1d6d52afc5107b5e5c443acca7ff5bafea455",
+          "description": "Paper Torn Edge (front-end artwork; newspaper use not fully verified)"
+        },
+        {
+          "file": "Screen Parts/154-Placeholder-Article-Text.png",
+          "archive": "data0/UIS_LIB_FRONT_END.dat",
+          "member": 154,
+          "width": 128,
+          "height": 64,
+          "nativeMemberSha256": "ae40bb73b0d94af3afa77cdef33ba093b8521dc5828f5a24f81fc4c033031a17",
+          "description": "Placeholder Article Text (front-end artwork; newspaper use not fully verified)"
+        },
+        {
+          "file": "Screen Parts/155-USA-Today-Sports.png",
+          "archive": "data0/UIS_LIB_FRONT_END.dat",
+          "member": 155,
+          "width": 128,
+          "height": 128,
+          "nativeMemberSha256": "1346d944b433eab07414aa2238aef68468267d903584af3af4e206827dc18750",
+          "description": "USA Today Sports (front-end artwork; newspaper use not fully verified)"
+        },
+        {
+          "file": "Screen Parts/156-Paper-Spine.png",
+          "archive": "data0/UIS_LIB_FRONT_END.dat",
+          "member": 156,
+          "width": 16,
+          "height": 16,
+          "nativeMemberSha256": "2c57eb0ed82eb829dd66e89a9e971afe2a6ee02bf3c2895002c5ce141aa402d3",
+          "description": "Paper Spine (front-end artwork; newspaper use not fully verified)"
+        },
+        {
+          "file": "Screen Parts/157-NFL-Logo.png",
+          "archive": "data0/UIS_LIB_FRONT_END.dat",
+          "member": 157,
+          "width": 256,
+          "height": 256,
+          "nativeMemberSha256": "f8e6d076cba529f33b80ea05636ac68470cd09d992db0a8f3dcf09b9d10fb63e",
+          "description": "NFL Logo (front-end artwork; newspaper use not fully verified)"
+        },
+        {
+          "file": "Screen Parts/159-Plain-Panel.png",
+          "archive": "data0/UIS_LIB_FRONT_END.dat",
+          "member": 159,
+          "width": 128,
+          "height": 128,
+          "nativeMemberSha256": "9b8137c115551dcdfc0464bd2b4aeae2065158f1fa372ae21acd107c3a48ecf3",
+          "description": "Plain Panel (front-end artwork; newspaper use not fully verified)"
+        }
+      ],
+      "emptyMastheadSlots": [
+        {
+          "city": "Maitland",
+          "city_id": 30,
+          "member": 62
+        },
+        {
+          "city": "Dodge City",
+          "city_id": 32,
+          "member": 64
+        },
+        {
+          "city": "Hoboken",
+          "city_id": 33,
+          "member": 65
+        },
+        {
+          "city": "Giza",
+          "city_id": 34,
+          "member": 66
+        },
+        {
+          "city": "Shadow Gate",
+          "city_id": 35,
+          "member": 67
+        },
+        {
+          "city": "Amsterdam",
+          "city_id": 51,
+          "member": 83
+        },
+        {
+          "city": "Cologne",
+          "city_id": 52,
+          "member": 84
+        },
+        {
+          "city": "Berlin",
+          "city_id": 53,
+          "member": 85
+        },
+        {
+          "city": "Frankfurt",
+          "city_id": 54,
+          "member": 86
+        },
+        {
+          "city": "Dusseldorf",
+          "city_id": 55,
+          "member": 87
+        },
+        {
+          "city": "Glasgow",
+          "city_id": 56,
+          "member": 88
+        }
+      ]
+    }
+  }
+}

@@ -1,5 +1,7 @@
 # Xbox Controller Config and Artwork
 
+For custom Play Call/Coin Toss and receiver graphics, use the [Xbox Artwork replacement guide](../Artwork/README.md). Controller mappings and runtime are maintained here.
+
 **What it does:** Makes the approved Xbox layout the default Config 1. Xidi translates controller input and addresses the change-of-direction slowdown. The game uses matching Xbox prompts. You don't need reWASD or a custom profile. Triggers are not added as separate digital buttons.
 
 **What it changes:**
@@ -8,6 +10,6 @@
 - In `data1/STADATA.dat`, updates the receiver `PASSICON` artwork bank (member index 153). The display DLL also reads the installed `ControllerArtwork/PlayCall-Badges.png`.
 - Adds game-local Xidi files, including `dinput8.dll`, `Xidi.32.dll`, and `Xidi.ini`. It does not install a Windows driver.
 
-**To make a change:** Start with [the binding reference](Config1Bindings.json) for input or [the source art](../Artwork/Controller/Xbox/README.md) for labels and badges. Stage with [Stage-ControllerMods.ps1](Stage-ControllerMods.ps1), then test the affected prompts and buttons. Don't hand-edit the shared game archives. [mod.json](mod.json) pins the exact before/after file hashes. `Local/Assets` contains required installer payloads, not disposable test files.
+**To make a change:** Start with [the binding reference](Config1Bindings.json) for input or [the source art](../Artwork/README.md) for labels and badges. Stage with [Stage-ControllerMods.ps1](Stage-ControllerMods.ps1), then test the affected prompts and buttons. Don't hand-edit the shared game archives. [mod.json](mod.json) pins the exact before/after file hashes. `Local/Assets` contains required installer payloads, not disposable test files.
 
 See [artwork packaging](Artwork%20Packaging.md) and [technical notes](TECHNICAL.md) for the build and test details.

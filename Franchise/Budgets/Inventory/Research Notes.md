@@ -1,6 +1,6 @@
 # Financial database inventory
 
-[Project page](https://chatgpt.com/space/page_c4cd3f00a44081919749f3daa3009b16) · [2026 plan](../2026%20Plan.md) · [Generator](../inventory.py)
+[Project page](https://chatgpt.com/space/page_c4cd3f00a44081919749f3daa3009b16) · [2026 plan](../../../Database/Research/Budgets/2026%20Plan.md) · [Generator](../inventory.py)
 
 **The primary owner price catalogs are in data0/StreamedData.db.** DB_TEMPLATES.dat supplies league settings, growth rates and opening price copies. Franchise saves record transactions and balances. This inventory covers the installed MaddenNext27 databases and three SalaryTest snapshots. It identifies stored values and observed relationships. No game file was changed.
 

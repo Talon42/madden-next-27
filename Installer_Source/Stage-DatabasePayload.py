@@ -1,0 +1,255 @@
+"""Build and resolve hash-pinned installer archive deltas without touching the game."""
+import argparse
+import hashlib
+import importlib.util
+import json
+from pathlib import Path, PurePosixPath
+import re
+import stat
+import struct
+import sys
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parent
+STOCK = {
+    "data0/DB_TEMPLATES.dat": "14506eb0c7d200a49bfbed9e773a63e31f0fac72a9fd2b6ba2fc5214ee63c2ae",
+    "data0/DB_TEAMS.dat": "ce550fb2c3eacedae235dafb1c5c605d6dedb455f1daa518c7a4f2e6bbe5b639",
+    "data0/StreamedData.db": "d6eecc2db3f63626d51679e0e91d4df9c9bccbb159932262e9a964222b3f02ae",
+}
+CTRL = "ae5ec7707efd3580fd31768ea3118bec7ba6a64426ab1d9916dcf659b628a2f0"
+def need(ok, msg):
+    if not ok:
+        raise ValueError(msg)
+
+def read(p):
+    return json.loads(p.read_text(encoding="utf-8-sig"))
+
+def write(p, data):
+    p.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+def load(path, name):
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+def hash_pin(value):
+    return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value) is not None
+
+def under(base, relative):
+    need(isinstance(relative, str) and relative == str(PurePosixPath(relative)), f"Noncanonical path: {relative}")
+    parts = relative.split("/")
+    need(all(p and p not in {".", ".."} and not any(c in p for c in "\\:") for p in parts), f"Invalid path: {relative}")
+    p = base
+    for part in parts:
+        p = p / part
+        if p.exists():
+            need(not (p.lstat().st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT), f"Linked path: {p}")
+    return p
+
+def pinned(p, expected):
+    raw = p.read_bytes()
+    need(hash_pin(expected) and digest(raw) == expected, f"Restage or restore the verified file: {p}")
+    return raw
+
+def verify_delta(original, delta, expected):
+    magic, size, count = struct.unpack_from("<8sQI", delta)
+    need(magic == b"M05DLTA1" and size == len(expected), "Invalid database delta header")
+    cursor, decoded = 20, bytearray()
+    for _ in range(count):
+        tag, length = struct.unpack_from("<BQ", delta, cursor)
+        cursor += 9
+        need(length > 0 and len(decoded) + length <= size, "Invalid database delta run")
+        if tag == 0:
+            offset, = struct.unpack_from("<Q", delta, cursor)
+            cursor += 8
+            need(offset + length <= len(original), "Database delta copied beyond baseline")
+            decoded.extend(original[offset:offset+length])
+        elif tag == 1:
+            need(cursor + length <= len(delta), "Truncated database delta literal")
+            decoded.extend(delta[cursor:cursor+length])
+            cursor += length
+        else:
+            raise ValueError("Unknown database delta operation")
+    need(cursor == len(delta) and decoded == expected, "Database delta failed independent readback")
+
+def make_payload(out, receipt):
+    seed = read(receipt)
+    need(seed["schema"] == 1 and set(seed["files"]) == set(STOCK), "Invalid Database archive receipt")
+    need(seed["csvs"] and all(hash_pin(h) for h in seed["csvs"].values()), "Invalid Database CSV receipt")
+    encoder = load(HERE/"Tools"/"Make-BinaryDelta.py", "madden_delta")
+    labels = load(REPO/"Controller Config"/"Tools"/"Make-PlayCallLabels.py", "madden_labels")
+    sys.path.insert(0, str(REPO/"Rosters"))
+    from build_roster import member
+    archives = {}
+    for target, baseline_hash in STOCK.items():
+        before = pinned(under(REPO/"Borderless Window"/"Game", target), baseline_hash)
+        after = pinned(under(out, target), seed["files"][target]["sha256"])
+        if target.endswith("DB_TEMPLATES.dat"):
+            controller = labels.build(before, physical_xidi=True)
+            need(digest(controller) == CTRL and member(after, 4) == member(controller, 4),
+                 "Staged database lost the current Controller Config member 4; stop before packaging")
+        asset = PurePosixPath(target).name + ".bdelta"
+        payload = under(out, asset)
+        with payload.open("xb") as f:
+            encoder.encode(before, after, f)
+        encoded = payload.read_bytes()
+        verify_delta(before, encoded, after)
+        archives[target] = dict(asset=asset, expectedSha256=baseline_hash, resultSha256=digest(after),
+                                assetSha256=digest(encoded))
+    final = dict(schemaVersion=1, tables=seed["csvs"], archives=archives)
+    temporary = receipt.with_name("receipt.converting.json")
+    write(temporary, final)
+    temporary.replace(receipt)
+
+def retained_package(path):
+    need(not (path.lstat().st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT), f"Linked manifest: {path}")
+    return read(path)
+
+def compose_controller_art(mods, package):
+    from controller_art import CATALOG_BASELINE
+    need("controller-config" in mods,"Controller artwork requires the approved Controller Config package")
+    folder,manifest,copies=mods["controller-config"]
+    _,art,art_bytes=package
+    art_assets={a["id"]:a for a in art["assets"]}
+    owner_assets={a["id"]:a for a in manifest["assets"]}
+    for change in art["operations"]:
+        key=change["target"]
+        prior=[o for o in manifest["operations"] if o.get("target")==key]
+        need(key in CATALOG_BASELINE and len(prior)==1,f"Unrecognized controller artwork target: {key}")
+        expected=CATALOG_BASELINE[key]
+        op=prior[0]
+        need((op["type"],op["expectedSha256"],op["resultSha256"])==expected,
+             f"Controller archive has a different approved baseline: {key}")
+        need((change["type"],change["expectedSha256"])==expected[:2],f"Invalid controller artwork operation: {key}")
+        old=owner_assets[op["asset"]]
+        source=art_assets[change["asset"]]
+        need(sum(o.get("asset")==old["id"] for o in manifest["operations"])==1,
+             f"Controller artwork asset is shared: {old['id']}")
+        copies[old["path"]]=art_bytes[source["path"]]
+        old["sha256"]=source["sha256"]
+        op["resultSha256"]=change["resultSha256"]
+    major,minor,_=map(int,manifest["version"].split("."))
+    revision=int(art["version"].rsplit(".",1)[1])
+    manifest["version"]=f"{major}.{minor+1}.{revision}"
+    mods["controller-config"]=(folder,manifest,copies)
+
+
+def resolve(catalog, stage, csv_root, dest, artwork_root=None):
+    receipt = read(under(stage, "receipt.json"))
+    need(receipt["schemaVersion"] == 1 and set(receipt["archives"]) == set(STOCK), "Invalid Database installer receipt")
+    tables = receipt["tables"]
+    need(bool(tables), "No staged Database tables; run _Stage Installer.cmd")
+    actual_csvs = {p.name for p in csv_root.glob("*.csv") if p.is_file()}
+    need(actual_csvs == set(tables), "Database CSV list changed; run _Stage Installer.cmd again")
+    for name, h in tables.items():
+        pinned(under(csv_root, name), h)
+    assets = []
+    operations = []
+    payloads = {}
+    old = {k.casefold(): v for k, v in STOCK.items()}
+    for i, (target, a) in enumerate(sorted(receipt["archives"].items())):
+        need(a["expectedSha256"] == STOCK[target] and hash_pin(a["resultSha256"]), f"Invalid baseline or output pin: {target}")
+        asset = f"database-delta-{i}"
+        name = f"Local/Assets/{asset}.bdelta"
+        payloads[name] = pinned(under(stage, a["asset"]), a["assetSha256"])
+        assets.append(dict(id=asset, path=name, sha256=a["assetSha256"]))
+        operations.append(dict(type="binaryDelta", target=target, asset=asset, expectedSha256=STOCK[target],
+                               resultSha256=a["resultSha256"]))
+    mods = {}
+    has_known_owner = False
+    replaced_targets = {}
+    for folder in sorted(catalog.iterdir()):
+        if not folder.is_dir() or not (folder/"mod.json").is_file():
+            continue
+        manifest = retained_package(under(catalog, folder.name + "/mod.json"))
+        mid = manifest["id"]
+        need(mid not in mods and mid != "database-tables", f"Duplicate database package or mod ID: {mid}")
+        kept = []
+        removed = set()
+        for op in manifest["operations"]:
+            key = op.get("target", "").replace("\\", "/").casefold()
+            if key not in old:
+                kept.append(op)
+                continue
+            need(mid in {"controller-config", "franchise-2026"} and op["type"] in {"binaryDelta", "replaceFile"}
+                 and op["expectedSha256"].lower() == old[key], f"Unexpected owner or write chain for {key}: {mid}")
+            if mid == "controller-config":
+                need(key == "data0/db_templates.dat" and op["resultSha256"].lower() == CTRL,
+                     "Unrecognized Controller Config archive operation; restage after reconciling its table bytes")
+            need(key not in replaced_targets, f"Multiple existing owners for {key}: {replaced_targets.get(key)} and {mid}")
+            replaced_targets[key] = mid
+            removed.add(op["asset"])
+        need(len(removed) == len(manifest["operations"])-len(kept), f"Repeated database writes: {mid}")
+        kept_ids = {o.get("asset") for o in kept}
+        manifest["assets"] = [a for a in manifest.get("assets", []) if a["id"] not in removed or a["id"] in kept_ids]
+        copies = {a["path"]: pinned(under(folder, a["path"]), a["sha256"].lower()) for a in manifest["assets"]}
+        manifest["operations"] = kept
+        if mid == "franchise-2026":
+            has_known_owner = True
+            need(not ({a["id"] for a in manifest["assets"]} & {a["id"] for a in assets}), "Database asset ID collision")
+            manifest["assets"].extend(assets)
+            manifest["operations"].extend(operations)
+            copies.update(payloads)
+        need(manifest["operations"], f"Cannot preserve an empty package: {mid}")
+        mods[mid] = (folder.name, manifest, copies)
+    if not has_known_owner:
+        mods["database-tables"] = ("DatabaseTables", dict(schemaVersion=1, id="database-tables",
+              name="Madden database tables", version="1.0.0", category="Standard", assets=assets,
+              operations=operations, dependencies=[], conflicts=[]), payloads)
+    artwork = artwork_root if artwork_root is not None else REPO / "Artwork"
+    resolver = REPO / "Artwork" / "_Tools" / "artwork_pipeline.py"
+    if resolver.is_file():
+        sys.path.insert(0, str(resolver.parent))
+        from artwork_pipeline import catalog_packages
+        incoming = catalog_packages(artwork)
+        claimed = {}
+        for mid, (_, manifest, _) in mods.items():
+            for op in manifest["operations"]:
+                writes = op.get("targets", []) if op["type"] == "script" else [op]
+                for write_op in writes:
+                    claimed[write_op["target"].replace("\\", "/").casefold()] = mid
+        if "controller-artwork" in incoming:
+            package=incoming.pop("controller-artwork")
+            for op in package[1]["operations"]:
+                need(claimed.get(op["target"].casefold())=="controller-config",
+                     f"Controller artwork target has another writer: {op['target']}")
+            compose_controller_art(mods,package)
+        for mid,(folder,manifest,assets) in incoming.items():
+            need(mid not in mods,f"Artwork package already exists: {mid}")
+            for op in manifest["operations"]:
+                key=op["target"].casefold()
+                need(key not in claimed,f"Artwork archive conflict: {mid} and {claimed.get(key)} both write {op['target']}")
+                claimed[key]=mid
+            mods[mid]=(folder,manifest,assets)
+    need(len({x[0].casefold() for x in mods.values()}) == len(mods), "Catalog folder collision")
+    dest.mkdir(parents=True, exist_ok=False)
+    for folder, manifest, copies in mods.values():
+        target = dest / folder
+        target.mkdir()
+        for name, content in copies.items():
+            out = under(target, name)
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_bytes(content)
+        write(target/"mod.json", manifest)
+    print(f"Resolved {len(mods)} packages and {len(operations)} single-owner database archives")
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--receipt", type=Path)
+    parser.add_argument("--catalog", type=Path)
+    parser.add_argument("--stage", type=Path)
+    parser.add_argument("--csv-root", type=Path)
+    a = parser.parse_args()
+    if a.receipt and not any((a.catalog, a.stage, a.csv_root)):
+        make_payload(a.output, a.receipt)
+    elif not a.receipt and all((a.catalog, a.stage, a.csv_root)):
+        resolve(a.catalog, a.stage, a.csv_root, a.output)
+    else:
+        parser.error("Specify --receipt for staging or --catalog, --stage and --csv-root for resolving")
+if __name__ == "__main__":
+    main()

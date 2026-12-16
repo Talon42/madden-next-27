@@ -23,7 +23,7 @@ live test succeeds in the main MaddenNext27 test build.
 - A [contemporaneous PC review](https://www.tweaktown.com/gaming/2130/madden_nfl_2005_pc_review/index.html)
   reports Franchise editing absent. The [Madden Amp source](https://github.com/keylimesoda/MaddenAmp)
   supports many 2005 roster and franchise fields; it is a field reference, not
-  proof of the native editor route. See [PC equipment notes](../../Rosters/Appearance.md).
+  proof of the native editor route. See [PC equipment notes](../../Database/Research/Rosters/Appearance.md).
 
 ## Acceptance
 
