@@ -1,0 +1,33 @@
+team_key (TEAM.TSNA lookup),stadium_name (STAD.SNAM),venue_municipality (CITY.CYNM),venue_state (CITY.CYST),opened (derives STAD.SYRO),normal_nfl_capacity (reference only),capacity_2026 (STAD.SCAP),roof (reference only),playing_surface (reference only)
+ARI,State Farm Stadium,Glendale,AZ,2006,65000,65000,retractable,grass
+ATL,Mercedes-Benz Stadium,Atlanta,GA,2017,72000,72000,retractable,turf
+BAL,M&T Bank Stadium,Baltimore,MD,1998,70765,70765,open,grass
+BUF,Highmark Stadium,Orchard Park,NY,2026,60108,60108,open_canopy,grass
+CAR,Bank of America Stadium,Charlotte,NC,1996,73778,73778,open,turf
+CHI,Soldier Field,Chicago,IL,1924,61500,61500,open,grass
+CIN,Paycor Stadium,Cincinnati,OH,2000,65536,65536,open,turf
+CLE,Huntington Bank Field,Cleveland,OH,1999,67827,67827,open,grass
+DAL,AT&T Stadium,Arlington,TX,2009,80000,80000,retractable,turf
+DEN,Empower Field at Mile High,Denver,CO,2001,76125,76125,open,grass
+DET,Ford Field,Detroit,MI,2002,64500,64500,fixed,turf
+GB,Lambeau Field,Green Bay,WI,1957,81041,81041,open,hybrid_grass
+HOU,Reliant Stadium,Houston,TX,2002,71995,71995,retractable,turf
+IND,Lucas Oil Stadium,Indianapolis,IN,2008,63000,63000,retractable,turf
+JAX,EverBank Stadium,Jacksonville,FL,1995,67838,67838,open,grass
+KC,GEHA Field at Arrowhead Stadium,Kansas City,MO,1972,73426,73426,open,grass
+LAC,SoFi Stadium,Inglewood,CA,2020,71500,71500,fixed_open_sides,turf
+LAR,SoFi Stadium,Inglewood,CA,2020,71500,71500,fixed_open_sides,turf
+LV,Allegiant Stadium,Paradise,NV,2020,65000,65000,fixed,grass
+MIA,Hard Rock Stadium,Miami Gardens,FL,1987,65585,65585,open_canopy,grass
+MIN,U.S. Bank Stadium,Minneapolis,MN,2016,66468,66468,fixed,turf
+NE,Gillette Stadium,Foxborough,MA,2002,64628,64628,open,turf
+NO,Caesars Superdome,New Orleans,LA,1975,73000,73000,fixed,turf
+NYG,MetLife Stadium,East Rutherford,NJ,2010,82500,82500,open,turf
+NYJ,MetLife Stadium,East Rutherford,NJ,2010,82500,82500,open,turf
+PHI,Lincoln Financial Field,Philadelphia,PA,2003,69879,69879,open,grass
+PIT,Acrisure Stadium,Pittsburgh,PA,2001,68400,68400,open,grass
+SEA,Lumen Field,Seattle,WA,2002,68740,68740,open_canopy,turf
+SF,Levi's Stadium,Santa Clara,CA,2014,68500,68500,open,grass
+TB,Raymond James Stadium,Tampa,FL,1998,65844,65844,open,grass
+TEN,Nissan Stadium,Nashville,TN,1999,69143,69143,open,turf
+WAS,Northwest Stadium,Landover,MD,1997,67617,67617,open,grass

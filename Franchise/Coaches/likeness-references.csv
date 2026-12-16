@@ -1,0 +1,33 @@
+team_key,club_staff_reference,name_presence_confirmed,verification
+ARI,https://www.azcardinals.com/team/coaches-roster/,Mike LaFleur|Nathaniel Hackett|Michael Ghobrial,club_directory_name_match
+ATL,https://www.atlantafalcons.com/team/coaches-roster/,Kevin Stefanski|Tommy Rees|Jeff Ulbrich|Craig Aukerman,club_directory_name_match
+BAL,https://www.baltimoreravens.com/team/coaches-roster/,Jesse Minter|Declan Doyle|Anthony Weaver|Anthony Levine,club_directory_name_match
+BUF,https://www.buffalobills.com/team/coaches-roster/,Joe Brady|Pete Carmichael Jr.|Jim Leonhard|Jeff Rodgers,club_directory_name_match
+CAR,https://www.panthers.com/team/coaches-roster/,Dave Canales|Brad Idzik|Tracy Smith,club_directory_name_match
+CHI,https://www.chicagobears.com/team/coaches/,Ben Johnson|Press Taylor|Dennis Allen|Richard Hightower,club_directory_name_match
+CIN,https://www.bengals.com/team/coaches-roster/,Zac Taylor|Dan Pitcher|Al Golden|Darrin Simmons,club_directory_name_match
+CLE,https://www.clevelandbrowns.com/team/coaches-roster/,Todd Monken|Travis Switzer|Mike Rutenberg|Byron Storer,club_directory_name_match
+DAL,https://www.dallascowboys.com/team/coaches-roster/,Brian Schottenheimer|Klayton Adams|Christian Parker|Nick Sorensen,club_directory_name_match
+DEN,https://www.denverbroncos.com/team/coaches-roster/,Sean Payton|Davis Webb|Vance Joseph|Darren Rizzi,club_directory_name_match
+DET,https://www.detroitlions.com/team/coaches-roster/,Dan Campbell|Drew Petzing|Kelvin Sheppard|Dave Fipp,club_directory_name_match
+GB,https://www.packers.com/team/coaches-roster/,Matt LaFleur|Adam Stenavich|Jonathan Gannon|Cameron Achord,club_directory_name_match
+HOU,https://www.houstontexans.com/team/coaches-roster/,DeMeco Ryans|Nick Caley|Matt Burke|Frank Ross,club_directory_name_match
+IND,https://www.colts.com/team/coaches-roster/,Shane Steichen|Jim Bob Cooter|Lou Anarumo|Brian Mason,club_directory_name_match
+JAX,https://www.jaguars.com/team/coaches-roster/,Liam Coen|Grant Udinski|Anthony Campanile|Heath Farwell,club_directory_name_match
+KC,https://www.chiefs.com/team/coaches-roster/,Andy Reid|Eric Bieniemy|Steve Spagnuolo|Dave Toub,club_directory_name_match
+LAC,https://www.chargers.com/team/coaches-roster/,Jim Harbaugh|Chris O'Leary|Ryan Ficken,club_directory_name_match
+LAR,https://www.therams.com/team/coaches-roster/,Sean McVay|Nathan Scheelhaase|Chris Shula|Ray Ventrone,club_directory_name_match
+LV,https://www.raiders.com/team/coaches-roster/,Klint Kubiak|Andrew Janocko|Rob Leonard|Joe DeCamillis,club_directory_name_match
+MIA,https://www.miamidolphins.com/team/coaches-roster/,Jeff Hafley|Bobby Slowik|Sean Duggan|Chris Tabor,club_directory_name_match
+MIN,https://www.vikings.com/team/coaches-roster/,Kevin O'Connell|Wes Phillips|Brian Flores|Matt Daniels,club_directory_name_match
+NE,https://www.patriots.com/team/coaches-roster/,Mike Vrabel|Josh McDaniels|Zak Kuhr|Jeremy Springer,club_directory_name_match
+NO,https://www.neworleanssaints.com/team/coaches-roster/,Kellen Moore|Doug Nussmeier|Brandon Staley|Phil Galiano,club_directory_name_match
+NYG,https://www.giants.com/team/coaches-roster/,John Harbaugh|Matt Nagy|Dennard Wilson|Chris Horton,club_directory_name_match
+NYJ,https://www.newyorkjets.com/team/coaches-roster/,Aaron Glenn|Frank Reich|Brian Duker|Chris Banjo,club_directory_name_match
+PHI,https://www.philadelphiaeagles.com/team/coaches-roster/,Nick Sirianni|Sean Mannion|Vic Fangio|Michael Clay,club_directory_name_match
+PIT,https://www.steelers.com/team/coaches-roster/,Mike McCarthy|Brian Angelichio|Patrick Graham|Danny Crossman,club_directory_name_match
+SEA,https://www.seahawks.com/team/coaches-roster/,Mike Macdonald|Brian Fleury|Aden Durde|Jay Harbaugh,club_directory_name_match
+SF,https://www.49ers.com/team/coaches-roster/,Kyle Shanahan|Klay Kubiak|Raheem Morris|Brant Boyer,club_directory_name_match
+TB,https://www.buccaneers.com/team/coaches-roster/,Todd Bowles|Zac Robinson|Danny Smith,club_directory_name_match
+TEN,https://www.tennesseetitans.com/team/coaches-roster/,Robert Saleh|Brian Daboll|Gus Bradley|John Fassel,club_directory_name_match
+WAS,https://www.commanders.com/team/coaches-roster/,Dan Quinn|David Blough|Daronte Jones|Larry Izzo,club_directory_name_match

@@ -1,0 +1,33 @@
+team_key,market_city,market_state,msa_cbsa,noaa_station,demographic_geography,official_metro_name,pop_2024,pop_2025,growth_pct,mean_household_income_2024_usd,sep_high_f,sep_low_f,sep_precip_in,sep_snow_in,dec_high_f,dec_low_f,dec_precip_in,dec_snow_in,typical_weather
+ARI,Phoenix,AZ,38060,USW00023183,Metro,"Phoenix-Mesa-Chandler, AZ",5169873,5228938,1.1425,118255,100.4,78.1,0.57,,66.2,45.3,0.74,,sun
+ATL,Atlanta,GA,12060,USW00013874,Metro,"Atlanta-Sandy Springs-Roswell, GA",6420229,6482182,0.965,122521,83.9,65.9,3.82,0.0,56.2,38.4,4.57,0.4,rain
+BAL,Baltimore,MD,12580,USW00093721,Metro,"Baltimore-Columbia-Towson, MD",2853522,2857781,0.1493,131038,79.7,58.8,4.44,0.0,47.5,29.6,3.71,2.5,rain
+BUF,Buffalo,NY,15380,USW00014733,Metro,"Buffalo-Cheektowaga, NY",1157163,1155653,-0.1305,96166,72.3,54.5,4.1,0.0,37.2,25.6,3.75,25.3,snow
+CAR,Charlotte,NC,16740,USW00013881,Metro,"Charlotte-Concord-Gastonia, NC-SC",2884708,2938830,1.8762,117500,82.8,62.6,3.71,0.0,54.9,34.5,3.57,0.4,rain
+CHI,Chicago,IL,16980,USW00094846,Metro,"Chicago-Naperville-Elgin, IL-IN",9411198,9434123,0.2436,125943,75.5,57.1,3.19,0.0,36.6,24.4,2.11,7.6,snow
+CIN,Cincinnati,OH,17140,USW00093814,Metro,"Cincinnati, OH-KY-IN",2299751,2312858,0.5699,110403,78.9,57.3,3.11,0.0,43.3,27.9,3.73,4.1,snow
+CLE,Cleveland,OH,17410,USW00014820,Metro,"Cleveland, OH",2163236,2165775,0.1174,98879,75.6,57.1,3.93,0.0,40.4,28.2,2.99,12.2,snow
+DAL,Dallas–Fort Worth,TX,19100,USW00003927,Metro,"Dallas-Fort Worth-Arlington, TX",8353600,8477157,1.4791,124387,88.6,68.5,2.72,0.0,57.9,38.3,2.84,0.2,sun
+DEN,Denver,CO,19740,USW00003017,Metro,"Denver-Aurora-Centennial, CO",3081092,3092037,0.3552,140685,79.6,50.0,1.35,,44.0,18.4,0.35,,snow
+DET,Detroit,MI,19820,USW00094847,Metro,"Detroit-Warren-Dearborn, MI",4377045,4390913,0.3168,105165,74.4,55.5,3.22,0.0,37.2,25.3,2.25,8.9,snow
+GB,Green Bay,WI,24580,USW00014898,Metro,"Green Bay, WI",335026,336756,0.5164,101173,71.7,50.2,3.2,0.0,31.1,18.0,1.75,13.1,snow
+HOU,Houston,TX,26420,USW00012960,Metro,"Houston-Pasadena-The Woodlands, TX",7777907,7904627,1.6292,117827,90.4,70.6,4.71,0.0,65.3,45.6,4.03,0.1,rain
+IND,Indianapolis,IN,26900,USW00093819,Metro,"Indianapolis-Carmel-Greenwood, IN",2183424,2205695,1.02,109110,78.2,57.4,3.14,0.0,40.4,26.2,2.92,6.4,snow
+JAX,Jacksonville,FL,27260,USW00013889,Metro,"Jacksonville, FL",1759347,1785500,1.4865,108638,87.2,70.5,7.56,0.0,67.5,45.8,2.78,0.0,rain
+KC,Kansas City,MO,28140,USW00003947,Metro,"Kansas City, MO-KS",2253287,2270682,0.772,111228,79.2,57.5,4.04,0.0,42.3,23.9,1.57,4.0,snow
+LAC,Los Angeles,CA,31080,USW00023174,Metro,"Los Angeles-Long Beach-Anaheim, CA",12906895,12844441,-0.4839,135507,76.5,63.7,0.11,,66.1,49.1,2.23,,sun
+LAR,Los Angeles,CA,31080,USW00023174,Metro,"Los Angeles-Long Beach-Anaheim, CA",12906895,12844441,-0.4839,135507,76.5,63.7,0.11,,66.1,49.1,2.23,,sun
+LV,Las Vegas,NV,29820,USW00023169,Metro,"Las Vegas-Henderson-North Las Vegas, NV",2385746,2407226,0.9003,104278,94.9,72.4,0.32,0.0,56.9,39.6,0.45,0.2,sun
+MIA,Miami,FL,33100,USW00012839,Metro,"Miami-Fort Lauderdale-West Palm Beach, FL",6399981,6391072,-0.1392,113470,89.0,76.9,10.22,0.0,78.2,64.3,2.44,0.0,rain
+MIN,Minneapolis–St. Paul,MN,33460,USW00014922,Metro,"Minneapolis-St. Paul-Bloomington, MN-WI",3760895,3790295,0.7817,131156,72.9,54.2,3.02,0.0,28.8,15.2,1.17,11.4,snow
+NE,Boston,MA,14460,USW00014739,Metro,"Boston-Cambridge-Newton, MA-NH",5022230,5034221,0.2388,159716,73.1,58.2,3.56,0.0,42.2,29.2,4.3,9.0,snow
+NO,New Orleans,LA,35380,USW00012916,Metro,"New Orleans-Metairie, LA",973384,970849,-0.2604,91902,88.1,73.5,5.11,0.0,64.8,48.4,4.82,0.0,rain
+NYG,New York,NY,35620,USW00014734,New York city (CPOP 24-bit fallback),"New York-Newark-Jersey City, NY-NJ",8596825,8584629,-0.1419,129670,77.7,60.7,3.82,0.0,44.8,31.2,4.14,5.4,snow
+NYJ,New York,NY,35620,USW00014734,New York city (CPOP 24-bit fallback),"New York-Newark-Jersey City, NY-NJ",8596825,8584629,-0.1419,129670,77.7,60.7,3.82,0.0,44.8,31.2,4.14,5.4,snow
+PHI,Philadelphia,PA,37980,USW00013739,Metro,"Philadelphia-Camden-Wilmington, PA-NJ-DE-MD",6313158,6329118,0.2528,126149,78.9,60.9,4.4,0.0,46.0,31.2,3.97,3.5,snow
+PIT,Pittsburgh,PA,38300,USW00094823,Metro,"Pittsburgh, PA",2425152,2421992,-0.1303,103596,75.1,54.8,3.3,0.0,40.6,26.7,2.84,7.7,snow
+SEA,Seattle,WA,42660,USW00024233,Metro,"Seattle-Tacoma-Bellevue, WA",4118815,4161883,1.0456,158695,71.6,53.6,1.61,0.0,47.0,37.1,5.72,1.7,rain
+SF,San Francisco Bay Area,CA,41860,USW00023234,Metro,"San Francisco-Oakland-Fremont, CA",4623434,4630041,0.1429,194368,74.8,55.9,0.07,,58.2,44.6,4.14,,rain
+TB,Tampa Bay,FL,45300,USW00012842,Metro,"Tampa-St. Petersburg-Clearwater, FL",3405357,3418895,0.3976,105526,90.2,75.3,6.09,0.0,73.9,55.9,2.56,0.0,rain
+TEN,Nashville,TN,34980,USW00013897,Metro,"Nashville-Davidson--Murfreesboro--Franklin, TN",2162758,2197416,1.6025,117559,84.4,61.8,3.8,0.0,52.2,33.3,4.43,0.4,rain
+WAS,Washington,DC,47900,USW00013743,Metro,"Washington-Arlington-Alexandria, DC-VA-MD-WV",6415518,6465724,0.7826,166652,80.7,64.1,3.93,0.0,48.8,34.5,3.41,1.7,rain

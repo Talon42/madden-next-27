@@ -1,16 +1,15 @@
 # Franchise mode
 
-- [Budgets, salary cap and yearly inflation](Budgets/README.md)
+These mods update new franchises without converting existing saves. A feature added to the main test build is not necessarily in the installer yet; check its guide.
 
-- [Draft class research and save audit](Draft%20Class/README.md)
+| What to change | Start here |
+| --- | --- |
+| Teams, stadiums, markets and coaching staff | [League Data](League%20Data/README.md) |
+| Schedule, season calendar and rollover | [Schedule](Schedule/README.md) |
+| Salary cap, budgets and contract demands | [Budgets](Budgets/README.md) |
+| CPU-managed depth charts | [Depth Chart](Depth%20Chart/README.md) |
+| In-franchise player editing | [Edit Player](Edit%20Player/README.md) |
+| Rookies and draft research | [Draft Class](Draft%20Class/README.md) |
+| Default roster | [Rosters](../Rosters/README.md) |
 
-- [Schedule, calendar and runtime](Schedule/README.md)
-- [CPU depth-chart management](Depth%20Chart/README.md)
-- [Edit Player](Edit%20Player/README.md)
-- [2026 roster construction](../Rosters/README.md)
-- [Installer candidate, shared-file ownership and acceptance](Schedule/Installer%20Merge.md)
-
-New franchises automatically use the expanded schedule. Existing saves are not
-converted. The scratch build verified the 2026 schedule, later-season generation
-and native postseason/rollover. The installer candidate is separate from the
-current release until fresh-install gameplay acceptance.
+[Schedule installer ownership and testing](Schedule/Installer%20Merge.md)

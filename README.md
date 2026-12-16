@@ -45,6 +45,7 @@ All saves and game settings are in the game folder under **`Saves`**.
 
 ## Development
 
+- [Mod guide: what each mod changes and how to edit it](docs/MODS.md)
 - [Beginner guide](START%20HERE.txt) and `Mod Menu.cmd` for building and checking local mods
 - [Installer source and build instructions](Installer_Source/README.md)
 - [Franchise budgets and salary cap](Franchise/Budgets/README.md)

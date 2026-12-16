@@ -1,0 +1,33 @@
+team_key,sample_tgid,sample_toid,sample_frid,sample_sgid,sample_cyid,sample_nickname,sample_market,sample_short,sample_menu_nickname
+ARI,6,7,6,6,6,Cardinals,Arizona,ARI,Cards
+ATL,13,14,13,13,13,Falcons,Atlanta,ATL,Falcons
+BAL,24,25,24,24,23,Ravens,Baltimore,BAL,Ravens
+BUF,2,3,2,2,2,Bills,Buffalo,BUF,Bills
+CAR,20,21,20,20,19,Panthers,Carolina,CAR,Panthers
+CHI,0,1,0,0,0,Bears,Chicago,CHI,Bears
+CIN,1,2,1,1,1,Bengals,Cincinnati,CIN,Bengals
+CLE,4,5,4,4,4,Browns,Cleveland,CLE,Brownies
+DAL,10,11,10,10,10,Cowboys,Dallas,DAL,'Boys
+DEN,3,4,3,3,3,Broncos,Denver,DEN,Broncs
+DET,18,19,18,18,17,Lions,Detroit,DET,Lions
+GB,19,20,19,19,18,Packers,Green Bay,GB,Pack
+HOU,29,32,31,68,37,Texans,Houston,HOU,Texans
+IND,9,10,9,9,9,Colts,Indianapolis,IND,Colts
+JAX,16,17,16,17,16,Jaguars,Jacksonville,JAX,Jags
+KC,8,9,8,8,8,Chiefs,Kansas City,KC,Chiefs
+LAC,7,8,7,7,7,Chargers,San Diego,SD,Bolts
+LAR,23,24,23,23,22,Rams,St. Louis,STL,Rams
+LV,22,23,22,22,21,Raiders,Oakland,OAK,Raiders
+MIA,11,12,11,11,11,Dolphins,Miami,MIA,Fins
+MIN,30,31,30,30,29,Vikings,Minnesota,MIN,Vikes
+NE,21,22,21,21,20,Patriots,New England,NE,Pats
+NO,26,27,26,26,25,Saints,New Orleans,NO,Saints
+NYG,15,16,15,15,15,Giants,New York,NYG,G-Men
+NYJ,17,18,17,16,15,Jets,New York,NYJ,Jets
+PHI,12,13,12,12,12,Eagles,Philadelphia,PHI,Eagles
+PIT,28,29,28,28,27,Steelers,Pittsburgh,PIT,Steelers
+SEA,27,28,27,27,26,Seahawks,Seattle,SEA,'Hawks
+SF,14,15,14,14,14,49ers,San Francisco,SF,Niners
+TB,5,6,5,5,5,Buccaneers,Tampa Bay,TB,Bucs
+TEN,31,30,29,29,28,Titans,Tennessee,TEN,Titans
+WAS,25,26,25,25,24,Redskins,Washington,WAS,Skins

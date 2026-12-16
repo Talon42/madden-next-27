@@ -1,22 +1,7 @@
 # Franchise Depth Chart
 
-Madden NFL 2005 US Patch 6 Franchise mod. It prepares CPU-managed depth charts before the first playable or simulated game of a week. Later games only reconsider involved teams when their roster, injuries, lineup or ratings changed. Coach Management’s **Reorder Depth Chart** option is respected: **User** protects a manual lineup; **CPU** allows the game to reorder it even on a human-owned team.
+Refreshes CPU-managed lineups before Play or Sim. A human-owned team with Reorder Depth Chart set to **User** keeps its manual lineup. **CPU** enables the refresh. Later games in the same week only reconsider teams whose inputs changed.
 
-- `PregameDepthChart.cpp`: current pregame development entry point.
-- `ChartTransaction.h` and `ChartTransactionTests.cpp`: existing-slot updates, verification, and rollback tests.
-- [Research and test history](Research.md): native paths, evidence, and acceptance tests.
-- `Local/`: ignored prototypes, binaries, build logs and gameplay traces. Do not ship or commit these.
+**Scope:** Runtime in the primary Gameplay.dll, guarded by the Patch 6 executable and Franchise2026.enabled. No archive replacement or standalone save patch. The routine works with the live DCHT depth chart and roster, injury and rating inputs; normal game saving handles persistence. See [native paths and test evidence](Research.md) for exact hook locations and byte checks.
 
-Run `./Build-Dev.ps1` from PowerShell to run the synthetic rollback suite and produce a new x86 test DLL under `Local/`. It requires the pinned x86 Detours library from Native Display and the MSVC x86 C++ build tools. The script never installs, launches, or writes to a game or save.
-
-The wrapper forwards the original Gameplay DLL from a preserved local copy. This is not an installer payload. Existing saves and the main test installation are not part of this source folder.
-
-**Status:** Regular-season testing verified the first Sim refresh, same-week Play, and both User and CPU settings on a human-owned team. Same-week reload was verified live: a single new league pass before Sim, with no repeat on subsequent Play. Included in local installer 1.2.2.0. Fresh-install gameplay and release approval remain pending.
-
-
-For release, run Gameplay/Build-Test.ps1 -FranchiseCandidate -DepthChartRelease.
-It links this code into the primary Gameplay DLL through the module registry.
-It requires the verified Patch 6 executable and the installed Franchise2026.enabled
-marker. It never loads the development wrapper or its extra DLL, and it does
-not generate RosterWeekTrace.log. Package only the main Gameplay DLL through
-the installer catalog; keep developer binaries and traces local.
+**Verify:** Check Play and Sim, a same-week reload, and both lineup settings. Build-Dev.ps1 runs synthetic rollback tests and emits a local test DLL without installing or launching it. See [technical notes](TECHNICAL.md) for release build and packaging.

@@ -1,26 +1,13 @@
-# Controller Config 1 and Xbox prompts
+# Xbox Controller Config and Artwork
 
-The approved Xbox layout is the default Config 1 on the supported Madden NFL 2005 Patch 6 build. There is no Custom.1 requirement and no dependency on reWASD. Xidi supplies one virtual DirectInput controller to Madden from XInput. This is game-local, not a Windows driver install.
+**What it does:** Makes the approved Xbox layout the default Config 1. Xidi translates controller input and addresses the change-of-direction slowdown. The game uses matching Xbox prompts. You don't need reWASD or a custom profile. Triggers are not added as separate digital buttons.
 
-## Behavior and source
+**What it changes:**
+- In `data0/DB_TEMPLATES.dat`, member index 4 (fifth entry), updates the `EVTX` label field in the `EVBN` table. The member begins at file offset `0x8DD00`. Within it, the two groups start at `0xBCCC` (10 labels) and `0xC154` (8 labels), 20 bytes apart. The patch writes a glyph byte and a zero terminator per label, then refreshes the 4-byte checksum at member offset `0xC294`. The labels aren't action bindings.
+- In `data0/UIS_LIB_FONTS.dat`, updates menu font members 11 and 12 and adds the `0xA1` glyph alias in member 15 for Coin Toss. Indexes start at zero.
+- In `data1/STADATA.dat`, updates the receiver `PASSICON` artwork bank (member index 153). The display DLL also reads the installed `ControllerArtwork/PlayCall-Badges.png`.
+- Adds game-local Xidi files, including `dinput8.dll`, `Xidi.32.dll`, and `Xidi.ini`. It does not install a Windows driver.
 
-- Button order is A, B, X, Y, LB, RB, View, Menu, LS, RS. The virtual left stick is squared at 100% via Xidi. This eliminated the reproduced slowdown when changing direction on the verified setup. LT and RT are not mapped to new digital buttons; no new trigger or right-stick actions are promised.
-- Play Call shows A to select the play under the applied mapping. Confirmed in Practice with the approved layout; not a claim of coverage across every controller or game mode. Gray sprite and artwork changes are documented separately under Artwork/Controller.
+**To make a change:** Start with [the binding reference](Config1Bindings.json) for input or [the source art](../Artwork/Controller/Xbox/README.md) for labels and badges. Stage with [Stage-ControllerMods.ps1](Stage-ControllerMods.ps1), then test the affected prompts and buttons. Don't hand-edit the shared game archives. [mod.json](mod.json) pins the exact before/after file hashes. `Local/Assets` contains required installer payloads, not disposable test files.
 
-## Launcher and staging
-
-
-
-
-## Xidi provenance and packaging
-
-Use the Win32 DInput8 wrapper and core library from [Xidi v5.0.0](https://github.com/samuelgr/Xidi/releases/tag/v5.0.0), not the x64 files or HookModule variant. Preserve the upstream license and bundled third-party notices in ThirdParty/Xidi with redistributions. Runtime binaries are installer assets in ignored local storage, not source-control inputs.
-
-| File | Verified SHA-256 |
-| --- | --- |
-| Win32/dinput8.dll | 7F2A1C7616515153D899B726C8ECF72D5FA81C27A9D14B5C394CDD2E09F325C5 |
-| Win32/Xidi.32.dll | 771C991CFBF7D02DC58EB1A83CA39A68B1A029446CFEF1F8875150DE6ACA38A8 |
-| Xidi.ini | A2B56F846DC70BFB150B1EF18C4206691BF8FBE0EC895FD690A8FF8307C467BD |
-| Verified test Play.exe | 2E90E756E52A29822E77EDFD541EBD9EEF502E7598708AC008AF6D44A223E9E0 |
-
-Launch MaddenNext27.exe as usual. Xidi handles the virtual buttons and stick correction; EVTX and PASSICON show the physical labels. The production launcher does not read or write the game process memory. Launcher/ contains historical prototype and tests only; do not build or package them.
+See [artwork packaging](Artwork%20Packaging.md) and [technical notes](TECHNICAL.md) for the build and test details.
