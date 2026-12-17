@@ -23,22 +23,22 @@ Tables: [CITY](#city) · [COCH](#coch) · [COLL](#coll) · [CTLC](#ctlc) · [CTL
 |---|---|
 | `CPOP` | Population |
 | `CREG` | Region code |
-| `CTIZ` | Time zone code |
-| `CTMD` | Team demand |
+| `CTIZ` | Schedule time-zone code: 0 Pacific, 1 Mountain, 2 Central, 3 Eastern. Glendale and El Paso use 1. Not a daylight-saving rule. |
+| `CTMD` | Relocation demand score. The native offer path uses it to rank eligible cities and select offer bands. |
 | `CYAJ` | Average January temperature |
 | `CYAS` | Average September temperature |
 | `CYFP` | Fair weather percentage |
-| `CYFW` | Annual fair weather value (unit unverified) |
+| `CYFW` | Early-season weather input; also used independently by the native generator. Not a direct rain percentage. |
 | `CYID` | City ID |
 | `CYNM` | City name |
 | `CYNP` | Local newspaper or news ticker text |
-| `CYOM` | Owner mode flag |
+| `CYOM` | Owner Mode relocation pool flag. Candidate selection requires 1, then filters occupied city IDs. |
 | `CYRP` | Rain percentage |
 | `CYSP` | Snow percentage |
 | `CYST` | State name |
-| `CYTV` | Local television value (unit unverified) |
+| `CYTV` | Kickoff temperature variability. Half the value sets the size of each of two random temperature draws. Not used by the traced local TV offer generator. |
 | `CYWP` | Wind percentage |
-| `CYWW` | Unknown |
+| `CYWW` | Late-season weather input, blended with CYFW. Not a direct snow percentage. |
 | `OROT` | Unknown |
 | `OWRC` | Unknown |
 | `OWRY` | Unknown |
@@ -176,7 +176,7 @@ Tables: [CITY](#city) · [COCH](#coch) · [COLL](#coll) · [CTLC](#ctlc) · [CTL
 | Field | Meaning |
 |---|---|
 | `OTVI` | Annual TV offer ($50,000 per unit) |
-| `OTVM` | Unknown — 8 to 16 in the offer catalog |
+| `OTVM` | Local TV offer tier: highest catalog threshold not exceeding TEAM.TPSW (previous-season wins). |
 | `OWTY` | TV contract term in years |
 
 ## OWCI

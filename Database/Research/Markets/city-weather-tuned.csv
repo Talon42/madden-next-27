@@ -1,0 +1,103 @@
+CYID,CYNM,CYST,clubs,CYFW_stock,CYWW_stock,CYFW_candidate,CYWW_candidate,CYFW_tuned,CYWW_tuned,method,tuning_reason
+0,Chicago,Illinois,CHI,22,23,13,5,20,17,ERA5 hourly kickoff,Windier early-season draw; keep regular wet weather
+1,Cincinnati,Ohio,CIN,16,27,7,10,7,10,ERA5 hourly kickoff,Climate estimate
+2,Orchard Park,New York,BUF,16,19,9,10,19,20,ERA5 hourly kickoff,"Retain wet, windy Buffalo winters without frequent storms"
+3,Denver,Colorado,DEN,7,14,2,4,2,4,ERA5 hourly kickoff,Climate estimate
+4,Cleveland,Ohio,CLE,16,11,11,17,11,17,NOAA station days scaled from hourly comparison,Climate estimate
+5,Tampa,Florida,TB,21,8,27,8,27,8,ERA5 hourly kickoff,Climate estimate
+6,Glendale,Arizona,ARI,2,8,2,5,2,5,ERA5 hourly kickoff,Rare desert precipitation
+7,Inglewood,California,SD,2,7,0,7,0,7,ERA5 hourly kickoff,Climate estimate
+8,Kansas City,Missouri,KC,16,19,5,5,5,5,ERA5 hourly kickoff,Climate estimate
+9,Indianapolis,Indiana,IND,7,18,8,9,8,9,ERA5 hourly kickoff,Climate estimate
+10,Arlington,Texas,DAL,8,4,9,7,9,7,ERA5 hourly kickoff,Climate estimate
+11,Miami Gardens,Florida,MIA,28,10,26,8,26,8,ERA5 hourly kickoff,Climate estimate
+12,Philadelphia,Pennsylvania,PHI,18,28,9,11,9,11,NOAA station days scaled from hourly comparison,Climate estimate
+13,Atlanta,Georgia,ATL,12,4,7,10,7,10,NOAA station days scaled from hourly comparison,Climate estimate
+14,Santa Clara,California,SF,3,9,1,9,1,9,NOAA station days scaled from hourly comparison,Climate estimate
+15,East Rutherford,New Jersey,NYG / NYJ,16,19,9,10,9,10,NOAA station days scaled from hourly comparison,Climate estimate
+16,Jacksonville,Florida,JAX,17,6,12,7,12,7,NOAA station days scaled from hourly comparison,Climate estimate
+17,Detroit,Michigan,DET,12,23,11,13,11,13,NOAA station days scaled from hourly comparison,Climate estimate
+18,Green Bay,Wisconsin,GB,13,55,11,10,13,17,NOAA station days scaled from hourly comparison,Retain some winter weather without the stock 55-point spike
+19,Charlotte,North Carolina,CAR,13,13,8,10,8,10,NOAA station days scaled from hourly comparison,Climate estimate
+20,Foxborough,Massachusetts,NE,14,28,10,9,18,18,NOAA station days scaled from hourly comparison,Keep wind and wet-weather chances steady through the season
+21,Paradise,Nevada,OAK,4,6,2,2,2,2,NOAA station days scaled from hourly comparison,Climate estimate
+22,Inglewood,California,STL,8,7,0,7,0,7,ERA5 hourly kickoff,Climate estimate
+23,Baltimore,Maryland,BAL,12,10,10,9,10,9,NOAA station days scaled from hourly comparison,Climate estimate
+24,Landover,Maryland,WAS,12,11,9,9,9,9,NOAA station days scaled from hourly comparison,Climate estimate
+25,New Orleans,Louisiana,NO,20,5,10,9,10,9,NOAA station days scaled from hourly comparison,Climate estimate
+26,Seattle,Washington,SEA,17,28,17,24,17,24,ERA5 hourly kickoff,Wet later without raising the early-season wind input
+27,Pittsburgh,Pennsylvania,PIT,15,28,10,17,10,17,NOAA station days scaled from hourly comparison,Climate estimate
+28,Nashville,Tennessee,TEN,13,25,8,9,8,9,NOAA station days scaled from hourly comparison,Climate estimate
+29,Minneapolis,Minnesota,MIN,10,20,10,8,10,8,NOAA station days scaled from hourly comparison,Climate estimate
+30,Maitland,Florida,,17,7,17,7,17,7,Retain stock,Keep special CITY row at stock
+32,Dodge City,Texas,,0,0,0,0,0,0,Retain stock,Keep special CITY row at stock
+33,Hoboken,New Jersey,,0,0,0,0,0,0,Retain stock,Keep special CITY row at stock
+34,Giza,Egypt,,0,0,0,0,0,0,Retain stock,Keep special CITY row at stock
+35,Shadow Gate,Moldavia,,0,0,0,0,0,0,Retain stock,Keep special CITY row at stock
+36,Honolulu,Hawaii,,0,0,8,6,8,6,NOAA station days scaled from hourly comparison,Climate estimate
+37,Houston,Texas,HOU,0,0,11,10,11,10,NOAA station days scaled from hourly comparison,Climate estimate
+39,Washington,D.C.,,12,11,9,9,9,9,NOAA station days scaled from hourly comparison,Climate estimate
+42,Buffalo,New York,,11,25,9,10,19,20,ERA5 hourly kickoff,Same source station as Orchard Park
+51,Amsterdam,Netherlands,,23,23,18,20,18,20,NASA POWER grid days scaled from hourly comparison,Climate estimate
+52,Cologne,Germany,,25,27,15,19,15,19,NASA POWER grid days scaled from hourly comparison,Climate estimate
+53,Berlin,Germany,,26,20,14,18,14,18,NASA POWER grid days scaled from hourly comparison,Climate estimate
+54,Frankfurt,Germany,,27,16,13,18,13,18,NASA POWER grid days scaled from hourly comparison,Climate estimate
+55,Dusseldorf,Germany,,20,18,15,19,15,19,NASA POWER grid days scaled from hourly comparison,Climate estimate
+56,Glasgow,Scotland,,23,22,26,25,26,25,NASA POWER grid days scaled from hourly comparison,Climate estimate
+58,Los Angeles,California,,5,5,0,7,0,7,ERA5 hourly kickoff,Climate estimate
+59,Memphis,Tennessee,,25,20,8,9,8,9,NOAA station days scaled from hourly comparison,Climate estimate
+60,Toronto,Canada,,35,30,23,23,23,23,NASA POWER grid days scaled from hourly comparison,Climate estimate
+61,Anaheim,California,,5,10,1,5,1,5,NOAA station days scaled from hourly comparison,Climate estimate
+62,Birmingham,Alabama,,30,20,7,9,12,9,NOAA station days scaled from hourly comparison,Climate estimate with a five-point buffer toward stock
+63,Milwaukee,Wisconsin,,30,35,9,10,14,15,NOAA station days scaled from hourly comparison,Climate estimate with a five-point buffer toward stock
+64,San Antonio,Texas,,10,5,8,6,8,6,NOAA station days scaled from hourly comparison,Climate estimate
+65,Portland,Oregon,,20,30,8,17,8,17,NOAA station days scaled from hourly comparison,Climate estimate
+66,Mexico City,Mexico,,40,5,30,5,30,5,NASA POWER grid days scaled from hourly comparison,Climate estimate
+67,Anchorage,Alaska,,20,90,16,9,16,14,NOAA station days scaled from hourly comparison,Climate estimate with a five-point buffer toward stock
+68,Boston,Massachusetts,,20,20,9,10,9,10,NOAA station days scaled from hourly comparison,Climate estimate
+69,Columbus,Ohio,,15,20,9,14,9,14,NOAA station days scaled from hourly comparison,Climate estimate
+70,San Jose,California,,5,0,1,9,1,9,NOAA station days scaled from hourly comparison,Climate estimate
+71,Knoxville,Tennessee,,25,25,8,11,8,11,NOAA station days scaled from hourly comparison,Climate estimate
+72,Des Moines,Iowa,,35,20,9,7,14,7,NOAA station days scaled from hourly comparison,Climate estimate with a five-point buffer toward stock
+73,Little Rock,Arkansas,,25,25,7,8,7,8,NOAA station days scaled from hourly comparison,Climate estimate
+74,Hartford,Connecticut,,20,25,9,9,9,9,NOAA station days scaled from hourly comparison,Climate estimate
+75,Dover,Delaware,,20,25,9,10,9,10,NOAA station days scaled from hourly comparison,Climate estimate
+77,Boise,Idaho,,5,5,5,10,5,10,NOAA station days scaled from hourly comparison,Climate estimate
+78,Springfield,Illinois,,10,15,7,6,7,6,NOAA station days scaled from hourly comparison,Climate estimate
+79,Topeka,Kansas,,25,20,8,5,8,5,NOAA station days scaled from hourly comparison,Climate estimate
+81,Louisville,Kentucky,,15,15,8,10,8,10,NOAA station days scaled from hourly comparison,Climate estimate
+82,Augusta,Maine,,16,19,10,9,10,9,NOAA station days scaled from hourly comparison,Climate estimate
+84,Jackson,Mississippi,,25,25,7,9,7,9,NOAA station days scaled from hourly comparison,Climate estimate
+85,Lincoln,Nebraska,,0,0,9,6,9,6,NOAA station days scaled from hourly comparison,Climate estimate
+86,Las Vegas,Nevada,,0,0,2,2,2,2,NOAA station days scaled from hourly comparison,Climate estimate
+87,Concord,New Hampshire,,13,55,9,10,9,15,NOAA station days scaled from hourly comparison,Climate estimate with a five-point buffer toward stock
+88,Santa Fe,New Mexico,,0,0,7,3,7,3,NOAA station days scaled from hourly comparison,Climate estimate
+89,Bismarck,North Dakota,,16,19,8,7,8,7,NOAA station days scaled from hourly comparison,Climate estimate
+90,Oklahoma City,Oklahoma,,25,25,7,4,7,9,NOAA station days scaled from hourly comparison,Climate estimate with a five-point buffer toward stock
+91,Salem,Oregon,,20,30,7,17,7,17,NOAA station days scaled from hourly comparison,Climate estimate
+92,Providence,Rhode Island,,13,55,9,10,9,15,NOAA station days scaled from hourly comparison,Climate estimate with a five-point buffer toward stock
+93,Columbia,South Carolina,,25,25,8,9,8,9,NOAA station days scaled from hourly comparison,Climate estimate
+94,Pierre,South Dakota,,20,20,7,5,7,5,NOAA station days scaled from hourly comparison,Climate estimate
+95,Salt Lake City,Utah,,8,4,6,9,6,9,NOAA station days scaled from hourly comparison,Climate estimate
+96,Montpelier,Vermont,,20,20,11,12,11,12,NOAA station days scaled from hourly comparison,Climate estimate
+97,Richmond,Virginia,,15,15,10,9,10,9,NOAA station days scaled from hourly comparison,Climate estimate
+98,Charleston,West Virginia,,15,15,9,14,9,14,NOAA station days scaled from hourly comparison,Climate estimate
+99,Cheyenne,Wyoming,,13,55,7,5,7,10,NOAA station days scaled from hourly comparison,Climate estimate with a five-point buffer toward stock
+101,Austin,Texas,,8,4,8,7,8,7,NOAA station days scaled from hourly comparison,Climate estimate
+102,Orlando,Florida,,21,8,15,7,15,7,NOAA station days scaled from hourly comparison,Climate estimate
+103,Davenport,Iowa,,20,20,9,8,9,8,NOAA station days scaled from hourly comparison,Climate estimate
+105,Alexandria,Virginia,,25,25,9,9,9,9,NOAA station days scaled from hourly comparison,Climate estimate
+112,Tallahassee,Florida,,21,8,10,8,10,8,NOAA station days scaled from hourly comparison,Climate estimate
+113,Charleston,South Carolina,,15,15,10,7,10,7,NOAA station days scaled from hourly comparison,Climate estimate
+114,San Juan,Puerto Rico,,15,0,19,17,19,17,NOAA station days scaled from hourly comparison,Climate estimate
+116,Ottawa,Canada,,35,30,19,20,19,20,NASA POWER grid days scaled from hourly comparison,Climate estimate
+117,Montreal,Canada,,35,30,21,22,21,22,NASA POWER grid days scaled from hourly comparison,Climate estimate
+118,Vancouver,Canada,,35,30,18,22,18,22,NASA POWER grid days scaled from hourly comparison,Climate estimate
+119,Edmonton,Canada,,35,30,15,14,20,14,NASA POWER grid days scaled from hourly comparison,Climate estimate with a five-point buffer toward stock
+120,Quebec,Canada,,35,30,21,21,21,21,NASA POWER grid days scaled from hourly comparison,Climate estimate
+121,Manhattan,New York,,16,19,8,10,8,10,NOAA station days scaled from hourly comparison,Climate estimate
+122,Calgary,Canada,,35,30,14,11,19,11,NASA POWER grid days scaled from hourly comparison,Climate estimate with a five-point buffer toward stock
+123,Winnipeg,Canada,,35,30,19,16,19,16,NASA POWER grid days scaled from hourly comparison,Climate estimate
+124,Sacramento,California,,5,5,1,8,1,8,NOAA station days scaled from hourly comparison,Climate estimate
+125,Dallas,Texas,,5,5,6,6,6,6,NOAA station days scaled from hourly comparison,Climate estimate
+126,El Paso,Texas,,5,5,6,3,6,3,NOAA station days scaled from hourly comparison,Climate estimate

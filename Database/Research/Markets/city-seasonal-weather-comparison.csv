@@ -1,0 +1,103 @@
+CYID,CYNM,CYST,clubs,station_id,source_url,CYFW_stock,CYWW_stock,sep_wet_days_pct,dec_wet_days_pct,sep_snow_days_pct,dec_snow_days_pct,wet_season_trend_vs_stock,review
+0,Chicago,Illinois,CHI,USW00094846,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00094846.csv,22,23,28.3,34.2,0.0,19.7,same,Representative local station
+1,Cincinnati,Ohio,CIN,USW00093814,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00093814.csv,16,27,27.7,40.0,0.0,14.8,same,Cincinnati/Northern Kentucky airport proxy
+2,Orchard Park,New York,BUF,USW00014733,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00014733.csv,16,19,36.3,57.1,0.0,39.4,same,Representative local station
+3,Denver,Colorado,DEN,USW00003017,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00003017.csv,7,14,20.0,14.2,,,opposite,"Representative local station; snowfall frequency unavailable for some months, not treated as zero"
+4,Cleveland,Ohio,CLE,USW00014820,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00014820.csv,16,11,33.7,50.3,0.0,27.1,opposite,Representative local station
+5,Tampa,Florida,TB,USW00012842,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00012842.csv,21,8,42.7,19.4,0.0,0.0,same,Representative local station
+6,Glendale,Arizona,ARI,USW00023183,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00023183.csv,2,8,8.3,12.9,,,same,"Phoenix Sky Harbor proxy for Glendale; snowfall frequency unavailable for some months, not treated as zero"
+7,Inglewood,California,SD,USW00023174,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00023174.csv,2,7,1.7,17.4,,,same,"Representative local station; snowfall frequency unavailable for some months, not treated as zero"
+8,Kansas City,Missouri,KC,USW00003947,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00003947.csv,16,19,27.7,21.0,0.0,9.7,opposite,Representative local station
+9,Indianapolis,Indiana,IND,USW00093819,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00093819.csv,7,18,26.3,38.1,0.0,18.1,same,Representative local station
+10,Arlington,Texas,DAL,USW00003927,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00003927.csv,8,4,17.0,21.0,0.0,1.0,opposite,Dallas-Fort Worth airport proxy for Arlington
+11,Miami Gardens,Florida,MIA,USW00012839,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00012839.csv,28,10,60.3,25.8,0.0,0.0,same,Miami International proxy for Miami Gardens
+12,Philadelphia,Pennsylvania,PHI,USW00013739,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00013739.csv,18,28,31.0,35.5,0.0,5.8,same,Representative local station
+13,Atlanta,Georgia,ATL,USW00013874,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00013874.csv,12,4,24.3,34.5,0.0,1.3,opposite,Representative local station
+14,Santa Clara,California,SF,USC00047821,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USC00047821.csv,3,9,3.0,34.5,0.0,0.0,same,San Jose station proxy for Santa Clara
+15,East Rutherford,New Jersey,NYG / NYJ,USW00014734,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00014734.csv,16,19,29.0,35.8,0.0,9.0,same,Newark airport proxy for East Rutherford
+16,Jacksonville,Florida,JAX,USW00013889,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00013889.csv,17,6,41.3,24.8,0.0,0.0,same,Representative local station
+17,Detroit,Michigan,DET,USW00094847,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00094847.csv,12,23,31.7,42.3,0.0,25.8,same,Representative local station
+18,Green Bay,Wisconsin,GB,USW00014898,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00014898.csv,13,55,32.3,33.9,0.0,28.7,same,Representative local station
+19,Charlotte,North Carolina,CAR,USW00013881,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00013881.csv,13,13,25.7,31.0,0.0,1.0,flat endpoint,Representative local station
+20,Foxborough,Massachusetts,NE,USW00054704,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00054704.csv,14,28,35.0,36.1,,,same,"Norwood Memorial proxy for Foxborough; snowfall frequency unavailable for some months, not treated as zero"
+21,Paradise,Nevada,OAK,USW00023169,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00023169.csv,4,6,6.0,9.7,0.0,0.3,same,Harry Reid airport proxy for Paradise
+22,Inglewood,California,STL,USW00023174,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00023174.csv,8,7,1.7,17.4,,,opposite,"Representative local station; snowfall frequency unavailable for some months, not treated as zero"
+23,Baltimore,Maryland,BAL,USW00093721,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00093721.csv,12,10,30.3,33.2,0.0,4.8,opposite,Representative local station
+24,Landover,Maryland,WAS,USW00013743,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00013743.csv,12,11,29.0,32.6,0.0,4.2,opposite,Reagan National proxy for Landover
+25,New Orleans,Louisiana,NO,USW00012916,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00012916.csv,20,5,32.7,29.7,0.0,0.0,same,Representative local station
+26,Seattle,Washington,SEA,USW00024233,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00024233.csv,17,28,27.7,59.4,0.0,4.8,same,Representative local station
+27,Pittsburgh,Pennsylvania,PIT,USW00094823,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00094823.csv,15,28,32.7,47.1,0.0,24.5,same,Representative local station
+28,Nashville,Tennessee,TEN,USW00013897,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00013897.csv,13,25,26.0,36.8,0.0,1.6,same,Representative local station
+29,Minneapolis,Minnesota,MIN,USW00014922,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00014922.csv,10,20,31.0,31.3,0.0,28.4,same,Representative local station
+30,Maitland,Florida,,,,17,7,,,,,No verified station comparison,Special stadium or practice location; keep stock
+32,Dodge City,Texas,,,,0,0,,,,,No verified station comparison,Special stadium or practice location; keep stock
+33,Hoboken,New Jersey,,,,0,0,,,,,No verified station comparison,Special stadium or practice location; keep stock
+34,Giza,Egypt,,,,0,0,,,,,No verified station comparison,Special stadium or practice location; keep stock
+35,Shadow Gate,Moldavia,,,,0,0,,,,,No verified station comparison,Special stadium or practice location; keep stock
+36,Honolulu,Hawaii,,USW00022521,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00022521.csv,0,0,24.0,28.7,,,flat endpoint,"Honolulu; snowfall frequency unavailable for some months, not treated as zero"
+37,Houston,Texas,HOU,USW00012918,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00012918.csv,0,0,32.7,30.6,,,flat endpoint,"Representative local station; snowfall frequency unavailable for some months, not treated as zero"
+39,Washington,D.C.,,USW00013743,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00013743.csv,12,11,29.0,32.6,0.0,4.2,opposite,Reagan National proxy for Washington
+42,Buffalo,New York,,USW00014733,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00014733.csv,11,25,36.3,57.1,0.0,39.4,same,Buffalo
+51,Amsterdam,Netherlands,,,,23,23,,,,,No verified station comparison,International climate normals not confirmed in this pass; keep stock
+52,Cologne,Germany,,,,25,27,,,,,No verified station comparison,International climate normals not confirmed in this pass; keep stock
+53,Berlin,Germany,,,,26,20,,,,,No verified station comparison,International climate normals not confirmed in this pass; keep stock
+54,Frankfurt,Germany,,,,27,16,,,,,No verified station comparison,International climate normals not confirmed in this pass; keep stock
+55,Dusseldorf,Germany,,,,20,18,,,,,No verified station comparison,International climate normals not confirmed in this pass; keep stock
+56,Glasgow,Scotland,,,,23,22,,,,,No verified station comparison,International climate normals not confirmed in this pass; keep stock
+58,Los Angeles,California,,USW00023174,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00023174.csv,5,5,1.7,17.4,,,flat endpoint,"Los Angeles International; snowfall frequency unavailable for some months, not treated as zero"
+59,Memphis,Tennessee,,USW00013893,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00013893.csv,25,20,23.7,32.9,0.0,1.0,opposite,Memphis
+60,Toronto,Canada,,,,35,30,,,,,No verified station comparison,International climate normals not confirmed in this pass; keep stock
+61,Anaheim,California,,USC00040192,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USC00040192.csv,5,10,2.3,18.4,0.0,0.0,same,Anaheim local
+62,Birmingham,Alabama,,USW00013876,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00013876.csv,30,20,23.3,33.5,0.0,0.3,opposite,Birmingham
+63,Milwaukee,Wisconsin,,USW00014839,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00014839.csv,30,35,28.7,33.2,0.0,23.5,same,Milwaukee
+64,San Antonio,Texas,,USW00012921,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00012921.csv,10,5,23.0,23.9,0.0,0.0,opposite,San Antonio
+65,Portland,Oregon,,USW00024229,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00024229.csv,20,30,22.3,61.9,0.0,2.6,same,Portland Oregon
+66,Mexico City,Mexico,,,,40,5,,,,,No verified station comparison,International climate normals not confirmed in this pass; keep stock
+67,Anchorage,Alaska,,USW00026451,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00026451.csv,20,90,49.7,34.8,1.0,34.8,opposite,Anchorage
+68,Boston,Massachusetts,,USW00014739,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00014739.csv,20,20,30.0,38.4,0.0,13.5,flat endpoint,Boston
+69,Columbus,Ohio,,USW00014821,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00014821.csv,15,20,29.0,41.0,0.0,18.1,same,Columbus Ohio
+70,San Jose,California,,USC00047821,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USC00047821.csv,5,0,3.0,34.5,0.0,0.0,opposite,San Jose local
+71,Knoxville,Tennessee,,USW00013891,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00013891.csv,25,25,26.0,38.7,0.0,1.9,flat endpoint,Knoxville
+72,Des Moines,Iowa,,USW00014933,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00014933.csv,35,20,27.3,25.2,0.0,18.1,same,Des Moines
+73,Little Rock,Arkansas,,USW00013963,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00013963.csv,25,25,22.0,30.6,0.0,1.0,flat endpoint,Little Rock
+74,Hartford,Connecticut,,USW00014740,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00014740.csv,20,25,30.7,37.1,0.0,14.5,same,Bradley Airport proxy for Hartford
+75,Dover,Delaware,,USC00072730,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USC00072730.csv,20,25,27.3,32.9,0.0,2.6,same,Dover
+77,Boise,Idaho,,USW00024131,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00024131.csv,5,5,13.0,38.7,0.0,17.7,flat endpoint,Boise
+78,Springfield,Illinois,,USW00013995,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00013995.csv,10,15,24.7,25.8,0.0,7.1,same,Springfield Illinois
+79,Topeka,Kansas,,USW00013996,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00013996.csv,25,20,25.0,18.7,0.0,9.0,same,Topeka
+81,Louisville,Kentucky,,USW00093821,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00093821.csv,15,15,26.3,38.1,0.0,8.1,flat endpoint,Louisville
+82,Augusta,Maine,,USW00014605,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00014605.csv,16,19,34.0,39.7,,,same,"Augusta Maine; snowfall frequency unavailable for some months, not treated as zero"
+84,Jackson,Mississippi,,USW00003940,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00003940.csv,25,25,22.0,31.6,0.0,0.6,flat endpoint,Jackson Mississippi
+85,Lincoln,Nebraska,,USW00014939,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00014939.csv,0,0,24.0,19.0,0.0,12.3,flat endpoint,Lincoln Nebraska
+86,Las Vegas,Nevada,,USW00023169,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00023169.csv,0,0,6.0,9.7,0.0,0.3,flat endpoint,Las Vegas
+87,Concord,New Hampshire,,USW00014745,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00014745.csv,13,55,31.0,38.7,0.0,20.3,same,Concord New Hampshire
+88,Santa Fe,New Mexico,,USW00023049,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00023049.csv,0,0,22.3,13.5,,,flat endpoint,"Santa Fe New Mexico; snowfall frequency unavailable for some months, not treated as zero"
+89,Bismarck,North Dakota,,USW00024011,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00024011.csv,16,19,24.3,24.8,0.0,30.3,same,Bismarck
+90,Oklahoma City,Oklahoma,,USW00013967,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00013967.csv,25,25,23.7,18.4,0.0,4.5,flat endpoint,Oklahoma City
+91,Salem,Oregon,,USW00024232,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00024232.csv,20,30,21.3,61.0,,,same,"Salem Oregon; snowfall frequency unavailable for some months, not treated as zero"
+92,Providence,Rhode Island,,USW00014765,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00014765.csv,13,55,30.3,38.4,0.0,11.0,same,T F Green proxy for Providence
+93,Columbia,South Carolina,,USW00013883,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00013883.csv,25,25,26.7,29.7,0.0,0.3,flat endpoint,Columbia South Carolina
+94,Pierre,South Dakota,,USW00024025,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00024025.csv,20,20,21.3,18.1,0.0,16.8,flat endpoint,Pierre South Dakota
+95,Salt Lake City,Utah,,USW00024127,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00024127.csv,8,4,17.3,31.0,0.0,22.9,opposite,Salt Lake City
+96,Montpelier,Vermont,,USW00094705,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00094705.csv,20,20,36.3,49.7,,,flat endpoint,"Montpelier; snowfall frequency unavailable for some months, not treated as zero"
+97,Richmond,Virginia,,USW00013740,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00013740.csv,15,15,31.0,32.3,0.0,2.9,flat endpoint,Richmond Virginia
+98,Charleston,West Virginia,,USW00013866,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00013866.csv,15,15,30.0,45.8,0.0,13.2,flat endpoint,Charleston West Virginia
+99,Cheyenne,Wyoming,,USW00024018,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00024018.csv,13,55,24.3,19.4,1.7,21.6,opposite,Cheyenne
+101,Austin,Texas,,USW00013958,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00013958.csv,8,4,23.7,24.2,0.0,0.3,opposite,Austin
+102,Orlando,Florida,,USW00012815,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00012815.csv,21,8,47.3,22.9,0.0,0.0,same,Orlando International
+103,Davenport,Iowa,,USW00014923,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00014923.csv,20,20,28.0,30.6,0.0,19.0,flat endpoint,Quad Cities airport proxy for Davenport
+105,Alexandria,Virginia,,USW00013743,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00013743.csv,25,25,29.0,32.6,0.0,4.2,flat endpoint,Reagan National proxy for Alexandria
+112,Tallahassee,Florida,,USW00093805,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00093805.csv,21,8,30.0,26.8,,,same,"Tallahassee; snowfall frequency unavailable for some months, not treated as zero"
+113,Charleston,South Carolina,,USW00013880,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00013880.csv,15,15,34.0,30.0,0.0,0.0,flat endpoint,Charleston South Carolina
+114,San Juan,Puerto Rico,,RQW00011641,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/RQW00011641.csv,15,0,61.0,65.2,0.0,0.0,opposite,San Juan
+116,Ottawa,Canada,,,,35,30,,,,,No verified station comparison,International climate normals not confirmed in this pass; keep stock
+117,Montreal,Canada,,,,35,30,,,,,No verified station comparison,International climate normals not confirmed in this pass; keep stock
+118,Vancouver,Canada,,,,35,30,,,,,No verified station comparison,International climate normals not confirmed in this pass; keep stock
+119,Edmonton,Canada,,,,35,30,,,,,No verified station comparison,International climate normals not confirmed in this pass; keep stock
+120,Quebec,Canada,,,,35,30,,,,,No verified station comparison,International climate normals not confirmed in this pass; keep stock
+121,Manhattan,New York,,USW00094728,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00094728.csv,16,19,29.3,36.8,0.0,6.8,same,Manhattan Central Park
+122,Calgary,Canada,,,,35,30,,,,,No verified station comparison,International climate normals not confirmed in this pass; keep stock
+123,Winnipeg,Canada,,,,35,30,,,,,No verified station comparison,International climate normals not confirmed in this pass; keep stock
+124,Sacramento,California,,USW00023232,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00023232.csv,5,5,2.3,31.0,,,flat endpoint,"Sacramento; snowfall frequency unavailable for some months, not treated as zero"
+125,Dallas,Texas,,USW00013960,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00013960.csv,5,5,18.7,22.3,0.0,1.0,flat endpoint,Dallas Love Field
+126,El Paso,Texas,,USW00023044,https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00023044.csv,5,5,18.3,12.3,0.0,2.6,flat endpoint,El Paso

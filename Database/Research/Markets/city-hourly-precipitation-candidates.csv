@@ -1,0 +1,103 @@
+CYID,CYNM,CYST,clubs,station_or_coordinates,CYFW_stock,CYWW_stock,CYFW_candidate,CYWW_candidate,sep_kickoff_pct,jan_kickoff_pct,sep_window_pct,jan_window_pct,sep_snow_kickoff_pct,jan_snow_kickoff_pct,sep_slots,jan_slots,sep_year_sd_over_sqrt_n_pct,jan_year_sd_over_sqrt_n_pct,kickoff_zone,latitude,longitude,grid_latitude,grid_longitude,missing_samples,source_url,review
+0,Chicago,Illinois,CHI,USW00094846,22,23,13,5,12.8,5.1,17.9,12.1,0.0,4.5,195,198,3.1,2.0,America/New_York,41.995,-87.934,42.0,-88.0,0,https://archive-api.open-meteo.com/v1/archive?latitude=41.995&longitude=-87.934&start_date=2006-01-01&end_date=2020-12-31&hourly=precipitation%2Csnowfall&models=era5&timezone=auto&timeformat=unixtime,Research candidate; roof and gameplay calibration not applied
+1,Cincinnati,Ohio,CIN,USW00093814,16,27,7,10,6.7,9.6,11.3,14.1,0.0,0.5,195,198,2.6,3.2,America/New_York,39.043,-84.672,39.0,-84.75,0,https://archive-api.open-meteo.com/v1/archive?latitude=39.043&longitude=-84.672&start_date=2006-01-01&end_date=2020-12-31&hourly=precipitation%2Csnowfall&models=era5&timezone=auto&timeformat=unixtime,Research candidate; roof and gameplay calibration not applied
+2,Orchard Park,New York,BUF,USW00014733,16,19,9,10,8.7,10.1,15.9,21.2,0.0,8.1,195,198,2.1,2.5,America/New_York,42.949,-78.737,43.0,-78.75,0,https://archive-api.open-meteo.com/v1/archive?latitude=42.949&longitude=-78.737&start_date=2006-01-01&end_date=2020-12-31&hourly=precipitation%2Csnowfall&models=era5&timezone=auto&timeformat=unixtime,Research candidate; roof and gameplay calibration not applied
+3,Denver,Colorado,DEN,USW00003017,7,14,2,4,2.1,3.5,4.1,6.6,0.0,6.1,195,198,1.1,2.0,America/New_York,39.833,-104.657,39.75,-104.75,0,https://archive-api.open-meteo.com/v1/archive?latitude=39.833&longitude=-104.657&start_date=2006-01-01&end_date=2020-12-31&hourly=precipitation%2Csnowfall&models=era5&timezone=auto&timeformat=unixtime,Research candidate; roof and gameplay calibration not applied
+4,Cleveland,Ohio,CLE,USW00014820,16,11,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+5,Tampa,Florida,TB,USW00012842,21,8,27,8,26.7,7.6,42.1,9.1,0.0,0.0,195,198,4.0,2.5,America/New_York,27.962,-82.54,28.0,-82.5,0,https://archive-api.open-meteo.com/v1/archive?latitude=27.962&longitude=-82.54&start_date=2006-01-01&end_date=2020-12-31&hourly=precipitation%2Csnowfall&models=era5&timezone=auto&timeformat=unixtime,Research candidate; roof and gameplay calibration not applied
+6,Glendale,Arizona,ARI,USW00023183,2,8,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+7,Inglewood,California,SD,USW00023174,2,7,0,7,0.0,7.1,0.5,10.1,0.0,0.0,195,198,0.0,2.1,America/New_York,33.938,-118.389,34.0,-118.5,0,https://archive-api.open-meteo.com/v1/archive?latitude=33.938&longitude=-118.389&start_date=2006-01-01&end_date=2020-12-31&hourly=precipitation%2Csnowfall&models=era5&timezone=auto&timeformat=unixtime,Research candidate; roof and gameplay calibration not applied
+8,Kansas City,Missouri,KC,USW00003947,16,19,5,5,5.1,5.1,7.2,7.6,0.0,1.0,195,198,1.9,2.2,America/New_York,39.297,-94.731,39.25,-94.75,0,https://archive-api.open-meteo.com/v1/archive?latitude=39.297&longitude=-94.731&start_date=2006-01-01&end_date=2020-12-31&hourly=precipitation%2Csnowfall&models=era5&timezone=auto&timeformat=unixtime,Research candidate; roof and gameplay calibration not applied
+9,Indianapolis,Indiana,IND,USW00093819,7,18,8,9,8.2,9.1,14.9,15.7,0.0,4.5,195,198,3.1,4.1,America/New_York,39.708,-86.28,39.75,-86.25,0,https://archive-api.open-meteo.com/v1/archive?latitude=39.708&longitude=-86.28&start_date=2006-01-01&end_date=2020-12-31&hourly=precipitation%2Csnowfall&models=era5&timezone=auto&timeformat=unixtime,Research candidate; roof and gameplay calibration not applied
+10,Arlington,Texas,DAL,USW00003927,8,4,9,7,9.2,7.1,12.3,8.6,0.0,1.0,195,198,3.0,2.8,America/New_York,32.898,-97.019,33.0,-97.0,0,https://archive-api.open-meteo.com/v1/archive?latitude=32.898&longitude=-97.019&start_date=2006-01-01&end_date=2020-12-31&hourly=precipitation%2Csnowfall&models=era5&timezone=auto&timeformat=unixtime,Research candidate; roof and gameplay calibration not applied
+11,Miami Gardens,Florida,MIA,USW00012839,28,10,26,8,26.2,8.1,43.6,15.2,0.0,0.0,195,198,2.4,2.1,America/New_York,25.791,-80.316,25.75,-80.25,0,https://archive-api.open-meteo.com/v1/archive?latitude=25.791&longitude=-80.316&start_date=2006-01-01&end_date=2020-12-31&hourly=precipitation%2Csnowfall&models=era5&timezone=auto&timeformat=unixtime,Research candidate; roof and gameplay calibration not applied
+12,Philadelphia,Pennsylvania,PHI,USW00013739,18,28,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+13,Atlanta,Georgia,ATL,USW00013874,12,4,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+14,Santa Clara,California,SF,USW00023293,3,9,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+15,East Rutherford,New Jersey,NYG / NYJ,USW00014734,16,19,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+16,Jacksonville,Florida,JAX,USW00013889,17,6,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+17,Detroit,Michigan,DET,USW00094847,12,23,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+18,Green Bay,Wisconsin,GB,USW00014898,13,55,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+19,Charlotte,North Carolina,CAR,USW00013881,13,13,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+20,Foxborough,Massachusetts,NE,USW00054704,14,28,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+21,Paradise,Nevada,OAK,USW00023169,4,6,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+22,Inglewood,California,STL,USW00023174,8,7,0,7,0.0,7.1,0.5,10.1,0.0,0.0,195,198,0.0,2.1,America/New_York,33.938,-118.389,34.0,-118.5,0,https://archive-api.open-meteo.com/v1/archive?latitude=33.938&longitude=-118.389&start_date=2006-01-01&end_date=2020-12-31&hourly=precipitation%2Csnowfall&models=era5&timezone=auto&timeformat=unixtime,Research candidate; roof and gameplay calibration not applied
+23,Baltimore,Maryland,BAL,USW00093721,12,10,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+24,Landover,Maryland,WAS,USW00013743,12,11,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+25,New Orleans,Louisiana,NO,USW00012916,20,5,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+26,Seattle,Washington,SEA,USW00024233,17,28,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+27,Pittsburgh,Pennsylvania,PIT,USW00094823,15,28,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+28,Nashville,Tennessee,TEN,USW00013897,13,25,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+29,Minneapolis,Minnesota,MIN,USW00014922,10,20,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+30,Maitland,Florida,,,17,7,,,,,,,,,,,,,,,,,,,,Retain stock: No verified location in temperature audit
+32,Dodge City,Texas,,,0,0,,,,,,,,,,,,,,,,,,,,Retain stock: No verified location in temperature audit
+33,Hoboken,New Jersey,,,0,0,,,,,,,,,,,,,,,,,,,,Retain stock: No verified location in temperature audit
+34,Giza,Egypt,,,0,0,,,,,,,,,,,,,,,,,,,,Retain stock: No verified location in temperature audit
+35,Shadow Gate,Moldavia,,,0,0,,,,,,,,,,,,,,,,,,,,Retain stock: No verified location in temperature audit
+36,Honolulu,Hawaii,,USW00022521,0,0,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+37,Houston,Texas,HOU,USW00012918,0,0,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+39,Washington,D.C.,,USW00013743,12,11,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+42,Buffalo,New York,,USW00014733,11,25,9,10,8.7,10.1,15.9,21.2,0.0,8.1,195,198,2.1,2.5,America/New_York,42.949,-78.737,43.0,-78.75,0,https://archive-api.open-meteo.com/v1/archive?latitude=42.949&longitude=-78.737&start_date=2006-01-01&end_date=2020-12-31&hourly=precipitation%2Csnowfall&models=era5&timezone=auto&timeformat=unixtime,Research candidate; roof and gameplay calibration not applied
+51,Amsterdam,Netherlands,,"52.37,4.90",23,23,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+52,Cologne,Germany,,"50.94,6.96",25,27,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+53,Berlin,Germany,,"52.52,13.41",26,20,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+54,Frankfurt,Germany,,"50.11,8.68",27,16,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+55,Dusseldorf,Germany,,"51.23,6.77",20,18,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+56,Glasgow,Scotland,,"55.86,-4.25",23,22,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+58,Los Angeles,California,,USW00023174,5,5,0,7,0.0,7.1,0.5,10.1,0.0,0.0,195,198,0.0,2.1,America/New_York,33.938,-118.389,34.0,-118.5,0,https://archive-api.open-meteo.com/v1/archive?latitude=33.938&longitude=-118.389&start_date=2006-01-01&end_date=2020-12-31&hourly=precipitation%2Csnowfall&models=era5&timezone=auto&timeformat=unixtime,Research candidate; roof and gameplay calibration not applied
+59,Memphis,Tennessee,,USW00013893,25,20,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+60,Toronto,Canada,,"43.65,-79.38",35,30,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+61,Anaheim,California,,USC00040192,5,10,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+62,Birmingham,Alabama,,USW00013876,30,20,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+63,Milwaukee,Wisconsin,,USW00014839,30,35,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+64,San Antonio,Texas,,USW00012921,10,5,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+65,Portland,Oregon,,USW00024229,20,30,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+66,Mexico City,Mexico,,"19.43,-99.13",40,5,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+67,Anchorage,Alaska,,USW00026451,20,90,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+68,Boston,Massachusetts,,USW00014739,20,20,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+69,Columbus,Ohio,,USW00014821,15,20,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+70,San Jose,California,,USW00023293,5,0,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+71,Knoxville,Tennessee,,USW00013891,25,25,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+72,Des Moines,Iowa,,USW00014933,35,20,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+73,Little Rock,Arkansas,,USW00013963,25,25,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+74,Hartford,Connecticut,,USW00014740,20,25,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+75,Dover,Delaware,,USC00072730,20,25,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+77,Boise,Idaho,,USW00024131,5,5,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+78,Springfield,Illinois,,USW00013995,10,15,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+79,Topeka,Kansas,,USW00013996,25,20,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+81,Louisville,Kentucky,,USW00093821,15,15,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+82,Augusta,Maine,,USW00014605,16,19,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+84,Jackson,Mississippi,,USW00003940,25,25,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+85,Lincoln,Nebraska,,USW00014939,0,0,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+86,Las Vegas,Nevada,,USW00023169,0,0,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+87,Concord,New Hampshire,,USW00014745,13,55,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+88,Santa Fe,New Mexico,,USW00023049,0,0,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+89,Bismarck,North Dakota,,USW00024011,16,19,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+90,Oklahoma City,Oklahoma,,USW00013967,25,25,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+91,Salem,Oregon,,USW00024232,20,30,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+92,Providence,Rhode Island,,USW00014765,13,55,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+93,Columbia,South Carolina,,USW00013883,25,25,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+94,Pierre,South Dakota,,USW00024025,20,20,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+95,Salt Lake City,Utah,,USW00024127,8,4,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+96,Montpelier,Vermont,,USW00094705,20,20,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+97,Richmond,Virginia,,USW00013740,15,15,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+98,Charleston,West Virginia,,USW00013866,15,15,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+99,Cheyenne,Wyoming,,USW00024018,13,55,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+101,Austin,Texas,,USW00013958,8,4,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+102,Orlando,Florida,,USW00012815,21,8,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+103,Davenport,Iowa,,USW00014923,20,20,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+105,Alexandria,Virginia,,USW00013743,25,25,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+112,Tallahassee,Florida,,USW00093805,21,8,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+113,Charleston,South Carolina,,USW00013880,15,15,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+114,San Juan,Puerto Rico,,RQW00011641,15,0,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+116,Ottawa,Canada,,"45.42,-75.70",35,30,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+117,Montreal,Canada,,"45.50,-73.57",35,30,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+118,Vancouver,Canada,,"49.28,-123.12",35,30,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+119,Edmonton,Canada,,"53.55,-113.49",35,30,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+120,Quebec,Canada,,"46.81,-71.21",35,30,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+121,Manhattan,New York,,USW00094728,16,19,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+122,Calgary,Canada,,"51.04,-114.07",35,30,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+123,Winnipeg,Canada,,"49.90,-97.14",35,30,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+124,Sacramento,California,,USW00023232,5,5,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+125,Dallas,Texas,,USW00013960,5,5,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests
+126,El Paso,Texas,,USW00023044,5,5,,,,,,,,,,,,,,,,,,,,Retain stock: HTTP Error 429: Too Many Requests

@@ -1,0 +1,103 @@
+CYID,CYNM,CYST,CPOP_before,CPOP_after,reference_date,source_geography,source_id,source_url,review
+0,Chicago,Illinois,9434123,9434123,2025-07-01,Previously updated club market,,https://www.census.gov/data/datasets/time-series/demo/popest/2020s-total-metro-and-micro-statistical-areas.html,Already updated; retained
+1,Cincinnati,Ohio,2312858,2312858,2025-07-01,Previously updated club market,,https://www.census.gov/data/datasets/time-series/demo/popest/2020s-total-metro-and-micro-statistical-areas.html,Already updated; retained
+2,Orchard Park,New York,1155653,1155653,2025-07-01,Previously updated club market,,https://www.census.gov/data/datasets/time-series/demo/popest/2020s-total-metro-and-micro-statistical-areas.html,Already updated; retained
+3,Denver,Colorado,3092037,3092037,2025-07-01,Previously updated club market,,https://www.census.gov/data/datasets/time-series/demo/popest/2020s-total-metro-and-micro-statistical-areas.html,Already updated; retained
+4,Cleveland,Ohio,2165775,2165775,2025-07-01,Previously updated club market,,https://www.census.gov/data/datasets/time-series/demo/popest/2020s-total-metro-and-micro-statistical-areas.html,Already updated; retained
+5,Tampa,Florida,3418895,3418895,2025-07-01,Previously updated club market,,https://www.census.gov/data/datasets/time-series/demo/popest/2020s-total-metro-and-micro-statistical-areas.html,Already updated; retained
+6,Glendale,Arizona,5228938,5228938,2025-07-01,Previously updated club market,,https://www.census.gov/data/datasets/time-series/demo/popest/2020s-total-metro-and-micro-statistical-areas.html,Already updated; retained
+7,Inglewood,California,12844441,12844441,2025-07-01,Previously updated club market,,https://www.census.gov/data/datasets/time-series/demo/popest/2020s-total-metro-and-micro-statistical-areas.html,Already updated; retained
+8,Kansas City,Missouri,2270682,2270682,2025-07-01,Previously updated club market,,https://www.census.gov/data/datasets/time-series/demo/popest/2020s-total-metro-and-micro-statistical-areas.html,Already updated; retained
+9,Indianapolis,Indiana,2205695,2205695,2025-07-01,Previously updated club market,,https://www.census.gov/data/datasets/time-series/demo/popest/2020s-total-metro-and-micro-statistical-areas.html,Already updated; retained
+10,Arlington,Texas,8477157,8477157,2025-07-01,Previously updated club market,,https://www.census.gov/data/datasets/time-series/demo/popest/2020s-total-metro-and-micro-statistical-areas.html,Already updated; retained
+11,Miami Gardens,Florida,6391072,6391072,2025-07-01,Previously updated club market,,https://www.census.gov/data/datasets/time-series/demo/popest/2020s-total-metro-and-micro-statistical-areas.html,Already updated; retained
+12,Philadelphia,Pennsylvania,6329118,6329118,2025-07-01,Previously updated club market,,https://www.census.gov/data/datasets/time-series/demo/popest/2020s-total-metro-and-micro-statistical-areas.html,Already updated; retained
+13,Atlanta,Georgia,6482182,6482182,2025-07-01,Previously updated club market,,https://www.census.gov/data/datasets/time-series/demo/popest/2020s-total-metro-and-micro-statistical-areas.html,Already updated; retained
+14,Santa Clara,California,4630041,4630041,2025-07-01,Previously updated club market,,https://www.census.gov/data/datasets/time-series/demo/popest/2020s-total-metro-and-micro-statistical-areas.html,Already updated; retained
+15,East Rutherford,New Jersey,8584629,8584629,2025-07-01,New York City proper; metro exceeds field width,,https://www.census.gov/quickfacts/newyorkcitynewyork,Already updated; retained
+16,Jacksonville,Florida,1785500,1785500,2025-07-01,Previously updated club market,,https://www.census.gov/data/datasets/time-series/demo/popest/2020s-total-metro-and-micro-statistical-areas.html,Already updated; retained
+17,Detroit,Michigan,4390913,4390913,2025-07-01,Previously updated club market,,https://www.census.gov/data/datasets/time-series/demo/popest/2020s-total-metro-and-micro-statistical-areas.html,Already updated; retained
+18,Green Bay,Wisconsin,336756,336756,2025-07-01,Previously updated club market,,https://www.census.gov/data/datasets/time-series/demo/popest/2020s-total-metro-and-micro-statistical-areas.html,Already updated; retained
+19,Charlotte,North Carolina,2938830,2938830,2025-07-01,Previously updated club market,,https://www.census.gov/data/datasets/time-series/demo/popest/2020s-total-metro-and-micro-statistical-areas.html,Already updated; retained
+20,Foxborough,Massachusetts,5034221,5034221,2025-07-01,Previously updated club market,,https://www.census.gov/data/datasets/time-series/demo/popest/2020s-total-metro-and-micro-statistical-areas.html,Already updated; retained
+21,Paradise,Nevada,2407226,2407226,2025-07-01,Previously updated club market,,https://www.census.gov/data/datasets/time-series/demo/popest/2020s-total-metro-and-micro-statistical-areas.html,Already updated; retained
+22,Inglewood,California,12844441,12844441,2025-07-01,Previously updated club market,,https://www.census.gov/data/datasets/time-series/demo/popest/2020s-total-metro-and-micro-statistical-areas.html,Already updated; retained
+23,Baltimore,Maryland,2857781,2857781,2025-07-01,Previously updated club market,,https://www.census.gov/data/datasets/time-series/demo/popest/2020s-total-metro-and-micro-statistical-areas.html,Already updated; retained
+24,Landover,Maryland,6465724,6465724,2025-07-01,Previously updated club market,,https://www.census.gov/data/datasets/time-series/demo/popest/2020s-total-metro-and-micro-statistical-areas.html,Already updated; retained
+25,New Orleans,Louisiana,970849,970849,2025-07-01,Previously updated club market,,https://www.census.gov/data/datasets/time-series/demo/popest/2020s-total-metro-and-micro-statistical-areas.html,Already updated; retained
+26,Seattle,Washington,4161883,4161883,2025-07-01,Previously updated club market,,https://www.census.gov/data/datasets/time-series/demo/popest/2020s-total-metro-and-micro-statistical-areas.html,Already updated; retained
+27,Pittsburgh,Pennsylvania,2421992,2421992,2025-07-01,Previously updated club market,,https://www.census.gov/data/datasets/time-series/demo/popest/2020s-total-metro-and-micro-statistical-areas.html,Already updated; retained
+28,Nashville,Tennessee,2197416,2197416,2025-07-01,Previously updated club market,,https://www.census.gov/data/datasets/time-series/demo/popest/2020s-total-metro-and-micro-statistical-areas.html,Already updated; retained
+29,Minneapolis,Minnesota,3790295,3790295,2025-07-01,Previously updated club market,,https://www.census.gov/data/datasets/time-series/demo/popest/2020s-total-metro-and-micro-statistical-areas.html,Already updated; retained
+30,Maitland,Florida,58000,19511,2025-07-01,Maitland city,1242575,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+32,Dodge City,Texas,876000,876000,,,,,"Dodge City, Texas is a special venue without a verified municipal match"
+33,Hoboken,New Jersey,10000,59027,2025-07-01,Hoboken city,3432250,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+34,Giza,Egypt,100,100,,,,,Giza is a special venue with a population sentinel; no city-boundary substitution
+35,Shadow Gate,Moldavia,100,100,,,,,Shadow Gate is a fictional venue; stock sentinel retained
+36,Honolulu,Hawaii,371657,341868,2025-07-01,Urban Honolulu CDP,,https://www.census.gov/quickfacts/fact/table/urbanhonolulucdphawaii/BPS030225,Verified
+37,Houston,Texas,7904627,7904627,2025-07-01,Previously updated club market,,https://www.census.gov/data/datasets/time-series/demo/popest/2020s-total-metro-and-micro-statistical-areas.html,Already updated; retained
+39,Washington,D.C.,572059,693645,2025-07-01,District of Columbia,,https://www.census.gov/quickfacts/fact/table/washingtoncitydistrictofcolumbia/PST045224,Verified
+42,Buffalo,New York,292648,274613,2025-07-01,Buffalo city,3611000,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+51,Amsterdam,Netherlands,100,941927,2026-01-01,Amsterdam municipality,,https://business.gov.nl/facts-and-figures/amsterdam/facts-and-figures-about-amsterdam/,Verified
+52,Cologne,Germany,100,1100076,2025-12-31,City of Cologne population register,,https://www.stadt-koeln.de/politik-und-verwaltung/statistik/index.html,Verified
+53,Berlin,Germany,100,3700577,2025-12-31,Berlin official census-based estimate,,https://www.statistik-berlin-brandenburg.de/a-i-3-j,Verified
+54,Frankfurt,Germany,100,760656,2025-12-31,Frankfurt am Main municipality,,https://www.statistikportal.de/de/gemeindeverzeichnis/06412000,Verified
+55,Dusseldorf,Germany,100,619444,2025-12-31,Dusseldorf municipality,,https://www.statistikportal.de/de/gemeindeverzeichnis/05111000,Verified
+56,Glasgow,Scotland,100,654330,2025-06-30,Glasgow City council area,,https://nrscotland.gov.uk/statistics-and-data/council-area-profiles/glasgow-city/,Verified
+58,Los Angeles,California,3694820,3869089,2025-07-01,Los Angeles city,0644000,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+59,Memphis,Tennessee,650100,609647,2025-07-01,Memphis city,4748000,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+60,Toronto,Canada,5029900,7108874,2025-07-01,"Toronto (CMA), Ontario",2021S0503535,https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1710014801,Verified
+61,Anaheim,California,328014,341008,2025-07-01,Anaheim city,0602000,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+62,Birmingham,Alabama,242820,195893,2025-07-01,Birmingham city,0107000,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+63,Milwaukee,Wisconsin,596974,562407,2025-07-01,Milwaukee city,5553000,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+64,San Antonio,Texas,1144646,1548422,2025-07-01,San Antonio city,4865000,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+65,Portland,Oregon,529121,635109,2025-07-01,Portland city,4159000,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+66,Mexico City,Mexico,8591309,9165819,2025,Ciudad de Mexico (2025 Intercensal Survey; private dwellings only),,https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2026/ei/EIC2025-def_CDMX.pdf,Verified
+67,Anchorage,Alaska,260283,287155,2025-07-01,Anchorage municipality,0203000,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+68,Boston,Massachusetts,589141,672973,2025-07-01,Boston city,2507000,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+69,Columbus,Ohio,711470,938396,2025-07-01,Columbus city,3918000,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+70,San Jose,California,894943,989814,2025-07-01,San Jose city,0668000,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+71,Knoxville,Tennessee,173890,202021,2025-07-01,Knoxville city,4740000,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+72,Des Moines,Iowa,198682,212086,2025-07-01,Des Moines city,1921000,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+73,Little Rock,Arkansas,183133,206427,2025-07-01,Little Rock city,0541000,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+74,Hartford,Connecticut,121578,121981,2025-07-01,Hartford city,0937000,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+75,Dover,Delaware,32135,40592,2025-07-01,Dover city,1021200,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+77,Boise,Idaho,185787,238429,2025-07-01,Boise City city,1608830,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+78,Springfield,Illinois,111454,112989,2025-07-01,Springfield city,1772000,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+79,Topeka,Kansas,122377,125795,2025-07-01,Topeka city,2071000,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+81,Louisville,Kentucky,256231,641962,2025-07-01,Louisville/Jefferson County metro government balance; not entire county or MSA,,https://www.census.gov/quickfacts/fact/table/louisvillejeffersoncountymetrogovernmentbalancekentucky/POP715223,Verified
+82,Augusta,Maine,18560,19155,2025-07-01,Augusta city,2302100,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+84,Jackson,Mississippi,184256,141196,2025-07-01,Jackson city,2836000,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+85,Lincoln,Nebraska,225581,301522,2025-07-01,Lincoln city,3128000,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+86,Las Vegas,Nevada,478434,679817,2025-07-01,Las Vegas city,3240000,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+87,Concord,New Hampshire,40687,44597,2025-07-01,Concord city,3314200,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+88,Santa Fe,New Mexico,62203,89837,2025-07-01,Santa Fe city,3570500,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+89,Bismarck,North Dakota,55532,77963,2025-07-01,Bismarck city,3807200,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+90,Oklahoma City,Oklahoma,506132,719849,2025-07-01,Oklahoma City city,4055000,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+91,Salem,Oregon,136924,181779,2025-07-01,Salem city,4164900,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+92,Providence,Rhode Island,173618,195310,2025-07-01,Providence city,4459000,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+93,Columbia,South Carolina,116278,147035,2025-07-01,Columbia city,4516000,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+94,Pierre,South Dakota,13876,13848,2025-07-01,Pierre city,4649600,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+95,Salt Lake City,Utah,181743,218428,2025-07-01,Salt Lake City city,4967000,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+96,Montpelier,Vermont,10535,7823,2025-07-01,Montpelier city,5046000,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+97,Richmond,Virginia,197790,237257,2025-07-01,Richmond city,5167000,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+98,Charleston,West Virginia,53421,46117,2025-07-01,Charleston city,5414600,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+99,Cheyenne,Wyoming,53011,66507,2025-07-01,Cheyenne city,5613900,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+101,Austin,Texas,656562,1002632,2025-07-01,Austin city,4805000,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+102,Orlando,Florida,185951,333888,2025-07-01,Orlando city,1253000,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+103,Davenport,Iowa,98359,100358,2025-07-01,Davenport city,1919000,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+105,Alexandria,Virginia,128283,160662,2025-07-01,Alexandria city,5101000,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+112,Tallahassee,Florida,150624,204902,2025-07-01,Tallahassee city,1270600,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+113,Charleston,South Carolina,96650,159423,2025-07-01,Charleston city,4513330,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+114,San Juan,Puerto Rico,421958,329737,2025-07-01,San Juan municipio,,https://www.census.gov/quickfacts/sanjuanmunicipiopuertorico,Verified
+116,Ottawa,Canada,1128900,1700014,2025-07-01,"Ottawa - Gatineau (CMA), Ontario/Quebec",2021S0503505,https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1710014801,Verified
+117,Montreal,Canada,3548800,4597837,2025-07-01,"Montréal (CMA), Quebec",2021S0503462,https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1710014801,Verified
+118,Vancouver,Canada,2122700,3088036,2025-07-01,"Vancouver (CMA), British Columbia",2021S0503933,https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1710014801,Verified
+119,Edmonton,Canada,967200,1692385,2025-07-01,"Edmonton (CMA), Alberta",2021S0503835,https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1710014801,Verified
+120,Quebec,Canada,697800,903607,2025-07-01,"Québec (CMA), Quebec",2021S0503421,https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1710014801,Verified
+121,Manhattan,New York,1537195,1664862,2025-07-01,Manhattan / New York County,,https://www.census.gov/quickfacts/fact/table/36061/PST045225,Verified
+122,Calgary,Canada,993200,1836012,2025-07-01,"Calgary (CMA), Alberta",2021S0503825,https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1710014801,Verified
+123,Winnipeg,Canada,685500,951758,2025-07-01,"Winnipeg (CMA), Manitoba",2021S0503602,https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1710014801,Verified
+124,Sacramento,California,407018,536449,2025-07-01,Sacramento city,0664000,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+125,Dallas,Texas,1188580,1329491,2025-07-01,Dallas city,4819000,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
+126,El Paso,Texas,563662,683012,2025-07-01,El Paso city,4824000,https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv,Verified
