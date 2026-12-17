@@ -214,6 +214,7 @@ void RenderSnapshot(IDirect3DDevice9* d,const RECT* src,const RECT* dst){
             dst?dst->right-dst->left:0,dst?dst->bottom-dst->top:0);
 }
 Size requestedScene={},actualScene={};
+namespace OwnerStateLogos { void Release(); void SetClip(const RECT*); }
 HRESULT STDMETHODCALLTYPE TraceReset(IDirect3DDevice9* d,D3DPRESENT_PARAMETERS* p){
     if(d!=presentDevice||!p||!width||!height){
         const HRESULT hr=realReset(d,p);
@@ -237,6 +238,7 @@ HRESULT STDMETHODCALLTYPE TraceReset(IDirect3DDevice9* d,D3DPRESENT_PARAMETERS* 
         }
     }
     const Size configured={local.BackBufferWidth,local.BackBufferHeight};
+    OwnerStateLogos::Release();
     Params("Reset selected scene resolution",local);
     const HRESULT hr=realReset(d,&local);
     Log("Reset result=0x%08lx",hr);
@@ -257,6 +259,7 @@ HRESULT STDMETHODCALLTYPE TraceReset(IDirect3DDevice9* d,D3DPRESENT_PARAMETERS* 
 }
 HRESULT STDMETHODCALLTYPE ScaleFrontendScissor(IDirect3DDevice9* d,const RECT* rect){
     if(d!=presentDevice || !rect)return realScissor(d,rect);
+    OwnerStateLogos::SetClip(rect);
     const bool first=FirstShape({7,static_cast<DWORD>(rect->left),static_cast<DWORD>(rect->top),static_cast<DWORD>(rect->right),static_cast<DWORD>(rect->bottom)});
     if(first)Log("SetScissorRect=%ld,%ld-%ld,%ld frame=%ld",rect->left,rect->top,rect->right,rect->bottom,presents);
     // On clean desktop-device startup EA can reset at 934x584 and still
@@ -273,9 +276,14 @@ HRESULT STDMETHODCALLTYPE ScaleFrontendScissor(IDirect3DDevice9* d,const RECT* r
     const bool legacyFull=rect->left==0 && rect->top==0 && rect->right==800 && rect->bottom==600;
     const bool firstRunScene=(requestedScene.w==934 && requestedScene.h==584) ||
         (requestedScene.w==640 && requestedScene.h==480);
+    // Owner Mode's relocation map uses a small legacy clip and then resets
+    // to an overscan-sized clip. On an enlarged frontend that reset instead
+    // clips subsequent widgets at pixel 827,623 unless mapped to the backbuffer.
+    const bool relocationFull=legacyScene && rect->left==0 && rect->top==0 &&
+        rect->right==827 && rect->bottom==623;
     if((!legacyScene && !(firstRunScene && (teamPanels||sidePanels||legacyFull))) ||
         actualScene.w<800||actualScene.h<600||(actualScene.w==800&&actualScene.h==600)||
-        rect->left<0||rect->top<0||rect->right>800||rect->bottom>600)
+        (!relocationFull && (rect->left<0||rect->top<0||rect->right>800||rect->bottom>600)))
         return realScissor(d,rect);
     IDirect3DSurface9* rt=nullptr,*bb=nullptr;
     const bool target=SUCCEEDED(d->lpVtbl->GetRenderTarget(d,0,&rt))&&rt;
@@ -284,7 +292,8 @@ HRESULT STDMETHODCALLTYPE ScaleFrontendScissor(IDirect3DDevice9* d,const RECT* r
     if(rt)rt->lpVtbl->Release(rt);
     if(bb)bb->lpVtbl->Release(bb);
     if(!full)return realScissor(d,rect);
-    const RECT scaled={MulDiv(rect->left,actualScene.w,800),MulDiv(rect->top,actualScene.h,600),
+    const RECT scaled=relocationFull ? RECT{0,0,static_cast<LONG>(actualScene.w),static_cast<LONG>(actualScene.h)} :
+        RECT{MulDiv(rect->left,actualScene.w,800),MulDiv(rect->top,actualScene.h,600),
         MulDiv(rect->right,actualScene.w,800),MulDiv(rect->bottom,actualScene.h,600)};
     if(first)Log("scaled legacy frontend scissor to %ld,%ld-%ld,%ld",scaled.left,scaled.top,scaled.right,scaled.bottom);
     return realScissor(d,&scaled);
@@ -336,9 +345,14 @@ void LogFrame(HRESULT hr){
     if(n<=3 || n%900==0)Log("native host present #%ld HRESULT=0x%08lx",n,hr);
 }
 #include "../../Controller Config/Display Runtime/TextureLab.h"
+#include "../../Franchise/Owner Mode/StateLogosPoc.h"
+#include "../../Franchise/Owner Mode/CityFieldsPoc.h"
+#include "../../Franchise/Owner Mode/MetroAreaPoc.h"
+#include "../../Franchise/Owner Mode/StadiumSelectionTrace.h"
 HRESULT STDMETHODCALLTYPE PresentToHost(IDirect3DDevice9* d,const RECT* src,const RECT* dst,HWND window,const RGNDATA* dirty){
     GameplayLoader::Tick();
     if(d==presentDevice && hostWindow){
+        OwnerStateLogos::TryInstall();OwnerCityFields::TryInstall();OwnerMetroArea::TryInstall();OwnerStadiumTrace::TryInstall();OwnerStateLogos::Draw(d);
         RenderSnapshot(d,src,dst);const HRESULT hr=realPresent(d,src,dst,hostWindow,dirty);TextureLab::Tick(presentDevice);LogFrame(hr);return hr;
     }
     return realPresent(d,src,dst,window,dirty);
@@ -346,6 +360,7 @@ HRESULT STDMETHODCALLTYPE PresentToHost(IDirect3DDevice9* d,const RECT* src,cons
 HRESULT STDMETHODCALLTYPE ChainToHost(IDirect3DSwapChain9* s,const RECT* src,const RECT* dst,HWND window,const RGNDATA* dirty,DWORD flags){
     GameplayLoader::Tick();
     if(s==presentChain && hostWindow){
+        OwnerStateLogos::TryInstall();OwnerCityFields::TryInstall();OwnerMetroArea::TryInstall();OwnerStadiumTrace::TryInstall();if(presentDevice)OwnerStateLogos::Draw(presentDevice);
         if(presentDevice)RenderSnapshot(presentDevice,src,dst);const HRESULT hr=realChain(s,src,dst,hostWindow,dirty,flags);TextureLab::Tick(presentDevice);LogFrame(hr);return hr;
     }
     return realChain(s,src,dst,window,dirty,flags);

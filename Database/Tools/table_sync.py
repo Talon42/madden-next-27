@@ -8,7 +8,7 @@ import os
 import tempfile
 from pathlib import Path
 
-from database_tables import PATHS, digest, json_read, make_backup, need, read, read_table, registry
+from database_tables import PATHS, digest, finish_backup, json_read, make_backup, need, read, read_table, registry
 
 CLUBS = frozenset(range(1, 33))
 JOURNAL = "Sync Checkpoint.json"
@@ -227,6 +227,7 @@ def commit_csvs(root, overlays, journal, hashes, backup=None):
     if not overlays:
         return
     local=root/"Local"
+    own_backup=backup is None
     folder=(backup or make_backup(root))/"CSV"
     folder.mkdir()
     checkpoint=local/JOURNAL
@@ -257,4 +258,6 @@ def commit_csvs(root, overlays, journal, hashes, backup=None):
     finally:
         for tmp in pending.values():
             tmp.unlink(missing_ok=True)
+    if own_backup:
+        finish_backup(folder.parent)
     print(f"Synced {len(overlays)} CSV(s). Originals backed up at {folder}.")

@@ -1,8 +1,8 @@
 # 2026 league identity and franchise test patch
 
-> Historical research and staging notes, kept for reference. For current installed status and the supported edit/test path, start with the [README](../../../Franchise/League%20Data/README.md).
+> Historical research and staging notes, kept for reference. For current installed status and the supported edit/test path, start with the [README](../../README.md).
 
-Status: installed in the main test build; the Titans, Rams, and Raiders passed fresh-franchise Stadium Information checks. Not wired into the installer. Source for this batch: [Coaches](../../../Franchise/Coaches/README.md), [Stadiums](../../../Franchise/Stadiums/README.md), [Team Identity](../../../Franchise/League%20Data/Teams/Identity/README.md), and [Markets](../../../Franchise/League%20Data/Franchise/Markets/README.md). Shared archive builders and rollback snapshots stay here.
+Status: installed in the main test build; the Titans, Rams, and Raiders passed fresh-franchise Stadium Information checks. Not wired into the installer. Source for this batch: [Coaches](../Coaches/TECHNICAL.md), [Stadiums](../Stadiums/TECHNICAL.md), [Team Identity](../Team%20Identity/TECHNICAL.md), and [Markets](../Markets/TECHNICAL.md). Shared archive builders and rollback snapshots stay here.
 
 ## Scope
 - TEAM changes the three relocated labels and Washington's nickname wherever the 32 active clubs are loaded. Existing team IDs, schedule join keys and TSNA legacy abbreviations remain unchanged. Streamed CTLC and CTLG rename the exact active Washington logo lookup without changing its asset IDs or the historical teams.
@@ -14,10 +14,10 @@ Status: installed in the main test build; the Titans, Rams, and Raiders passed f
 
 From the repo root, run:
 ```powershell
-python -B 'Franchise/League Data/compose_2026.py' . 'F:\Madden 05\MaddenNext27' 'Franchise/League Data' 'Franchise/League Data/Local/Candidate'
+python -B 'Database/Research/Legacy League Data/Franchise/League Data/compose_2026.py' . 'F:\Madden 05\MaddenNext27' 'Database/Research/Legacy League Data/Franchise/League Data' 'Database/Research/League Data/Local/Candidate'
 ```
 This expects the exact pre-change hashes hardcoded in the composer, not the patched build, and does not touch the installation. City, stadium, team, and coach modules claim individual fields. The writer rejects overlaps, checks DB checksums and exact readback, and checks player/depth-chart copies and unrelated tables. Rebuild from an authorized baseline containing those exact data files. Keep one installer writer per physical archive, adding changes only after user validation.
 
-The installed patch receipt and original copies of all three archives plus the matching editable roster are under `Franchise/League Data/Local/TestBuild-20261216-090837`. To undo, close the game and restore the files from Before/Game to the main test install's data0 and Before/Roster to Rosters/Local/Current. Verify with Rosters/current_roster.py check and the receipt hashes. Existing saves were not edited.
+The installed patch receipt and original copies of all three archives plus the matching editable roster are under `Database/Research/League Data/Local/TestBuild-20261216-090837`. To undo, close the game and restore the files from Before/Game to the main test install's data0 and Before/Roster to Rosters/Local/Current. Verify with Rosters/current_roster.py check and the receipt hashes. Existing saves were not edited.
 
 Smoke test: Play Now team select for Washington, Raiders, Chargers and Rams; start a new cap-on franchise, check Buffalo and Jacksonville stadium screens plus two coaching contracts (Sean Payton five years, Matt LaFleur one-year fallback), then sim into Week 1 and through offseason for hiring. Older saves can embed old data and do not constitute fresh-seed verification. Keep records and runtime offsets untouched.

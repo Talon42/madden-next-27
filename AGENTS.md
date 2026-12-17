@@ -21,6 +21,8 @@ Scope: this repository. The game installation is not the development workspace.
 - Use `Database/_Test Import.cmd` with the game closed. It backs up replaced archives and synced CSVs under timestamped `Database/Backup/` folders and leaves saves alone. Use `Database/_Stage Installer.cmd` to prepare pinned deltas; an out-of-date stage fails rather than packaging older CSVs.
 - Do not add a separate `mod.json` or a second archive writer for table values. Keep raw game table exports, seeds, backups, generated deltas, and local catalogs out of Git.
 
+- For binary edits, schema changes, and save migrations, verify the source layout and engine-owned metadata before writing. Prefer changing only the intended fields; preserve unknown bytes, record identities, and bookkeeping. Check the output with a byte diff and an independent readback of the relevant invariants. Reject unexpected inputs or changes. Do this offline first, then run one targeted in-game test per distinct behavior or boundary; repeat only when new evidence warrants it.
+
 ## Mandatory workflow
 
 1. Before designing a fix, look for documented analogous issues and established solutions upstream. Record sources and what is applicable in the mod README or research notes.

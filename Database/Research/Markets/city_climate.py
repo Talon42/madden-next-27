@@ -222,6 +222,7 @@ def main(apply=False):
         finally:
             tmp.unlink(missing_ok=True)
         db.need(db.read(ROOT/TARGET)==payload,"CITY CSV verification failed")
+        db.finish_backup(backup.parent)
         print(f"Updated canonical {TARGET}; backup: {backup}.")
 
 if __name__=="__main__":

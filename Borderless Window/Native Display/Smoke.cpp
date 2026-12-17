@@ -224,6 +224,17 @@ int main(int argc,char** argv){
                     reported.left,reported.top,reported.right,reported.bottom,
                     expectedScissor.left,expectedScissor.top,expectedScissor.right,expectedScissor.bottom);
            }
+           if(!failed && ew[test]>=828 && eh[test]>=623){
+               const RECT relocation={0,0,827,623}, nearby={0,0,826,622};
+               RECT found={};
+               if(FAILED(finalDevice->SetScissorRect(&nearby)) ||
+                  FAILED(finalDevice->GetScissorRect(&found)) || !EqualRect(&found,&nearby))failed=30;
+               const RECT expected=test==0 ? RECT{0,0,static_cast<LONG>(ew[test]),static_cast<LONG>(eh[test])} : relocation;
+               if(!failed && (FAILED(finalDevice->SetScissorRect(&relocation)) ||
+                  FAILED(finalDevice->GetScissorRect(&found)) || !EqualRect(&found,&expected)))failed=31;
+               printf("Fixture relocation clip %ldx%ld, expected %ldx%ld (stock mode %ux%u)\n",
+                   found.right,found.bottom,expected.right,expected.bottom,cw[test],ch[test]);
+           }
            if(!failed&&FAILED(finalDevice->Present(nullptr,nullptr,nullptr,nullptr)))failed=16;
            if(!failed){
                const LONG x=client.right/2,y=client.bottom/2;

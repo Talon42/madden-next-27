@@ -4,6 +4,12 @@
 #ifdef MADDEN_FRANCHISE_HISTORY
 namespace FranchiseHistory { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&); }
 #endif
+#ifdef MADDEN_OWNER_REVENUE_TRIAL
+namespace OwnerRevenueTrial { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&); }
+#endif
+#ifdef MADDEN_OWNER_CASH_TRIAL
+namespace OwnerCashTrial { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&); }
+#endif
 namespace Kickoff { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&); }
 namespace Touchbacks { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&); }
 namespace Overtime { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&); }
@@ -50,6 +56,12 @@ Gameplay::ModuleSummary Gameplay::TickRegisteredModules(const ModuleContext& con
         {L"kickoff-touchback",Touchbacks::Tick},
         {L"kickoff-tee",Kickoff::Tick},
         {L"overtime",Overtime::Tick},
+#ifdef MADDEN_OWNER_CASH_TRIAL
+        {L"owner-cash-trial",OwnerCashTrial::Tick},
+#endif
+#ifdef MADDEN_OWNER_REVENUE_TRIAL
+        {L"owner-revenue-trial",OwnerRevenueTrial::Tick},
+#endif
 #ifdef MADDEN_FRANCHISE_CANDIDATE
         {L"franchise-2026",Franchise::Tick},
 #endif

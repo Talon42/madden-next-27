@@ -1,6 +1,6 @@
 # Team identity — 2026 research staging
 
-> Historical research and staging notes, kept for reference. For current installed status and the supported edit/test path, start with the [README](../../../Franchise/League%20Data/Teams/Identity/README.md).
+> Historical research and staging notes, kept for reference. For current installed status and the supported edit/test path, start with the [README](../../README.md).
 
 [Official NFL team directory](https://www.nfl.com/teams/) is the authority for display branding. These 32 rows are stable human-readable join keys, **not** Madden franchise/team IDs. Four legacy names are supplied as identification hints: Oakland Raiders → Las Vegas Raiders, San Diego Chargers → Los Angeles Chargers, St. Louis Rams → Los Angeles Rams, Washington Redskins → Washington Commanders. Treat branding, market, and stadium locality separately; two New York clubs play in New Jersey, for example.
 

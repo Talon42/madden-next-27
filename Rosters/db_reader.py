@@ -49,6 +49,33 @@ class Table:
             yield row
 
 
+def free_chain(db, table, label="table", *, status_bit=None):
+    """Return free slots in allocator order, or reject inconsistent input."""
+    size = table.size
+    need(u32(db,table.start+12) == size*8-1, label + ": unknown native row layout")
+    need(all(offset+width <= size*8-1 for _,offset,width in table.fields.values()),
+         label + ": field overlaps native deletion flag")
+    begin = table.start + 40 + 16 * len(table.fields)
+    count, head = unpack_from("<HH", db, table.start + 24)
+    bit = size * 8 - 1 if status_bit is None else status_bit
+    need(count <= table.used and 0 <= bit < size * 8, label + ": invalid free-list metadata")
+    native = {i for i in range(table.used)
+              if db[begin + i * size + bit // 8] & (1 << (bit % 8))}
+    order, visited = [], set()
+    while head != 0xFFFF:
+        need(head < table.used and head not in visited, label + ": cyclic or out-of-range free link")
+        order.append(head)
+        visited.add(head)
+        head = unpack_from("<H", db, begin + head * size)[0]
+    need(len(order) == count and visited == native, label + ": free chain and deleted flags disagree")
+    return tuple(order)
+
+def active_records(db, table, names, label="table"):
+    """Validate allocation metadata, yielding only live decoded records."""
+    free = frozenset(free_chain(db, table, label))
+    return (row for i, row in enumerate(table.records(db, names)) if i not in free)
+
+
 def directory(db):
     need(db[:4] == b"DB\x00\x08" and len(db) >= 28 and u32(db, 8) == len(db),
          "Wrong DB header")

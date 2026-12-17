@@ -1,6 +1,6 @@
 # Franchise market modernization (2026)
 
-> Historical research and staging notes, kept for reference. For current installed status and the supported edit/test path, start with the [README](../../../Franchise/League%20Data/Franchise/Markets/README.md).
+> Historical research and staging notes, kept for reference. For current installed status and the supported edit/test path, start with the [README](../../README.md).
 
 Data staging only. No installer manifest and no changes to an existing franchise, relocation destination or gameplay weather. Team keys are join keys, not verified Madden team IDs.
 

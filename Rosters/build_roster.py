@@ -6,7 +6,7 @@ from random import Random
 from struct import pack_into
 import json
 
-from db_reader import archive_layout, directory, read_table, need, crc
+from db_reader import archive_layout, directory, read_table, need, crc, free_chain
 from distribution import SOURCE, read, write, BASE
 from appearance import BUILD
 
@@ -51,6 +51,7 @@ def rebuild(db,changes,capacities=None):
             out.extend(db[start+4:stop+4])
             continue
         t = read_table(db,start,stop)
+        need(not free_chain(db,t,name), "Whole-row rebuild requires no deleted slots: "+name)
         rows = changes.get(name,[])
         if name not in changes:
             need(t.used==0,'Expected empty template')
@@ -71,6 +72,7 @@ def rebuild(db,changes,capacities=None):
     pack_into('<I',out,end,crc(out[24:end]))
     checked = unpack(out)
     for name,rows in changes.items():
+        need(not free_chain(out,checked[name],name),"Rebuilt table has deleted slots: "+name)
         need(name in checked and records(out,name)==rows,'Readback failed '+name)
     return bytes(out)
 

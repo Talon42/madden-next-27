@@ -1,6 +1,6 @@
 # Home stadiums — 2026 research staging
 
-> Historical research and staging notes, kept for reference. For current installed status and the supported edit/test path, start with the [README](../../../Franchise/Stadiums/README.md).
+> Historical research and staging notes, kept for reference. For current installed status and the supported edit/test path, start with the [README](../../README.md).
 
 [2026 NFL Record & Fact Book](https://static.www.nfl.com/image/upload/league/apps/league-site/media-guides/2026/2026-Record-and-Fact-Book.pdf), team directory section, supplies like-for-like published normal NFL capacity, opening years, localities and playing surfaces. These are listed capacity figures, not stadium maximum attendance or seat-map counts. Roof codes are descriptive categories, not Madden enum values. Each real NFL home venue is represented once per tenant; both LA teams share SoFi, both New York teams share MetLife. Do not merge independent Madden asset IDs based on shared venue name.
 
@@ -18,4 +18,4 @@
 Confirm existing stadium and franchise/city keys, text limits, capacity encoding and effects on franchise finances, visual asset ownership, and the relationship between actual gameplay weather and roof type. If metadata shares storage with the franchise market mod, merge by field/key instead of overwriting archives. Use production's current roster/schedule/template composite as base. Verify roof/lighting/field conditions on at least an outdoor cold-weather venue, a retractable-roof venue and a fixed roof, and verify capacity separately in franchise. No active installer manifest or game asset edits are supplied.
 
 ## Installed integration
-See the [Owner Mode audit](Owner%20Mode%20Audit.md) for the validated fresh-franchise results. The local test build includes modern names and opening-season ages. It uses Jacksonville's normal listed capacity of 67,838 and leaves the venue models and resource IDs alone. The stadium planners are called by [League Data](../../../Franchise/League%20Data/README.md); shared archive receipts and backups stay with that integration.
+See the [Owner Mode audit](Owner%20Mode%20Audit.md) for the validated fresh-franchise results. The local test build includes modern names and opening-season ages. It uses Jacksonville's normal listed capacity of 67,838 and leaves the venue models and resource IDs alone. The stadium planners are called by [League Data](../League%20Data/TECHNICAL.md); shared archive receipts and backups stay with that integration.

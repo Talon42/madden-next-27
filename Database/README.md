@@ -27,3 +27,5 @@ When an edit leaves duplicate records out of sync, either command gives you four
 The review covers active players and free agents, active coaches and teams, depth-chart slots, owner ticket-price rows, duplicate salary settings, and the uniquely matched team names used by the frontend logo lookups. IDs, roster assignments, positions, intentionally different baseline values, and unverifiable matches are not copied automatically. It does not insert or delete rows. A synced CSV is backed up under Backup in that run's time-stamped folder; keep Local/Sync Checkpoint.json so the next edit is compared against the last synced value. Edits that would break a roster or point its depth chart to a player on another team are rejected even if you choose no sync.
 
 For automation, add --yes --sync-policy sync or --yes --sync-policy no-sync. Without an explicit policy, unattended runs stop on a difference.
+
+Automatic Database backups keep the five newest completed runs. Cleanup runs only after a successful write and leaves manually named or unfinished backups alone.

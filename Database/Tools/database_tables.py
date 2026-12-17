@@ -7,6 +7,8 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -199,7 +201,75 @@ def make_backup(root):
             folder.mkdir()
         except FileExistsError:
             continue
+        (folder/".writing").touch(exist_ok=False)
         return folder
+
+
+BACKUP_FORMAT="%Y-%m-%d_%H-%M-%S-%f"
+BACKUP_LIMIT=5
+
+
+def _ordinary(path, mode):
+    try:
+        info=path.lstat()
+    except FileNotFoundError:
+        return False
+    return mode(info.st_mode) and not (getattr(info,"st_file_attributes",0)&0x400)
+
+
+def _backup_timestamp(name):
+    try:
+        date=datetime.strptime(name,BACKUP_FORMAT)
+        return date if date.strftime(BACKUP_FORMAT)==name else None
+    except ValueError:
+        return None
+
+
+def finish_backup(folder):
+    """After successful publication keep only the five newest completed backups."""
+    parent=folder.parent
+    try:
+        plain_dir(parent)
+        plain_dir(folder)
+        base=parent.resolve(strict=True)
+        need(folder.resolve(strict=True)==base/folder.name and _backup_timestamp(folder.name) is not None,
+             f"Unexpected backup folder: {folder}")
+        (folder/".writing").unlink()
+        backups=[]
+        for path in base.iterdir():
+            stamp=_backup_timestamp(path.name)
+            if stamp and _ordinary(path,stat.S_ISDIR) and not os.path.lexists(path/".writing"):
+                backups.append((stamp,path))
+        # The run that just finished must retain its rollback even if the PC time went backwards.
+        current=base/folder.name
+        keep={current}
+        for _,path in sorted(backups,reverse=True):
+            if len(keep)==BACKUP_LIMIT:
+                break
+            keep.add(path)
+        for _,path in backups:
+            if path in keep or path.parent!=base or path.resolve(strict=True)!=base/path.name:
+                continue
+            stack=[path]
+            safe=True
+            while stack and safe:
+                checked=stack.pop()
+                if not _ordinary(checked,stat.S_ISDIR):
+                    safe=False
+                    break
+                for entry in checked.iterdir():
+                    if _ordinary(entry,stat.S_ISDIR):
+                        stack.append(entry)
+                    elif not _ordinary(entry,stat.S_ISREG):
+                        safe=False
+                        break
+            if not safe:
+                print(f"Skipped backup retention for {path.name}: unexpected file or link.",file=sys.stderr)
+                continue
+            shutil.rmtree(path)
+    except (OSError,ValueError) as exc:
+        # A cleanup problem must not masquerade as a failed database write.
+        print(f"Could not finish database backup retention: {exc}",file=sys.stderr)
 
 
 def validate_game(game):
@@ -311,6 +381,7 @@ def test_import(root, game, yes, policy=None):
         raise
     finally:
         for f in prepared.values():f.unlink(missing_ok=True)
+    finish_backup(backup)
     print(f"Imported {len(updates)} archive(s). Backup: {backup}. Existing saves were not changed.")
 
 def main():

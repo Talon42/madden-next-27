@@ -125,6 +125,7 @@ def main(us_path, ca_path, apply):
             (backup / TABLE.name).write_bytes(raw)
             atomic(TABLE, payload)
             db.need(TABLE.read_bytes() == payload, "CSV write verification failed")
+            db.finish_backup(backup.parent)
             print(f"Updated {TABLE.name}; backup {backup}")
         atomic(LOCAL, encode(audit, list(audit[0])))
 

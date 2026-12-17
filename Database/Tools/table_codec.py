@@ -14,7 +14,7 @@ from struct import pack_into
 # adjacent canonical copy once it is moved into Database/Tools.
 if not Path(__file__).with_name("db_reader.py").exists():
     sys.path.append(str(Path(__file__).resolve().parents[2] / "Rosters"))
-from db_reader import archive_layout, crc, directory, read_table
+from db_reader import archive_layout, crc, directory, read_table, free_chain
 
 
 Native = str | int
@@ -128,6 +128,8 @@ def import_csv(source: bytes, member: int | None, table: str,
                csv_text: str) -> tuple[bytes, tuple[CellChange, ...]]:
     db, offset, schema = _open(source, member, table)
     columns = tuple(schema.fields)
+    chain = free_chain(db, schema, table)
+    deleted = frozenset(chain)
     reader = csv.reader(StringIO(csv_text, newline=""), strict=True)
     try:
         if tuple(next(reader, ())) != (*_META, *columns):
@@ -148,6 +150,8 @@ def import_csv(source: bytes, member: int | None, table: str,
                 old = values[col]
                 if new == str(old):
                     continue
+                if i in deleted:
+                    raise ValueError(f"Deleted native row is read-only: {table}[{i}]")
                 if col in _ID_FIELDS.get(table, ()):
                     raise ValueError(f"Native identity column cannot change: {table}.{col}")
                 kind, bit, width = schema.fields[col]
@@ -175,6 +179,9 @@ def import_csv(source: bytes, member: int | None, table: str,
     pack_into("<I", out, offset + schema.end,
               crc(out[offset + schema.start + 40:offset + schema.end]))
     result = bytes(out)
+    final_db, _, final_schema = _open(result, member, table)
+    if free_chain(final_db, final_schema, table) != chain:
+        raise ValueError("Native free-list changed during CSV import")
     if read(result, member, table).rows != tuple(expected):
         raise ValueError("Readback mismatch: edit may overlap an unedited field")
     return result, tuple(changes)

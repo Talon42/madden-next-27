@@ -1,6 +1,6 @@
 # Franchise | Coaches
 
-> Historical research and staging notes, kept for reference. For current installed status and the supported edit/test path, start with the [README](../../../Franchise/Coaches/README.md).
+> Historical research and staging notes, kept for reference. For current installed status and the supported edit/test path, start with the [README](../../README.md).
 
 **Research staging only.** This is not an installer mod, game database, or save patch. It describes the 2026 opening-week staff, aligned with new franchise creation. Four rows per club: head coach, offensive coordinator, defensive coordinator, special teams. The free-agent coach pool is intentionally excluded.
 
@@ -27,4 +27,4 @@ See [the separate 32-team audit](../Legacy%20League%20Data/Franchise/Coaches/202
 For Stefanski’s birth month, league guides differ: the retained May date appears in the Vikings-era official bio and newer reporting, rather than the April shown in an earlier Cleveland-era guide. Coaching pay, likeness asset keys, the free-agent pool and Madden contract-field encoding were not changed in this pass.
 
 ## Installed integration
-The roster composition and Owner Mode stages are in [League Data](../../../Franchise/League%20Data/README.md). The local test build uses the sourced remaining terms (one year where unknown), and the separate records data seeds career wins/losses/ties through 2025. Existing saves, likenesses, salaries and the free-agent coach pool are unchanged. This folder contains the sources for this batch, not an independent installer writer.
+The roster composition and Owner Mode stages are in [League Data](../League%20Data/TECHNICAL.md). The local test build uses the sourced remaining terms (one year where unknown), and the separate records data seeds career wins/losses/ties through 2025. Existing saves, likenesses, salaries and the free-agent coach pool are unchanged. This folder contains the sources for this batch, not an independent installer writer.
