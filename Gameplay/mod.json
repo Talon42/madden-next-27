@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "gameplay-kickoff",
-  "name": "Gameplay Rules: Kickoffs, Touchbacks and Overtime",
-  "version": "1.3.0",
+  "name": "Gameplay rules and franchise history",
+  "version": "1.7.0",
   "category": "Standard",
   "dependencies": [
     {
@@ -15,12 +15,17 @@
     {
       "id": "gameplay-dll",
       "path": "Local/Assets/Gameplay.dll",
-      "sha256": "4179ef01a8634d7eca6dafe189334d9b1ada20e131b8b9c0c3bc2b6fcd75b1a6"
+      "sha256": "f28df023bb73309a7e97d0e7e08371f10e3e58051df1c23319a29aed4bb94b88"
     },
     {
       "id": "gameplay-ini",
       "path": "Runtime/Gameplay.release.ini",
       "sha256": "11f650f9e98b9a6c98a7d4eeb503e25bfa4e4658c6ab1ddb3b9aefbfed9f3a3b"
+    },
+    {
+      "id": "franchise-history-marker",
+      "path": "Local/Assets/FranchiseHistory.enabled",
+      "sha256": "4f92b26bc1089f09deb8c55ec6840601946fd09b11a0cce779addbc462fbb4e6"
     }
   ],
   "operations": [
@@ -28,7 +33,7 @@
       "type": "addFile",
       "target": "Gameplay.dll",
       "expectedSha256": "absent",
-      "resultSha256": "4179ef01a8634d7eca6dafe189334d9b1ada20e131b8b9c0c3bc2b6fcd75b1a6",
+      "resultSha256": "f28df023bb73309a7e97d0e7e08371f10e3e58051df1c23319a29aed4bb94b88",
       "asset": "gameplay-dll"
     },
     {
@@ -37,6 +42,13 @@
       "expectedSha256": "absent",
       "resultSha256": "11f650f9e98b9a6c98a7d4eeb503e25bfa4e4658c6ab1ddb3b9aefbfed9f3a3b",
       "asset": "gameplay-ini"
+    },
+    {
+      "type": "addFile",
+      "target": "FranchiseHistory.enabled",
+      "expectedSha256": "absent",
+      "resultSha256": "4f92b26bc1089f09deb8c55ec6840601946fd09b11a0cce779addbc462fbb4e6",
+      "asset": "franchise-history-marker"
     }
   ]
 }

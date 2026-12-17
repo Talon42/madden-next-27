@@ -1,4 +1,4 @@
-param([switch]$FranchiseCandidate,[switch]$DepthChartRelease,[switch]$SkipStartupVideos)
+param([switch]$FranchiseCandidate,[switch]$DepthChartRelease,[switch]$SkipStartupVideos,[switch]$FranchiseHistory)
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
 $display=Join-Path $root 'Borderless Window\Native Display'
@@ -24,12 +24,25 @@ if($SkipStartupVideos) {
     $out=Join-Path $PSScriptRoot 'Local\StartupVideoTest'
     $franchiseSources+=' /DMADDEN_STARTUP_VIDEO_SKIP "'+(Join-Path $root 'Startup Videos\StartupVideos.cpp')+'"'
 }
+$historyOptions=''
+$historyTests=''
+if($FranchiseHistory){
+    if(!$SkipStartupVideos){throw 'Franchise History requires the complete installer gameplay profile.'}
+    $history=Join-Path $root 'Franchise\History'
+    $out=Join-Path $history 'Local\InstallerCandidate'
+}
 New-Item -Path $out -ItemType Directory -Force | Out-Null
+if($FranchiseHistory){
+    & py -B "$history\generate_history.py" "$out\HistoryRows.inc"
+    if($LASTEXITCODE -ne 0){throw 'History baseline validation failed'}
+    $historyOptions='/DMADDEN_FRANCHISE_HISTORY /I"'+$out+'" "'+$history+'\FranchiseHistory.cpp"'
+    $historyTests='cl /nologo /std:c++17 /W4 /WX /MT /I"'+$out+'" "'+$history+'\HistoryTests.cpp" /Fe:HistoryTests.exe && HistoryTests.exe || exit /b 1'
+}
 $runner=@"
 @echo off
 call "$vs\VC\Auxiliary\Build\vcvars32.bat" || exit /b 1
 cd /d "$out" || exit /b 1
-cl /nologo /std:c++17 /W4 /O2 /MT /EHsc /LD /I"$detours\include" "$PSScriptRoot\Runtime\Gameplay.cpp" "$PSScriptRoot\Runtime\Configuration.cpp" "$PSScriptRoot\Runtime\Diagnostics.cpp" "$PSScriptRoot\Runtime\GameVersion.cpp" "$PSScriptRoot\Runtime\ModuleRegistry.cpp" "$PSScriptRoot\Kickoff\KickoffTee.cpp" "$PSScriptRoot\Touchbacks\KickoffTouchback.cpp" "$PSScriptRoot\Overtime\Overtime.cpp" $franchiseSources advapi32.lib "$detours\lib.X86\detours.lib" /link /DEF:"$PSScriptRoot\Runtime\Gameplay.def" /OUT:Gameplay.dll || exit /b 1
+cl /nologo /std:c++17 /W4 /O2 /MT /EHsc /LD /I"$detours\include" "$PSScriptRoot\Runtime\Gameplay.cpp" "$PSScriptRoot\Runtime\Configuration.cpp" "$PSScriptRoot\Runtime\Diagnostics.cpp" "$PSScriptRoot\Runtime\GameVersion.cpp" "$PSScriptRoot\Runtime\ModuleRegistry.cpp" "$PSScriptRoot\Kickoff\KickoffTee.cpp" "$PSScriptRoot\Touchbacks\KickoffTouchback.cpp" "$PSScriptRoot\Overtime\Overtime.cpp" $franchiseSources $historyOptions advapi32.lib "$detours\lib.X86\detours.lib" /link /DEF:"$PSScriptRoot\Runtime\Gameplay.def" /OUT:Gameplay.dll || exit /b 1
 cl /nologo /std:c++17 /W4 /O2 /MT /EHsc /LD /I"$detours\include" "$display\MaddenDisplay.cpp" user32.lib ole32.lib windowscodecs.lib "$detours\lib.X86\detours.lib" /link /DEF:"$display\MaddenDisplay.def" /OUT:d3d9.dll || exit /b 1
 cl /nologo /std:c++17 /W4 /MT /EHsc "$PSScriptRoot\Runtime\RulesTests.cpp" /Fe:RulesTests.exe || exit /b 1
 RulesTests.exe || exit /b 1
@@ -46,6 +59,7 @@ cl /nologo /std:c++17 /W4 /WX /O2 /MT /EHsc "$root\Franchise\Depth Chart\ChartTr
 ChartTransactionTests.exe || exit /b 1
 cl /nologo /std:c++17 /W4 /WX /O2 /MT /EHsc "$root\Startup Videos\BootCallsTests.cpp" /Fe:BootCallsTests.exe || exit /b 1
 BootCallsTests.exe || exit /b 1
+$historyTests
 dumpbin /exports Gameplay.dll > Gameplay.exports.txt || exit /b 1
 "@
 $runner | Set-Content -LiteralPath "$out\compile.cmd" -Encoding Ascii

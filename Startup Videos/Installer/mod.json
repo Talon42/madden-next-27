@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "id": "startup-videos",
   "name": "Skip startup videos",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "category": "Standard",
   "dependencies": [
     {
       "id": "gameplay-kickoff",
-      "version": "=1.6.0"
+      "version": "=1.7.0"
     }
   ],
   "conflicts": [],

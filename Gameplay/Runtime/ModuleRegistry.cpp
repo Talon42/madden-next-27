@@ -1,6 +1,9 @@
 #include "ModuleRegistry.h"
 #include "Diagnostics.h"
 
+#ifdef MADDEN_FRANCHISE_HISTORY
+namespace FranchiseHistory { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&); }
+#endif
 namespace Kickoff { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&); }
 namespace Touchbacks { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&); }
 namespace Overtime { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&); }
@@ -49,6 +52,9 @@ Gameplay::ModuleSummary Gameplay::TickRegisteredModules(const ModuleContext& con
         {L"overtime",Overtime::Tick},
 #ifdef MADDEN_FRANCHISE_CANDIDATE
         {L"franchise-2026",Franchise::Tick},
+#endif
+#ifdef MADDEN_FRANCHISE_HISTORY
+        {L"franchise-history",FranchiseHistory::Tick},
 #endif
 #ifdef MADDEN_DEPTH_CHART_RELEASE
         {L"franchise-depth-chart",FranchiseDepthChartTick},
