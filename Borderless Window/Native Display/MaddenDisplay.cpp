@@ -1,4 +1,6 @@
 #include <memory>
+#include <vector>
+#include "../../Franchise/Owner Mode/NextBundleFormat.h"
 #define WIN32_LEAN_AND_MEAN
 #define CINTERFACE
 #include <windows.h>
@@ -345,6 +347,7 @@ void LogFrame(HRESULT hr){
     if(n<=3 || n%900==0)Log("native host present #%ld HRESULT=0x%08lx",n,hr);
 }
 #include "../../Controller Config/Display Runtime/TextureLab.h"
+#include "../../Franchise/Owner Mode/NextBundleLoader.h"
 #include "../../Franchise/Owner Mode/StateLogosPoc.h"
 #include "../../Franchise/Owner Mode/CityFieldsPoc.h"
 #include "../../Franchise/Owner Mode/MetroAreaPoc.h"

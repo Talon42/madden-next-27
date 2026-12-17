@@ -23,3 +23,10 @@ The patched native calls are at Patch 6 RVAs 0x145B25, 0x145B74 and 0x145CBC, al
 The live failure returned native error 17 while fetching the selected team and error 23 during the following stadium lookup, which then read the FogStadium sentinel (SGID 127). The approved candidate retries only that failed Stadium Information selection. It declares a temporary native TEAM cursor using the same TORD order, fetches the same visible row, then releases its cursor. No persistent table, franchise save or relocation rule is changed. The next game run confirmed the repair initialized; a natural recovery was not observed in that run.
 
 The approved candidate is in the default installer catalog. Full and Owner Mode-only plans resolved; the planner rejected a synthetic competing UI writer and a changed logo payload. The documented integration test is still a local installer test before any release approval, not a published build.
+
+
+## Installer consolidation (1.2.4.0)
+
+The four retail-install Owner Mode POC files are now one 377,324-byte MaddenMods.NEXT data bundle. Its OUIM section preserves every original logo byte. The existing display DLL reads it; the Owner Mode UI archive delta, signing rules, saves and Gameplay.dll did not change. There were no .installed mod payloads in the staging catalog. Existing Gameplay module markers and the installer receipt are separate and were left alone.
+
+Native cross-language tests verified the packaged logo data and rejection of corrupted, truncated, oversized-section and duplicate-tag inputs. Vanilla Portable, Core Only, Full and Owner Mode Custom plans passed; the embedded installer catalog and assets verified. No in-game run or GitHub release was performed. The old loose marker assets were removed from active staging; one copy and the prior manifests/DLL are retained locally for rollback.

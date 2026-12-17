@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "id": "owner-mode-city-ui",
   "name": "Owner Mode City and Stadium Information",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "category": "Standard",
   "dependencies": [
     {
       "id": "borderless-window",
-      "version": ">=1.3.0 <2.0.0"
+      "version": ">=1.4.0 <2.0.0"
     }
   ],
   "conflicts": [],
@@ -18,24 +18,9 @@
       "sha256": "c12bd4731e0c85bdeacb6ac0bda6f6b002fc888f0f38f9ee85eba052f248eafa"
     },
     {
-      "id": "state-team-logos",
-      "path": "Local/Assets/OwnerStateLogos.poc",
-      "sha256": "a195f9552dd49ecb9440d1a631fab0175d7c1d26b3518f485d43c52e14f394b6"
-    },
-    {
-      "id": "city-fields",
-      "path": "Local/Assets/OwnerCityFields.poc",
-      "sha256": "2e2b8536733fbaf856ac6aee3ed1fbab525c293672407b3786f93e11b966a8b9"
-    },
-    {
-      "id": "metro-area",
-      "path": "Local/Assets/OwnerMetroArea.poc",
-      "sha256": "522ffc257178665e5ea01c8294ca2dc75b4dc7507052c85d31c92add8f9f0d57"
-    },
-    {
-      "id": "stadium-info-repair",
-      "path": "Local/Assets/OwnerStadiumTrace.poc",
-      "sha256": "6d219b78c30744c86508f503b65df3aa099fdf3edbbab2a00cca5f003272066a"
+      "id": "next-bundle",
+      "path": "Local/Assets/MaddenMods.NEXT",
+      "sha256": "4a33fe97e2f9674682a14c5fca5a83d7fa73404c1400424baf7ff47da66c5203"
     }
   ],
   "operations": [
@@ -48,31 +33,10 @@
     },
     {
       "type": "addFile",
-      "target": "OwnerStateLogos.poc",
-      "asset": "state-team-logos",
+      "target": "MaddenMods.NEXT",
+      "asset": "next-bundle",
       "expectedSha256": "absent",
-      "resultSha256": "a195f9552dd49ecb9440d1a631fab0175d7c1d26b3518f485d43c52e14f394b6"
-    },
-    {
-      "type": "addFile",
-      "target": "OwnerCityFields.poc",
-      "asset": "city-fields",
-      "expectedSha256": "absent",
-      "resultSha256": "2e2b8536733fbaf856ac6aee3ed1fbab525c293672407b3786f93e11b966a8b9"
-    },
-    {
-      "type": "addFile",
-      "target": "OwnerMetroArea.poc",
-      "asset": "metro-area",
-      "expectedSha256": "absent",
-      "resultSha256": "522ffc257178665e5ea01c8294ca2dc75b4dc7507052c85d31c92add8f9f0d57"
-    },
-    {
-      "type": "addFile",
-      "target": "OwnerStadiumTrace.poc",
-      "asset": "stadium-info-repair",
-      "expectedSha256": "absent",
-      "resultSha256": "6d219b78c30744c86508f503b65df3aa099fdf3edbbab2a00cca5f003272066a"
+      "resultSha256": "4a33fe97e2f9674682a14c5fca5a83d7fa73404c1400424baf7ff47da66c5203"
     }
   ]
 }

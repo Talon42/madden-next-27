@@ -57,11 +57,7 @@ int __cdecl ReadStadium(int ctx,const char* sql,int* result,int team){
 void TryInstall(){
     static bool checked=false;
     if(checked)return;
-    wchar_t path[MAX_PATH]{};
-    if(!GetModuleFileNameW(nullptr,path,MAX_PATH))return;
-    auto slash=wcsrchr(path,L'\\');
-    if(!slash||wcscpy_s(slash+1,MAX_PATH-(slash+1-path),L"OwnerStadiumTrace.poc"))return;
-    if(GetFileAttributesW(path)==INVALID_FILE_ATTRIBUTES){checked=true;return;}
+    if(!OwnerBundle::Enabled(L"OwnerStadiumTrace.poc")){checked=true;return;}
     auto* base=reinterpret_cast<BYTE*>(GetModuleHandleW(nullptr));
     if(!base)return;
     const auto* dos=reinterpret_cast<const IMAGE_DOS_HEADER*>(base);

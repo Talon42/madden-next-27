@@ -66,16 +66,28 @@ int __cdecl CityText(char* s,const char* f,int n){return Text(1,s,f,n);}
 struct Patch { DWORD rva,target; ULONG_PTR hook; };
 void TryInstall(){
     if(tried)return;
-    wchar_t path[MAX_PATH]{};
-    if(!GetModuleFileNameW(nullptr,path,MAX_PATH))return;
-    auto slash=wcsrchr(path,L'\\');
-    if(!slash||wcscpy_s(slash+1,MAX_PATH-(slash+1-path),L"OwnerStateLogos.poc"))return;
-    FILE* f=nullptr;
-    if(_wfopen_s(&f,path,L"rb")||!f){tried=true;return;}
-    unsigned magic=0,count=0;
-    const bool ok=fread(&magic,4,1,f)==1&&magic==0x324c534f&&fread(&count,4,1,f)==1&&
-        count>0&&count<=_countof(rows)&&fread(rows,sizeof(Row),count,f)==count&&fgetc(f)==EOF;
-    fclose(f);
+    OwnerBundle::Load();
+    unsigned count=0;
+    bool ok=false;
+    if(OwnerBundle::state==OwnerBundle::State::Loaded){
+        const auto section=OwnerBundle::logos;
+        if(section.size>=8&&NextBundle::Word(section.data)==0x324c534f){
+            count=NextBundle::Word(section.data+4);
+            ok=count>0&&count<=_countof(rows)&&section.size==8+sizeof(Row)*count;
+            if(ok)memcpy(rows,section.data+8,sizeof(Row)*count);
+        }
+    }else if(OwnerBundle::state==OwnerBundle::State::Absent){
+        wchar_t path[MAX_PATH]{};
+        if(OwnerBundle::RootFile(L"OwnerStateLogos.poc",path)){
+            FILE* f=nullptr;
+            if(!_wfopen_s(&f,path,L"rb")&&f){
+                unsigned magic=0;
+                ok=fread(&magic,4,1,f)==1&&magic==0x324c534f&&fread(&count,4,1,f)==1&&
+                   count>0&&count<=_countof(rows)&&fread(rows,sizeof(Row),count,f)==count&&fgetc(f)==EOF;
+                fclose(f);
+            }
+        }
+    }
     if(!ok){tried=true;return;}
     for(unsigned i=0;i<count;++i)if(!memchr(rows[i].state,0,16)||rows[i].count<1||rows[i].count>4){tried=true;return;}
     auto base=reinterpret_cast<BYTE*>(GetModuleHandleW(nullptr));
