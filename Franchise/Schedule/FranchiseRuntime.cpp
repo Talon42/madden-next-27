@@ -1,6 +1,7 @@
 // Candidate integrated into Gameplay.dll; never loads the diagnostic wrapper.
 #define WIN32_LEAN_AND_MEAN
 #include "../../Gameplay/Runtime/ModuleRegistry.h"
+#include "../../Gameplay/Runtime/InstalledFeatures.h"
 #include "../../Gameplay/Runtime/Diagnostics.h"
 #include <algorithm>
 #include <cstdint>
@@ -9,6 +10,7 @@
 #include <share.h>
 #include <string>
 #include "BroadcastPlan.h"
+#include "ScheduleRankStore.h"
 
 namespace {
 const unsigned char* engine=nullptr;
@@ -55,14 +57,13 @@ Gameplay::ModuleResult Tick(const Gameplay::ModuleContext& context) {
         return {ModuleStatus::Unsupported};
     static bool active=false;
     if(active) return {ModuleStatus::Active};
+    if(!Gameplay::FeatureInstalled(Gameplay::InstalledFeature::Franchise,L"Franchise2026.enabled"))
+        return {ModuleStatus::Stock};
     wchar_t path[MAX_PATH]{};
     const auto n=GetModuleFileNameW(nullptr,path,MAX_PATH);
     if(!n || n>=MAX_PATH) return {ModuleStatus::Failed,L"Game directory unavailable"};
     root=path;
     root.resize(root.find_last_of(L"\\/")+1);
-    const auto marker=GetFileAttributesW((root+L"Franchise2026.enabled").c_str());
-    if(marker==INVALID_FILE_ATTRIBUTES || (marker&(FILE_ATTRIBUTE_DIRECTORY|FILE_ATTRIBUTE_REPARSE_POINT)))
-        return {ModuleStatus::Stock};
     const auto* base=context.image;
     constexpr unsigned char caller[]={0x68,0xc0,0x09,0x87,0,0x57,0xe8,0xd1,0xfa,0xf6,0xff,0x83,0xc4,0x30};
     if (!Readable(base+0x3463d4,sizeof caller,base) ||

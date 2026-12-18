@@ -52,3 +52,11 @@ __pycache__/
 # Editable game database exports and local backups
 /Database/*.csv
 /Database/Backup/
+
+# Local finance audit runs and large generated/source datasets
+/Franchise/Budgets/Research/30-Year Audit/Run-*/
+/Franchise/Budgets/Research/NFL Contract Benchmarks/ContractObservations.csv
+/Franchise/Budgets/Research/NFL Contract Benchmarks/Veteran Follow-up/ClassifiedEvents.csv
+/Franchise/Budgets/Research/NFL Contract Benchmarks/Veteran Follow-up/WorkingData/
+/Franchise/Budgets/Research/NFL Contract Benchmarks/**/*.svg
+/Franchise/Budgets/Research/NFL Contract Benchmarks/**/*.png

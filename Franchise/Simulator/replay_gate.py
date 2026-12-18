@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 
 ACTIONS = {"preseason": "sim_season", "regular": "sim_season", "playoffs": "sim_playoffs"}
-KNOWN_PHASES = (*ACTIONS, "offseason")
+KNOWN_PHASES = (*ACTIONS, "offseason", "training_camp")
 
 @dataclass(frozen=True)
 class Frame:
@@ -53,7 +53,15 @@ class Gate:
             if (frame.year, frame.phase, frame.stage, frame.week) == (old[0], old[1], old[3], old[4]):
                 return None  # callbacks or UI changes alone do not prove a new decision is safe
             self.pending = None
-        if frame.year == self.count:
+        if frame.phase == "training_camp":
+            # Camp is the new season's pre-opening state, not the annual save.
+            # Only the native menu route is eligible; never bypass its decision.
+            if not (self.count > 0 and frame.year == self.count and frame.stage == 10 and frame.week == 0):
+                return None
+            action = self.routes.get((frame.phase, frame.screen, frame.stage, "advance"))
+            if action != "skip_training_camp":
+                return None
+        elif frame.year == self.count:
             if not (frame.phase == "preseason" and frame.week == 0 and frame.schedule_ready and frame.save_ready):
                 return None
             action = self.routes.get((frame.phase, frame.screen, frame.stage, "save"))

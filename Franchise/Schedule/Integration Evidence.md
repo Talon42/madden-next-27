@@ -375,3 +375,25 @@ Published Eastern slots replace the initial requested approximations: Monday/Thu
 ### Calendar year presentation (scratch opt-in)
 
 The authored calendar is already 2026 plus the internal season index. The user approved making schedule presentation match it, without editing the ongoing stress save. Year calendar calls are separately guarded: look for the 16 unplayed year-zero Week 18 source rows in SCHH and two exact 2026 matchups before replacing the 2004-based date or season text. The stock save has no such regular rows and falls through to native unchanged. The regular-season date anchor is the Thursday after Labor Day, as in the broadcast planner; preseason keeps its native August anchor in the modern year. No SEAI/SEYR/SSYE, draft age, historic stats, contracts or save bytes are modified. In older modded scratch saves carrying the authored calendar the schedule display can use the modern year too, without rewriting the save. Test the current-year label, Week 16 Friday Dec 25 and Year 2 progression in the game; this pass compiled but is not visually verified.
+
+### Week 18 batch sim: player-award reserve
+
+On the 2028 Christmas Monday schedule, Week 16 contains three Monday games.
+Sim Season requests the correct inclusive raw week 17 (display Week 18).
+The final Week 17 Monday score is committed, but its native award writer
+returns 19 when AWPL contains 85 of 85 rows. The batch then stops before
+fetching Week 18. Sim Week completes it, and expanding only the saved table
+does not work: the loader reinstates the original template capacity.
+
+The verified fix changes only DB_TEMPLATES.dat member 3 AWPL capacity, 85 to
+133. The extra 48 empty 76-byte slots preserve TERF member alignment. The
+2028 replay reached Wild Card with 272 completed games and 90 of 133 award
+slots used, including Monday awards in Weeks 17 and 18. No schedule or
+runtime patch goes with this fix. Database installer staging merges it into
+the usual single-owner archive delta after CSV edits.
+
+### Rollover standings index
+
+The standings key, schedule, division order and 128-byte standings payload are unchanged. Fresh installs start with no standings file. At the first completed-season capture, Gameplay creates one Saves/ScheduleRanks.bin and appends fixed CRC-protected records to it. There is no migration, import, cleanup or fallback to the discarded per-season root files. No save schema change or installer bundle data is involved. Keep the generated index with Saves for existing franchises on the new build.
+
+Local validation covers repeat captures, immutable season keys, recovery after a partial append, and lookup with obsolete root-only snapshots present. A live rollover on the new runtime remains to be tested.

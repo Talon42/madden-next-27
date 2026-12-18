@@ -13,6 +13,7 @@
 #include <cwchar>
 #ifdef MADDEN_DEPTH_CHART_RELEASE
 #include "../../Gameplay/Runtime/ModuleRegistry.h"
+#include "../../Gameplay/Runtime/InstalledFeatures.h"
 #include "../../Gameplay/Runtime/Diagnostics.h"
 #endif
 
@@ -478,16 +479,7 @@ Gameplay::ModuleResult FranchiseDepthChartTick(const Gameplay::ModuleContext& ct
     using Gameplay::ModuleStatus;
     if(ctx.version!=Gameplay::GameVersion::UsPatch6) return {ModuleStatus::Unsupported};
     if(installed) return {ModuleStatus::Active};
-    wchar_t path[MAX_PATH]{};
-    const auto length=GetModuleFileNameW(nullptr,path,_countof(path));
-    if(!length || length>=_countof(path)) return {ModuleStatus::Failed,L"Game directory unavailable"};
-    auto* marker=std::wcsrchr(path,L'\\');
-    if(!marker) return {ModuleStatus::Failed,L"Game directory unavailable"};
-    ++marker;
-    if(wcscpy_s(marker,_countof(path)-static_cast<size_t>(marker-path),L"Franchise2026.enabled"))
-        return {ModuleStatus::Failed,L"Game directory unavailable"};
-    const auto attributes=GetFileAttributesW(path);
-    if(attributes==INVALID_FILE_ATTRIBUTES || (attributes&(FILE_ATTRIBUTE_DIRECTORY|FILE_ATTRIBUTE_REPARSE_POINT)))
+    if(!Gameplay::FeatureInstalled(Gameplay::InstalledFeature::Franchise,L"Franchise2026.enabled"))
         return {ModuleStatus::Stock};
     image=ctx.image;
     if(!attempted) TryInstall();

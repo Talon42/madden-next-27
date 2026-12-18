@@ -1,5 +1,7 @@
 # Opening player demand calibration trial
 
+> **December 18 status:** The separate NFL benchmark and wide-vs-baseline audit are complete. This remains a historical trial, not approval to edit SADP or raise the ceiling. See [current demand evidence and pre-tuning checks](Negotiations.md#december-18-benchmark-targets-and-pre-tuning-decision).
+
 ## Current test
 
 This trial changes player negotiation inputs, not existing contracts. In data0/DB_TEMPLATES.dat members 3 and 6, 63 of 170 SADP rows change SIDO (starting amount), SBID (bonus input), or SMAD (position/tier maximum). SLRI.SMAD changes from $14M to a $55M annual offer ceiling. The cap stays $301.2M; all 30 member 9 SAYR SCIP and SLIP values stay at 8. No low-tier rows, fullback/kicker/punter bands, minimum inputs, tenders, tag values, or Owner Mode changes are included. Verified archive members and unrelated table bytes match the normal baseline. These are calibration inputs, not a promise of generated offers or an assertion about exact OVR breakpoints.

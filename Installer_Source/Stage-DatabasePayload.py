@@ -89,6 +89,9 @@ def make_payload(out, receipt):
         before = pinned(under(REPO/"Borderless Window"/"Game", target), baseline_hash)
         after = pinned(under(out, target), seed["files"][target]["sha256"])
         if target.endswith("DB_TEMPLATES.dat"):
+            sys.path.insert(0, str(REPO/"Database"/"Tools"))
+            from template_capacity import award_slots, CAPACITY
+            need(award_slots(after) == CAPACITY, "Expected enlarged AWPL; rerun Database staging")
             controller = labels.build(before, physical_xidi=True)
             need(digest(controller) == CTRL and member(after, 4) == member(controller, 4),
                  "Staged database lost the current Controller Config member 4; stop before packaging")
@@ -100,7 +103,15 @@ def make_payload(out, receipt):
         verify_delta(before, encoded, after)
         archives[target] = dict(asset=asset, expectedSha256=baseline_hash, resultSha256=digest(after),
                                 assetSha256=digest(encoded))
-    final = dict(schemaVersion=1, tables=seed["csvs"], archives=archives)
+    final = dict(schemaVersion=1, tables=seed["csvs"], archives=archives, awplCapacity=CAPACITY)
+    finance = seed.get("finance")
+    if finance is not None:
+        need(set(finance) == {"templateSha256","gameplaySha256"} and
+             all(hash_pin(h) for h in finance.values()), "Invalid finance pair")
+        need(finance["templateSha256"] == archives["data0/DB_TEMPLATES.dat"]["resultSha256"],
+             "Finance runtime requires the paired template")
+        pinned(under(out, "Gameplay.Finance.dll"), finance["gameplaySha256"])
+        final["finance"] = finance
     temporary = receipt.with_name("receipt.converting.json")
     write(temporary, final)
     temporary.replace(receipt)
@@ -141,6 +152,19 @@ def compose_controller_art(mods, package):
 def resolve(catalog, stage, csv_root, dest, artwork_root=None):
     receipt = read(under(stage, "receipt.json"))
     need(receipt["schemaVersion"] == 1 and set(receipt["archives"]) == set(STOCK), "Invalid Database installer receipt")
+    sys.path.insert(0, str(REPO/"Database"/"Tools"))
+    from template_capacity import award_slots, CAPACITY
+    need(receipt.get("awplCapacity") == CAPACITY, "AWPL stage missing or stale; rerun Database staging")
+    templates = "data0/DB_TEMPLATES.dat"
+    decoded = pinned(under(stage, templates), receipt["archives"][templates]["resultSha256"])
+    need(award_slots(decoded) == CAPACITY, "Staged AWPL capacity does not match its receipt")
+    finance = receipt.get("finance")
+    runtime = None
+    if finance is not None:
+        need(set(finance) == {"templateSha256","gameplaySha256"} and
+             all(hash_pin(h) for h in finance.values()) and finance["templateSha256"] == digest(decoded),
+             "Invalid finance template/runtime pair; restage Database")
+        runtime = pinned(under(stage, "Gameplay.Finance.dll"), finance["gameplaySha256"])
     tables = receipt["tables"]
     need(bool(tables), "No staged Database tables; run _Stage Installer.cmd")
     actual_csvs = {p.name for p in csv_root.glob("*.csv") if p.is_file()}
@@ -161,6 +185,7 @@ def resolve(catalog, stage, csv_root, dest, artwork_root=None):
                                resultSha256=a["resultSha256"]))
     mods = {}
     has_known_owner = False
+    franchise_versions = None
     replaced_targets = {}
     for folder in sorted(catalog.iterdir()):
         if not folder.is_dir() or not (folder/"mod.json").is_file():
@@ -190,6 +215,10 @@ def resolve(catalog, stage, csv_root, dest, artwork_root=None):
         manifest["operations"] = kept
         if mid == "franchise-2026":
             has_known_owner = True
+            major, minor, revision = map(int, manifest["version"].split("."))
+            version = f"{major}.{minor}.{revision + 1}"
+            franchise_versions = (manifest["version"], version)
+            manifest["version"] = version
             need(not ({a["id"] for a in manifest["assets"]} & {a["id"] for a in assets}), "Database asset ID collision")
             manifest["assets"].extend(assets)
             manifest["operations"].extend(operations)
@@ -198,8 +227,34 @@ def resolve(catalog, stage, csv_root, dest, artwork_root=None):
         mods[mid] = (folder.name, manifest, copies)
     if not has_known_owner:
         mods["database-tables"] = ("DatabaseTables", dict(schemaVersion=1, id="database-tables",
-              name="Madden database tables", version="1.0.0", category="Standard", assets=assets,
+              name="Madden database tables", version="1.0.1", category="Standard", assets=assets,
               operations=operations, dependencies=[], conflicts=[]), payloads)
+    if franchise_versions and "controller-config" in mods:
+        prior, updated = franchise_versions
+        # The paired controller archive member was verified at stage time.
+        # Preserve its exact dependency on the combined Franchise payload.
+        for dependency in mods["controller-config"][1].get("dependencies", []):
+            if dependency["id"] == "franchise-2026" and dependency["version"] == f"={prior}":
+                dependency["version"] = f"={updated}"
+    if finance is not None:
+        need("gameplay-kickoff" in mods and "franchise-2026" in mods,
+             "Finance requires the Gameplay and Franchise packages")
+        _, gameplay, gameplay_copies = mods["gameplay-kickoff"]
+        need(gameplay["version"] == "1.7.0","Rebase the finance pair onto the current Gameplay package")
+        target, = [o for o in gameplay["operations"] if o["target"].casefold() == "gameplay.dll"]
+        asset, = [a for a in gameplay["assets"] if a["id"] == target["asset"]]
+        need(target["type"] == "addFile" and target["resultSha256"] == asset["sha256"],
+             "Unexpected Gameplay.dll ownership")
+        old = gameplay["version"]
+        # Only elect the installer-composed bundle when the pinned Gameplay
+        # binary can read it; preserved catalogs must keep their old markers.
+        gameplay["version"] = ("1.7.2" if "MaddenMods.NEXT".encode("utf-16le") in runtime else "1.7.1")
+        asset["sha256"] = target["resultSha256"] = finance["gameplaySha256"]
+        gameplay_copies[asset["path"]] = runtime
+        for _, manifest, _ in mods.values():
+            for dependency in manifest.get("dependencies", []):
+                if dependency["id"] == "gameplay-kickoff" and dependency["version"] == f"={old}":
+                    dependency["version"] = "=" + gameplay["version"]
     artwork = artwork_root if artwork_root is not None else REPO / "Artwork"
     resolver = REPO / "Artwork" / "_Tools" / "artwork_pipeline.py"
     if resolver.is_file():

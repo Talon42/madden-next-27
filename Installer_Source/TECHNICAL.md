@@ -59,7 +59,7 @@ The bundle verifier checks the catalog and its hashes, not the game screens. For
 - RollbackTest.ps1 -Media <owned-media-folder>: substitutes a wrong disc after discovery and checks that the incomplete destination is removed before the patch runs.
 - LiveTest.ps1 -Media <owned-media-folder> -Profile Full -Catalog <staged-catalog>: verifies a complete install, saves its verification log and build receipt in Local/Integration/Logs, and removes the automatically created game copy in a finally block and removes the scratch parent if it is empty. For interactive gameplay, pass an explicit new -Destination outside Installer_Source; the caller owns and removes that copy.
 
-First-launch tools are opened before the portable game process requests elevation; this follows Microsoft's [administrator broker model](https://learn.microsoft.com/windows/win32/secauthz/administrator-broker-model). If Play.exe is itself started as administrator, it offers to defer the settings tool rather than launch it elevated.
+First-launch tools and the game run from the normal-user launcher. Windows UAC is still used for a short-lived copy of the same launcher that owns the temporary 32-bit HKLM entry, following Microsoft's [administrator broker model](https://learn.microsoft.com/windows/win32/secauthz/administrator-broker-model). The helper never launches the game. The normal launcher creates the portable Saves junction and removes it on exit; the helper removes the temporary registry entry. Open MaddenNext27.exe normally, not with Run as administrator. For the live test, verify the main menu, the game's non-elevated status, and cleanup after a normal exit. The installer's official Patch 6 path remains elevated.
 
 Test scripts keep disposable game files in _Installer Test Scratch next to Madden Mods, not under Installer_Source. Normal success and failure remove each owned run. If PowerShell is killed outright, remove the orphaned run only after verifying its ownership marker and that it is no longer in use.
 
@@ -116,3 +116,25 @@ version. The catalog preserves all 20 target ownership claims. It contains
 no depth-chart trace wrapper, diagnostics fixture, save, or developer runner.
 Native and installer synthetic tests, embedded bundle checks and all four CLI
 profiles passed. No fresh install, game launch or GitHub draft was created.
+
+## Xidi x86 runtime prerequisite
+
+The Full setup prompts only when its frozen plan contains controller-config and the machine does not have a usable Microsoft Visual C++ x86 runtime. This happens after media/plan verification and before game folder creation. The launcher also validates the installed x86 runtime when both controller wrapper files are present; it does not install anything on launch. The 32-bit service files checked are msvcp140.dll, vcruntime140.dll and msvcp140_atomic_wait.dll. Check the actual x86 system files, not the x64 redistributable.
+
+The bundled Xidi 5.0.0 x86 binary reports linker 14.44. Treat 14.44 as the minimum toolset family; 14.52.37025.0 is the tested corrective package, not a claimed minimum build revision. The laptop reproduced an access violation in msvcp140.dll 14.32.31332.0. Bypassing the Xidi entry DLL let the same game reach the menu; updating x86 to 14.52.37025.0 and restoring the unchanged wrapper let the game launch. No display or gameplay fix is implied.
+
+Build input: place Microsoft’s signed x86 redistributable in Installer_Source/Local/BaselineAssets/vc_redist.x86.exe (or the selected baseline assets directory), acquired from the [Microsoft x86 permalink](https://aka.ms/vc14/vc_redist.x86.exe). Staged input is 14.52.37025.0, 6,917,368 bytes, SHA-256 067B997E8E2D444EDA6F5ADCE816FCAB23154192C4C04F8EEBB24B01A757F4BF. The permalink can advance; verify Microsoft Authenticode, review the new pin and repeat the prerequisite test before deliberately updating it. The build verifier checks the embedded resource. The setup checks the extracted bytes again before elevation and verifies installed files afterwards. It never adds the redistributable to the game folder or requests an automatic restart. Developer CLI installation with controller-config requires the runtime to be installed beforehand.
+
+Release checklist: exercise missing/old runtime (accept, decline, and cancelled elevation), a machine with only x64 installed, and a machine with an adequate x86 runtime (skip). Verify reboot-required handling, first launch with controller input and keyboard, and that copied installs with an old runtime get an actionable message. No fresh end-to-end run of the staged setup has been performed.
+
+## Installer 1.2.5.0
+
+The staged wide finance runtime and template are pinned together; the template
+preserves the 133-slot AWPL reserve. The installer folds the three verified
+franchise/history/startup marker inputs into the single MaddenMods.NEXT file
+and retains the exact Owner Mode logo data. Developer profiles retain their
+original feature selections. The VC++ x86 prerequisite is included. The
+schedule runtime creates one Saves/ScheduleRanks.bin only when it captures
+the first standings snapshot, and never reads or imports obsolete root files.
+The standalone simulator, test saves, audit exports, and developer tools
+are not installer payloads.

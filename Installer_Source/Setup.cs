@@ -148,8 +148,12 @@ public static class Setup {
  public static void Install(string[] files,string dest,Action<string,int> progress){
   InstallPlanned(files,dest,ModInstall.Prepare(ModInstall.DefaultCatalog(),InstallProfile.VanillaPortable,null,null,true),progress);
  }
+ internal static bool NeedsXidiRuntime(PreparedMods plan){
+  return plan.Packages.Any(p=>String.Equals(p.Id,"controller-config",StringComparison.OrdinalIgnoreCase));
+ }
  public static void InstallPlanned(string[] files,string dest,PreparedMods plan,Action<string,int> progress){
   ModInstall.CheckFrozen(plan);
+  if(NeedsXidiRuntime(plan))XidiRuntime.RequireInstalled();
   if(!CreateDirectory(dest,IntPtr.Zero))throw new IOException("Cannot create the game folder. Choose a new name and a writable location.");
   try{
    Extract(files,dest,progress);

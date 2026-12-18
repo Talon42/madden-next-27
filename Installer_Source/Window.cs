@@ -102,6 +102,16 @@ class Window : Form {
    });
    Report("Searching subfolders for official media...",0);
    var files=await Task.Run(()=>Setup.Find(root,Report));
+   if (Setup.NeedsXidiRuntime(planned) && !XidiRuntime.Installed()) {
+    if (MessageBox.Show(this,
+        "Xbox controller support needs a newer Microsoft Visual C++ x86 runtime. Install the verified Microsoft prerequisite now?",
+        "Controller prerequisite",MessageBoxButtons.YesNo,MessageBoxIcon.Information)!=DialogResult.Yes) {
+     Report("Install stopped before creating the game folder.",0);
+     return;
+    }
+    Report("Installing the Microsoft Visual C++ x86 runtime...",80);
+    await Task.Run(()=>XidiRuntime.Install(Assembly.GetExecutingAssembly(),bundled.Root));
+   }
    await Task.Run(()=>Setup.InstallPlanned(files,path,planned,Report));
    done=path;Report("Installation complete. Start the game with "+Setup.LauncherName+".",100);
    action.Text="Open game folder";

@@ -8,7 +8,7 @@ import simulator as sim
 from db_reader import crc, directory, read_table
 from replay_gate import Frame, Gate
 
-def synthetic_opening():
+def synthetic_opening(specs=None):
     games = [(0, week, home, home+1, 1, 0, 0)
              for week in range(3) for home in range(0, 32, 2)]
     # Each layout reserves a separate native flag bit. None of the player
@@ -22,12 +22,14 @@ def synthetic_opening():
         "PLAY": [(i, 10) for i in range(32)],
         "SLRI": [(301200000,)],
     }
+    specs = specs or {}
+    data.update({key: rows for key, (_, rows) in specs.items()})
     end = 24 + 8*len(data)
     out = bytearray(end+4)
     out[:4] = b"DB\0\x08"
     pack_into("<I", out, 16, len(data))
     for i, (key, rows) in enumerate(data.items()):
-        names = sim.FIELDS[key].split()
+        names = (specs[key][0] if key in specs else sim.FIELDS[key]).split()
         start = len(out)-4
         pack_into("<4sI", out, 24+i*8, key.encode("ascii"), start-end)
         size = len(names)*4+1
@@ -141,6 +143,24 @@ class RehearsalTests(unittest.TestCase):
         self.assertEqual(g.observe(f),"sim_season")
         g.watchdog_expired()
         self.assertIsNone(g.observe(f))
+
+    def test_camp_requires_explicit_route_then_ready_opening(self):
+        routes = {("training_camp", "drills", 10, "advance"): "skip_training_camp",
+                  ("preseason", "hub", 9, "save"): "save"}
+        camp = Frame(1, "training_camp", "drills", 10, 0, 0, True)
+        g = Gate()
+        g.arm(1)
+        self.assertIsNone(g.observe(camp))
+        g = Gate(routes)
+        g.arm(1)
+        self.assertIsNone(g.observe(replace(camp, modal="unclassified")))
+        self.assertEqual(g.observe(camp), "skip_training_camp")
+        self.assertIsNone(g.observe(camp))
+        opening = Frame(1, "preseason", "hub", 9, 0, 0, True)
+        self.assertIsNone(g.observe(opening))
+        self.assertEqual(g.observe(replace(opening, schedule_ready=True, save_ready=True)), "save")
+        g.archived(1)
+        self.assertEqual(g.count, 2)
 
     def test_stop_before_final_season(self):
         g = Gate({("preseason","hub",9,"save"):"save"})

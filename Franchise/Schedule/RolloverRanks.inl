@@ -1,15 +1,6 @@
 #include "OpeningCalendar.inl"
 
-struct RolloverRanks { unsigned clubs[8][4]; };
-static_assert(sizeof(RolloverRanks)==128);
-static bool ValidRanks(const RolloverRanks& ranks) {
-    unsigned seen=0;
-    for(const auto& division:ranks.clubs) for(const auto id:division) {
-        if(id>=32 || (seen&(1u<<id))) return false;
-        seen|=1u<<id;
-    }
-    return seen==0xffffffffu;
-}
+using RolloverRanks=ScheduleRanks::Ranks;
 
 static bool FranchiseSeasonKey(unsigned finishedYear,std::uint64_t& key) {
     constexpr char total[]="select count(*) into \x82 from 'HHCS' where ('RYES' = \x85) and ('TWES' = \x85) and ('ATSG' > \x85)\n";
@@ -40,29 +31,13 @@ static bool FranchiseSeasonKey(unsigned finishedYear,std::uint64_t& key) {
     return true;
 }
 
-static std::wstring RankPath(std::uint64_t key) {
-    return root+L"ScheduleRanks-v1-"+std::to_wstring(key)+L".bin";
-}
 static bool LoadRanks(unsigned year,RolloverRanks& ranks) {
     std::uint64_t key=0;
     if(year==0 || !FranchiseSeasonKey(year-1,key)) {
         PrototypeLog("rollover history guard rejected year",year);
         return false;
     }
-    const auto path=RankPath(key);
-    const auto file=CreateFileW(path.c_str(),GENERIC_READ,FILE_SHARE_READ,nullptr,OPEN_EXISTING,
-        FILE_ATTRIBUTE_NORMAL|FILE_FLAG_OPEN_REPARSE_POINT,nullptr);
-    if(file==INVALID_HANDLE_VALUE) {
-        PrototypeLog("rollover rank snapshot missing for year",year);
-        return false;
-    }
-    BY_HANDLE_FILE_INFORMATION info{};
-    DWORD read=0;
-    const bool ok=GetFileInformationByHandle(file,&info) &&
-        !(info.dwFileAttributes&(FILE_ATTRIBUTE_REPARSE_POINT|FILE_ATTRIBUTE_DIRECTORY)) &&
-        info.nFileSizeHigh==0 && info.nFileSizeLow==sizeof ranks &&
-        ReadFile(file,&ranks,sizeof ranks,&read,nullptr) && read==sizeof ranks && ValidRanks(ranks);
-    CloseHandle(file);
+    const bool ok=ScheduleRanks::Lookup(root,key,ranks);
     PrototypeLog("rollover ranks verified",ok);
     if(ok) for(const auto& division:ranks.clubs)
         std::fprintf(queryLog,"calendar rollover ranks %u %u %u %u\n",division[0],division[1],division[2],division[3]);
@@ -87,20 +62,8 @@ static void CaptureRanks(unsigned finishedYear) {
         }
         ranks.clubs[div][rank]=id;
     }
-    if(!ValidRanks(ranks)) return;
-    const auto path=RankPath(key);
-    const auto file=CreateFileW(path.c_str(),GENERIC_WRITE,0,nullptr,CREATE_NEW,
-        FILE_ATTRIBUTE_NORMAL|FILE_FLAG_OPEN_REPARSE_POINT,nullptr);
-    if(file==INVALID_HANDLE_VALUE) {
-        PrototypeLog("rank snapshot already present or unavailable",GetLastError());
-        return;
-    }
-    DWORD written=0;
-    const bool ok=WriteFile(file,&ranks,sizeof ranks,&written,nullptr) && written==sizeof ranks &&
-        FlushFileBuffers(file);
-    CloseHandle(file);
-    if(!ok) DeleteFileW(path.c_str());
-    PrototypeLog("rank snapshot persisted",ok);
+    if(!ScheduleRanks::Valid(ranks))return;
+    PrototypeLog("rank snapshot persisted",ScheduleRanks::Capture(root,key,ranks));
 }
 
 static int __cdecl CaptureBeforeSeasonIncrement(void* db,const char* sql,unsigned nextYear,unsigned nextScheduleYear) {

@@ -10,6 +10,9 @@ namespace OwnerRevenueTrial { Gameplay::ModuleResult Tick(const Gameplay::Module
 #ifdef MADDEN_OWNER_CASH_TRIAL
 namespace OwnerCashTrial { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&); }
 #endif
+#ifdef MADDEN_FRANCHISE_SIM_TRACE
+namespace FranchiseSimTrace { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&); }
+#endif
 namespace Kickoff { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&); }
 namespace Touchbacks { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&); }
 namespace Overtime { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&); }
@@ -52,6 +55,9 @@ Gameplay::ModuleSummary Gameplay::TickRegisteredModules(const ModuleContext& con
 #endif
 #ifdef MADDEN_STARTUP_VIDEO_SKIP
         {L"startup-videos",StartupVideosTick},
+#endif
+#ifdef MADDEN_FRANCHISE_SIM_TRACE
+        {L"franchise-sim-trace",FranchiseSimTrace::Tick},
 #endif
         {L"kickoff-touchback",Touchbacks::Tick},
         {L"kickoff-tee",Kickoff::Tick},

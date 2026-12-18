@@ -162,11 +162,13 @@ class Player {
    return new System.Security.Principal.WindowsPrincipal(identity).IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator);
   }
  }
- static int Elevate(string arg){
+ static Process StartElevated(string arg){
   var info=new ProcessStartInfo(Application.ExecutablePath,arg){UseShellExecute=true,Verb="runas",WorkingDirectory=root};
-  using(var process=Process.Start(info)){process.WaitForExit();return process.ExitCode;}
+  return Process.Start(info);
  }
-
+ static int Elevate(string arg){
+  using(var process=StartElevated(arg)){process.WaitForExit();return process.ExitCode;}
+ }
  static int Start(string file,string args){
   var info=new ProcessStartInfo(Path.Combine(root,file),args){UseShellExecute=false,WorkingDirectory=root};
   using(var process=Process.Start(info)){process.WaitForExit();return process.ExitCode;}
@@ -179,43 +181,100 @@ class Player {
   info.EnvironmentVariables["M05SAVES"]=saves;
   using(var p=Process.Start(info)){p.WaitForExit();if(p.ExitCode!=0)throw new IOException("Cannot link the portable Saves folder.");}
  }
- static void Run(bool patch){
-  if(patch){
-   if(Hash("patch.exe")!="22532205C1C7FB306C661F3919E25A617D8CEA5B85B2AB315DBF97955A05B389" ||
-      Hash("mainapp.exe")!="EB097CDDC415670506E996929993B50718DCA01F7B7A8E0DCDC231EDA08455B3")throw new IOException("Unexpected patch or base game version.");
-  }else if(!EngineMatchesInstall())throw new IOException("mainapp.exe does not match Patch 6 or this install's recorded modded executable.");
+ static void CheckGameClosed(){
   foreach(string name in new[]{"mainapp","Madden05","patch"})
    if(Process.GetProcessesByName(name).Length>0)throw new IOException("Close "+name+".exe and try again.");
-  string docs=Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-  string link=Path.Combine(docs,"Madden NFL 2005");
-  bool linked=false;
+ }
+ static void WithTemporaryRegistry(bool patch,Action action){
   using(var lm=RegistryKey.OpenBaseKey(RegistryHive.LocalMachine,RegistryView.Registry32)){
    using(var existing=lm.OpenSubKey(key)){
     if(existing!=null)throw new IOException("An existing Madden registry installation would conflict with portable setup. No registry settings were changed.");
    }
+   bool created=false;
    try{
     using(var k=lm.CreateSubKey(key)){
+     created=true;
      k.SetValue("Install Dir",patch ? root : GameInstallDirectory(root));
      k.SetValue("Locale","en_us");
      k.SetValue("Language","English");
      k.SetValue("DisplayName","Madden NFL 2005");
      k.SetValue("Installed",1);
     }
-    if(patch){
-     int result=Start("patch.exe","");
-     if(result!=0||Hash("mainapp.exe")!=patched)throw new IOException("Patch 6 could not be verified. EA exit code "+result+".");
-    }else{
-     if(docs.Length==0)throw new IOException("Documents is unavailable.");
-     if(Directory.GetFileSystemEntries(docs,"Madden NFL 2005").Length!=0)
-      throw new IOException("An existing Documents folder or link would conflict with portable saves. Move it aside first.");
-     RepairDefaultMusicPath();
-     Link(link,Path.Combine(root,"Saves"));linked=true;
-     Start("mainapp.exe","-launcher");
-     foreach(var p in Process.GetProcessesByName("mainapp"))p.WaitForExit();
-    }
+    action();
+   }finally{if(created)lm.DeleteSubKeyTree(key,false);}
+  }
+ }
+ static void ApplyOfficialPatch(){
+  if(Hash("patch.exe")!="22532205C1C7FB306C661F3919E25A617D8CEA5B85B2AB315DBF97955A05B389" ||
+     Hash("mainapp.exe")!="EB097CDDC415670506E996929993B50718DCA01F7B7A8E0DCDC231EDA08455B3")throw new IOException("Unexpected patch or base game version.");
+  CheckGameClosed();
+  WithTemporaryRegistry(true,delegate{
+   int result=Start("patch.exe","");
+   if(result!=0||Hash("mainapp.exe")!=patched)throw new IOException("Patch 6 could not be verified. EA exit code "+result+".");
+  });
+ }
+ static string SessionEvent(Guid nonce,string kind){
+  return @"Local\Madden05Portable-"+nonce.ToString("N")+"-"+kind;
+ }
+ static void RunRegistryHelper(int parentId,Guid nonce){
+  using(var parent=Process.GetProcessById(parentId))
+  using(var current=Process.GetCurrentProcess()){
+   if(parent.HasExited||parent.SessionId!=current.SessionId||
+      !Same(parent.MainModule.FileName,Application.ExecutablePath))
+    throw new IOException("The temporary registry helper requires the active Madden launcher.");
+   using(var ready=EventWaitHandle.OpenExisting(SessionEvent(nonce,"Ready"),System.Security.AccessControl.EventWaitHandleRights.Modify))
+   using(var done=EventWaitHandle.OpenExisting(SessionEvent(nonce,"Done"),System.Security.AccessControl.EventWaitHandleRights.Synchronize)){
+    if(done.WaitOne(0)||parent.HasExited)return;
+    CheckGameClosed();
+    WithTemporaryRegistry(false,delegate{
+     ready.Set();
+     while(!done.WaitOne(200)&&!parent.HasExited){}
+     // If the launcher was closed unexpectedly, do not tear down setup under a running game.
+     if(parent.HasExited&&!done.WaitOne(0))
+      foreach(var p in Process.GetProcessesByName("mainapp"))
+       using(p){
+        try{if(p.SessionId==current.SessionId&&Same(p.MainModule.FileName,Path.Combine(root,"mainapp.exe")))p.WaitForExit();}
+        catch(InvalidOperationException){if(!p.HasExited)throw;}
+       }
+    });
+   }
+  }
+ }
+ static int RunGameAsInvoker(){
+  if(IsElevated())throw new IOException("Open MaddenNext27.exe normally, not with Run as administrator. Windows will ask separately for the temporary Madden setup.");
+  if(!EngineMatchesInstall())throw new IOException("mainapp.exe does not match Patch 6 or this install's recorded modded executable.");
+  CheckGameClosed();
+  string docs=Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+  if(docs.Length==0)throw new IOException("Documents is unavailable.");
+  string link=Path.Combine(docs,"Madden NFL 2005");
+  if(Directory.GetFileSystemEntries(docs,"Madden NFL 2005").Length!=0)
+   throw new IOException("An existing Documents folder or link would conflict with portable saves. Move it aside first.");
+  string saves=Path.Combine(root,"Saves");
+  Guid nonce=Guid.NewGuid();
+  using(var current=Process.GetCurrentProcess())
+  using(var ready=new EventWaitHandle(false,EventResetMode.ManualReset,SessionEvent(nonce,"Ready")))
+  using(var done=new EventWaitHandle(false,EventResetMode.ManualReset,SessionEvent(nonce,"Done")))
+  using(var helper=StartElevated("--prepare-game "+current.Id+" "+nonce.ToString("N"))){
+   while(!ready.WaitOne(100)){
+    if(helper.HasExited)throw new IOException("Temporary Madden registry setup did not complete. The game was not started.");
+   }
+   bool linked=false;
+   try{
+    if(helper.HasExited)throw new IOException("Temporary Madden registry setup stopped before the game could start.");
+    CheckGameClosed();
+    RepairDefaultMusicPath();
+    Link(link,saves);linked=true;
+    if(helper.HasExited)throw new IOException("Temporary Madden registry setup stopped before the game could start.");
+    int result=Start("mainapp.exe","-launcher");
+    foreach(var p in Process.GetProcessesByName("mainapp"))using(p)p.WaitForExit();
+    return result;
    }finally{
     try{if(linked&&(File.GetAttributes(link)&FileAttributes.ReparsePoint)!=0)Directory.Delete(link,false);}
-    finally{lm.DeleteSubKeyTree(key,false);}
+    finally{
+     done.Set();
+     helper.WaitForExit();
+     if(helper.ExitCode!=0)throw new IOException("The Madden registry helper reported an error during shutdown.");
+    }
    }
   }
  }
@@ -298,28 +357,39 @@ class Player {
  }
  [STAThread] static int Main(string[] args){
   bool patch=args.Length==1&&args[0]=="--patch";
-  bool child=args.Length==1&&args[0]=="--run-game";
+  int parentId=0; Guid nonce=Guid.Empty;
+  bool helper=args.Length==3&&args[0]=="--prepare-game"&&Int32.TryParse(args[1],out parentId)&&parentId>0&&
+   Guid.TryParseExact(args[2],"N",out nonce)&&nonce!=Guid.Empty;
   try{
-   if(args.Length!=0&&!patch&&!child)throw new IOException("Unknown Madden launcher argument.");
+   if(args.Length!=0&&!patch&&!helper)throw new IOException("Unknown Madden launcher argument.");
    bool elevated=IsElevated();
-   if(!patch&&!child){
+   if(!patch&&!helper){
+    if(elevated)throw new IOException("Open MaddenNext27.exe normally, not with Run as administrator.");
+    if(XidiRuntime.UsesWrapper(root))XidiRuntime.RequireInstalled();
     bool firstLaunchOwner;
     using(var firstLaunchGate=new Mutex(true,@"Local\Madden05PortableFirstLaunch",out firstLaunchOwner)){
      if(!firstLaunchOwner)throw new IOException("A Madden launcher is already active.");
-     if(!FirstLaunch(elevated))return 0;
+     if(!FirstLaunch(false))return 0;
      if(Process.GetProcessesByName("mainapp").Length==0)PrepareBorderlessProfile();
-     if(!elevated)return Elevate("--run-game");
+     return RunGameAsInvoker();
     }
-   }else if(!elevated){
-    // Never allow a normal-user --run-game invocation to bypass first-launch setup.
-    return child?Main(new string[0]):Elevate("--patch");
+   }
+   if(!elevated){
+    if(patch)return Elevate("--patch");
+    throw new IOException("The temporary registry helper must be approved through Windows UAC.");
    }
    bool owner;
    using(var gate=new Mutex(true,@"Global\Madden05PortableSession",out owner)){
     if(!owner)throw new IOException("A Madden session is already active.");
-    Run(patch);
+    if(patch)ApplyOfficialPatch();
+    else RunRegistryHelper(parentId,nonce);
    }
    return 0;
+  }catch(System.ComponentModel.Win32Exception ex){
+   if(ex.NativeErrorCode==1223&&!patch&&!helper)return 1; // User cancelled UAC.
+   if(patch)File.WriteAllText(Path.Combine(root,"setup-error.txt"),ex.Message);
+   else MessageBox.Show(ex.Message,"Madden NFL 2005",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+   return 1;
   }catch(Exception ex){
    if(patch)File.WriteAllText(Path.Combine(root,"setup-error.txt"),ex.Message);
    else MessageBox.Show(ex.Message,"Madden NFL 2005",MessageBoxButtons.OK,MessageBoxIcon.Warning);

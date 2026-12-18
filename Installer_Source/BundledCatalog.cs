@@ -73,6 +73,7 @@ internal sealed class BundledCatalog : IDisposable {
     }
 
     internal static void Verify(Assembly assembly) {
+        XidiRuntime.VerifyEmbedded(assembly);
         using (var bundle = new BundledCatalog())
             CheckDistributable(bundle.Open(assembly));
     }

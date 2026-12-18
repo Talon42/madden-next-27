@@ -1,0 +1,25 @@
+source_id,url,retrieved_utc_date,scope
+contracts,https://github.com/nflverse/nflverse-data/releases/download/contracts/historical_contracts.parquet,2026-12-18,OTC history release timestamp 2026-12-18 02:01:40 EST
+dictionary,https://nflreadr.nflverse.com/articles/dictionary_contracts.html,2026-12-18,source fields
+otc,https://overthecap.com/contract-history,2026-12-18,contract history
+snap2023,https://github.com/nflverse/nflverse-data/releases/download/snap_counts/snap_counts_2023.csv,2026-12-18,prior usage
+snap2024,https://github.com/nflverse/nflverse-data/releases/download/snap_counts/snap_counts_2024.csv,2026-12-18,prior usage
+snap2025,https://github.com/nflverse/nflverse-data/releases/download/snap_counts/snap_counts_2025.csv,2026-12-18,prior usage
+nflcap,https://www.nfl.com/news/nfl-announces-2026-salary-cap-set-at-301-2-million-per-team,2026-12-18,2024 to 2026 salary caps
+cap2025,https://amp.nfl.com/news/nfl-sets-salary-cap-at-279-2-million-per-team-for-2025-season,2026-12-18,2024 and 2025 crosscheck
+cba,https://mediaarchive.nfl.net/media/Publications/NFL%20CBA.pdf,2026-12-18,Articles 7 and 13
+nflrules,https://operations.nfl.com/calendar-events/nfl-free-agency/contract-language,2026-12-18,first round option
+proration,https://overthecap.com/collective-bargaining-agreement/article/13/section/6,2026-12-18,proration and offseason top51
+dak,https://overthecap.com/player/dak-prescott/4848,2026-12-18,verified QB notes
+love,https://overthecap.com/player/jordan-love/8766,2026-12-18,verified QB notes
+purdy,https://overthecap.com/player/brock-purdy/10307,2026-12-18,verified QB notes
+lawrence,https://www.nbcsports.com/nfl/profootballtalk/rumor-mill/news/inside-the-trevor-lawrence-deal,2026-12-18,bonus and options
+lawrence_2,https://abcnews.com/Sports/source-jaguars-trevor-lawrence-agree-5-year-275m/story?id=111112603,2026-12-18,independent terms
+tua,https://www.nbcsports.com/nfl/profootballtalk/rumor-mill/news/inside-the-tua-tagovailoa-deal,2026-12-18,bonus and guarantees
+goff,https://www.detroitlions.com/news/lions-sign-qb-jared-goff-to-contract-extension-through-2028-season,2026-12-18,club announcement
+goff_2,https://abcnews.com/Sports/lions-jared-goff-cites-security-trade-clause-factors/story?id=110311749,2026-12-18,APY bonus
+stafford,https://overthecap.com/player/matt-stafford/1060,2026-12-18,new money and options
+mayfield,https://overthecap.com/player/baker-mayfield/6886,2026-12-18,roster bonus and extension
+ward,https://overthecap.com/player/cam-ward/12361,2026-12-18,2025 rookie pick 1
+mendoza,https://overthecap.com/player/fernando-mendoza/13145,2026-12-18,2026 rookie pick 1
+audit,AuditedCapInput.csv,2026-12-18,local Madden audit regular openings and results/Audit.md field widths

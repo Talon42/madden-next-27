@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text;
 using System.Web.Script.Serialization;
 
@@ -10,6 +11,8 @@ public sealed class PreparedMods {
     public List<ModPackage> Packages;
     public HashSet<string> TrustedScripts;
     internal Dictionary<string,string> ManifestHashes;
+    internal byte[] RuntimeBundle;
+    internal string RuntimeBundleHash;
 }
 public sealed class ModFileRecord {
     public string path,sha256,owner;
@@ -60,6 +63,75 @@ public static class ModInstall {
         if(Reserved.Contains(path) || Reserved.Contains(path.Split('/')[0]) || path.StartsWith(".madden05-firstlaunch-",StringComparison.OrdinalIgnoreCase))
             throw new IOException("A mod cannot modify the portable baseline component "+rel+".");
     }
+    const string BundleTarget="MaddenMods.NEXT";
+    static readonly string[] BundleMarkers={
+        "Franchise2026.enabled","FranchiseHistory.enabled","SkipStartupVideos.enabled"
+    };
+    static readonly string[] BundleOwners={
+        "franchise-2026","gameplay-kickoff","startup-videos","owner-mode-city-ui"
+    };
+    static readonly string[] BundleInputHashes={
+        "f5a1d929559e22c5d8b8d8702886df4ad190f5be2d60f80967bc82c9089773b7",
+        "4f92b26bc1089f09deb8c55ec6840601946fd09b11a0cce779addbc462fbb4e6",
+        "a4c44c7cebffde9d828ff01d8f5e84310fb7c9e8a36c65d3fe4e3880a5291e04",
+        "4a33fe97e2f9674682a14c5fca5a83d7fa73404c1400424baf7ff47da66c5203"
+    };
+    static string HashBytes(byte[] data) {
+        using(var sha=SHA256.Create())
+            return BitConverter.ToString(sha.ComputeHash(data)).Replace("-","").ToLowerInvariant();
+    }
+    static uint BundleCrc(byte[] b,int start) {
+        uint c=0xffffffff;
+        for(int i=start;i<b.Length;++i) {
+            c^=b[i];
+            for(int bit=0;bit<8;++bit)c=(c&1)!=0?(c>>1)^0xedb88320:c>>1;
+        }
+        return ~c;
+    }
+    static byte[] ComposeRuntimeBundle(List<ModPackage> packages) {
+        // Old catalogs still install their original markers for old runtimes.
+        if(!packages.Any(p=>p.Id=="gameplay-kickoff" && System.Version.Parse(p.Version)>=new System.Version(1,7,2)))
+            return null;
+        var inputs=BundleMarkers.Concat(new[]{BundleTarget}).ToArray();
+        var consumed=new List<Tuple<ModPackage,ModOperation>>();
+        uint mask=0;
+        byte[] owner=null;
+        foreach(var package in packages)foreach(var op in package.Operations) {
+            foreach(var f in Affected(package,op)) {
+                int i=Array.FindIndex(inputs,x=>String.Equals(x,f.path,StringComparison.OrdinalIgnoreCase));
+                if(i<0)continue;
+                if(package.Id!=BundleOwners[i] || op.Type!="addFile" || op.ExpectedSha256!="absent" ||
+                   !String.Equals(op.ResultSha256,BundleInputHashes[i],StringComparison.OrdinalIgnoreCase))
+                    throw new IOException("Unexpected bundle input: "+f.path+" from "+package.Id);
+                var asset=package.Assets[op.Asset];
+                if(!String.Equals(asset.Sha256,op.ResultSha256,StringComparison.OrdinalIgnoreCase))
+                    throw new IOException("Unexpected bundle asset: "+f.path);
+                if(i<3) mask|=1u<<i;
+                else {
+                    owner=File.ReadAllBytes(ModOperations.SafePath(package.Root,asset.Path));
+                    if(HashBytes(owner)!=BundleInputHashes[i] || owner.Length<24 ||
+                       Encoding.ASCII.GetString(owner,0,4)!="MNXT" ||
+                       BitConverter.ToUInt32(owner,4)!=1 || BitConverter.ToUInt32(owner,8)!=1 ||
+                       BitConverter.ToUInt32(owner,12)!=BundleCrc(owner,16) ||
+                       Encoding.ASCII.GetString(owner,16,4)!="OUIM" ||
+                       BitConverter.ToUInt32(owner,20)!=owner.Length-24)
+                        throw new IOException("Invalid Owner Mode bundle input.");
+                }
+                consumed.Add(Tuple.Create(package,op));
+            }
+        }
+        if(consumed.Count==0)return null;
+        using(var stream=new MemoryStream())using(var w=new BinaryWriter(stream)) {
+            w.Write(Encoding.ASCII.GetBytes("MNXT")); w.Write(1u); w.Write(owner==null?1u:2u); w.Write(0u);
+            w.Write(Encoding.ASCII.GetBytes("FEAT")); w.Write(4u); w.Write(mask);
+            if(owner!=null) w.Write(owner,16,owner.Length-16);
+            w.Flush();
+            var data=stream.ToArray();
+            w.BaseStream.Position=12; w.Write(BundleCrc(data,16)); w.Flush();
+            foreach(var x in consumed)x.Item1.Operations.Remove(x.Item2);
+            return stream.ToArray();
+        }
+    }
     public static PreparedMods Prepare(string catalog,InstallProfile profile,IEnumerable<string> selected,
                                       IEnumerable<string> trustedScripts,bool applying){
         var wanted=new HashSet<string>(selected??new string[0],StringComparer.OrdinalIgnoreCase);
@@ -84,7 +156,9 @@ public static class ModInstall {
             docs.Add(p.Id,ModOperations.HashFile(ModOperations.SafePath(p.Root,"mod.json")));
         }
         ModOperations.VerifyAssets(packages);
-        return new PreparedMods {Profile=profile,Packages=packages,TrustedScripts=trust,ManifestHashes=docs};
+        var bundle=ComposeRuntimeBundle(packages);
+        return new PreparedMods {Profile=profile,Packages=packages,TrustedScripts=trust,ManifestHashes=docs,
+            RuntimeBundle=bundle,RuntimeBundleHash=bundle==null?null:HashBytes(bundle)};
     }
     public static void CheckFrozen(PreparedMods plan){
         foreach(var p in plan.Packages){
@@ -112,11 +186,14 @@ public static class ModInstall {
                 }
             }
         }
+        if(plan.RuntimeBundle!=null)s.AppendLine("\nInstaller-composed "+BundleTarget+"  absent -> "+plan.RuntimeBundleHash);
         return s.ToString();
     }
     public static PortableBuild Record(PreparedMods plan){
         var files=new Dictionary<string,ModFileRecord>(StringComparer.OrdinalIgnoreCase);
         foreach(var p in plan.Packages)foreach(var op in p.Operations)foreach(var f in Affected(p,op))files[f.path]=f;
+        if(plan.RuntimeBundle!=null)files.Add(BundleTarget,
+            new ModFileRecord {path=BundleTarget,sha256=plan.RuntimeBundleHash,owner="installer-runtime-bundle"});
         return new PortableBuild {
             schemaVersion=1, recordKind="plan",installerVersion=Version, profile=plan.Profile.ToString(),
             baselinePatchedMainappSha256=PatchedEngine,retailMediaSha256=Setup.MediaFingerprints(),baselineComponents=Setup.PortableFingerprints(),
@@ -145,7 +222,13 @@ public static class ModInstall {
     public static void InstallMods(string target,PreparedMods plan,Action<string,int> progress){
         CheckFrozen(plan);
         ModOperations.VerifyBaselineTargets(target,plan.Packages);
+        var bundlePath=plan.RuntimeBundle==null?null:ModOperations.SafePath(target,BundleTarget);
+        if(bundlePath!=null && (File.Exists(bundlePath)||Directory.Exists(bundlePath)))
+            throw new IOException("Expected no existing "+BundleTarget+" on the fresh install baseline.");
         ModOperations.ApplyAll(target,plan.Packages,plan.TrustedScripts,progress);
+        if(bundlePath!=null)
+            using(var bundle=new FileStream(bundlePath,FileMode.CreateNew,FileAccess.Write,FileShare.None))
+                bundle.Write(plan.RuntimeBundle,0,plan.RuntimeBundle.Length);
         var record=Record(plan);
         record.recordKind="installation";
         VerifyBaseline(target,record);

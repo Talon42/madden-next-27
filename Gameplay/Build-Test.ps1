@@ -1,11 +1,11 @@
-param([switch]$FranchiseCandidate,[switch]$DepthChartRelease,[switch]$SkipStartupVideos,[switch]$FranchiseHistory)
+param([switch]$FranchiseCandidate,[switch]$DepthChartRelease,[switch]$SkipStartupVideos,[switch]$FranchiseHistory,[switch]$FranchiseSimTrace,[switch]$FinanceCandidate)
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
 $display=Join-Path $root 'Borderless Window\Native Display'
 $detours=Join-Path $display 'bin\Detours401'
 if($env:MADDEN_DETOURS_ROOT){$detours=$env:MADDEN_DETOURS_ROOT}
 if(!(Test-Path -LiteralPath "$detours\lib.X86\detours.lib")){throw 'Build pinned x86 Detours using the Native Display build first.'}
-if((& git -C $detours rev-parse HEAD) -ne 'e4bfd6b03e50de46b47abfbd1e46b384f0c5f833'){throw 'Unexpected Detours source version.'}
+if((& git -c "safe.directory=$($detours.Replace('\','/'))" -C $detours rev-parse HEAD) -ne 'e4bfd6b03e50de46b47abfbd1e46b384f0c5f833'){throw 'Unexpected Detours source version.'}
 $vs=& (Join-Path ([Environment]::GetEnvironmentVariable('ProgramFiles(x86)')) 'Microsoft Visual Studio\Installer\vswhere.exe') -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
 if(!$vs){throw 'Visual Studio x86/x64 C++ build tools not found.'}
 if($DepthChartRelease -and !$FranchiseCandidate){throw 'Depth chart release requires the verified franchise runtime.'}
@@ -31,9 +31,26 @@ if($FranchiseHistory){
     $history=Join-Path $root 'Franchise\History'
     $out=Join-Path $history 'Local\InstallerCandidate'
 }
+if($FranchiseSimTrace){
+    if(!$FranchiseHistory){throw 'Simulator tracing requires the complete installer gameplay profile.'}
+    $out=Join-Path $root 'Franchise\Simulator\Local\Trace'
+    $franchiseSources+=' /DMADDEN_FRANCHISE_SIM_TRACE "'+(Join-Path $root 'Franchise\Simulator\NativeTrace.cpp')+'"'
+}
+$financeTests=''
+if($FinanceCandidate){
+    if(!$FranchiseHistory -or $FranchiseSimTrace){throw 'Finance candidate requires the complete release gameplay profile without simulator tracing.'}
+    $finance=Join-Path $root 'Franchise\Budgets\Binary Research'
+    $out=Join-Path $PSScriptRoot 'Local\FinanceCandidate'
+    $franchiseSources+=' /DMADDEN_FINANCE_CANDIDATE /DMADDEN_OWNER_CASH_TRIAL /DMADDEN_OWNER_REVENUE_TRIAL "'+$finance+'\OwnerCashTrial.cpp" "'+$finance+'\OwnerRevenueTrial.cpp"'
+    $financeTests='cl /nologo /std:c++17 /W4 /WX /MT "'+$finance+'\OwnerCashTests.cpp" /Fe:OwnerCashTests.exe && OwnerCashTests.exe || exit /b 1'
+}
 New-Item -Path $out -ItemType Directory -Force | Out-Null
 if($FranchiseHistory){
-    & py -B "$history\generate_history.py" "$out\HistoryRows.inc"
+    if($env:MADDEN_PYTHON){
+        & $env:MADDEN_PYTHON -B "$history\generate_history.py" "$out\HistoryRows.inc"
+    }else{
+        & py -B "$history\generate_history.py" "$out\HistoryRows.inc"
+    }
     if($LASTEXITCODE -ne 0){throw 'History baseline validation failed'}
     $historyOptions='/DMADDEN_FRANCHISE_HISTORY /I"'+$out+'" "'+$history+'\FranchiseHistory.cpp"'
     $historyTests='cl /nologo /std:c++17 /W4 /WX /MT /I"'+$out+'" "'+$history+'\HistoryTests.cpp" /Fe:HistoryTests.exe && HistoryTests.exe || exit /b 1'
@@ -41,8 +58,11 @@ if($FranchiseHistory){
 $runner=@"
 @echo off
 call "$vs\VC\Auxiliary\Build\vcvars32.bat" || exit /b 1
-cd /d "$out" || exit /b 1
+pushd "$out" || exit /b 1
 cl /nologo /std:c++17 /W4 /O2 /MT /EHsc /LD /I"$detours\include" "$PSScriptRoot\Runtime\Gameplay.cpp" "$PSScriptRoot\Runtime\Configuration.cpp" "$PSScriptRoot\Runtime\Diagnostics.cpp" "$PSScriptRoot\Runtime\GameVersion.cpp" "$PSScriptRoot\Runtime\ModuleRegistry.cpp" "$PSScriptRoot\Kickoff\KickoffTee.cpp" "$PSScriptRoot\Touchbacks\KickoffTouchback.cpp" "$PSScriptRoot\Overtime\Overtime.cpp" $franchiseSources $historyOptions advapi32.lib "$detours\lib.X86\detours.lib" /link /DEF:"$PSScriptRoot\Runtime\Gameplay.def" /OUT:Gameplay.dll || exit /b 1
+$financeTests
+if "$FinanceCandidate"=="True" goto verifyGameplay
+if "$FranchiseSimTrace"=="True" goto verifyGameplay
 cl /nologo /std:c++17 /W4 /O2 /MT /EHsc /LD /I"$detours\include" "$display\MaddenDisplay.cpp" user32.lib ole32.lib windowscodecs.lib "$detours\lib.X86\detours.lib" /link /DEF:"$display\MaddenDisplay.def" /OUT:d3d9.dll || exit /b 1
 cl /nologo /std:c++17 /W4 /MT /EHsc "$PSScriptRoot\Runtime\RulesTests.cpp" /Fe:RulesTests.exe || exit /b 1
 RulesTests.exe || exit /b 1
@@ -60,10 +80,11 @@ ChartTransactionTests.exe || exit /b 1
 cl /nologo /std:c++17 /W4 /WX /O2 /MT /EHsc "$root\Startup Videos\BootCallsTests.cpp" /Fe:BootCallsTests.exe || exit /b 1
 BootCallsTests.exe || exit /b 1
 $historyTests
+:verifyGameplay
 dumpbin /exports Gameplay.dll > Gameplay.exports.txt || exit /b 1
 "@
 $runner | Set-Content -LiteralPath "$out\compile.cmd" -Encoding Ascii
 & "$out\compile.cmd"
 if($LASTEXITCODE -ne 0){throw "Native build failed, exit $LASTEXITCODE"}
 if(!(Select-String -LiteralPath "$out\Gameplay.exports.txt" -Pattern '\bMaddenGameplayTickV1\b')){throw 'Missing versioned gameplay export'}
-Get-FileHash -LiteralPath "$out\Gameplay.dll","$out\d3d9.dll" | Format-List
+if($FranchiseSimTrace -or $FinanceCandidate){Get-FileHash -LiteralPath "$out\Gameplay.dll" | Format-List} else {Get-FileHash -LiteralPath "$out\Gameplay.dll","$out\d3d9.dll" | Format-List}

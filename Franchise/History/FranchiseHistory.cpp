@@ -1,6 +1,7 @@
 // Display only: two calls in the shared Owner Mode header, never the common
 // game stat functions themselves. The stock calls always run first.
 #include "../../Gameplay/Runtime/ModuleRegistry.h"
+#include "../../Gameplay/Runtime/InstalledFeatures.h"
 #include "HistoryMath.h"
 #include <cstdint>
 #include <cstring>
@@ -78,16 +79,8 @@ Gameplay::ModuleResult Tick(const Gameplay::ModuleContext& context) {
     if(context.version!=Gameplay::GameVersion::UsPatch6) return {S::Unsupported};
     static bool active=false;
     if(active) return {S::Active};
-    wchar_t path[MAX_PATH]{};
-    const DWORD n=GetModuleFileNameW(nullptr,path,_countof(path));
-    if(!n||n>=_countof(path))return {S::Failed,L"Game directory unavailable"};
-    auto* slash=std::wcsrchr(path,L'\\');
-    if(!slash||wcscpy_s(slash+1,_countof(path)-(slash+1-path),L"FranchiseHistory.enabled"))
-        return {S::Failed,L"History marker path unavailable"};
-    const auto attributes=GetFileAttributesW(path);
-    if(attributes==INVALID_FILE_ATTRIBUTES||(attributes&(FILE_ATTRIBUTE_DIRECTORY|FILE_ATTRIBUTE_REPARSE_POINT)))
+    if(!Gameplay::FeatureInstalled(Gameplay::InstalledFeature::History,L"FranchiseHistory.enabled"))
         return {S::Stock};
-
     auto* base=context.image;
     constexpr unsigned sites[]={0x27f607,0x27f61a};
     constexpr unsigned targets[]={0x27e500,0x27f2a0};

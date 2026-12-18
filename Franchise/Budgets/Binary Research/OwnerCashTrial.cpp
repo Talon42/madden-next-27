@@ -55,6 +55,9 @@ Gameplay::ModuleResult Tick(const Gameplay::ModuleContext& context) {
     auto* base=context.image;
     if(context.version!=Gameplay::GameVersion::UsPatch6||
        reinterpret_cast<std::uintptr_t>(base)!=kBase) return {S::Unsupported};
+#ifdef MADDEN_FINANCE_CANDIDATE
+    if(!Gameplay::HasFinanceTemplate())return {S::Stock,L"Matching finance template not installed"};
+#else
     wchar_t path[MAX_PATH]{};
     const auto n=GetModuleFileNameW(nullptr,path,_countof(path));
     if(!n||n>=_countof(path)) return {S::Failed,L"Game directory unavailable"};
@@ -64,6 +67,7 @@ Gameplay::ModuleResult Tick(const Gameplay::ModuleContext& context) {
     const auto attrs=GetFileAttributesW(path);
     if(attrs==INVALID_FILE_ATTRIBUTES||(attrs&(FILE_ATTRIBUTE_DIRECTORY|FILE_ATTRIBUTE_REPARSE_POINT)))
         return {S::Stock};
+#endif
 
     auto* cash=base+kCashRva;
     auto* fmt=base+kFormatRva;

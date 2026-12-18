@@ -1,0 +1,19 @@
+nfl_position,madden_positions
+QB,QB
+RB,HB
+FB,FB
+WR,WR
+TE,TE
+LT,LT
+RT,RT
+LG,LG
+RG,RG
+C,C
+ED,LE/RE or LOLB/ROLB (rush)
+IDL,DT or 3-4 LE/RE (interior)
+LB,MLB or LOLB/ROLB (off-ball)
+CB,CB
+S,FS/SS
+K,K
+P,P
+LS,"LS (separate specialist, no native position assumed)"

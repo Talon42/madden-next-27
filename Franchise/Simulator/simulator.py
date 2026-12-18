@@ -27,6 +27,15 @@ FIELDS = {
 def sha(data):
     return hashlib.sha256(data).hexdigest()
 
+def league_teams(rows):
+    # CPU relocation changes TTYP from 0 to 5 without changing the league
+    # slot. The Pro Bowl and special teams are not franchise clubs.
+    teams = [row for row in rows if row["LGID"] == 0 and row["TTYP"] in (0, 5)]
+    need(len(teams) == 32 and {row["TGID"] for row in teams} == set(range(32)),
+         "Expected 32 unique active franchise slots")
+    return teams
+
+
 def inspect(data, expected=None):
     tabs = {k: read_table(data, a, b) for k, a, b in directory(data)[1]}
     rows = {k: list(active_records(data, tabs[k], col.split(), k)) for k, col in FIELDS.items()}
@@ -38,7 +47,7 @@ def inspect(data, expected=None):
     need(rows["MOPT"][0]["MNSE"] == 30 and 0 <= year < 30, "Unexpected career limit or year")
     need((s["SEST"], s["SEWT"], s["SEWN"], m["MCSA"]) == (9, 0, 0, 7),
          f"Not preseason week 1: {s}, {m}")
-    teams = [r for r in rows["TEAM"] if r["LGID"] == r["TTYP"] == 0]
+    teams = league_teams(rows["TEAM"])
     ids = {r["TGID"] for r in teams}
     need(len(teams) == len(ids) == 32, "Expected 32 unique league teams")
     games = rows["SCHD"]
@@ -119,7 +128,7 @@ def jsonread(path):
 def build_pins(game):
     out = {}
     for name in ("mainapp.exe", "Gameplay.dll", "DB_TEMPLATES.dat",
-                 "DB_TEAMS.dat", "StreamedData.db"):
+                 "DB_TEAMS.dat", "StreamedData.db", "Gameplay.ini", "d3d9.dll", "MaddenMods.NEXT", "Franchise2026.enabled"):
         hits = [p for p in game.glob("*/" + name) if p.is_file()]
         if (game / name).is_file():
             hits.append(game / name)
@@ -130,12 +139,39 @@ def build_pins(game):
          "Could not locate exe and template in test installation")
     return out
 
+def archive_directory(run, cfg, create=False):
+    if not cfg.get("franchise_sim_storage"):
+        return run
+    game = Path(cfg["game"])
+    saves = game / "Saves"
+    need(saves.is_dir() and saves.resolve() == saves, "Invalid or redirected game Saves folder")
+    need(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,47}", run.name) is not None,
+         "Use a simple unique run folder name (letters, numbers, underscores, or dashes)")
+    root = saves / "FranchiseSim"
+    need(root.resolve() == root, "FranchiseSim archive folder was redirected")
+    output = root / run.name
+    need(output.resolve() == output, "FranchiseSim run folder was redirected")
+    if create:
+        root.mkdir(exist_ok=True)
+        output.mkdir(exist_ok=False)
+    need(output.is_dir() and output.resolve() == output, "Missing or redirected FranchiseSim run folder")
+    return output
+
+
+def opening_paths(run, year, cfg):
+    if not cfg.get("franchise_sim_storage"):
+        return paths(run, year, cfg["display_base"])
+    archive = archive_directory(run, cfg)
+    stem = f'Pre{cfg["display_base"]+year}'
+    return archive / (stem + ".fra"), archive / (stem + ".json")
+
+
 def paths(run, year, first):
     name = f"Y{year+1:02}_{first+year}_PRE_W01"
     return run / (name + ".fra"), run / (name + ".json")
 
 def commit(run, year, cfg, data, snapshot):
-    save, receipt = paths(run, year, cfg["display_base"])
+    save, receipt = opening_paths(run, year, cfg)
     digest = sha(data)
     if save.exists():
         need(sha(stable_read(save)) == digest, "Conflicting archive exists; nothing overwritten")
@@ -150,9 +186,9 @@ def commit(run, year, cfg, data, snapshot):
 def history(run, cfg):
     entries = []
     for y in range(30):
-        save, receipt = paths(run, y, cfg["display_base"])
+        save, receipt = opening_paths(run, y, cfg)
         if not receipt.exists():
-            need(not any(paths(run, z, cfg["display_base"])[1].exists()
+            need(not any(opening_paths(run, z, cfg)[1].exists()
                          for z in range(y+1, 30)), "Gap in journal")
             break
         r = jsonread(receipt)
@@ -176,12 +212,15 @@ def start(args):
     s = inspect(data, 0)
     cfg = {"game": str(game), "slot": slot, "display_base": args.display_base,
            "layout": s["layout"], "pins": build_pins(game), "seed_sha256": sha(data)}
+    if getattr(args, "franchise_sim_storage", False):
+        cfg["franchise_sim_storage"] = True
+        archive_directory(run, cfg, create=True)
     run.mkdir(parents=True, exist_ok=False)
     record(run / "run.json", cfg)
     print(commit(run, 0, cfg, data, s))
     print(f"Madden slot reserved for this run: {slot}. Save As to that slot; do not switch careers.")
 
-def capture(run):
+def capture(run, expected_hash=None):
     run = Path(run).resolve()
     cfg = jsonread(run / "run.json")
     game = Path(cfg["game"])
@@ -191,7 +230,7 @@ def capture(run):
         return "complete", "30 verified opening checkpoints; no further rollover requested."
     year = len(entries)
     # Recover a published save whose receipt was interrupted without relying on today's slot.
-    pending, _ = paths(run, year, cfg["display_base"])
+    pending, _ = opening_paths(run, year, cfg)
     slot = game / "Saves" / "Saved" / (cfg["slot"] + ".fra")
     need(slot.parent.resolve() == slot.parent, "Saved directory redirected")
     if pending.exists():
@@ -209,6 +248,7 @@ def capture(run):
             return "wait", "Waiting for the next annual save."
     if year == 0:
         need(sha(data) == cfg["seed_sha256"], "Interrupted starting checkpoint needs original seed")
+    need(expected_hash is None or sha(data) == expected_hash, "Slot changed during capture")
     snapshot = inspect(data, year)
     need(snapshot["layout"] == cfg["layout"], "Save layout changed")
     out = commit(run, year, cfg, data, snapshot)
@@ -224,6 +264,7 @@ def main():
     for k in ("game", "seed", "run", "slot"):
         st.add_argument("--" + k, required=True)
     st.add_argument("--display-base", type=int, default=2026)
+    st.set_defaults(franchise_sim_storage=True)
     for mode in ("capture", "watch", "verify"):
         parser = sub.add_parser(mode)
         parser.add_argument("run")

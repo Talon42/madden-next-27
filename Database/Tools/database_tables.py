@@ -294,6 +294,20 @@ def write_payload(folder, result):
 def stage(root, yes, policy=None):
     from table_sync import commit_csvs
     _,result,hashes,changes,overlays,journal,original=prepare_tables(root,yes,policy)
+    from template_capacity import expand_awards, CAPACITY
+    result[PATHS["TEMPLATES"]]=expand_awards(result[PATHS["TEMPLATES"]])
+    print(f"Franchise template: AWPL reserves {CAPACITY} player-award slots.")
+    finance = None
+    active_finance = root/"Local"/"FinanceRelease.json"
+    if active_finance.is_file():
+        from finance_template import compose
+        pair = json_read(active_finance)
+        donor = REPO/"Franchise"/"Budgets"/"Local"/"LateOffseason-20261217"/"Trial-DB_TEMPLATES.dat"
+        runtime = read(REPO/"Gameplay"/"Local"/"FinanceCandidate"/"Gameplay.dll")
+        key = PATHS["TEMPLATES"]
+        result[key] = compose(result[key],read(donor))
+        finance = {"templateSha256":digest(result[key]),"gameplaySha256":digest(runtime)}
+        need(pair==finance,"Finance candidate pair changed; verify and re-pin it before staging")
     staged=root/"Local"/"Staged"
     if (staged/"receipt.json").exists():
         prior=json_read(staged/"receipt.json").get("archives",{})
@@ -310,7 +324,11 @@ def stage(root, yes, policy=None):
         payload=Path(tmp)/"payload";payload.mkdir()
         write_payload(payload,result)
         receipt=payload/"receipt.json"
-        dump(receipt,{"schema":1,"files":{p:{"sha256":digest(b)} for p,b in result.items()},"csvs":hashes})
+        seed={"schema":1,"files":{p:{"sha256":digest(b)} for p,b in result.items()},"csvs":hashes}
+        if finance:
+            write_payload(payload,{"Gameplay.Finance.dll":runtime})
+            seed["finance"]=finance
+        dump(receipt,seed)
         subprocess.run([sys.executable,"-B",str(REPO/"Installer_Source"/"Stage-DatabasePayload.py"),
                         "--output",str(payload),"--receipt",str(receipt)],check=True)
         commit_csvs(root,overlays,journal,original)
