@@ -1,5 +1,7 @@
 # PC integration and release gates
 
+> Historical schema-witness notes, not the active league-data plan. Use the [Database workflow](../../README.md) and the [Owner Mode guide](../../../Franchise/Owner%20Mode/README.md) for current table and runtime scopes.
+
 ## Evidence, not a drop-in patch
 
 [MaddenAmp's source](https://github.com/keylimesoda/MaddenAmp/tree/f10982720d17b934ec8cd7d3a4dee5e01f6f1acb/MaddenEditor/Core/Record) and its [Madden 2005 PC preseason franchise sample](https://github.com/keylimesoda/MaddenAmp/blob/f10982720d17b934ec8cd7d3a4dee5e01f6f1acb/05files/Miami05-pre1.fra) are the schema witnesses. The sample's raw SHA-256 is `3ca7b35e82dd0a90c4f42f12aea37047b7ab35efdc8ef58c2a99bdf58e7b9ca2`. The project’s existing DB v8 reader accepted its directory and the four relevant table header and payload CRCs. This confirms a 2005 PC layout, not that the current portable build has identical rows, widths, member sources or UI behavior. No copy of the sample, editor source, or game data is in the bundle.

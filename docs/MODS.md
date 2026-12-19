@@ -21,4 +21,4 @@ Start with the README in the feature folder. It tells you what the mod does, wha
 - **SHA-256:** A file fingerprint used to verify a known input or output. If it doesn't match, don't just update the pin to get past the check.
 - **Local:** This folder is ignored by Git. It can contain required inputs, installer assets or rollback copies, not just logs. Check that mod's README before deleting it.
 
-To see what a particular installer includes, check its mod catalog and file manifest.
+To see what a particular installer includes, check its embedded mod catalog and file manifest. The [installer guide](../Installer_Source/TECHNICAL.md#installer-1260) summarizes built 1.2.6.0; the [finance guide](../Franchise/Budgets/README.md) separates built, staged, and experimental work. Research handoffs are historical unless the current feature guide explicitly points to them as active instructions.

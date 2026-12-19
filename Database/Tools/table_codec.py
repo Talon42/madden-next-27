@@ -25,6 +25,7 @@ _ID_FIELDS = {
     "PLAY": {"PGID"}, "TEAM": {"TGID"}, "STAD": {"SGID"},
     "CITY": {"CYID"}, "COCH": {"CCID"}, "DCHT": {"TGID", "ddep", "PPOS"},
     "DRPL": {"PGID"}, "DRPK": {"DPRN", "DPPN"},
+    "SMRC": {"MRID"},
 }
 
 

@@ -5,7 +5,7 @@ This guide lists native field codes from every exported CSV. Meanings apply only
 **Unknown** means we have not verified a translation. Do not infer it from a similar code in another table.
 The import helpers `_row` and `_identity` are not Madden fields. Leave them unchanged.
 
-Tables: [CITY](#city) · [COCH](#coch) · [COLL](#coll) · [CTLC](#ctlc) · [CTLG](#ctlg) · [DCHT](#dcht) · [OSUI](#osui) · [OTGO](#otgo) · [OTVI](#otvi) · [OWCI](#owci) · [OWCP](#owcp) · [OWFW](#owfw) · [OWSM](#owsm) · [OWSP](#owsp) · [PLAY](#play) · [SAYP](#sayp) · [SAYR](#sayr) · [SCHH](#schh) · [SLRI](#slri) · [STAD](#stad) · [TEAM](#team)
+Tables: [CITY](#city) · [COCH](#coch) · [COLL](#coll) · [CTLC](#ctlc) · [CTLG](#ctlg) · [DCHT](#dcht) · [OSUI](#osui) · [OTGO](#otgo) · [OTVI](#otvi) · [OWCI](#owci) · [OWCP](#owcp) · [OWFW](#owfw) · [OWSM](#owsm) · [OWSP](#owsp) · [PLAY](#play) · [SADP](#sadp) · [SAYP](#sayp) · [SAYR](#sayr) · [SCHH](#schh) · [SLRI](#slri) · [SMRC](#smrc) · [STAD](#stad) · [TEAM](#team)
 
 ### Evidence and conflicts
 
@@ -350,6 +350,20 @@ Tables: [CITY](#city) · [COCH](#coch) · [COLL](#coll) · [CTLC](#ctlc) · [CTL
 | `TRHA` | Right hand equipment, alternate set |
 | `TRWR` | Right wrist equipment, alternate set |
 
+## SADP
+
+| Field | Meaning |
+|---|---|
+| `PDRP` | Salary position group |
+| `SBID` | Signing-bonus demand anchor |
+| `SBLA` | Unknown |
+| `SBMA` | Unknown |
+| `SFAT` | Top-five salary benchmark (member 3 only; effect on ordinary asks unverified) |
+| `SIDO` | Base annual demand anchor |
+| `SMAD` | Band maximum (not the separate global offer ceiling) |
+| `SMID` | Band minimum |
+| `SRRI` | Salary rating tier |
+
 ## SAYP
 
 | Field | Meaning |
@@ -397,6 +411,18 @@ Tables: [CITY](#city) · [COCH](#coch) · [COLL](#coll) · [CTLC](#ctlc) · [CTL
 | `SCAD` | Salary cap in dollars |
 | `SIIP` | Unknown — MaddenAmp suggests a salary increase percentage. Both SIIP and SAIP are 2 here, with no isolated growth test |
 | `SMAD` | Global annual salary offer ceiling in dollars ([PC test](Research/Budgets/Demand%20Pilot.md)) |
+
+## SMRC
+
+| Field | Meaning |
+|---|---|
+| `MRDS` | Record date or season year (text) |
+| `MRHD` | Player portrait ID or zero-based team index, depending on record type |
+| `MRHN` | Record holder display name, with historical team code for players |
+| `MRID` | Record category ID, keyed to MREC in archive member 4 |
+| `MRON` | Opponent display name |
+| `MRUN` | User display name (CPU for historical records) |
+| `MRVA` | Whole-number record value; QB rating uses tenths |
 
 ## STAD
 

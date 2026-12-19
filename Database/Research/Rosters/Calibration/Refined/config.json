@@ -1,0 +1,1 @@
+{"schemas":{"RL5":{"map":{},"blankQB":true,"split":true},"legacy-flat-v1":{"map":{"POVR":"OVR","PPOS":"POS","PBKT":"PBTK"},"blankQB":false,"split":false}},"model":{"depth":0,"iterations":4,"reassign":0.4,"tail":0.75,"front":0.18,"absolute":0.06,"modern":0.6,"bridge":true,"endLimit":12,"movement":1,"limits":1,"penalty":0.006}}

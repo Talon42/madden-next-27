@@ -300,14 +300,30 @@ def stage(root, yes, policy=None):
     finance = None
     active_finance = root/"Local"/"FinanceRelease.json"
     if active_finance.is_file():
-        from finance_template import compose
+        from finance_template import compose, protected_tables_digest, PROTECTED_SHA256
         pair = json_read(active_finance)
-        donor = REPO/"Franchise"/"Budgets"/"Local"/"LateOffseason-20261217"/"Trial-DB_TEMPLATES.dat"
-        runtime = read(REPO/"Gameplay"/"Local"/"FinanceCandidate"/"Gameplay.dll")
         key = PATHS["TEMPLATES"]
-        result[key] = compose(result[key],read(donor))
-        finance = {"templateSha256":digest(result[key]),"gameplaySha256":digest(runtime)}
-        need(pair==finance,"Finance candidate pair changed; verify and re-pin it before staging")
+        if pair.get("schemaVersion") == 2:
+            # The unified release runtime is deliberately separate from transient
+            # build outputs. Restaging an unrelated CSV doesn't discard modules.
+            need(set(pair)=={"schemaVersion","gameplaySha256","protectedFinanceTablesSha256"},
+                 "Invalid unified finance release pin")
+            runtime=read(root/"Local"/"ReleaseRuntime"/"Gameplay.dll")
+            need(digest(runtime)==pair["gameplaySha256"],"Unified runtime changed; reverify and re-pin")
+            need(pair["protectedFinanceTablesSha256"]==PROTECTED_SHA256==
+                 protected_tables_digest(result[key]),"Verified wide finance table bodies changed")
+            modules=("team-rating-trial","franchise-edit-player","owner-cash-trial","owner-revenue-trial",
+                     "franchise-2026","franchise-history","franchise-depth-chart","startup-videos",
+                     "kickoff-touchback","kickoff-tee","overtime","MaddenMods.NEXT")
+            need(all(s.encode("utf-16le") in runtime for s in modules),
+                 "Unified runtime is missing a required module")
+            finance={"templateSha256":digest(result[key]),"gameplaySha256":digest(runtime)}
+        else:
+            donor = REPO/"Franchise"/"Budgets"/"Local"/"LateOffseason-20261217"/"Trial-DB_TEMPLATES.dat"
+            runtime = read(REPO/"Gameplay"/"Local"/"FinanceCandidate"/"Gameplay.dll")
+            result[key] = compose(result[key],read(donor))
+            finance = {"templateSha256":digest(result[key]),"gameplaySha256":digest(runtime)}
+            need(pair==finance,"Finance candidate pair changed; verify and re-pin it before staging")
     staged=root/"Local"/"Staged"
     if (staged/"receipt.json").exists():
         prior=json_read(staged/"receipt.json").get("archives",{})

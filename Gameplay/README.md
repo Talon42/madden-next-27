@@ -1,8 +1,8 @@
 # Gameplay rules
 
-This mod changes kickoffs, kickoff touchbacks, and overtime. One `Gameplay.dll` holds the rules; the Borderless Window loader starts it when Madden opens.
+One `Gameplay.dll` contains kickoff, touchback, overtime, franchise schedule/history, depth-chart, startup, owner finance, team-rating display and Edit Player modules. The Borderless Window loader starts it when Madden opens.
 
-- **What ships:** `Gameplay.dll` and `Gameplay.ini`. The exact installer file hashes and dependency are in [mod.json](mod.json). The DLL checks the US Patch 6 executable’s SHA-256 before doing anything.
+- **What ships:** `Gameplay.dll` and `Gameplay.ini`. The base [mod.json](mod.json) identifies ownership; the current paired runtime hash is resolved from Database/Local/Staged/receipt.json, not the historical base payload. The DLL checks the US Patch 6 executable’s SHA-256 before doing anything.
 - **What changes:** the running copy of `mainapp.exe` in memory, not the executable on disk. Each rule below lists its exact patch site. No roster or stadium tables are edited here.
 - **How to adjust:** close Madden, edit `Gameplay.ini` beside the launcher, then relaunch. Check `Gameplay.log` for the status of each rule. Keep traces and build outputs out of the installer.
 

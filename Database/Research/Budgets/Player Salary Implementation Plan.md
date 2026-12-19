@@ -1,5 +1,7 @@
 # 2026 Player Salary Implementation Plan
 
+> Historical plan for importing opening roster contracts, not the ongoing veteran demand experiment. Edit current default roster data through the [Database workflow](../../README.md). For generated contracts, see [Negotiations](Negotiations.md).
+
 [Project page](https://chatgpt.com/space/page_9eb830996bc08191849604f407fb1dc1) · [Global finance plan](Technical%20Implementation%20Plan.md) · [Roster research](../Rosters/SalaryResearch.md) · [Proposed contracts](../../../Rosters/Local/SalaryResearch/combined_contracts.csv)
 
 Apply the proposed contracts to new MaddenNext27 franchises after the global finance changes pass their own tests. Keep the existing bonus amounts, including estimates. Change a bonus only for a documented invalid contract, storage limit or reproducible gameplay failure. This plan covers staging and verification. No salary build has passed in-game testing yet.

@@ -1,8 +1,14 @@
 #include "ModuleRegistry.h"
 #include "Diagnostics.h"
 
+#ifdef MADDEN_TEAM_RATING_TRIAL
+namespace TeamRatingTrial { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&); }
+#endif
 #ifdef MADDEN_FRANCHISE_HISTORY
 namespace FranchiseHistory { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&); }
+#endif
+#ifdef MADDEN_QB_CURVE_TRIAL
+namespace QbAskCurveTrial { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&); }
 #endif
 #ifdef MADDEN_OWNER_REVENUE_TRIAL
 namespace OwnerRevenueTrial { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&); }
@@ -68,6 +74,11 @@ Gameplay::ModuleSummary Gameplay::TickRegisteredModules(const ModuleContext& con
 #ifdef MADDEN_OWNER_REVENUE_TRIAL
         {L"owner-revenue-trial",OwnerRevenueTrial::Tick},
 #endif
+#if defined(MADDEN_VET_ALL_CURVE_TRIAL)
+        {L"vet-all-curve-trial",QbAskCurveTrial::Tick},
+#elif defined(MADDEN_QB_CURVE_TRIAL)
+        {L"qb-ask-curve-trial",QbAskCurveTrial::Tick},
+#endif
 #ifdef MADDEN_FRANCHISE_CANDIDATE
         {L"franchise-2026",Franchise::Tick},
 #endif
@@ -76,6 +87,9 @@ Gameplay::ModuleSummary Gameplay::TickRegisteredModules(const ModuleContext& con
 #endif
 #ifdef MADDEN_DEPTH_CHART_RELEASE
         {L"franchise-depth-chart",FranchiseDepthChartTick},
+#ifdef MADDEN_TEAM_RATING_TRIAL
+        {L"team-rating-trial",TeamRatingTrial::Tick},
+#endif
 #endif
     };
     return TickModules(modules,_countof(modules),context);

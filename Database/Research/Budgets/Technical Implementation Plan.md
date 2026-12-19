@@ -1,5 +1,7 @@
 # 2026 franchise finance implementation plan
 
+> Historical 8% design and implementation evidence. For the shipped 8% build, current 6% installer stage, and remaining tests, see the [finance guide](../../../Franchise/Budgets/README.md). Do not use these prototype steps to stage a release.
+
 **[Finance 2026 test catalog and Dots staging instructions](STAGING.md)** - Offline checks passed. In-game verification pending.
 
 **Approved annual policy** — Set both SCIP and SLIP to 8% across the 30-season schedule. The [negotiation audit](Negotiations.md) and [controlled rollover](SLIP%20Test.md) document which values move together.

@@ -1,5 +1,7 @@
 # Offseason transition crash, 400-FA scratch integration
 
+> Historical test handoff; use the [schedule guide](README.md) for current release behavior and acceptance checks.
+
 ## Reproduction
 
 - Disposable _FranchiseScheduleScratch only. Test roster 2,332 players (400 FAs),
@@ -31,17 +33,6 @@
   dispatch; it does not establish why the slot was absent or attribute
   that result to the roster expansion.
 
-## Next isolated checks
-
-- Use a copy of SchedulePBClean.fra (SEWN 22, SEWT 150, MPSA 10 / MCSA 9)
-  as a fast stock-roster A/B through the Stadium Improvement route.
-  Fresh2026PB.fra (SEWT 175, MPSA 9 / MCSA 12) is a later successful
-  comparison point, not the same pre-crash state.
-- Log current SEAI phase/week and MOIN MPSA/MCSA at the exact 15e21f dispatch
-  and the latest native 2f1170/2f11d0 calls without the general SQL cap.
-  Verify which phase should install the next callback before changing dispatch.
-  Retest save/reload, postseason to offseason, and next-season generation.
-
 ## Stock-roster A/B (00:55)
 
 SchedulePBClean advanced through the same dispatch without crashing in the
@@ -52,7 +43,7 @@ it does not prove the 400-player count cleared the callback. The recovery
 candidate can invoke that already-verified handler only when the callback
 is null and the same expanded season marker, week, phase, stage, action,
 native callback table entry and target bytes all match. No other handler
-or phase is changed. Fresh-roster end-to-end verification is still required.
+or phase is changed. The later progression-table diagnosis and rollover verification below superseded this callback recovery candidate.
 
 ## Confirmed failing stage on 2026PB replay (08:56)
 

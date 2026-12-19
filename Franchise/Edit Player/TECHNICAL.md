@@ -1,5 +1,7 @@
 # Franchise Edit Player
 
+> Development chronology; old pending tests and trial instructions are preserved as evidence, not release steps. See the [feature guide](README.md) for current status.
+
 Start with [current status and finish criteria](INSTALLER-HANDOFF.md). The
 chronological notes below retain earlier experiments, including failed ones;
 they are not instructions for the current preview.

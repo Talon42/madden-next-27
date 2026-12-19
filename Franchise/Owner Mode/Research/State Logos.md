@@ -1,5 +1,7 @@
 # In State Teams logos
 
+> Prototype chronology, not installer instructions. See the [feature guide](../README.md) for the shipped bundle and remaining limits.
+
 The prototype reads the selected state and native count in the relocation picker, then draws a row of installed EA thumbnails when the relocation map is drawn and the count agrees. Zero teams or an unknown state fall back to the existing number. The list is prepared from OwnerMode.fra; for another league with relocated clubs, regenerate the local strips from that save. The prototype does not yet query the live club identities.
 
 The opt-in OwnerStateLogos.poc file lives next to the test executable. The runtime checks the stock call bytes at RVA 0x279A72 before intercepting the relocation count. The native count is left intact, and the render code is gated by the relocation map clip. The display wrapper shares the render entry point, but this feature's source and research live here.

@@ -149,12 +149,15 @@ Find a table by its four-character code, then open the CSV listed on that row. T
 | PLAY | [TEAMS.HOU.PLAY.csv](TEAMS.HOU.PLAY.csv) | data0/DB_TEAMS.dat | 31 |
 | PLAY | [TEAMS.FA.PLAY.csv](TEAMS.FA.PLAY.csv) | data0/DB_TEAMS.dat | 228 |
 | PLAY | [TEMPLATES.PLAY.csv](TEMPLATES.PLAY.csv) | data0/DB_TEMPLATES.dat | 5 |
+| SADP | [TEMPLATES.SADP.3.csv](TEMPLATES.SADP.3.csv) | data0/DB_TEMPLATES.dat | 3 |
+| SADP | [TEMPLATES.SADP.6.csv](TEMPLATES.SADP.6.csv) | data0/DB_TEMPLATES.dat | 6 |
 | SAYP | [TEMPLATES.SAYP.3.csv](TEMPLATES.SAYP.3.csv) | data0/DB_TEMPLATES.dat | 3 |
 | SAYP | [TEMPLATES.SAYP.6.csv](TEMPLATES.SAYP.6.csv) | data0/DB_TEMPLATES.dat | 6 |
 | SAYR | [TEMPLATES.SAYR.csv](TEMPLATES.SAYR.csv) | data0/DB_TEMPLATES.dat | 9 |
 | SCHH | [TEMPLATES.SCHH.csv](TEMPLATES.SCHH.csv) | data0/DB_TEMPLATES.dat | 3 |
 | SLRI | [TEMPLATES.SLRI.3.csv](TEMPLATES.SLRI.3.csv) | data0/DB_TEMPLATES.dat | 3 |
 | SLRI | [TEMPLATES.SLRI.6.csv](TEMPLATES.SLRI.6.csv) | data0/DB_TEMPLATES.dat | 6 |
+| SMRC | [TEMPLATES.SMRC.csv](TEMPLATES.SMRC.csv) | data0/DB_TEMPLATES.dat | 8 |
 | STAD | [TEMPLATES.STAD.csv](TEMPLATES.STAD.csv) | data0/DB_TEMPLATES.dat | 5 |
 | TEAM | [TEAMS.CHI.TEAM.csv](TEAMS.CHI.TEAM.csv) | data0/DB_TEAMS.dat | 0 |
 | TEAM | [TEAMS.CIN.TEAM.csv](TEAMS.CIN.TEAM.csv) | data0/DB_TEAMS.dat | 1 |

@@ -1,4 +1,4 @@
-param([switch]$FranchiseCandidate,[switch]$DepthChartRelease,[switch]$SkipStartupVideos,[switch]$FranchiseHistory,[switch]$FranchiseSimTrace,[switch]$FinanceCandidate)
+param([switch]$FranchiseCandidate,[switch]$DepthChartRelease,[switch]$SkipStartupVideos,[switch]$FranchiseHistory,[switch]$FranchiseSimTrace,[switch]$FinanceCandidate,[switch]$QbCurveTrial,[switch]$VetAllCurveTrial,[switch]$TeamRatingTrial,[switch]$EditPlayerTrial)
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
 $display=Join-Path $root 'Borderless Window\Native Display'
@@ -44,6 +44,40 @@ if($FinanceCandidate){
     $franchiseSources+=' /DMADDEN_FINANCE_CANDIDATE /DMADDEN_OWNER_CASH_TRIAL /DMADDEN_OWNER_REVENUE_TRIAL "'+$finance+'\OwnerCashTrial.cpp" "'+$finance+'\OwnerRevenueTrial.cpp"'
     $financeTests='cl /nologo /std:c++17 /W4 /WX /MT "'+$finance+'\OwnerCashTests.cpp" /Fe:OwnerCashTests.exe && OwnerCashTests.exe || exit /b 1'
 }
+$curveTests=''
+if($QbCurveTrial -and $VetAllCurveTrial){throw "Choose only one curve trial."}
+if($QbCurveTrial -or $VetAllCurveTrial){
+    if(!$FinanceCandidate){throw 'QB curve trial requires the complete finance runtime.'}
+    $out=Join-Path $PSScriptRoot 'Local\QbCurveTrial'
+    $franchiseSources+=' /DMADDEN_QB_CURVE_TRIAL "'+$finance+'\QbAskCurveTrial.cpp"'
+    $curveTests='cl /nologo /std:c++17 /W4 /WX /O2 /MT "'+$finance+'\QbAskCurveTests.cpp" /Fe:QbAskCurveTests.exe && QbAskCurveTests.exe || exit /b 1'
+}
+if($VetAllCurveTrial){
+    $out=Join-Path $PSScriptRoot 'Local\VetAllCurveTrial'
+    $franchiseSources+=' /DMADDEN_VET_ALL_CURVE_TRIAL'
+    $curveTests+=[Environment]::NewLine+'cl /nologo /std:c++17 /W4 /WX /O2 /MT "'+$finance+'\VetAllCurveTests.cpp" /Fe:VetAllCurveTests.exe && VetAllCurveTests.exe || exit /b 1'
+}
+$teamTests=''
+if($TeamRatingTrial) {
+    if(!$FinanceCandidate -or $QbCurveTrial -or $VetAllCurveTrial){throw 'Team rating trial requires the complete native finance profile without salary curve hooks.'}
+    $out=Join-Path $PSScriptRoot 'Local\TeamRatingTrial'
+    $team=Join-Path $root 'Franchise\Depth Chart'
+    $franchiseSources+=' /DMADDEN_TEAM_RATING_TRIAL "'+$team+'\TeamRatingTrial.cpp"'
+    $teamTests='cl /nologo /std:c++17 /W4 /WX /O2 /MT "'+$team+'\TeamRatingTests.cpp" /Fe:TeamRatingTests.exe && TeamRatingTests.exe || exit /b 1'
+    $teamTests+=[Environment]::NewLine+'cl /nologo /std:c++17 /W4 /WX /O2 /MT /EHsc "'+$PSScriptRoot+'\Runtime\FinanceTemplateGuardTests.cpp" advapi32.lib /Fe:FinanceTemplateGuardTests.exe || exit /b 1'
+}
+$editTests=''
+if($EditPlayerTrial) {
+    if(!$FinanceCandidate -or !$SkipStartupVideos){throw 'Edit Player trial requires the combined verified test runtime.'}
+    $edit=Join-Path $root 'Franchise\Edit Player\Implementation'
+    $editLocal=Join-Path $root 'Franchise\Edit Player\Local'
+    $stockUi=Join-Path $root 'Borderless Window\Game\data0\UIS_GRP_ALL.dat'
+    & python -B "$edit\build-flow.py" $stockUi
+    if($LASTEXITCODE -ne 0){throw 'Stock editor scene verification failed'}
+    if(!$TeamRatingTrial){$out=Join-Path $PSScriptRoot 'Local\EditPlayerTrial'}
+    $franchiseSources+=' /DMADDEN_EDIT_PLAYER_PRODUCTION /I"'+$editLocal+'" "'+$edit+'\MappedEditPreview.cpp" "'+$edit+'\MappedEditTrace.cpp" user32.lib'
+    $editTests='cl /nologo /std:c++17 /W4 /WX /MT "'+$edit+'\MappedEditsTests.cpp" /Fe:MappedEditsTests.exe && MappedEditsTests.exe || exit /b 1'
+}
 New-Item -Path $out -ItemType Directory -Force | Out-Null
 if($FranchiseHistory){
     if($env:MADDEN_PYTHON){
@@ -61,6 +95,9 @@ call "$vs\VC\Auxiliary\Build\vcvars32.bat" || exit /b 1
 pushd "$out" || exit /b 1
 cl /nologo /std:c++17 /W4 /O2 /MT /EHsc /LD /I"$detours\include" "$PSScriptRoot\Runtime\Gameplay.cpp" "$PSScriptRoot\Runtime\Configuration.cpp" "$PSScriptRoot\Runtime\Diagnostics.cpp" "$PSScriptRoot\Runtime\GameVersion.cpp" "$PSScriptRoot\Runtime\ModuleRegistry.cpp" "$PSScriptRoot\Kickoff\KickoffTee.cpp" "$PSScriptRoot\Touchbacks\KickoffTouchback.cpp" "$PSScriptRoot\Overtime\Overtime.cpp" $franchiseSources $historyOptions advapi32.lib "$detours\lib.X86\detours.lib" /link /DEF:"$PSScriptRoot\Runtime\Gameplay.def" /OUT:Gameplay.dll || exit /b 1
 $financeTests
+$curveTests
+$teamTests
+$editTests
 if "$FinanceCandidate"=="True" goto verifyGameplay
 if "$FranchiseSimTrace"=="True" goto verifyGameplay
 cl /nologo /std:c++17 /W4 /O2 /MT /EHsc /LD /I"$detours\include" "$display\MaddenDisplay.cpp" user32.lib ole32.lib windowscodecs.lib "$detours\lib.X86\detours.lib" /link /DEF:"$display\MaddenDisplay.def" /OUT:d3d9.dll || exit /b 1

@@ -1,5 +1,7 @@
 # 2026 Rosters · first run 0.1.0
 
+> Archived standalone roster prototype, not the current default-roster staging path. Use the [Database guide](../../README.md) and [roster guide](../../../Rosters/README.md).
+
 The staged mod is [Local/Catalog/Rosters](../../../Rosters/Local/Catalog/Rosters). Use Local/Catalog as the catalog root and rosters.2026 as the Standard mod ID. This isolated catalog keeps the experimental archive replacement out of the production Full bundle. The two hash-pinned assets are in Local/Assets under that staged folder. They replace data0/DB_TEMPLATES.dat and data0/DB_TEAMS.dat together on a disposable US Patch 6 baseline. Test with stock roster loading and a new franchise. Rebuild the vanilla copy to roll back.
 
 ## Dots integration

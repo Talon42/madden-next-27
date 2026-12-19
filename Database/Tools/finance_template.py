@@ -1,6 +1,6 @@
 """Compose finance schemas into the current Week 18 template, without installing.
 
-Only the eleven validated owner/contract tables move. Financial values, demand
+Only the ten validated owner/contract tables move. Financial values, demand
 tuning, roster tables and the awards table remain from the release base.
 """
 import argparse
@@ -17,7 +17,7 @@ from db_reader import archive_layout, crc, free_chain
 from template_capacity import award_slots
 
 MEMBER = 3
-BASE = "1920e0cb2107a175f60417e921c798505dc02858eef7149c2e148e2b2e641880"
+BASE = "484d470f3eaac0038032a0818d07b61e1f583184f5143b0f3f7247183306e426"
 DONOR = "624c268ade5ab74cede166913f9b26b60ef4b6ce62652561497b78fef87d7e4e"
 CONTRACTS = ("PLAY", "FAPL", "PSTA", "SIOF", "PLRS", "RFPL", "RFST", "DROS")
 OWNER = ("OWMI", "OTIS")
@@ -33,6 +33,19 @@ def require(ok, message):
     if not ok:
         raise ValueError(message)
 
+
+PROTECTED_SHA256 = "f02c3d2d5330ef14e2e6b0dfc3e3b78ed904e2144bc32e14c74d254e268349e2"
+
+def protected_tables_digest(source):
+    """Exact hash of the ten validated wide table bodies, independent of the roster."""
+    db = member(source, MEMBER)
+    tables = unpack(db)
+    for name, widths in FIELDS.items():
+        t = tables[name]
+        require(all(t.fields[k][2] == v[1] for k, v in widths.items()),
+                "Unexpected finance width: "+name)
+        require(not free_chain(db,t,name), "Unexpected finance free list: "+name)
+    return sha(b"".join(db[tables[k].start+4:tables[k].end+4] for k in sorted(FIELDS)))
 
 def compose(base, donor):
     require(sha(base) == BASE and sha(donor) == DONOR, "Finance inputs do not match verified pins")

@@ -1,5 +1,7 @@
 # Startup Videos
 
+> The final test-pending note below describes an early candidate. The current package uses Gameplay.dll and the shared bundle; see [the feature guide](README.md).
+
 Research only. No game files, saves, or installer payloads are changed.
 
 Goal: bypass the EA Sports bumper and the random player clip on Madden NFL 2005

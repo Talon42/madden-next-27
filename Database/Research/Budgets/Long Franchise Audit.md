@@ -1,5 +1,7 @@
 # Long-franchise financial audit
 
+> Historical boundary tests and chronology; the opening release gate below describes the stock-width era. Wide finance was subsequently packaged in 1.2.5.0. For paired career evidence see the [wide vs. baseline audit](../../../Franchise/Budgets/Research/30-Year%20Audit/2026-12-18%20Wide%20vs%20Baseline%20Follow-up.md); for the pending 6% release checks see the [finance guide](../../../Franchise/Budgets/README.md).
+
 **Release gate:** Keep demand tuning and installer staging on hold until the finance paths can survive a 30-season franchise. This audit is separate from the passing short-term bonus tests. The ordinary 2026 template is installed; wide test saves are evidence only and should not be opened under it.
 
 ## What the saved fields can hold

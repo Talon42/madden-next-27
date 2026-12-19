@@ -89,33 +89,9 @@ Verified: the packaged resources match the supplied cover and official patch SHA
 
 Use the [approval-only release workflow](RELEASING.md) for an exact numbered installer Jacob has tested and approved. It uploads only the installer to a GitHub draft and never publishes.
 
-### Verified roster catalog prepared for the next installer
+### Historical roster and depth-chart packaging
 
-The roster-balance candidate is at `Franchise/Schedule/Local/InstallerCandidate-RosterBalance`.
-Its Franchise mod (1.1.0) owns both roster archives; Controller Config (1.2.1)
-depends on that version. Only member 5 of the shared templates archive changed
-relative to the previous installer. Controller labels, franchise scheduling,
-weekly tuning and the pinned gameplay DLL remain unchanged. To recreate the
-candidate, use `Franchise/Schedule/stage_balanced_roster_catalog.py` with the
-verified test installation, the prior local installer catalog and a new output
-directory. All three Franchise baseline input hashes, 20 target ownership
-claims and payload hashes were checked without installing.
-
-The old launcher was flagged by Defender and is not an installer input. The tested replacement removes cross-process memory writes and passed a local scan. Use Franchise/Schedule/Local/InstallerCandidate-Roster-Xidi for the combined build. It pairs Xidi with the physical-button labels, preserves the verified franchise roster, and gives Franchise sole ownership of the shared templates archive. The new installer has not been built or verified.
-
-### MaddenNext27 1.2.2.0
-
-The next installer includes the verified roster balance, Xidi physical-button
-labels and launcher update, and the production franchise depth-chart module.
-Build that DLL with Gameplay/Build-Test.ps1 -FranchiseCandidate -DepthChartRelease.
-Use Franchise/Schedule/stage_depth_chart_catalog.py to combine it with the
-verified InstallerCandidate-Roster-Xidi catalog, then pass the new catalog to
-Pack.ps1. Gameplay 1.5.0 is the sole Gameplay.dll writer. Franchise 1.1.2 owns
-both game databases and Controller 1.3.1 depends on that exact Franchise
-version. The catalog preserves all 20 target ownership claims. It contains
-no depth-chart trace wrapper, diagnostics fixture, save, or developer runner.
-Native and installer synthetic tests, embedded bundle checks and all four CLI
-profiles passed. No fresh install, game launch or GitHub draft was created.
+Earlier roster-balance, Xidi and depth-chart catalogs independently verified archive ownership, asset hashes, synthetic native tests and all four installer profiles. The current build **does not use those historical work orders**: the canonical Database stage supersedes their archive deltas and pairs one full Gameplay runtime with the current roster. The split launcher replaced a prior cross-process-memory implementation and avoids shipping that earlier launcher. The individual feature guides retain implementation evidence.
 
 ## Xidi x86 runtime prerequisite
 
@@ -129,7 +105,7 @@ Release checklist: exercise missing/old runtime (accept, decline, and cancelled 
 
 ## Installer 1.2.5.0
 
-The staged wide finance runtime and template are pinned together; the template
+The built wide finance runtime and template are pinned together; the template
 preserves the 133-slot AWPL reserve. The installer folds the three verified
 franchise/history/startup marker inputs into the single MaddenMods.NEXT file
 and retains the exact Owner Mode logo data. Developer profiles retain their
@@ -137,4 +113,9 @@ original feature selections. The VC++ x86 prerequisite is included. The
 schedule runtime creates one Saves/ScheduleRanks.bin only when it captures
 the first standings snapshot, and never reads or imports obsolete root files.
 The standalone simulator, test saves, audit exports, and developer tools
-are not installer payloads.
+are not installer payloads. For current finance build/stage differences and test-only exclusions, see the [finance guide](../Franchise/Budgets/README.md).
+
+
+### Next installer stage — 19 December (not rebuilt)
+
+The canonical `Database/Local/Staged/receipt.json` and verified Full plan now contain the exact reviewed 2026 opening roster and 57-player polish, two native 170-row SADP curves, $90M offer ceiling, $301.2M opening cap, 6% growth, 17/18-bit finance layout, and 133 AWPL slots. Gameplay 1.7.3 is a single paired runtime including team-overall presentation recalibration, restored Franchise Edit Player, existing franchise/history/depth/skip and gameplay rules, and the corrected owner finance template guard. The staging resolver validates the protected finance table bodies and required module markers; exact runtime pin is recorded by the stage receipt. The Full, Vanilla, Core and Custom Franchise plans passed; three stock-to-reviewed archive deltas passed independent byte readback. All 21 mod-owned planned output files match the desktop test build except user-specific MaddenDisplay.ini resolution values. No extra markers or loose mods. Built and verified on 19 December: 18,791,424 bytes, SHA-256 `5df128233bd051498dc37101f8b36e74028c6089354e2f9bb1798354b449e0b6`. The embedded catalog independently matches all three staged database output pins and Gameplay 1.7.3. Synthetic database tests (12, one optional skip), planner/engine, first-launch and workspace tests passed; the test harness was corrected to include XidiRuntime.cs. The installer was not installed or launched, and team display/editor still require in-game acceptance. No GitHub release was published. Numbered path: `Local/Releases/MaddenInstaller_1.2.6.0/MaddenNext27_Installer.exe`.

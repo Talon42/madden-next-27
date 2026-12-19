@@ -17,6 +17,8 @@ The column names are Madden's real field names. Leave `_row` and `_identity`, ro
 - **Backup**: Date-and-time folders hold the original CSVs and game files replaced by each run. These folders stay out of Git.
 - **Local**: Pinned input archives, import records, and installer staging. Keep it. Raw CSVs and extracted game data stay out of Git; back them up locally.
 
+The canonical seed was rebased to the reviewed 19 December 2026 opening archives (including the widened finance/133 AWPL layouts, frozen native salary tables and calibrated roster). The 189 CSVs include both SADP copies. The prior seed and CSVs are retained in the dated backup. The unified Gameplay payload is pinned independently in Local/ReleaseRuntime/Gameplay.dll; ordinary CSV restaging cannot pick up a later incomplete test DLL. The protected finance table bodies must still match their validated digest.
+
 Only modded tables with editable rows are exported. Runtime, artwork, and exclusive writes by mixed mods stay separate. The tool preserves unrelated archive members and stops rather than overwriting unexpected changes in the target installation.
 
 

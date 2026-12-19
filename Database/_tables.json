@@ -1,9 +1,9 @@
 {
   "schema": 2,
   "seed": {
-    "data0/DB_TEMPLATES.dat": "fb2eff5c319d00d74ecbf0d884c3eee5f3a38dec0327e744596b052575f73db5",
-    "data0/DB_TEAMS.dat": "a31d4cc1ebb0b7392f2440f47e0713769294d4e5181bd3eb745e839e11e686ad",
-    "data0/StreamedData.db": "8208ac3e862a499c0b6ee90536907cd7d10034d3615d0cd1737c3f1214642061"
+    "data0/DB_TEMPLATES.dat": "b9e5204de207ba3c7f19a1297cb47dfb89ff80b0367ca7523401c9bf1d7317d1",
+    "data0/DB_TEAMS.dat": "2c972606a7cbac07deb01497ea2a7a63540f826bb0a64b6abc4340638ae6efca",
+    "data0/StreamedData.db": "7f4d8f547df2ff494a1cf0d5cf6c9b422d0acbe5acfdf956759d794dae177c2b"
   },
   "team_labels": {
     "0": "CHI",
@@ -226,6 +226,9 @@
     "STREAM.OWFW.csv": "STREAM.OWFW.csv",
     "STREAM.OWSM.csv": "STREAM.OWSM.csv",
     "STREAM.OWSP.csv": "STREAM.OWSP.csv",
-    "STREAM.TEAM.csv": "STREAM.TEAM.csv"
+    "STREAM.TEAM.csv": "STREAM.TEAM.csv",
+    "TEMPLATES.SMRC.csv": "TEMPLATES.SMRC.8.csv",
+    "TEMPLATES.SADP.3.csv": "TEMPLATES.SADP.3.csv",
+    "TEMPLATES.SADP.6.csv": "TEMPLATES.SADP.6.csv"
   }
 }

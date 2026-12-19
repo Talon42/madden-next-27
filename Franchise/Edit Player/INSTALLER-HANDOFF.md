@@ -1,5 +1,7 @@
 # Franchise Edit Player installer handoff
 
+> Historical desktop dry-run handoff. Edit Player was not in the built 1.2.5.0 Gameplay payload. Do not treat the dry-run DLL as a release binary; see the [feature guide](README.md).
+
 **Production-mode dry run installed in MaddenNext27.** Startup verified
 all seven gameplay modules active. The standalone installer was not
 changed. The in-game dry-run pass is separate from the earlier fixture
@@ -208,3 +210,7 @@ saves and roster archives matched their baseline hashes.
 ## Duplicate right-click Edit candidate
 
 The Franchise popup label dispatcher now assigns EDIT only to the appended ordinal 11. Stock ordinals 0–10 and the out-of-range fallthrough remain intact; the main-menu roster popup is unchanged. This candidate passed offline stock-dispatch and editor checks but was not installed or verified in-game. Do not treat it as the previously verified production dry-run binary or package it until the Franchise right-click menu shows one working Edit entry with Breakdown still present.
+
+## Combined desktop test build (19 December)
+
+The built 1.2.5.0 installer and subsequent finance DLL did not register the Edit Player implementation. The existing guarded player-editor sources are now linked alongside the finance, history, schedule, depth-chart, startup and team-rating display features by explicit -EditPlayerTrial in the unified Gameplay test build. Stock scene generator and field policy tests passed; current installed UI archive members 16/7, 7/14, 7/17, 7/11 and 7/5 are byte-identical to the verified stock scene data despite unrelated Owner Mode changes. The existing Gameplay.dll was replaced in-place; archive and saves unchanged. In-game confirmation of toolbar/right-click and safe write is pending. This was the initial desktop integration. The exact combined runtime was then staged and embedded in offline-verified installer 1.2.6.0.

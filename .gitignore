@@ -60,3 +60,52 @@ __pycache__/
 /Franchise/Budgets/Research/NFL Contract Benchmarks/Veteran Follow-up/WorkingData/
 /Franchise/Budgets/Research/NFL Contract Benchmarks/**/*.svg
 /Franchise/Budgets/Research/NFL Contract Benchmarks/**/*.png
+
+# 2026 roster studies: raw/local player-level inputs and generated data remain
+# beside the reproducible converter, but are not distributable Git assets.
+/Database/Research/Rosters/Calibration/inputs/
+/Database/Research/Rosters/Calibration/**/*.html
+/Database/Research/Rosters/Calibration/alternatives.csv
+/Database/Research/Rosters/Calibration/evidence.csv
+/Database/Research/Rosters/Calibration/exceptions.csv
+/Database/Research/Rosters/Calibration/feasibility.csv
+/Database/Research/Rosters/Calibration/importance_reference.csv
+/Database/Research/Rosters/Calibration/metadata.csv
+/Database/Research/Rosters/Calibration/movement_players.csv
+/Database/Research/Rosters/Calibration/outliers.csv
+/Database/Research/Rosters/Calibration/players.csv
+/Database/Research/Rosters/Calibration/Refined/athletes.csv
+/Database/Research/Rosters/Calibration/Refined/exceptions.csv
+/Database/Research/Rosters/Calibration/Refined/players.csv
+/Database/Research/Rosters/Calibration/Refined/rank_errors.csv
+/Database/Research/Rosters/Calibration/Refined/InitialFA/players.csv
+/Database/Research/Rosters/Calibration/Refined/InitialFA/opening_players.csv
+/Database/Research/Rosters/Calibration/Refined/InitialFA/preseason_evidence.csv
+/Database/Research/Rosters/Calibration/Refined/InitialFA/reconciliation-candidates-*.csv
+/Database/Research/Rosters/Calibration/Refined/InitialFA/snaps.csv
+/Database/Research/Rosters/Calibration/Refined/InitialFA/stats.csv
+/Database/Research/Rosters/Distribution/anchors.csv
+/Database/Research/Rosters/Distribution/camp.csv
+/Database/Research/Rosters/Distribution/career.csv
+/Database/Research/Rosters/Distribution/depth.csv
+/Database/Research/Rosters/Distribution/diagnostic.csv
+/Database/Research/Rosters/Distribution/installed.csv
+/Database/Research/Rosters/Distribution/minimum.csv
+/Database/Research/Rosters/Distribution/mirror.csv
+/Database/Research/Rosters/Distribution/nfl_ranks.csv
+/Database/Research/Rosters/Distribution/nfl_seasons.csv
+/Database/Research/Rosters/Distribution/opening.csv
+/Database/Research/Rosters/Distribution/players.csv
+/Database/Research/Rosters/Distribution/qb_evidence.csv
+/Database/Research/Rosters/Distribution/snap_*.csv
+/Database/Research/Rosters/Distribution/stats_*.csv
+/Database/Research/Rosters/Distribution/teams.csv
+
+# Generated franchise/roster files and compiler output (even outside Local).
+*.fra
+*.ros
+*.bdelta
+*.pyd
+*.obj
+*.exp
+*.lib

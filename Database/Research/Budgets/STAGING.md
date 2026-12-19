@@ -1,5 +1,7 @@
 # Finance 2026 test handoff for Dots
 
+> Historical Finance2026 test catalog. Do not stage this catalog over a current install or release. Use the [Database workflow](../../README.md) and [finance status](../../../Franchise/Budgets/README.md).
+
 Use [Local/Finance2026/Catalog](../../../Franchise/Budgets/Local/Finance2026/Catalog) as the entire developer catalog with **Full** on a fresh disposable build when Jake requests staging. Create a new franchise. No saves, executable hooks or installer releases are supplied. Keep this catalog local. The game assets originate from the locally owned Schedule candidate and retain their original licensing.
 
 ## Compatibility and ownership

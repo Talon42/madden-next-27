@@ -4,6 +4,9 @@
 #include <cwchar>
 #include <cstring>
 #include "GameVersion.h"
+#ifdef MADDEN_FINANCE_CANDIDATE
+#include "FinanceTemplateGuard.h"
+#endif
 
 bool Gameplay::IsGameExecutable(const wchar_t* path) {
     const auto* name=std::wcsrchr(path,L'\\');
@@ -49,8 +52,8 @@ bool Gameplay::HasFinanceTemplate() {
         if(!n||n>=(sizeof path/sizeof path[0]))return false;
         auto* leaf=std::wcsrchr(path,L'\\');
         if(!leaf||wcscpy_s(leaf+1,(sizeof path/sizeof path[0])-(leaf+1-path),L"data0\\DB_TEMPLATES.dat"))return false;
-        constexpr unsigned char expected[]={0x3c,0xe6,0xb2,0x5f,0xdb,0x93,0x79,0x12,0x6a,0x6c,0x01,0x47,0x23,0x88,0x2f,0x56,0x22,0x98,0xd2,0x13,0x13,0x51,0x0d,0x86,0x35,0xa3,0xd1,0x3b,0x6c,0x81,0xa4,0x8d};
-        return MatchesSha256(path,expected);
+        // Match only the verified owner/contract tables; roster, schedule and unrelated edits may change the archive.
+        return FinanceTemplateGuard::MatchesFile(path);
     }();
     return matches;
 }

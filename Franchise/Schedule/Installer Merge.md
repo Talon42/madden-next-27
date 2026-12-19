@@ -1,5 +1,7 @@
 # Franchise installer merge candidate
 
+> Historical catalog merge and acceptance evidence. For the current build and single-owner packaging flow, use the [installer technical guide](../../Installer_Source/TECHNICAL.md).
+
 The validated scratch behavior is ready for a fresh-install gameplay check. Production manifests, installer releases, the main installation and all saved games are unchanged. The candidate uses the existing Gameplay.dll entry point, without the scratch wrapper, blanket SQL tracing, forced venue routing, offseason recovery callbacks or edited save fixtures. Runtime enablement is supplied by the candidate catalog, not by a developer flag.
 
 ## File ownership

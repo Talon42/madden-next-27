@@ -1,26 +1,18 @@
-# Franchise finances for the 2026 schedule
+# Franchise finance research index
 
-**[Finance 2026 test catalog and Dots staging instructions](STAGING.md)** - Offline checks passed. In-game verification pending.
+**Current built installer 1.2.6.0:** $301.2M opening cap, $90M offer ceiling, 6% cap and salary growth across all 30 SAYR rows and 170 native SADP rows in both template members. The wide-finance guard protects ten table bodies. Offline verification passed and the stage matches the test build; live checks are pending. The previous 1.2.5.0 used the older 8% configuration and narrower offer ceiling.
 
-[Player salary implementation plan](Player%20Salary%20Implementation%20Plan.md) · [Project page](https://chatgpt.com/space/page_9eb830996bc08191849604f407fb1dc1)
+The [finance guide](../../../Franchise/Budgets/README.md) is the source for release status, supported staging, and open questions. This folder retains evidence by topic; test plans below are not current installer instructions.
 
-[Confirmed salary inflation results — SLIP 8% versus 1%](SLIP%20Test.md)
+| Evidence | Start here |
+| --- | --- |
+| Native ledger, owner charges and source fields | [Owner accounting](OwnerAccounting.md), [field inventory](../../../Franchise/Budgets/Inventory/README.md) |
+| Opening contracts, cap and rollover | [Opening roster sweep](Stock%20Roster%20Cap.md), [cap reconciliation](League%20Cap%20Reconciliation.md), [Year 2](Year2.md), [salary growth isolation](SLIP%20Test.md) |
+| Storage boundaries and career results | [Boundary test history](Long%20Franchise%20Audit.md), [wide vs. baseline career audit](../../../Franchise/Budgets/Research/30-Year%20Audit/2026-12-18%20Wide%20vs%20Baseline%20Follow-up.md) |
+| How native offers work and current trials | [Negotiations](Negotiations.md), [Veteran Balance V1](../../../Franchise/Budgets/Veteran%20Balance%20V1.md) |
+| Original work orders (historical) | [2026 plan](2026%20Plan.md), [8% technical plan](Technical%20Implementation%20Plan.md), [opening contract import plan](Player%20Salary%20Implementation%20Plan.md), [prototype catalog](STAGING.md) |
 
-[SalaryTestUR and the $350M demand test](Cap%20Test.md)
-
-**[Coach and player salary negotiations](Negotiations.md)** — Role bands, generated expectations, offer records, annual adjustment and controlled tests.
-
-**[Technical implementation plan](Technical%20Implementation%20Plan.md)** — The approved curve sets cap growth and salary inflation to 8% each year. See the [30-season projection](../../../Franchise/Budgets/CapProjection.csv) for boundary tests.
-
-**[Owner accounting after the Pro Bowl](OwnerAccounting.md)** — The two Baltimore balance sheets establish $50,000 per owner ledger unit and correct the earlier shared revenue estimate.
-
-**[Financial database inventory](../../../Franchise/Budgets/Inventory/README.md)** — Start here for the three-save comparison, source tables, field widths and outstanding tests. It supersedes earlier guesses about SFAT, TV offers, upgrade costs and pricing sources.
-
-**Current work** — [2026 financial system plan](2026%20Plan.md) and [global dollar targets](../../../Franchise/Budgets/GlobalTargets.csv). Global rules and owner finances come first. Individual salaries, staff contracts and roster depth are deferred.
-
-**[Year 2 results](Year2.md)** — The first rollover raised the cap by 18%. All 32 team totals now equal player charges plus current penalties. The opening snapshot below predates that reconciliation.
-
-[Project research](https://chatgpt.com/space/page_6b21809612008191ac9145a1068c70c9) · [Scale tests](https://chatgpt.com/space/page_1fcd4b5db0c8819184b8e4bad7070653) · [Roster](../../../Rosters/README.md) · [Schedule](../../../Franchise/Schedule/README.md)
+## Historical opening control
 
 **Year 1 has two financial systems.** SalaryTest.fra starts the 2026 regular season with an $80.50M league cap, penalties enabled and Owner Mode active. Ticket sales and other owner income have separate records. No evidence here shows extra sales raising an individual club’s cap.
 
@@ -35,15 +27,13 @@ Across 32 teams with 55 players each, the current charge matches annual base plu
 |Baltimore|$76.18M|$4.32M|
 |Miami|$38.65M|$41.85M|
 
-**Verify San Francisco first.** TEAM.TMSA disagrees with current player charges for all 32 teams. San Francisco stores 4399 against 8100 in summed PLAY.PCSA. Check Team Salaries and a minimum free agent offer on a scratch copy before treating the calculated deficit as enforced. Baltimore has 1041 raw units in next year's penalty field and $79.15M already scheduled.
+**Historical reconciliation flag.** TEAM.TMSA disagrees with current player charges for all 32 teams. San Francisco stores 4399 against 8100 in summed PLAY.PCSA. This historical accounting gap alone does not establish an enforced deficit; see the linked cap reconciliation. Baltimore has 1041 raw units in next year's penalty field and $79.15M already scheduled.
 
 ## Annual growth
 
 The installed DB_TEMPLATES.dat member 9 contains 30 SAYR rows. The first six cap entries are 18, 18, 16, 10, 8 and 4. Minimum increases start at 0, 1, 1, 1, 3 and 4. A separate Year 2 PC example has a $94,989,992 cap, consistent with 18% growth. Both opening entries are 18, so the exact row timing needs a rollover test. The 2026 calendar still starts at season index zero.
 
-## Changes to test
-
-Keep the native dollar scale for the first balance pass. Reconcile opening contracts, bonuses and inherited penalties before changing growth. Track minimums, positional demands, rookie deals and restricted tenders alongside the cap. Test owner prices and attendance separately over eight and nine home dates.
+The preceding payroll and growth figures are historical controls, not shipped settings. Use the [finance guide](../../../Franchise/Budgets/README.md) for the current release state; see [Cap Test](Cap%20Test.md) and [SLIP Test](SLIP%20Test.md) for the controlled comparisons.
 
 ## Can Madden store 2026 dollars?
 
@@ -100,3 +90,7 @@ python audit_budget.py ../../../MaddenNext27/data0/DB_TEMPLATES.dat
 [Opening team audit](SalaryTest.csv) reports estimated dollars separately from raw fields. Next contracts include only existing deals with another year. They exclude penalties, replacements, draft picks and extensions. Pass several saves together for comparison.
 
 For experiments, use disposable copies and the project DB writer with checksum repair. Change one input, rebuild the archive with its other members preserved, read back the values and create a fresh franchise. For a save-only test change the corresponding .fra table on a duplicate and check persistence after reload. Restore by discarding the test copy. No installer payload or financial edits are included.
+
+### Finance layout guard after roster changes (19 December)
+
+Gameplay.log exposed both Owner Mode runtime patches reporting STOCK because the previous gate required the complete exact DB_TEMPLATES.dat hash, which was changed by roster edits and salary tuning even though the widened finance layouts were still intact. Reference FinanceReleaseCandidate, current installer staging and the installed test template were independently checked: all ten widened table bodies (eight contract tables plus OWMI and OTIS) matched byte-for-byte. The new runtime gate parses the TERF member directory and member 3 DB table extents, then checks SHA-256 of those ten bodies in fixed sorted order, excluding the preceding table's CRC and including each body's own CRC. It rejects altered/missing/duplicate tables, bad extents, narrow stock and byte mutations. This permits unrelated roster/schema or payload changes while preserving exact validated finance-table contents; intentional changes to those ten tables require explicit revalidation. The reference pinned digest is f02c3d2d5330ef14e2e6b0dfc3e3b78ed904e2144bc32e14c74d254e268349e2. FinanceTemplateGuardTests passed prior verified, staged and current archive positives, narrow negative, ten selected-table mutations, unrelated-byte mutation and malformed archive cases. No change to table values or runtime arithmetic by the guard; combined test DLL installed and included in built 1.2.6.0. Startup confirmation remains pending.

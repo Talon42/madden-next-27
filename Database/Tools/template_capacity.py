@@ -29,6 +29,12 @@ def expand_awards(source):
     old = find_awpl(db)
     first, end = old.start, old.end
     start = first + 40 + 16 * len(old.fields)
+    if old.cap == CAPACITY:
+        if ((old.used, old.size, len(old.fields)) != (0, 76, 22)
+                or end-start != CAPACITY*76 or free_chain(db,old,"AWPL")
+                or any(db[start:end])):
+            raise ValueError("Unexpected expanded AWPL template layout")
+        return source
     if ((old.cap, old.used, old.size, len(old.fields)) != (85, 0, 76, 22)
             or end - start != 85 * 76 or free_chain(db, old, "AWPL")):
         raise ValueError("Unexpected AWPL template layout; refusing to change capacity")

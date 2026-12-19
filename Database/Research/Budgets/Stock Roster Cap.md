@@ -1,5 +1,7 @@
 # Opening stock roster cap, 2026
 
+> Historical cap sweep and its original verification plan. The current opening cap, package and active verification gates are in the [finance guide](../../../Franchise/Budgets/README.md).
+
 Applied to the main MaddenNext27 test install and synchronized with Rosters/Local/Current.
 This is an opening-roster compatibility pass, not an NFL cap ledger or a salary-demand change.
 

@@ -248,7 +248,9 @@ def resolve(catalog, stage, csv_root, dest, artwork_root=None):
         old = gameplay["version"]
         # Only elect the installer-composed bundle when the pinned Gameplay
         # binary can read it; preserved catalogs must keep their old markers.
-        gameplay["version"] = ("1.7.2" if "MaddenMods.NEXT".encode("utf-16le") in runtime else "1.7.1")
+        bundled = "MaddenMods.NEXT".encode("utf-16le") in runtime
+        unified = all(s.encode("utf-16le") in runtime for s in ("team-rating-trial", "franchise-edit-player"))
+        gameplay["version"] = "1.7.3" if bundled and unified else ("1.7.2" if bundled else "1.7.1")
         asset["sha256"] = target["resultSha256"] = finance["gameplaySha256"]
         gameplay_copies[asset["path"]] = runtime
         for _, manifest, _ in mods.values():

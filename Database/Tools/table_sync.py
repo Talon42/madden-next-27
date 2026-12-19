@@ -22,6 +22,7 @@ KEYS = {
     "DCHT": ("TGID", "PPOS", "ddep"),
     "OTGO": ("TGID", "OWGT"),
     "SAYP": ("PYRP",),
+    "SADP": ("PDRP", "SRRI"),
     "SLRI": (),
 }
 PROTECTED = {
@@ -31,6 +32,7 @@ PROTECTED = {
     "DCHT": {"TGID", "PPOS", "ddep"},
     "OTGO": {"TGID", "OWGT"},
     "SAYP": {"PYRP"},
+    "SADP": {"PDRP", "SRRI"},
 }
 
 @dataclass(frozen=True)

@@ -1,0 +1,7 @@
+two-thirds 0 1587 mean absolute drift 0.7095148078134845
+two-thirds 1 1587 mean absolute drift 0.6414618777567738
+two-thirds 2 1588 mean absolute drift 0.5654911838790933
+source overall perturbation -4 73.82948341033179
+source overall perturbation 0 74.00965980680387
+source overall perturbation 4 74.28391432171357
+PASS determinism, permutation, identity, employment, schema, invalid inputs and extremes

@@ -11,12 +11,11 @@ Run `./Build-Dev.ps1` from PowerShell to run the synthetic rollback suite and pr
 
 The wrapper forwards the original Gameplay DLL from a preserved local copy. This is not an installer payload. Existing saves and the main test installation are not part of this source folder.
 
-**Status:** Regular-season testing verified the first Sim refresh, same-week Play, and both User and CPU settings on a human-owned team. Same-week reload was verified live: a single new league pass before Sim, with no repeat on subsequent Play. Included in local installer 1.2.2.0. Fresh-install gameplay and release approval remain pending.
+**Status:** Regular-season testing verified the first Sim refresh, same-week Play, and both User and CPU settings on a human-owned team. Same-week reload was verified live: a single new league pass before Sim, with no repeat on subsequent Play. Packaged in installer 1.2.5.0; the older test results above describe the verified paths, not a claim that every fresh-install variant was retested.
 
 
 For release, run Gameplay/Build-Test.ps1 -FranchiseCandidate -DepthChartRelease.
 It links this code into the primary Gameplay DLL through the module registry.
-It requires the verified Patch 6 executable and the installed Franchise2026.enabled
-marker. It never loads the development wrapper or its extra DLL, and it does
+It requires the verified Patch 6 executable and the Franchise 2026 bundle membership (or legacy Franchise2026.enabled marker). It never loads the development wrapper or its extra DLL, and it does
 not generate RosterWeekTrace.log. Package only the main Gameplay DLL through
 the installer catalog; keep developer binaries and traces local.
