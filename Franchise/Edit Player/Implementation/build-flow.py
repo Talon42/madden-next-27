@@ -15,6 +15,36 @@ def add(x):
     b.extend(x)
     return pos
 def pack(*args):return struct.pack('<'+'I'*len(args),*args)
+# The root's popup arrays are native VM arrays: dimension count, extent,
+# then elements. Both stock extents are eleven. The VM clamps out-of-range
+# reads AND writes to the last element, so a twelve-row popup on stock
+# storage overwrites Progression and reads Edit for both final rows.
+# Root properties are addressed relative to object 0's scene-buffer pointer.
+# Allocate independent twelve-element arrays in the expanded scene, leaving
+# the adjacent root fields and standalone scene intact.
+root=u(48)
+assert root==0x24be4
+def array_refs(scene,offset):
+    operand=pack(offset)
+    return [i for i in range(0x8a000,len(s)-6)
+            if scene[i] in (0x5f,0x60) and scene[i+1:i+5]==operand]
+
+for old,initial,expected_refs in [(0x168,[1]*11,50),(0x19c,list(range(1,12)),5)]:
+    assert s[root+old:root+old+52]==pack(1,11,*initial)
+    refs=array_refs(s,old)
+    assert len(refs)==expected_refs
+    if old==0x168:
+        # The new eligibility assignment in build-layout's trampoline.
+        refs.append(0xae175)
+    assert sorted(refs)==array_refs(b,old)
+    new=add(pack(1,12,*initial,0))-root
+    for pc in refs:
+        w(pc+1,new)
+    assert not array_refs(b,old)
+    assert array_refs(b,new)==sorted(refs)
+    assert u(root+new)==1 and u(root+new+4)==12
+    assert b[root+old:root+old+52]==s[root+old:root+old+52]
+    print('Expanded popup array',hex(old),'->',hex(new),'with',len(refs),'references')
 # Reserve room for an additional button at the end of the contiguous
 # property area. Move the first eleven shape records as a unit.
 base=0x5d694

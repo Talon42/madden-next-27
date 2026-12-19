@@ -250,9 +250,41 @@ def resolve(catalog, stage, csv_root, dest, artwork_root=None):
         # binary can read it; preserved catalogs must keep their old markers.
         bundled = "MaddenMods.NEXT".encode("utf-16le") in runtime
         unified = all(s.encode("utf-16le") in runtime for s in ("team-rating-trial", "franchise-edit-player"))
-        gameplay["version"] = "1.7.3" if bundled and unified else ("1.7.2" if bundled else "1.7.1")
-        asset["sha256"] = target["resultSha256"] = finance["gameplaySha256"]
-        gameplay_copies[asset["path"]] = runtime
+        modern_tendencies = "franchise-tendency".encode("utf-16le") in runtime
+        player_stats_year = b"player stats card year legacy=" in runtime
+        career_grid_year = b"player career grid base year legacy=" in runtime
+        player_awards = "Owner Mode history and Player Information historical awards enabled".encode("utf-16le") in runtime
+        billions_display = "Owner annual cash arithmetic and shared finance display use wide dollars and billions".encode("utf-16le") in runtime
+        gameplay["version"] = ("1.7.6" if bundled and unified and modern_tendencies and player_stats_year and career_grid_year and player_awards and billions_display
+                               else "1.7.5" if bundled and unified and modern_tendencies and player_stats_year and career_grid_year and player_awards
+                               else "1.7.4" if bundled and unified and modern_tendencies and player_stats_year
+                               else "1.7.3" if bundled and unified else ("1.7.2" if bundled else "1.7.1"))
+        combined = b"MaddenModsLaunchV1\0" in runtime
+        if combined:
+            need(gameplay["version"] == "1.7.6", "Combined runtime lacks staged release features")
+            need("borderless-window" in mods, "Combined runtime requires display package")
+            _, display, display_copies = mods["borderless-window"]
+            need(display["version"] == "1.4.0", "Unexpected combined display baseline")
+            display_op, = [o for o in display["operations"] if o["target"].casefold() == "d3d9.dll"]
+            display_asset, = [a for a in display["assets"] if a["id"] == display_op["asset"]]
+            need(display_op["type"] == "addFile" and display_op["resultSha256"] == display_asset["sha256"],
+                 "Unexpected D3D9 proxy ownership")
+            del display_copies[display_asset["path"]]
+            display_asset["path"] = "Local/Assets/MaddenMods.dll"
+            display_asset["sha256"] = display_op["resultSha256"] = finance["gameplaySha256"]
+            display_op["target"] = "MaddenMods.dll"
+            display_copies[display_asset["path"]] = runtime
+            unified_log = "see unified mod log".encode("utf-16le") in runtime
+            display["version"] = "1.4.2" if unified_log else "1.4.1"
+            gameplay["operations"].remove(target)
+            gameplay["assets"].remove(asset)
+            del gameplay_copies[asset["path"]]
+            config, = [o for o in gameplay["operations"] if o["target"].casefold() == "gameplay.ini"]
+            config["target"] = "MaddenMods.ini"
+            gameplay["version"] = "1.8.1" if unified_log else "1.8.0"
+        else:
+            asset["sha256"] = target["resultSha256"] = finance["gameplaySha256"]
+            gameplay_copies[asset["path"]] = runtime
         for _, manifest, _ in mods.values():
             for dependency in manifest.get("dependencies", []):
                 if dependency["id"] == "gameplay-kickoff" and dependency["version"] == f"={old}":

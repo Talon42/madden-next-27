@@ -40,7 +40,7 @@ static bool LoadRanks(unsigned year,RolloverRanks& ranks) {
     const bool ok=ScheduleRanks::Lookup(root,key,ranks);
     PrototypeLog("rollover ranks verified",ok);
     if(ok) for(const auto& division:ranks.clubs)
-        std::fprintf(queryLog,"calendar rollover ranks %u %u %u %u\n",division[0],division[1],division[2],division[3]);
+        Gameplay::LogFormat(L"Schedule","calendar rollover ranks %u %u %u %u\n",division[0],division[1],division[2],division[3]);
     return ok;
 }
 

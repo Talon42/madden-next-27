@@ -58,3 +58,22 @@ OwnerRevenueTrial.cpp is a local trial only. With the 17-bit OWMI.OWRI research 
 ### Deleted-slot safety
 
 Use the corrected converters for widened test saves. They reserve the native final flag bit, keep the original next-free links, and reject a mismatched or cyclic chain. A clean CRC or matching schema does not prove the deleted slots are intact. The corrected combined-finance run uses ContractLateFANative-Validated; older converted saves are not valid baseline inputs. The installer still uses the standard layout. These converters and diagnostics are research only.
+
+
+## Currency presentation at $1 billion (verified and staged, 2026-12-19)
+
+Display only; native salary, cap, owner ledgers, cash arithmetic, contract storage and simulation logic are unchanged by this addition. The existing owner cash arithmetic patch remains intact. `OwnerCashTrial.cpp` / `OwnerCashMath.h` format magnitudes >= $1,000,000,000 as two decimal billions, rounding to the nearest $10M, with the original sign style. For example, $2,132.21M -> $2.13B; $999.99M is still stock. Use 64-bit magnitude before conversion and never choose the suffix using rounded dollars. The previous owner format already selected B for native $1B+ and used a widened three-decimal fallback above UINT32_MAX; the new helper makes it consistent with other screens.
+
+| Verified native Patch 6 path | Input | Scope |
+|---|---|---|
+| RVA 0x27B4D0 | Signed SLRI.SAMU units; query literal at VA 0x85D8CC | 76 direct callers, including cap, payroll, space, salary and contract lines; widen before multiplying |
+| RVA 0x27CD00 | Signed owner income or expense native units (selected by kind) | Finances, historical owner amounts and cash |
+| RVA 0x27B5C0 | Nonnegative raw signed dollar amounts | Both direct callers are OWCI.CAVI city asset value |
+| RVA 0x327C60 | Unsigned raw dollars | Generic dynamic money text token; append shorter B text, retain return convention |
+| RVA 0x2FDF92 and 0x2FE00D | Existing signed/re-signed news call double, already in millions | Display-only prose; preserve original argument/format below threshold |
+
+All native signatures and exact news format strings checked against original decoded retail Patch 6; guarded runtime detours and exact news call-site operands. No shared printf replacement. Native money calculations and widths are not changed. New test DLL SHA-256 `9c30c8c8bddae7b5fa9a2e9ff629f63cff0eb2987bfe4fe14de7a09ca2e30896`; full runtime regressions and $1B rounding/overflow/negative tests passed.
+
+Test copies of TestSim, generated from verified native save records without touching original: `Billions` has Lamar Jackson 3 years/$1.75B, $900M bonus, $950M current cap hit, and two $400M later annual hits. League cap $2.45B, Baltimore payroll $1.19781B, cap room $1.25219B. `BillsOwner` additionally seeds $2.45B shared revenue. Annual coherent cap hit storage max $983.02M (16-bit salary + 15-bit bonus schedule at $10K); do not fabricate a >$1B one-year contract or use these diagnostic saves as normal franchise careers. Expected labels $1.75B, $2.45B, $1.20B, $1.25B; the $900M/$950M rows stay M. Jacob confirmed both diagnostic display tests on 2026-12-19; owner income/expense screen values depend on active year accounting. Exact test receipts are local, not installer inputs.
+
+Runtime log confirmed all modules active. Verified installer stage Gameplay 1.7.6 contains the exact test DLL and leaves all 597 database CSV hashes, three native archive hashes and protected finance table digest unchanged. All four installer plans resolved; Full matches the tested desktop mod outputs except personal display settings. Installer not rebuilt. No additional installed component or MaddenMods.NEXT change.

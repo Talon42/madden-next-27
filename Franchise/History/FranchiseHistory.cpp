@@ -3,6 +3,9 @@
 #include "../../Gameplay/Runtime/ModuleRegistry.h"
 #include "../../Gameplay/Runtime/InstalledFeatures.h"
 #include "HistoryMath.h"
+#ifdef MADDEN_PLAYER_AWARDS_TRIAL
+#include "PlayerAwards.h"
+#endif
 #include <cstdint>
 #include <cstring>
 #include <cwchar>
@@ -45,6 +48,9 @@ bool IsModernFranchise() {
         && !query(0,anchor,&second,0u,25u,17u,1u,10u,25u)&&second==1u;
 }
 
+#ifdef MADDEN_PLAYER_AWARDS_TRIAL
+#include "PlayerAwards.inl"
+#endif
 struct HeaderPass { int team; const Baseline* baseline; };
 thread_local HeaderPass pass{-1,nullptr};
 void __cdecl AllTimeHook(int team,Record* record) {
@@ -107,6 +113,11 @@ Gameplay::ModuleResult Tick(const Gameplay::ModuleContext& context) {
     DWORD ignored=0;
     VirtualProtect(base+sites[0],region,old,&ignored);
     active=true;
+#ifdef MADDEN_PLAYER_AWARDS_TRIAL
+    if(InstallAwardDisplay(base)) return {S::Active,L"Owner Mode history and Player Information historical awards enabled"};
+    return {S::Active,L"Owner Mode history enabled; Player Information award signatures did not match"};
+#else
     return {S::Active,L"Owner Mode history display enabled for the authored 2026 franchise"};
+#endif
 }
 }

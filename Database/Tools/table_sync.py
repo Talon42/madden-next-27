@@ -24,6 +24,9 @@ KEYS = {
     "SAYP": ("PYRP",),
     "SADP": ("PDRP", "SRRI"),
     "SLRI": (),
+    **{table: ("PGID",) for table in ("PCDE","PCKI","PCKP","PCNG","PCOF","PCOL")},
+    **{table: ("PGID","SEYR") for table in ("PSDE","PSKI","PSKP","PSOF","PSOL")},
+    "PSNG": ("PGID","SEYR","sgYY"),
 }
 PROTECTED = {
     "PLAY": {"TGID", "PGID", "PPOS", "POID"},
@@ -33,6 +36,9 @@ PROTECTED = {
     "OTGO": {"TGID", "OWGT"},
     "SAYP": {"PYRP"},
     "SADP": {"PDRP", "SRRI"},
+    **{table: {"PGID"} for table in ("PCDE","PCKI","PCKP","PCNG","PCOF","PCOL")},
+    **{table: {"PGID","SEYR"} for table in ("PSDE","PSKI","PSKP","PSOF","PSOL")},
+    "PSNG": {"PGID","SEYR","sgYY"},
 }
 
 @dataclass(frozen=True)

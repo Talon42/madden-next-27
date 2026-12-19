@@ -214,3 +214,16 @@ The Franchise popup label dispatcher now assigns EDIT only to the appended ordin
 ## Combined desktop test build (19 December)
 
 The built 1.2.5.0 installer and subsequent finance DLL did not register the Edit Player implementation. The existing guarded player-editor sources are now linked alongside the finance, history, schedule, depth-chart, startup and team-rating display features by explicit -EditPlayerTrial in the unified Gameplay test build. Stock scene generator and field policy tests passed; current installed UI archive members 16/7, 7/14, 7/17, 7/11 and 7/5 are byte-identical to the verified stock scene data despite unrelated Owner Mode changes. The existing Gameplay.dll was replaced in-place; archive and saves unchanged. In-game confirmation of toolbar/right-click and safe write is pending. This was the initial desktop integration. The exact combined runtime was then staged and embedded in offline-verified installer 1.2.6.0.
+
+## Duplicate popup follow-up (19 December)
+
+Live 1.2.6.0 and the later native-list candidate both had two working
+right-click Edit rows. The latter's live array capture confirmed an
+eleven-element action list serving twelve rows. The native VM clamps the
+twelfth index to the eleventh element, which is overwritten by Edit and
+loses Progression. The [technical notes](TECHNICAL.md#duplicate-franchise-popup-edit-19-december-2026)
+record the native indexing evidence, actual row-to-command mapping and
+the array relocation repair. Build with the complete Gameplay profile.
+The pinned 1.2.6.0 runtime must remain in place until the repaired desktop
+menu, all stock actions and both independent Edit entry points have passed
+the in-game check. No installer rebuild is part of this repair.

@@ -30,6 +30,20 @@ static unsigned __cdecl ScheduleCalendarDate(unsigned year,unsigned day,void* mo
     using Native=unsigned(__cdecl*)(unsigned,unsigned,void*,void*);
     return reinterpret_cast<Native>(engine+0x10e0)(PresentationYear(year),day,month,date);
 }
+// Player Information's Year column uses the VM's first-year presentation
+// command. Stock-roster history can be signed; the free-agent branch
+// reads the minimum PSNG.SEYR key and can therefore return a raw six-bit wrap.
+static constexpr unsigned CareerHistoryDisplayYear(unsigned legacy) {
+    if(legacy>=1972u && legacy<=2033u)return legacy+22u;
+    if(legacy>=2036u && legacy<=2067u)return legacy-64u+22u;
+    return legacy;
+}
+static_assert(CareerHistoryDisplayYear(1971u)==1971u && CareerHistoryDisplayYear(1972u)==1994u);
+static_assert(CareerHistoryDisplayYear(2000u)==2022u && CareerHistoryDisplayYear(2003u)==2025u);
+static_assert(CareerHistoryDisplayYear(2004u)==2026u && CareerHistoryDisplayYear(2033u)==2055u);
+static_assert(CareerHistoryDisplayYear(2034u)==2034u && CareerHistoryDisplayYear(2035u)==2035u);
+static_assert(CareerHistoryDisplayYear(2036u)==1994u && CareerHistoryDisplayYear(2064u)==2022u);
+static_assert(CareerHistoryDisplayYear(2067u)==2025u && CareerHistoryDisplayYear(2068u)==2068u);
 template<unsigned Site>
 static int __cdecl ActiveFranchiseYearText(char* dst,const char* fmt,unsigned legacy) {
     using Format=int(__cdecl*)(char*,const char*,...);
@@ -41,8 +55,7 @@ static int __cdecl ActiveFranchiseYearText(char* dst,const char* fmt,unsigned le
     static unsigned traces=0;
     if(traces<8) {
         ++traces;
-        std::fprintf(queryLog,"calendar year label site=%06x legacy=%u display=%u\n",Site,legacy,visible);
-        std::fflush(queryLog);
+        Gameplay::LogFormat(L"Schedule","calendar year label site=%06x legacy=%u display=%u\n",Site,legacy,visible);
     }
     return reinterpret_cast<Format>(engine+0x3fe1a4)(dst,fmt,visible);
 }
@@ -57,11 +70,10 @@ static unsigned __cdecl GotwUiYearIndex() {
     std::memcpy(&legacy,engine+0x9b02e8,sizeof legacy);
     if(legacy>=30u)return legacy;
     const unsigned visible=PresentationYear(2004u+legacy)-2004u;
-    if(queryLog && visible!=legacy) {
+    if(visible!=legacy) {
         static unsigned attempts=0;
         if(attempts++<12u) {
-            std::fprintf(queryLog,"game of the week year legacy=%u display=%u\n",2004u+legacy,2004u+visible);
-            std::fflush(queryLog);
+            Gameplay::LogFormat(L"Schedule","game of the week year legacy=%u display=%u\n",2004u+legacy,2004u+visible);
         }
     }
     return visible;
@@ -104,6 +116,37 @@ static bool InstallGotwYear(const unsigned char* base) {
     return restored!=FALSE;
 }
 
+// Team Management's actual card renderer uses the unique native "%d Stats"
+// literal, not the separate year-base VM command. Intercept formatting only.
+static int __cdecl PlayerStatsYearText(char* dst,unsigned size,const char* fmt,unsigned legacy) {
+    using Format=int(__cdecl*)(char*,unsigned,const char*,...);
+    auto native=reinterpret_cast<Format>(engine+0x28f3d0);
+    if(fmt!=reinterpret_cast<const char*>(engine+0x41d884))
+        return native(dst,size,fmt,legacy);
+    const unsigned visible=PresentationYear(legacy);
+    if(visible!=legacy) {
+        static unsigned traces=0;
+        if(traces++<8u) {
+            Gameplay::LogFormat(L"Schedule","player stats card year legacy=%u display=%u\n",legacy,visible);
+        }
+    }
+    return native(dst,size,fmt,visible);
+}
+// UIS_GRP_ALL 7/9 and 4/20 share bytecode: 0x9BE50 requests VM command
+// 0x80000009 and stores the presentation base, then the row label adds its
+// ordinal. Keep native 0x24E600 intact; the stats query calls it independently
+// at RVA 0x24E790 and must retain the unmodified base for SEYR lookups.
+static unsigned __cdecl PlayerCareerGridBaseYear() {
+    const unsigned legacy=reinterpret_cast<unsigned(__cdecl*)()>(engine+0x24e600)();
+    const unsigned visible=HasPresentedCalendar() ? CareerHistoryDisplayYear(legacy) : legacy;
+    if(visible!=legacy) {
+        static unsigned traces=0;
+        if(traces++<12u) {
+            Gameplay::LogFormat(L"Schedule","player career grid base year legacy=%u display=%u\n",legacy,visible);
+        }
+    }
+    return visible;
+}
 static bool InstallCalendarYearPrototype(const unsigned char* base) {
 #if defined(MADDEN_FRANCHISE_CANDIDATE)
 #else
@@ -111,8 +154,25 @@ static bool InstallCalendarYearPrototype(const unsigned char* base) {
     if(flags==INVALID_FILE_ATTRIBUTES || (flags&(FILE_ATTRIBUTE_DIRECTORY|FILE_ATTRIBUTE_REPARSE_POINT))) return false;
 #endif
     struct Site {unsigned offset,native;void* hook;};
+    // Exact formatting caller: selected stats season index + 2004; pushes
+    // year, unique "%d Stats" format, length and destination, then calls
+    // the native bounded formatter. Its output is never a DB query argument.
+    constexpr unsigned char playerCard[]={0x0f,0xb6,0x44,0x24,0x13,0x8b,0x4c,0x24,0x38,0x05,0xd4,0x07,0x00,0x00,0x50,0x68,0x84,0xd8,0x81,0x00,0x57,0x51,0xe8,0xf8,0x35,0x13,0x00,0x83,0xc4,0x10};
+    constexpr char cardFormat[]="%d Stats";
+    if(!Readable(base+0x15bdbd,sizeof playerCard,base) ||
+       std::memcmp(base+0x15bdbd,playerCard,sizeof playerCard) ||
+       !Readable(base+0x41d884,sizeof cardFormat,base) ||
+       std::memcmp(base+0x41d884,cardFormat,sizeof cardFormat)) {
+        PrototypeLog("player stats card year signature mismatch",0x15bdd3);return false;
+    }
+    const unsigned char careerGrid[]={0xe8,0x71,0xf7,0xff,0xff,0x8b,0x4c,0x24,0x1c,0x5f,0x5e,0x89,0x01,0xb0,0x01,0x5b,0xc3};
+    if(!Readable(base+0x24ee8a,sizeof careerGrid,base) ||
+       std::memcmp(base+0x24ee8a,careerGrid,sizeof careerGrid)) {
+        PrototypeLog("player career grid signature mismatch",0x24ee8a);return false;
+    }
     const Site sites[]={
-        {0x25dc5e,0x1360,reinterpret_cast<void*>(ScheduleRegularAnchor)},
+        {0x24ee8a,0x24e600,reinterpret_cast<void*>(PlayerCareerGridBaseYear)},
+        {0x15bdd3,0x28f3d0,reinterpret_cast<void*>(PlayerStatsYearText)},        {0x25dc5e,0x1360,reinterpret_cast<void*>(ScheduleRegularAnchor)},
         {0x25dc72,0x1380,reinterpret_cast<void*>(SchedulePreseasonAnchor)},
         {0x25dcbc,0x10e0,reinterpret_cast<void*>(ScheduleCalendarDate)},
         {0x25f99d,0x1360,reinterpret_cast<void*>(ScheduleRegularAnchor)},

@@ -4,6 +4,8 @@
 
 [Project page](https://chatgpt.com/space/page_aa5942e33f0c8191b06dfc45a355b80a) · [Coach market summaries](../../../Franchise/Budgets/CoachMarkets.csv) · [Position bands](../../../Franchise/Budgets/PlayerBands.csv) · [Player correlations](../../../Franchise/Budgets/SalarySignals.csv)
 
+**December 19 importance research:** [Native PIMP mechanics](../Rosters/Durability/README.md#timing-and-franchise-use) identify contract candidate cursors ordering by PIMP, including `734D01`, `74E5C5` and `74F042`, and a trade context reweighting/valuation path at `738E30`/`739D10`. The normal club score is a function of final Overall relative to the full club and grouped positions. Exact direct dollar or acceptance effects remain unverified. The earlier weak conditional correlation of signed salary with importance should not be interpreted as evidence that importance is absent from CPU management.
+
 ## December 18: benchmark targets and pre-tuning decision
 
 **No salary tuning or release staging yet.** Real NFL contracts establish desired outcomes; they do not identify which Madden input should change. Hold the opening cap ($301.20M), 8% cap/salary-baseline growth and Owner Mode expense settings fixed for diagnosis. Both 30-season audit runs used the $14M opening offer ceiling and equivalent monetary demand bands, not the experimental $55M candidate. The wide run reached $2.806B and fixed the known owner income/shared-revenue wraps, but 69.7% median cap room in 2055 and the veteran payroll decline persisted. Cash/assets and itemized expenses are not fully reconciled. See [two-run follow-up](../../../Franchise/Budgets/Research/30-Year%20Audit/2026-12-18%20Wide%20vs%20Baseline%20Follow-up.md).

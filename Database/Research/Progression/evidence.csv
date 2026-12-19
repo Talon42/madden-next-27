@@ -1,0 +1,23 @@
+lever,status,evidence_or_limit
+Individual traits,observed outcome,Single and multiple changes in PLAY. Shared award package unresolved
+Age,associated,Post-RFA wide 15/1545 at 28 vs 510/519 at 33
+Experience,associated,PYRP strata in rates. Confounded by age
+Position,associated,PPOS strata and different eligible physical traits. No matched switches
+Starting POVR,associated,Tier strata confounded by selection
+Starting trait,unresolved,No award before clipping observed
+Workload,associated,PSNG.sgms start proxy. No causal snap estimate
+Must start to improve,ruled out for recorded starts,4746 gains at zero recorded starts wide Reg-Post
+Performance by position,unresolved,No isolated stat edit
+Awards,unresolved,No isolated award edit
+Injury and IR,unresolved,INJY membership alone cannot identify active impairment
+Morale,unresolved,PMOR moves with and without raw changes
+Coaches and team,unresolved,Club switches and playing opportunities confound
+Training Camp drills,unresolved,Skipped path only
+Skipped Camp net development,ruled out in sample,0/118784 raw changes
+Hidden potential,unresolved,No demonstrated reader or writer
+Randomness,unresolved,Divergent careers do not identify RNG
+Caps floors rounding,unresolved,Observed extremes are not engine limits
+Depth fatigue temporary display,unresolved,No UI paired with save
+PTEN,observed outcome,7503 transitions separate from OVR
+Draft generation,documented input,Stock.md SPAD ranges and weights. Historical build unverified
+Finance turnover,selection channel,flows and moves separate roster changes from development

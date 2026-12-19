@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1520" viewBox="0 0 1000 1520">
+<rect width="100%" height="100%" fill="#fff"/>
+<g font-family="Segoe UI,Arial,sans-serif" fill="#203040">
+<text x="35" y="42" font-size="25" font-weight="600">End-of-season listed injury prevalence</text>
+<text x="35" y="70" font-size="14" fill="#576573">Same team and position; records remaining at Post, not cumulative injury incidence.</text>
+<text x="35" y="113" font-size="17" font-weight="600">PINJ — All matched, healthy at opening</text>
+<line x1="88" y1="276.0" x2="938" y2="276.0" stroke="#e3e8ed"/>
+<text x="79" y="280.0" font-size="12" text-anchor="end">0%</text>
+<line x1="88" y1="239.8" x2="938" y2="239.8" stroke="#e3e8ed"/>
+<text x="79" y="243.8" font-size="12" text-anchor="end">3%</text>
+<line x1="88" y1="203.5" x2="938" y2="203.5" stroke="#e3e8ed"/>
+<text x="79" y="207.5" font-size="12" text-anchor="end">6%</text>
+<line x1="88" y1="167.2" x2="938" y2="167.2" stroke="#e3e8ed"/>
+<text x="79" y="171.2" font-size="12" text-anchor="end">9%</text>
+<line x1="88" y1="131.0" x2="938" y2="131.0" stroke="#e3e8ed"/>
+<text x="79" y="135.0" font-size="12" text-anchor="end">12%</text>
+<text x="88" y="293" font-size="12" text-anchor="middle">0–59</text>
+<text x="300" y="293" font-size="12" text-anchor="middle">60–69</text>
+<text x="513" y="293" font-size="12" text-anchor="middle">70–79</text>
+<text x="726" y="293" font-size="12" text-anchor="middle">80–89</text>
+<text x="938" y="293" font-size="12" text-anchor="middle">90–99</text>
+<polyline fill="none" stroke="#2f72a6" stroke-width="2.5" points="88.0,222.2 300.5,228.8 513.0,237.9 725.5,238.3 938.0,241.7"/>
+<circle cx="88.0" cy="222.2" r="3.5" fill="#2f72a6"/>
+<circle cx="300.5" cy="228.8" r="3.5" fill="#2f72a6"/>
+<circle cx="513.0" cy="237.9" r="3.5" fill="#2f72a6"/>
+<circle cx="725.5" cy="238.3" r="3.5" fill="#2f72a6"/>
+<circle cx="938.0" cy="241.7" r="3.5" fill="#2f72a6"/>
+<line x1="92" y1="308" x2="112" y2="308" stroke="#2f72a6" stroke-width="3"/><text x="118" y="312" font-size="12">Narrow baseline</text>
+<polyline fill="none" stroke="#cf6c31" stroke-width="2.5" points="88.0,221.7 300.5,232.5 513.0,237.7 725.5,241.1 938.0,238.7"/>
+<circle cx="88.0" cy="221.7" r="3.5" fill="#cf6c31"/>
+<circle cx="300.5" cy="232.5" r="3.5" fill="#cf6c31"/>
+<circle cx="513.0" cy="237.7" r="3.5" fill="#cf6c31"/>
+<circle cx="725.5" cy="241.1" r="3.5" fill="#cf6c31"/>
+<circle cx="938.0" cy="238.7" r="3.5" fill="#cf6c31"/>
+<line x1="308" y1="308" x2="328" y2="308" stroke="#cf6c31" stroke-width="3"/><text x="334" y="312" font-size="12">Wide candidate</text>
+<text x="35" y="348" font-size="17" font-weight="600">PINJ — Natural position first depth slot, healthy at opening</text>
+<line x1="88" y1="511.0" x2="938" y2="511.0" stroke="#e3e8ed"/>
+<text x="79" y="515.0" font-size="12" text-anchor="end">0%</text>
+<line x1="88" y1="474.8" x2="938" y2="474.8" stroke="#e3e8ed"/>
+<text x="79" y="478.8" font-size="12" text-anchor="end">3%</text>
+<line x1="88" y1="438.5" x2="938" y2="438.5" stroke="#e3e8ed"/>
+<text x="79" y="442.5" font-size="12" text-anchor="end">6%</text>
+<line x1="88" y1="402.2" x2="938" y2="402.2" stroke="#e3e8ed"/>
+<text x="79" y="406.2" font-size="12" text-anchor="end">9%</text>
+<line x1="88" y1="366.0" x2="938" y2="366.0" stroke="#e3e8ed"/>
+<text x="79" y="370.0" font-size="12" text-anchor="end">12%</text>
+<text x="88" y="528" font-size="12" text-anchor="middle">0–59</text>
+<text x="300" y="528" font-size="12" text-anchor="middle">60–69</text>
+<text x="513" y="528" font-size="12" text-anchor="middle">70–79</text>
+<text x="726" y="528" font-size="12" text-anchor="middle">80–89</text>
+<text x="938" y="528" font-size="12" text-anchor="middle">90–99</text>
+<polyline fill="none" stroke="#2f72a6" stroke-width="2.5" points="88.0,414.0 300.5,434.6 513.0,450.0 725.5,453.2 938.0,461.7"/>
+<circle cx="88.0" cy="414.0" r="3.5" fill="#2f72a6"/>
+<circle cx="300.5" cy="434.6" r="3.5" fill="#2f72a6"/>
+<circle cx="513.0" cy="450.0" r="3.5" fill="#2f72a6"/>
+<circle cx="725.5" cy="453.2" r="3.5" fill="#2f72a6"/>
+<circle cx="938.0" cy="461.7" r="3.5" fill="#2f72a6"/>
+<line x1="92" y1="543" x2="112" y2="543" stroke="#2f72a6" stroke-width="3"/><text x="118" y="547" font-size="12">Narrow baseline</text>
+<polyline fill="none" stroke="#cf6c31" stroke-width="2.5" points="88.0,418.1 300.5,440.4 513.0,449.2 725.5,458.7 938.0,446.5"/>
+<circle cx="88.0" cy="418.1" r="3.5" fill="#cf6c31"/>
+<circle cx="300.5" cy="440.4" r="3.5" fill="#cf6c31"/>
+<circle cx="513.0" cy="449.2" r="3.5" fill="#cf6c31"/>
+<circle cx="725.5" cy="458.7" r="3.5" fill="#cf6c31"/>
+<circle cx="938.0" cy="446.5" r="3.5" fill="#cf6c31"/>
+<line x1="308" y1="543" x2="328" y2="543" stroke="#cf6c31" stroke-width="3"/><text x="334" y="547" font-size="12">Wide candidate</text>
+<text x="35" y="583" font-size="17" font-weight="600">PSTA — All matched, healthy at opening</text>
+<line x1="88" y1="746.0" x2="938" y2="746.0" stroke="#e3e8ed"/>
+<text x="79" y="750.0" font-size="12" text-anchor="end">0%</text>
+<line x1="88" y1="709.8" x2="938" y2="709.8" stroke="#e3e8ed"/>
+<text x="79" y="713.8" font-size="12" text-anchor="end">3%</text>
+<line x1="88" y1="673.5" x2="938" y2="673.5" stroke="#e3e8ed"/>
+<text x="79" y="677.5" font-size="12" text-anchor="end">6%</text>
+<line x1="88" y1="637.2" x2="938" y2="637.2" stroke="#e3e8ed"/>
+<text x="79" y="641.2" font-size="12" text-anchor="end">9%</text>
+<line x1="88" y1="601.0" x2="938" y2="601.0" stroke="#e3e8ed"/>
+<text x="79" y="605.0" font-size="12" text-anchor="end">12%</text>
+<text x="88" y="763" font-size="12" text-anchor="middle">0–59</text>
+<text x="300" y="763" font-size="12" text-anchor="middle">60–69</text>
+<text x="513" y="763" font-size="12" text-anchor="middle">70–79</text>
+<text x="726" y="763" font-size="12" text-anchor="middle">80–89</text>
+<text x="938" y="763" font-size="12" text-anchor="middle">90–99</text>
+<polyline fill="none" stroke="#2f72a6" stroke-width="2.5" points="88.0,705.6 300.5,707.8 513.0,704.2 725.5,701.4 938.0,688.4"/>
+<circle cx="88.0" cy="705.6" r="3.5" fill="#2f72a6"/>
+<circle cx="300.5" cy="707.8" r="3.5" fill="#2f72a6"/>
+<circle cx="513.0" cy="704.2" r="3.5" fill="#2f72a6"/>
+<circle cx="725.5" cy="701.4" r="3.5" fill="#2f72a6"/>
+<circle cx="938.0" cy="688.4" r="3.5" fill="#2f72a6"/>
+<line x1="92" y1="778" x2="112" y2="778" stroke="#2f72a6" stroke-width="3"/><text x="118" y="782" font-size="12">Narrow baseline</text>
+<polyline fill="none" stroke="#cf6c31" stroke-width="2.5" points="88.0,712.5 300.5,705.2 513.0,703.5 725.5,702.5 938.0,686.8"/>
+<circle cx="88.0" cy="712.5" r="3.5" fill="#cf6c31"/>
+<circle cx="300.5" cy="705.2" r="3.5" fill="#cf6c31"/>
+<circle cx="513.0" cy="703.5" r="3.5" fill="#cf6c31"/>
+<circle cx="725.5" cy="702.5" r="3.5" fill="#cf6c31"/>
+<circle cx="938.0" cy="686.8" r="3.5" fill="#cf6c31"/>
+<line x1="308" y1="778" x2="328" y2="778" stroke="#cf6c31" stroke-width="3"/><text x="334" y="782" font-size="12">Wide candidate</text>
+<text x="35" y="818" font-size="17" font-weight="600">PSTA — Natural position first depth slot, healthy at opening</text>
+<line x1="88" y1="981.0" x2="938" y2="981.0" stroke="#e3e8ed"/>
+<text x="79" y="985.0" font-size="12" text-anchor="end">0%</text>
+<line x1="88" y1="944.8" x2="938" y2="944.8" stroke="#e3e8ed"/>
+<text x="79" y="948.8" font-size="12" text-anchor="end">3%</text>
+<line x1="88" y1="908.5" x2="938" y2="908.5" stroke="#e3e8ed"/>
+<text x="79" y="912.5" font-size="12" text-anchor="end">6%</text>
+<line x1="88" y1="872.2" x2="938" y2="872.2" stroke="#e3e8ed"/>
+<text x="79" y="876.2" font-size="12" text-anchor="end">9%</text>
+<line x1="88" y1="836.0" x2="938" y2="836.0" stroke="#e3e8ed"/>
+<text x="79" y="840.0" font-size="12" text-anchor="end">12%</text>
+<text x="88" y="998" font-size="12" text-anchor="middle">0–59</text>
+<text x="300" y="998" font-size="12" text-anchor="middle">60–69</text>
+<text x="513" y="998" font-size="12" text-anchor="middle">70–79</text>
+<text x="726" y="998" font-size="12" text-anchor="middle">80–89</text>
+<text x="938" y="998" font-size="12" text-anchor="middle">90–99</text>
+<polyline fill="none" stroke="#2f72a6" stroke-width="2.5" points="88.0,920.0 300.5,918.6 513.0,910.3 725.5,910.2 938.0,897.1"/>
+<circle cx="88.0" cy="920.0" r="3.5" fill="#2f72a6"/>
+<circle cx="300.5" cy="918.6" r="3.5" fill="#2f72a6"/>
+<circle cx="513.0" cy="910.3" r="3.5" fill="#2f72a6"/>
+<circle cx="725.5" cy="910.2" r="3.5" fill="#2f72a6"/>
+<circle cx="938.0" cy="897.1" r="3.5" fill="#2f72a6"/>
+<line x1="92" y1="1013" x2="112" y2="1013" stroke="#2f72a6" stroke-width="3"/><text x="118" y="1017" font-size="12">Narrow baseline</text>
+<polyline fill="none" stroke="#cf6c31" stroke-width="2.5" points="88.0,931.5 300.5,909.0 513.0,907.1 725.5,914.4 938.0,898.8"/>
+<circle cx="88.0" cy="931.5" r="3.5" fill="#cf6c31"/>
+<circle cx="300.5" cy="909.0" r="3.5" fill="#cf6c31"/>
+<circle cx="513.0" cy="907.1" r="3.5" fill="#cf6c31"/>
+<circle cx="725.5" cy="914.4" r="3.5" fill="#cf6c31"/>
+<circle cx="938.0" cy="898.8" r="3.5" fill="#cf6c31"/>
+<line x1="308" y1="1013" x2="328" y2="1013" stroke="#cf6c31" stroke-width="3"/><text x="334" y="1017" font-size="12">Wide candidate</text>
+<text x="35" y="1053" font-size="17" font-weight="600">PTGH — All matched, healthy at opening</text>
+<line x1="88" y1="1216.0" x2="938" y2="1216.0" stroke="#e3e8ed"/>
+<text x="79" y="1220.0" font-size="12" text-anchor="end">0%</text>
+<line x1="88" y1="1179.8" x2="938" y2="1179.8" stroke="#e3e8ed"/>
+<text x="79" y="1183.8" font-size="12" text-anchor="end">3%</text>
+<line x1="88" y1="1143.5" x2="938" y2="1143.5" stroke="#e3e8ed"/>
+<text x="79" y="1147.5" font-size="12" text-anchor="end">6%</text>
+<line x1="88" y1="1107.2" x2="938" y2="1107.2" stroke="#e3e8ed"/>
+<text x="79" y="1111.2" font-size="12" text-anchor="end">9%</text>
+<line x1="88" y1="1071.0" x2="938" y2="1071.0" stroke="#e3e8ed"/>
+<text x="79" y="1075.0" font-size="12" text-anchor="end">12%</text>
+<text x="88" y="1233" font-size="12" text-anchor="middle">0–59</text>
+<text x="300" y="1233" font-size="12" text-anchor="middle">60–69</text>
+<text x="513" y="1233" font-size="12" text-anchor="middle">70–79</text>
+<text x="726" y="1233" font-size="12" text-anchor="middle">80–89</text>
+<text x="938" y="1233" font-size="12" text-anchor="middle">90–99</text>
+<polyline fill="none" stroke="#2f72a6" stroke-width="2.5" points="88.0,1194.7 300.5,1170.4 513.0,1177.1 725.5,1171.0 938.0,1162.3"/>
+<circle cx="88.0" cy="1194.7" r="3.5" fill="#2f72a6"/>
+<circle cx="300.5" cy="1170.4" r="3.5" fill="#2f72a6"/>
+<circle cx="513.0" cy="1177.1" r="3.5" fill="#2f72a6"/>
+<circle cx="725.5" cy="1171.0" r="3.5" fill="#2f72a6"/>
+<circle cx="938.0" cy="1162.3" r="3.5" fill="#2f72a6"/>
+<line x1="92" y1="1248" x2="112" y2="1248" stroke="#2f72a6" stroke-width="3"/><text x="118" y="1252" font-size="12">Narrow baseline</text>
+<polyline fill="none" stroke="#cf6c31" stroke-width="2.5" points="88.0,1189.2 300.5,1170.8 513.0,1178.7 725.5,1173.0 938.0,1165.9"/>
+<circle cx="88.0" cy="1189.2" r="3.5" fill="#cf6c31"/>
+<circle cx="300.5" cy="1170.8" r="3.5" fill="#cf6c31"/>
+<circle cx="513.0" cy="1178.7" r="3.5" fill="#cf6c31"/>
+<circle cx="725.5" cy="1173.0" r="3.5" fill="#cf6c31"/>
+<circle cx="938.0" cy="1165.9" r="3.5" fill="#cf6c31"/>
+<line x1="308" y1="1248" x2="328" y2="1248" stroke="#cf6c31" stroke-width="3"/><text x="334" y="1252" font-size="12">Wide candidate</text>
+<text x="35" y="1288" font-size="17" font-weight="600">PTGH — Natural position first depth slot, healthy at opening</text>
+<line x1="88" y1="1451.0" x2="938" y2="1451.0" stroke="#e3e8ed"/>
+<text x="79" y="1455.0" font-size="12" text-anchor="end">0%</text>
+<line x1="88" y1="1414.8" x2="938" y2="1414.8" stroke="#e3e8ed"/>
+<text x="79" y="1418.8" font-size="12" text-anchor="end">3%</text>
+<line x1="88" y1="1378.5" x2="938" y2="1378.5" stroke="#e3e8ed"/>
+<text x="79" y="1382.5" font-size="12" text-anchor="end">6%</text>
+<line x1="88" y1="1342.2" x2="938" y2="1342.2" stroke="#e3e8ed"/>
+<text x="79" y="1346.2" font-size="12" text-anchor="end">9%</text>
+<line x1="88" y1="1306.0" x2="938" y2="1306.0" stroke="#e3e8ed"/>
+<text x="79" y="1310.0" font-size="12" text-anchor="end">12%</text>
+<text x="88" y="1468" font-size="12" text-anchor="middle">0–59</text>
+<text x="300" y="1468" font-size="12" text-anchor="middle">60–69</text>
+<text x="513" y="1468" font-size="12" text-anchor="middle">70–79</text>
+<text x="726" y="1468" font-size="12" text-anchor="middle">80–89</text>
+<text x="938" y="1468" font-size="12" text-anchor="middle">90–99</text>
+<polyline fill="none" stroke="#2f72a6" stroke-width="2.5" points="88.0,1424.4 300.5,1375.7 513.0,1387.5 725.5,1374.2 938.0,1373.6"/>
+<circle cx="88.0" cy="1424.4" r="3.5" fill="#2f72a6"/>
+<circle cx="300.5" cy="1375.7" r="3.5" fill="#2f72a6"/>
+<circle cx="513.0" cy="1387.5" r="3.5" fill="#2f72a6"/>
+<circle cx="725.5" cy="1374.2" r="3.5" fill="#2f72a6"/>
+<circle cx="938.0" cy="1373.6" r="3.5" fill="#2f72a6"/>
+<line x1="92" y1="1483" x2="112" y2="1483" stroke="#2f72a6" stroke-width="3"/><text x="118" y="1487" font-size="12">Narrow baseline</text>
+<polyline fill="none" stroke="#cf6c31" stroke-width="2.5" points="88.0,1419.2 300.5,1384.4 513.0,1386.4 725.5,1381.4 938.0,1366.6"/>
+<circle cx="88.0" cy="1419.2" r="3.5" fill="#cf6c31"/>
+<circle cx="300.5" cy="1384.4" r="3.5" fill="#cf6c31"/>
+<circle cx="513.0" cy="1386.4" r="3.5" fill="#cf6c31"/>
+<circle cx="725.5" cy="1381.4" r="3.5" fill="#cf6c31"/>
+<circle cx="938.0" cy="1366.6" r="3.5" fill="#cf6c31"/>
+<line x1="308" y1="1483" x2="328" y2="1483" stroke="#cf6c31" stroke-width="3"/><text x="334" y="1487" font-size="12">Wide candidate</text>
+</g>
+</svg>

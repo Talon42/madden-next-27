@@ -24,8 +24,7 @@ struct PreseasonDescriptor {
 static_assert(sizeof(PreseasonGame)==16 && sizeof(PreseasonDescriptor)==32);
 
 static void PrototypeLog(const char* step,unsigned value) {
-    std::fprintf(queryLog,"calendar canary %s %u\n",step,value);
-    std::fflush(queryLog);
+    Gameplay::LogFormat(L"Schedule","calendar canary %s %u\n",step,value);
 }
 
 #include "RolloverRanks.inl"

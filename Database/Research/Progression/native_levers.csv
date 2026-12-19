@@ -1,0 +1,22 @@
+lever,storage,reader_RVA,stock_value_or_unit,controls,risks_or_coupling,confidence
+Rookie entry,StreamedData.db SPAD PDRP SPAI SAOR SPAM SPAA SPAP,360070 / 35FEF0,example QB SPAI38 range70-79 has 4534 of 10000,entry distribution conditional on generator path,also non-draft generator callers and subsequent OVR tier,high
+Attribute source,StreamedData.db SPAI SPAY SPAG and SPAS,360E92 / 35FFB0,source 0 position or 1 skin and signed group -1 unshared for core ratings,shared draws and source,avoid changing schema or attribute grouping,high
+Per-game scoring,StreamedData.db PTxx PSTP by PSIT PPRD PSTT,367C70 / 369E04,signed six-bit -15..20 observed,weights and bonus points,changes level frequency and PLPL across one role or PTKP return specialists,high
+Competition adjustment,code and TEAM,368730 / 36C930,86 or 88 for normal opponent unit tests,PSIT selection,shared team ratings and some unused PSIT rows,high for nonzero TRQB
+Score bins and caps,code,368A60..369D1F,position-specific integer stat bins and caps,conversion to points,period weights still apply and some routines shared,high
+Performance gates,StreamedData.db PLLO PL1P PL2P PL3P,367EC0 / 369EAF,points per counted game e.g. QB tier3 phase0 3/6/10,frequency by group tier phase,PL2P also PLPL denominator keep positive,high
+Nonparticipation,StreamedData.db PLLO PLSP,369E34 / 369EA1,0..2 points,default and missing game adjustment plus loss threshold,changes both signs and no-play effects,high
+Gain packages,StreamedData.db PWRA PLEV 0/1/2,3680B0 / 369EE5,signed five-bit points e.g. QB tier3 level0 +7 PAWR +2 PTHA +1 PSTA,magnitude by tier and position,not independently by age or period and feeds next OVR tier,high
+Loss packages,StreamedData.db PWRA PLEV 4,369EE0 / 369F10,signed points e.g. QB tier3 -2 PTHA,underperformance penalty,separate from PYRA and neutral level3 bypassed,high
+Physical ageing,StreamedData.db PYRA,368580 / 36BE4B,95..101 integer percent by trait group tier effective year,multiplicative loss and onset,truncation and common PSTA plus subsequent OVR,high
+Career stage,DB_TEMPLATES.dat index9 PRCP PCIY PCPY,352AE0 / 352C20,3+5 most groups and 3+8 specialists,PCPH used in PLLO and PIRA,also projected ratings and editor,high
+Year index,code,36BE2F / 30B550,age offset24 and PYRA clamp17,effective age and experience,changes career phase if both sites affected,high
+OVR tiers,code,369D78 / 36BDC4,60 70 76 82 90,PLLO PWRA and PYRA group selection,two separate comparison chains,high
+Calendar,DB_TEMPLATES.dat index3 SCWE PRAR PPRD,3683F0 / 36C86F,flags at preseason3 and regular calendar4 10 16 19 20 and periods0..5,award and game scoring windows,bye logic and week18 overlap plus existing franchise copy,high template
+Enable switch,franchise MOPT OPLP,36CA40 / 36C6A0,1 enables baseline template default0,game and annual gates,also ageing and injury logic so avoid as a rate control,high
+Overall,DB_TEMPLATES.dat index9 PORC,30A400 / 30A750,float weights plus PRDH PRDL,shared rating scale,draft and contracts and every subsequent tier,high
+Injury,DB_TEMPLATES.dat index9 PIRA PGIJ,352960 / 352AA0,signed five-bit 0..-5,injury dependent PINJ loss,PLGA then conditional PLAY transfer and injury selection,high local arithmetic
+Morale,DB_TEMPLATES.dat index9 PMRA,30A580 / 30B350,98..101 percent when OMRM enabled,working ratings,not an award multiplier,high local arithmetic
+Forward rating,DB_TEMPLATES.dat index9 PFOA PGOP,352C60 / 352DB0,percent with +50 before integer division,projected rating and other callers,no read by PRWE or PRYR,high
+Camp budget,code and TCIN TCPA PPAW,2F0B80 / 4D51A0,4x4 bytes 0..7 or subtract2 on zero result,available points,UI assumptions and drill labels unresolved,medium
+Camp choices,code arrays,150000 / 4ADFA8 / 4AE3F8,up to three selectable attributes,manual development,paired eligibility and editor mapping,high

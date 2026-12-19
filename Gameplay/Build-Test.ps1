@@ -1,4 +1,4 @@
-param([switch]$FranchiseCandidate,[switch]$DepthChartRelease,[switch]$SkipStartupVideos,[switch]$FranchiseHistory,[switch]$FranchiseSimTrace,[switch]$FinanceCandidate,[switch]$QbCurveTrial,[switch]$VetAllCurveTrial,[switch]$TeamRatingTrial,[switch]$EditPlayerTrial)
+param([switch]$FranchiseCandidate,[switch]$DepthChartRelease,[switch]$SkipStartupVideos,[switch]$FranchiseHistory,[switch]$FranchiseSimTrace,[switch]$FinanceCandidate,[switch]$QbCurveTrial,[switch]$VetAllCurveTrial,[switch]$TeamRatingTrial,[switch]$EditPlayerTrial,[switch]$TendencyTrial,[switch]$PlayerAwardsTrial,[switch]$CombinedDisplayTrial)
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
 $display=Join-Path $root 'Borderless Window\Native Display'
@@ -26,6 +26,9 @@ if($SkipStartupVideos) {
 }
 $historyOptions=''
 $historyTests=''
+$dllName='Gameplay.dll'
+$defFile=Join-Path $PSScriptRoot 'Runtime\Gameplay.def'
+if($CombinedDisplayTrial -and (!$FinanceCandidate -or !$PlayerAwardsTrial -or $FranchiseSimTrace)){throw 'Combined display requires complete verified runtime, without diagnostic simulation tracing.'}
 if($FranchiseHistory){
     if(!$SkipStartupVideos){throw 'Franchise History requires the complete installer gameplay profile.'}
     $history=Join-Path $root 'Franchise\History'
@@ -78,7 +81,32 @@ if($EditPlayerTrial) {
     $franchiseSources+=' /DMADDEN_EDIT_PLAYER_PRODUCTION /I"'+$editLocal+'" "'+$edit+'\MappedEditPreview.cpp" "'+$edit+'\MappedEditTrace.cpp" user32.lib'
     $editTests='cl /nologo /std:c++17 /W4 /WX /MT "'+$edit+'\MappedEditsTests.cpp" /Fe:MappedEditsTests.exe && MappedEditsTests.exe || exit /b 1'
 }
+$tendencyTests=''
+if($TendencyTrial) {
+    if(!$EditPlayerTrial -or !$TeamRatingTrial -or !$FinanceCandidate){throw 'Tendency trial requires the complete combined test profile.'}
+    $out=Join-Path $PSScriptRoot 'Local\TendencyTrial'
+    & python -B (Join-Path $root 'Rosters\tendency_calibration.py') $out
+    if($LASTEXITCODE -ne 0){throw 'Tendency model generation failed'}
+    $franchiseSources+=' /DMADDEN_TENDENCY_TRIAL /I"'+$out+'" "'+$PSScriptRoot+'\Runtime\TendencyTrial.cpp"'
+    $tendencyTests='cl /nologo /std:c++17 /W4 /WX /MT /I"'+$out+'" "'+$PSScriptRoot+'\Runtime\TendencyTests.cpp" /Fe:TendencyTests.exe && TendencyTests.exe || exit /b 1'
+}
+if($PlayerAwardsTrial) {
+    if(!$TendencyTrial -or !$FranchiseHistory){throw 'Player awards trial requires the full tendency/history profile.'}
+    $out=Join-Path $PSScriptRoot 'Local\PlayerAwardsTrial'
+    if($CombinedDisplayTrial){$out=Join-Path $PSScriptRoot 'Local\CombinedDisplayTrial'}
+    $franchiseSources+=' /DMADDEN_PLAYER_AWARDS_TRIAL /I"'+$out+'"'
+    if($CombinedDisplayTrial){
+        $dllName='MaddenMods.dll'
+        $defFile=Join-Path $PSScriptRoot 'Runtime\MaddenMods.def'
+        $franchiseSources+=' /DMADDEN_COMBINED_RUNTIME "'+$display+'\MaddenDisplay.cpp" "'+$PSScriptRoot+'\Runtime\ModLaunch.cpp" user32.lib ole32.lib windowscodecs.lib'
+    }
+}
 New-Item -Path $out -ItemType Directory -Force | Out-Null
+if($PlayerAwardsTrial) {
+    & python -B "$history\generate_player_awards.py" "$out\PlayerAwardRows.inc"
+    if($LASTEXITCODE -ne 0){throw 'Player awards baseline validation failed'}
+    $tendencyTests+=[Environment]::NewLine+'cl /nologo /std:c++17 /W4 /WX /MT /I"'+$out+'" "'+$history+'\PlayerAwardTests.cpp" /Fe:PlayerAwardTests.exe && PlayerAwardTests.exe || exit /b 1'
+}
 if($FranchiseHistory){
     if($env:MADDEN_PYTHON){
         & $env:MADDEN_PYTHON -B "$history\generate_history.py" "$out\HistoryRows.inc"
@@ -93,11 +121,17 @@ $runner=@"
 @echo off
 call "$vs\VC\Auxiliary\Build\vcvars32.bat" || exit /b 1
 pushd "$out" || exit /b 1
-cl /nologo /std:c++17 /W4 /O2 /MT /EHsc /LD /I"$detours\include" "$PSScriptRoot\Runtime\Gameplay.cpp" "$PSScriptRoot\Runtime\Configuration.cpp" "$PSScriptRoot\Runtime\Diagnostics.cpp" "$PSScriptRoot\Runtime\GameVersion.cpp" "$PSScriptRoot\Runtime\ModuleRegistry.cpp" "$PSScriptRoot\Kickoff\KickoffTee.cpp" "$PSScriptRoot\Touchbacks\KickoffTouchback.cpp" "$PSScriptRoot\Overtime\Overtime.cpp" $franchiseSources $historyOptions advapi32.lib "$detours\lib.X86\detours.lib" /link /DEF:"$PSScriptRoot\Runtime\Gameplay.def" /OUT:Gameplay.dll || exit /b 1
+cl /nologo /std:c++17 /W4 /O2 /MT /EHsc /LD /I"$detours\include" "$PSScriptRoot\Runtime\Gameplay.cpp" "$PSScriptRoot\Runtime\Configuration.cpp" "$PSScriptRoot\Runtime\Diagnostics.cpp" "$PSScriptRoot\Runtime\GameVersion.cpp" "$PSScriptRoot\Runtime\ModuleRegistry.cpp" "$PSScriptRoot\Kickoff\KickoffTee.cpp" "$PSScriptRoot\Touchbacks\KickoffTouchback.cpp" "$PSScriptRoot\Overtime\Overtime.cpp" $franchiseSources $historyOptions advapi32.lib "$detours\lib.X86\detours.lib" /link /DEF:"$defFile" /OUT:"$dllName" || exit /b 1
 $financeTests
 $curveTests
 $teamTests
 $editTests
+$tendencyTests
+if "$CombinedDisplayTrial"=="True" (
+ if not exist log-fixtures mkdir log-fixtures
+ cl /nologo /std:c++17 /W4 /WX /MT /EHsc /DMADDEN_COMBINED_RUNTIME "$PSScriptRoot\Runtime\UnifiedLogTests.cpp" "$PSScriptRoot\Runtime\Diagnostics.cpp" /Fe:log-fixtures\UnifiedLogTests.exe || exit /b 1
+ log-fixtures\UnifiedLogTests.exe || exit /b 1
+)
 if "$FinanceCandidate"=="True" goto verifyGameplay
 if "$FranchiseSimTrace"=="True" goto verifyGameplay
 cl /nologo /std:c++17 /W4 /O2 /MT /EHsc /LD /I"$detours\include" "$display\MaddenDisplay.cpp" user32.lib ole32.lib windowscodecs.lib "$detours\lib.X86\detours.lib" /link /DEF:"$display\MaddenDisplay.def" /OUT:d3d9.dll || exit /b 1
@@ -118,10 +152,10 @@ cl /nologo /std:c++17 /W4 /WX /O2 /MT /EHsc "$root\Startup Videos\BootCallsTests
 BootCallsTests.exe || exit /b 1
 $historyTests
 :verifyGameplay
-dumpbin /exports Gameplay.dll > Gameplay.exports.txt || exit /b 1
+dumpbin /exports "$dllName" > Gameplay.exports.txt || exit /b 1
 "@
 $runner | Set-Content -LiteralPath "$out\compile.cmd" -Encoding Ascii
 & "$out\compile.cmd"
 if($LASTEXITCODE -ne 0){throw "Native build failed, exit $LASTEXITCODE"}
 if(!(Select-String -LiteralPath "$out\Gameplay.exports.txt" -Pattern '\bMaddenGameplayTickV1\b')){throw 'Missing versioned gameplay export'}
-if($FranchiseSimTrace -or $FinanceCandidate){Get-FileHash -LiteralPath "$out\Gameplay.dll" | Format-List} else {Get-FileHash -LiteralPath "$out\Gameplay.dll","$out\d3d9.dll" | Format-List}
+if($FranchiseSimTrace -or $FinanceCandidate){Get-FileHash -LiteralPath "$out\$dllName" | Format-List} else {Get-FileHash -LiteralPath "$out\Gameplay.dll","$out\d3d9.dll" | Format-List}

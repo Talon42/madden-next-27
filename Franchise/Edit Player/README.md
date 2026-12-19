@@ -1,6 +1,6 @@
 # Franchise Edit Player
 
-> The built 1.2.5.0 Gameplay payload does not register Franchise Edit Player. The guarded implementation is now restored in the desktop test build and included in the combined 1.2.6.0 installer runtime; in-game verification of this merged build is pending.
+> Installer 1.2.6.0 contains the guarded Franchise editor. Live testing confirmed two working right-click Edit rows where all eleven stock actions are eligible. The native VM clamps both popup arrays to their declared eleven-element capacity. The desktop repair expands those arrays to twelve elements; see [the technical notes](TECHNICAL.md#duplicate-franchise-popup-edit-19-december-2026) for the live failure evidence and repaired build status.
 
 Adds Edit to the Team Management toolbar and right-click menu. Both should open the highlighted player in the game's native editor. Unmapped field changes are rejected rather than sent through the full native player commit.
 

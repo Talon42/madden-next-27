@@ -9,6 +9,7 @@ import json
 from db_reader import archive_layout, directory, read_table, need, crc, free_chain
 from distribution import SOURCE, read, write, BASE
 from appearance import BUILD
+from importance import native_room
 
 ROOT = Path('../Borderless Window/Game/data0')
 TARGET = Path('Local/Catalog/Rosters')
@@ -178,6 +179,10 @@ def convert(stock,blocked,expected_count=2232):
                               PFNA=row['PFNA'],PLNA=row['PLNA'],PSXP=portrait,
                               PreviousPlayer=previous))
     need(len(lookup)==expected_count and all(not available[k] for k in CLUBS),'Slot mismatch')
+    for team in CLUBS[:-1]:
+        club = players.get(team, [])
+        for row, score in zip(club, native_room((p["PPOS"], p["POVR"]) for p in club), strict=True):
+            row["PIMP"] = score
     return players,lookup,crosswalk
 
 def depth_chart(chart,players,lookup):
@@ -207,6 +212,18 @@ def build(templates,teams):
     for i in range(32,len(archive_layout(teams)[1])):
         reserved.update(p['PGID'] for p in records(member(teams,i),'PLAY'))
     players,lookup,crosswalk = convert([p for p in original if p['TGID'] in CLUBS],reserved)
+    # This legacy reproducibility builder has no reliable prior FA context in
+    # its stock donors. A runtime package must not ship provisional FA IMP.
+    if players[1009]:
+        context = SOURCE / 'validated_fa_importance.csv'
+        need(context.is_file(), 'Opening free agents require validated prior PIMP; use the canonical roster workflow')
+        prior_rows = read(context)
+        prior = {r['SourcePGID']: int(r['PIMP']) for r in prior_rows}
+        expected = {pid for pid, row in lookup.items() if row['TGID'] == 1009}
+        need(len(prior) == len(prior_rows) and prior.keys() == expected and
+             all(0 <= v <= 127 for v in prior.values()), 'Invalid or incomplete FA importance history')
+        for pid, importance in prior.items():
+            lookup[pid]['PIMP'] = importance
     updated = {}
     charts = []
     for team in CLUBS:

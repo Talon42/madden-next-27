@@ -5,7 +5,11 @@ bool Gameplay::Configuration::OpenBeside(const wchar_t* executable) {
     path_[0]=L'\0';
     const auto* filename=std::wcsrchr(executable,L'\\');
     if (!filename) return false;
+#ifdef MADDEN_COMBINED_RUNTIME
+    constexpr wchar_t name[]=L"MaddenMods.ini";
+#else
     constexpr wchar_t name[]=L"Gameplay.ini";
+#endif
     const auto prefix=static_cast<size_t>(filename-executable)+1;
     if (prefix+_countof(name)>_countof(path_)) return false;
     std::wmemcpy(path_,executable,prefix);

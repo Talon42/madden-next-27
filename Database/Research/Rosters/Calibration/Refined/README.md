@@ -4,6 +4,8 @@
 
 ## Decision
 
+**Native PIMP is now integrated.** With final legacy opening affiliations in `TargetTGID`, the converter appends native `converted_PIMP` for clubs and preserves verified FA `ExistingPIMP`. Use `GeneratedRookie=1` only for a genuinely generated unsigned rookie with no previous PIMP; unresolved unsigned rows fail the CLI instead of falling back to the obsolete depth estimator. Without `TargetTGID`, the converter cannot recalculate PIMP. The required canonical final pass is documented in the [roster guide](../../../../../Rosters/README.md#opening-roster-importance-pimp). The production converter applies the provisional INJ-only calibration by default; STA/TGH stay direct-source. See [mechanics and validation](../../Durability/README.md).
+
 Use the refined converter for the next independent roster evaluation. Keep the previous candidate as the distribution benchmark. Neither warrants game import yet. The new rule eliminates a direct employment effect and reduces pressure on defensive skills. It does **not** solve the lower tail. Active sorted mean absolute error rises from 0.32 to 0.35 OVR and FA from 1.79 to 1.80.
 
 | Group | Previous | Refined | Center |
@@ -32,11 +34,7 @@ Keep this folder under the [original package](../Method.md). Its frozen inputs, 
 
 The first two regenerate the study from original PLAY plus a verified identity/position crosswalk. Only after fitting are current and previous attributes joined. The verifier compares all 61 CSV, SVG and HTML products byte for byte across regeneration. [Test log](tests.txt) includes three held-out cohort checks. The 2,381 players, affiliations and contract data stay linked through the original [metadata](../metadata.csv). No import writer.
 
-For a new, already eligible UTF-8 CSV containing the whole league and intended FA pool, use a new output path:
-
-    python -B converter.py source.csv candidate.csv --schema RL5
-
-Supply raw ratings, original OVR and the intended primary position. Exclude historical teams and unsupported positions such as long snapper. Selection and any position changes must be resolved before conversion. The CLI keeps original columns and appends translated, athletic, prior and converted columns. It rejects its own output and refuses overwrite. Only the current project source has an independently pinned hash. For new data preserve an immutable export and verify its provenance independently. A renamed previously edited file cannot be detected reliably.
+For new uploads and conversion commands, use the [canonical rerate guide](../../../../../Rosters/RERATE.md). This folder retains the research model and its read-only replay, not an alternate production workflow. For historical CLI controls, `--no-injury-history` keeps direct-source PINJ. Research scripts importing `convert()` must supply explicit injury inputs to opt into the newer model.
 
 [Configuration](config.json) maps canonical to input headers. RL5 uses PPOS 0–20 (serialized blank means QB only here), POVR, the 18 DIRECT fields in [ratings.py](../ratings.py), PBKT and PTAS/PTAM/PTAD. The latter become rounded mean accuracy. The synthetic legacy-flat-v1 adapter expects POS, OVR, PBTK and single PTHA, with remaining direct codes unchanged. Empty, ambiguous, fractional, missing, out-of-range or incompatible ratings stop processing. Use the same semantic scale and position codes. Version mappings translate columns, not incompatible football concepts.
 

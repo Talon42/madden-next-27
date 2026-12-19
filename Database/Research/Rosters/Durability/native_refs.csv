@@ -1,0 +1,146 @@
+field,spelling,va,rva,kind,query_va,query_rva,code_xref_vas,code_xref_rvas,query
+PIMP,PIMP,0x00452F8E,0x00052F8E,code tag occurrence,,,,,
+PIMP,PIMP,0x004530F6,0x000530F6,code tag occurrence,,,,,
+PIMP,PIMP,0x008370E0,0x004370E0,literal/descriptor lead,,,,,
+PIMP,PIMP,0x00837E04,0x00437E04,literal/descriptor lead,,,,,
+PIMP,PIMP,0x00838B40,0x00438B40,literal/descriptor lead,,,,,
+PIMP,PIMP,0x0089AAE4,0x0049AAE4,literal/descriptor lead,,,,,
+PIMP,PIMP,0x008ADF10,0x004ADF10,literal/descriptor lead,,,,,
+PIMP,PIMP,0x008AF8D8,0x004AF8D8,literal/descriptor lead,,,,,
+PIMP,PIMP,0x008AFA80,0x004AFA80,literal/descriptor lead,,,,,
+PIMP,PIMP,0x008C444C,0x004C444C,literal/descriptor lead,,,,,
+PIMP,PIMP,0x008C53EC,0x004C53EC,literal/descriptor lead,,,,,
+PIMP,PIMP,0x008C7E38,0x004C7E38,literal/descriptor lead,,,,,
+PIMP,PIMP,0x008C8360,0x004C8360,literal/descriptor lead,,,,,
+PIMP,PIMP,0x008C87C4,0x004C87C4,literal/descriptor lead,,,,,
+PIMP,PMIP,0x0080EBAC,0x0040EBAC,literal/descriptor lead,,,,,
+PIMP,PMIP,0x00832346,0x00432346,query mention,0x00832138,0x00432138,0x00629A06,0x00229A06,select into ? PLAY.PFNA and PLAY.PLNA and PLAY.PGID and PLAY.TGID and PLAY.PPOS and PLAY.POVR and PLAY.PCYL and PLAY.PTSA and PLAY.PSBO and PLAY.PCSA and PLAY.PAGE and PLAY.PSPD and PLAY.PSTR and PLAY.PAWR and PLAY.PAGI and PLAY.PACC and PLAY.PCTH and PLAY.PCAR and PLAY.PJMP and PLAY.PBTK and PLAY.PTAK and PLAY.PTHP and PLAY.PTHA and PLAY.PPBK and PLAY.PRBK and PLAY.PKPR and PLAY.PKAC and PLAY.PKRT and PLAY.PIMP and PLAY.PSTA and PLAY.PINJ and PLAY.PTGH from PLAY inner join TEAM on PLAY.TGID = TEAM.TGID where ? and TEAM.TTYP != ? order by ? ??
+PIMP,PMIP,0x0083D720,0x0043D720,query mention,0x0083D598,0x0043D598,0x00657313 0x00657422,0x00257313 0x00257422,fetch from ? PFNA into ? and PLNA into ? and PPOS into ? and POVR into ? and PSPD into ? and PSTR into ? and PAWR into ? and PAGI into ? and PACC into ? and PCTH into ? and PCAR into ? and PJMP into ? and PBTK into ? and PTAK into ? and PTHP into ? and PTHA into ? and PPBK into ? and PRBK into ? and PKPR into ? and PKAC into ? and PKRT into ? and PIMP into ? and PAGE into ? and PSTA into ? and PINJ into ? and PTGH into ? and PJEN into ? and PGID into ??
+PIMP,PMIP,0x00858E1C,0x00458E1C,query mention,0x00858C70,0x00458C70,0x007096FE,0x003096FE,fetch from ? COPS into ? and CATT into ? and CMAV into ? and PSPD into ? and PACC into ? and PSTR into ? and PAGI into ? and PAWR into ? and PCTH into ? and PCAR into ? and PTHP into ? and PTHA into ? and PKPR into ? and PKAC into ? and PBTK into ? and PRBK into ? and PPBK into ? and PTAK into ? and PJMP into ? and PKRT into ? and PINJ into ? and PSTA into ? and PTGH into ? and PIMP into ??
+PIMP,PMIP,0x008592A2,0x004592A2,query mention,0x00859168,0x00459168,0x0070A365,0x0030A365,update ? set PSPD = ? and PACC = ? and PSTR = ? and PAGI = ? and PAWR = ? and PCTH = ? and PCAR = ? and PTHP = ? and PTHA = ? and PKPR = ? and PKAC = ? and PBTK = ? and PRBK = ? and PPBK = ? and PTAK = ? and PJMP = ? and PKRT = ? and PINJ = ? and PSTA = ? and PTGH = ? and PIMP = ? where PGID = ??
+PIMP,PMIP,0x00859436,0x00459436,query mention,0x008592C0,0x004592C0,0x0070A241,0x0030A241,fetch from ? PSPD into ? and PACC into ? and PSTR into ? and PAGI into ? and PAWR into ? and PCTH into ? and PCAR into ? and PTHP into ? and PTHA into ? and PKPR into ? and PKAC into ? and PBTK into ? and PRBK into ? and PPBK into ? and PTAK into ? and PJMP into ? and PKRT into ? and PINJ into ? and PSTA into ? and PTGH into ? and PIMP into ? and PPOS into ? and TGID into ? and PGID into ??
+PIMP,PMIP,0x00859968,0x00459968,query mention,0x00859958,0x00459958,0x0070B034,0x0030B034,update ? set ?.PIMP = ? where (?.PGID = ?)?
+PIMP,PMIP,0x00866402,0x00466402,query mention,0x00866398,0x00466398,0x00723E34,0x00323E34,declare ? cursor for select * from PLAY where (TGID = ?) and (PYWT = ?) and (POVR >= ?) order by PIMP desc?
+PIMP,PMIP,0x0086661B,0x0046661B,query mention,0x008665A0,0x004665A0,0x007241B5,0x003241B5,declare ? cursor for select * from PLAY where (TGID = ?) and ((PPOS = ?) or (PPOS = ?)) and (PICN = ?) order by PIMP desc?
+PIMP,PMIP,0x0086B3E0,0x0046B3E0,query mention,0x0086B378,0x0046B378,0x00734E0E,0x00334E0E,fetch from ? PGID into ? and PPOS into ? and PFHO into ? and PYRP into ? and PCPH into ? and PIMP into ? and PLPL into ? and PMOR into ? and PICN into ? and PTSA into ? and PCON into ? and PCYL into ? and PCSA into ? and PSA0 into ? and PSA1 into ? and PSA2 into ? and PSA3 into ? and PSA4 into ? and PSA5 into ? and PSA6 into ? and PSB0 into ? and PSB1 into ? and PSB2 into ? and PSB3 into ? and PSB4 into ? and PSB5 into ? and PSB6 into ??
+PIMP,PMIP,0x0086B5D9,0x0046B5D9,query mention,0x0086B568,0x0046B568,0x00734D01,0x00334D01,declare ? cursor for select * from ? where (PCYL = ?) or (PFHO = ?) order by PFHO desc and PCON asc and PIMP desc?
+PIMP,PMIP,0x0086C846,0x0046C846,query mention,0x0086C838,0x0046C838,0x0073957D 0x0073965B,0x0033957D 0x0033965B,update ? set PIMP = ? where (PGID = ?)?
+PIMP,PMIP,0x0086C8AC,0x0046C8AC,query mention,0x0086C868,0x0046C868,0x0073913D,0x0033913D,fetch from ? TGID into ? and PGID into ? and POVR into ? and PIMP into ??
+PIMP,PMIP,0x0086CA44,0x0046CA44,query mention,0x0086CA00,0x0046CA00,0x00739E0A,0x00339E0A,fetch from ? PGID into ? and TGID into ? and POVR into ? and PIMP into ??
+PIMP,PMIP,0x0087301A,0x0047301A,query mention,0x00872FE8,0x00472FE8,0x0074E60A,0x0034E60A,fetch from ? PGID into ? and PYRP into ? and PIMP into ? and PLPL into ??
+PIMP,PMIP,0x008730A4,0x004730A4,query mention,0x00873040,0x00473040,0x0074E5C5 0x0074F042,0x0034E5C5 0x0034F042,declare ? cursor for select * from ? where (PYRP = ?) and (PCON = ?) and (PCYL = ?) order by PIMP desc?
+PIMP,PMIP,0x008733AA,0x004733AA,query mention,0x00873378,0x00473378,0x0074F088,0x0034F088,fetch from ? PGID into ? and TGID into ? and PIMP into ??
+PSTA,PSTA,0x00452E9B,0x00052E9B,code tag occurrence,,,,,
+PSTA,PSTA,0x00453042,0x00053042,code tag occurrence,,,,,
+PSTA,PSTA,0x0055929E,0x0015929E,code tag occurrence,,,,,
+PSTA,PSTA,0x00559752,0x00159752,code tag occurrence,,,,,
+PSTA,PSTA,0x0072CA13,0x0032CA13,code tag occurrence,,,,,
+PSTA,PSTA,0x0072CA9D,0x0032CA9D,code tag occurrence,,,,,
+PSTA,PSTA,0x0076A9A7,0x0036A9A7,code tag occurrence,,,,,
+PSTA,PSTA,0x0076AFF1,0x0036AFF1,code tag occurrence,,,,,
+PSTA,PSTA,0x0076B3B0,0x0036B3B0,code tag occurrence,,,,,
+PSTA,PSTA,0x0076B921,0x0036B921,code tag occurrence,,,,,
+PSTA,PSTA,0x0076C13F,0x0036C13F,code tag occurrence,,,,,
+PSTA,PSTA,0x008370E4,0x004370E4,literal/descriptor lead,,,,,
+PSTA,PSTA,0x00837E14,0x00437E14,literal/descriptor lead,,,,,
+PSTA,PSTA,0x00838B50,0x00438B50,literal/descriptor lead,,,,,
+PSTA,PSTA,0x0083D8C4,0x0043D8C4,literal/descriptor lead,,,,,
+PSTA,PSTA,0x0089AAEC,0x0049AAEC,literal/descriptor lead,,,,,
+PSTA,PSTA,0x008ADF14,0x004ADF14,literal/descriptor lead,,,,,
+PSTA,PSTA,0x008AF8DC,0x004AF8DC,literal/descriptor lead,,,,,
+PSTA,PSTA,0x008AFA84,0x004AFA84,literal/descriptor lead,,,,,
+PSTA,PSTA,0x008C442C,0x004C442C,literal/descriptor lead,,,,,
+PSTA,PSTA,0x008C53F8,0x004C53F8,literal/descriptor lead,,,,,
+PSTA,PSTA,0x008C5CA8,0x004C5CA8,literal/descriptor lead,,,,,
+PSTA,PSTA,0x008C5EB0,0x004C5EB0,literal/descriptor lead,,,,,
+PSTA,PSTA,0x008C7E3C,0x004C7E3C,literal/descriptor lead,,,,,
+PSTA,PSTA,0x008C8364,0x004C8364,literal/descriptor lead,,,,,
+PSTA,PSTA,0x008C87C8,0x004C87C8,literal/descriptor lead,,,,,
+PSTA,PSTA,0x008D692C,0x004D692C,literal/descriptor lead,,,,,
+PSTA,ATSP,0x0080EC2A,0x0040EC2A,literal/descriptor lead,,,,,
+PSTA,ATSP,0x00832358,0x00432358,query mention,0x00832138,0x00432138,0x00629A06,0x00229A06,select into ? PLAY.PFNA and PLAY.PLNA and PLAY.PGID and PLAY.TGID and PLAY.PPOS and PLAY.POVR and PLAY.PCYL and PLAY.PTSA and PLAY.PSBO and PLAY.PCSA and PLAY.PAGE and PLAY.PSPD and PLAY.PSTR and PLAY.PAWR and PLAY.PAGI and PLAY.PACC and PLAY.PCTH and PLAY.PCAR and PLAY.PJMP and PLAY.PBTK and PLAY.PTAK and PLAY.PTHP and PLAY.PTHA and PLAY.PPBK and PLAY.PRBK and PLAY.PKPR and PLAY.PKAC and PLAY.PKRT and PLAY.PIMP and PLAY.PSTA and PLAY.PINJ and PLAY.PTGH from PLAY inner join TEAM on PLAY.TGID = TEAM.TGID where ? and TEAM.TTYP != ? order by ? ??
+PSTA,ATSP,0x0083D744,0x0043D744,query mention,0x0083D598,0x0043D598,0x00657313 0x00657422,0x00257313 0x00257422,fetch from ? PFNA into ? and PLNA into ? and PPOS into ? and POVR into ? and PSPD into ? and PSTR into ? and PAWR into ? and PAGI into ? and PACC into ? and PCTH into ? and PCAR into ? and PJMP into ? and PBTK into ? and PTAK into ? and PTHP into ? and PTHA into ? and PPBK into ? and PRBK into ? and PKPR into ? and PKAC into ? and PKRT into ? and PIMP into ? and PAGE into ? and PSTA into ? and PINJ into ? and PTGH into ? and PJEN into ? and PGID into ??
+PSTA,ATSP,0x00858DF8,0x00458DF8,query mention,0x00858C70,0x00458C70,0x007096FE,0x003096FE,fetch from ? COPS into ? and CATT into ? and CMAV into ? and PSPD into ? and PACC into ? and PSTR into ? and PAGI into ? and PAWR into ? and PCTH into ? and PCAR into ? and PTHP into ? and PTHA into ? and PKPR into ? and PKAC into ? and PBTK into ? and PRBK into ? and PPBK into ? and PTAK into ? and PJMP into ? and PKRT into ? and PINJ into ? and PSTA into ? and PTGH into ? and PIMP into ??
+PSTA,ATSP,0x00859284,0x00459284,query mention,0x00859168,0x00459168,0x0070A365,0x0030A365,update ? set PSPD = ? and PACC = ? and PSTR = ? and PAGI = ? and PAWR = ? and PCTH = ? and PCAR = ? and PTHP = ? and PTHA = ? and PKPR = ? and PKAC = ? and PBTK = ? and PRBK = ? and PPBK = ? and PTAK = ? and PJMP = ? and PKRT = ? and PINJ = ? and PSTA = ? and PTGH = ? and PIMP = ? where PGID = ??
+PSTA,ATSP,0x00859412,0x00459412,query mention,0x008592C0,0x004592C0,0x0070A241,0x0030A241,fetch from ? PSPD into ? and PACC into ? and PSTR into ? and PAGI into ? and PAWR into ? and PCTH into ? and PCAR into ? and PTHP into ? and PTHA into ? and PKPR into ? and PKAC into ? and PBTK into ? and PRBK into ? and PPBK into ? and PTAK into ? and PJMP into ? and PKRT into ? and PINJ into ? and PSTA into ? and PTGH into ? and PIMP into ? and PPOS into ? and TGID into ? and PGID into ??
+PSTA,ATSP,0x008676F9,0x004676F9,"PSTA table tag, unrelated to stamina rating",0x008676EC,0x004676EC,0x0072BB25 0x0072BB4D 0x0072C115 0x0072CD5E,0x0032BB25 0x0032BB4D 0x0032C115 0x0032CD5E,delete from PSTA where (PGID = ?) and (TGID = ?)?
+PSTA,ATSP,0x008677DD,0x004677DD,"PSTA table tag, unrelated to stamina rating",0x008677D0,0x004677D0,0x00729D1E 0x0072BBA6,0x00329D1E 0x0032BBA6,insert into PSTA set PGID = ? and TGID = ? and PTSA = ? and PSBO = ? and PCON = ? and FARE = ? and PSIS = ??
+PSTA,ATSP,0x00868765,0x00468765,"PSTA table tag, unrelated to stamina rating",0x00868758,0x00468758,0x0072CC55 0x0072DB3B,0x0032CC55 0x0032DB3B,delete from PSTA?
+PSTA,ATSP,0x008687F7,0x004687F7,"PSTA table tag, unrelated to stamina rating",0x008687B8,0x004687B8,0x0072CCF9,0x0032CCF9,select PTSA into ? and PSBO into ? and PCON into ? from PSTA where (PGID = ?)?
+PSTA,ATSP,0x00868B9C,0x00468B9C,"PSTA table tag, unrelated to stamina rating",0x00868B78,0x00468B78,0x0072CE60,0x0032CE60,declare ? cursor for select * from PSTA?
+PSTA,ATSP,0x008797E6,0x004797E6,query mention,0x00879440,0x00479440,0x0076127C,0x0036127C,insert into ? set PGID = ? and POID = ? and TGID = ? and PFNA = ? and PLNA = ? and PPOS = ? and PJEN = ? and PCOL = ? and PAGE = ? and PYRP = ? and PLHY = ? and PCPH = ? and PLPL = ? and PTEN = ? and POVR = ? and PSTY = ? and PHAN = ? and PSKI = ? and PFMK = ? and PVIS = ? and PEYE = ? and PBRE = ? and PNEK = ? and PLSH = ? and PRSH = ? and PLEL = ? and PREL = ? and PGSL = ? and PLWR = ? and PRWR = ? and PLHA = ? and PRHA = ? and TLEL = ? and TREL = ? and PTSL = ? and TLWR = ? and TRWR = ? and TLHA = ? and TRHA = ? and PJER = ? and PMUS = ? and PHED = ? and PHCL = ? and PHGT = ? and PWGT = ? and PSTR = ? and PAGI = ? and PSPD = ? and PACC = ? and PAWR = ? and PCTH = ? and PCAR = ? and PTHP = ? and PTHA = ? and PKPR = ? and PKAC = ? and PBTK = ? and PTAK = ? and PPBK = ? and PRBK = ? and PINJ = ? and PSTA = ? and PTGH = ? and PJMP = ? and PKRT = ? and PCEL = ? and PSBS = ? and PMAS = ? and PFAS = ? and PMTS = ? and PUTS = ? and PFTS = ? and PQTS = ? and PCHS = ? and PTSS = ? and PWSS = ? and PMGS = ? and PFGS = ? and PQGS = ? and PMHS = ? and PFHS = ? and PTPS = ? and PMCS = ? and PFCS = ? and PLSS = ? and PLTH = ? and PRTH = ? and PMPC = ? and PFEx = ? and PFGE = ? and PSTM = ? and PHLM = ? and PTAL = ? and PTAR = ? and POPS = ? and PMOR = ? and PPTI = ? and PYWT = ? and PDRO = ? and PDPI = ? and PCMT = ??
+PINJ,PINJ,0x00452EF4,0x00052EF4,code tag occurrence,,,,,
+PINJ,PINJ,0x00453080,0x00053080,code tag occurrence,,,,,
+PINJ,PINJ,0x005592A8,0x001592A8,code tag occurrence,,,,,
+PINJ,PINJ,0x0055958B,0x0015958B,code tag occurrence,,,,,
+PINJ,PINJ,0x0055975C,0x0015975C,code tag occurrence,,,,,
+PINJ,PINJ,0x00559850,0x00159850,code tag occurrence,,,,,
+PINJ,PINJ,0x0055993F,0x0015993F,code tag occurrence,,,,,
+PINJ,PINJ,0x00559A35,0x00159A35,code tag occurrence,,,,,
+PINJ,PINJ,0x00559B30,0x00159B30,code tag occurrence,,,,,
+PINJ,PINJ,0x00559C27,0x00159C27,code tag occurrence,,,,,
+PINJ,PINJ,0x0076C15F,0x0036C15F,code tag occurrence,,,,,
+PINJ,PINJ,0x008370E8,0x004370E8,literal/descriptor lead,,,,,
+PINJ,PINJ,0x00837E24,0x00437E24,literal/descriptor lead,,,,,
+PINJ,PINJ,0x00838B48,0x00438B48,literal/descriptor lead,,,,,
+PINJ,PINJ,0x0083D8D0,0x0043D8D0,literal/descriptor lead,,,,,
+PINJ,PINJ,0x0089AAE8,0x0049AAE8,literal/descriptor lead,,,,,
+PINJ,PINJ,0x008ADF18,0x004ADF18,literal/descriptor lead,,,,,
+PINJ,PINJ,0x008AF8E0,0x004AF8E0,literal/descriptor lead,,,,,
+PINJ,PINJ,0x008AFA88,0x004AFA88,literal/descriptor lead,,,,,
+PINJ,PINJ,0x008C43E8,0x004C43E8,literal/descriptor lead,,,,,
+PINJ,PINJ,0x008C5404,0x004C5404,literal/descriptor lead,,,,,
+PINJ,PINJ,0x008C5CAC,0x004C5CAC,literal/descriptor lead,,,,,
+PINJ,PINJ,0x008C5EB8,0x004C5EB8,literal/descriptor lead,,,,,
+PINJ,PINJ,0x008C7E40,0x004C7E40,literal/descriptor lead,,,,,
+PINJ,PINJ,0x008C8368,0x004C8368,literal/descriptor lead,,,,,
+PINJ,PINJ,0x008C87CC,0x004C87CC,literal/descriptor lead,,,,,
+PINJ,PINJ,0x008D6928,0x004D6928,literal/descriptor lead,,,,,
+PINJ,PINJ,0x008D7CFC,0x004D7CFC,literal/descriptor lead,,,,,
+PINJ,JNIP,0x0080EBBE,0x0040EBBE,literal/descriptor lead,,,,,
+PINJ,JNIP,0x0083236A,0x0043236A,query mention,0x00832138,0x00432138,0x00629A06,0x00229A06,select into ? PLAY.PFNA and PLAY.PLNA and PLAY.PGID and PLAY.TGID and PLAY.PPOS and PLAY.POVR and PLAY.PCYL and PLAY.PTSA and PLAY.PSBO and PLAY.PCSA and PLAY.PAGE and PLAY.PSPD and PLAY.PSTR and PLAY.PAWR and PLAY.PAGI and PLAY.PACC and PLAY.PCTH and PLAY.PCAR and PLAY.PJMP and PLAY.PBTK and PLAY.PTAK and PLAY.PTHP and PLAY.PTHA and PLAY.PPBK and PLAY.PRBK and PLAY.PKPR and PLAY.PKAC and PLAY.PKRT and PLAY.PIMP and PLAY.PSTA and PLAY.PINJ and PLAY.PTGH from PLAY inner join TEAM on PLAY.TGID = TEAM.TGID where ? and TEAM.TTYP != ? order by ? ??
+PINJ,JNIP,0x0083D756,0x0043D756,query mention,0x0083D598,0x0043D598,0x00657313 0x00657422,0x00257313 0x00257422,fetch from ? PFNA into ? and PLNA into ? and PPOS into ? and POVR into ? and PSPD into ? and PSTR into ? and PAWR into ? and PAGI into ? and PACC into ? and PCTH into ? and PCAR into ? and PJMP into ? and PBTK into ? and PTAK into ? and PTHP into ? and PTHA into ? and PPBK into ? and PRBK into ? and PKPR into ? and PKAC into ? and PKRT into ? and PIMP into ? and PAGE into ? and PSTA into ? and PINJ into ? and PTGH into ? and PJEN into ? and PGID into ??
+PINJ,JNIP,0x0084D889,0x0044D889,query mention,0x0084D868,0x0044D868,0x006F7130,0x002F7130,update ? set ?.POVR = ? and ?.PINJ = ? and ?.PSTR = ? and ?.PAGI = ? and ?.PSPD = ? and ?.PACC = ? and ?.PAWR = ? and ?.PCTH = ? and ?.PCAR = ? and ?.PTHP = ? and ?.PTHA = ? and ?.PKPR = ? and ?.PKAC = ? and ?.PBTK = ? and ?.PTAK = ? and ?.PPBK = ? and ?.PRBK = ? and ?.PJMP = ? and ?.PKRT = ? where (?.PGID = ?)?
+PINJ,JNIP,0x0084DA30,0x0044DA30,query mention,0x0084D9D0,0x0044D9D0,0x006F703C,0x002F703C,fetch from ? ?.PGID into ? and ?.PPOS into ? and ?.POVR into ? and ?.PTGH into ? and ?.PINJ into ? and ?.INJT into ? and ?.INJL into ? and ?.PSTR into ? and ?.PAGI into ? and ?.PSPD into ? and ?.PACC into ? and ?.PAWR into ? and ?.PCTH into ? and ?.PCAR into ? and ?.PTHP into ? and ?.PTHA into ? and ?.PKPR into ? and ?.PKAC into ? and ?.PBTK into ? and ?.PTAK into ? and ?.PPBK into ? and ?.PRBK into ? and ?.PJMP into ? and ?.PKRT into ??
+PINJ,JNIP,0x0084DCAB,0x0044DCAB,query mention,0x0084DC98,0x0044DC98,0x006F7292,0x002F7292,update PLAY set PINJ = ? where (PGID = ?)?
+PINJ,JNIP,0x0084DCEA,0x0044DCEA,query mention,0x0084DCD0,0x0044DCD0,0x006F726E,0x002F726E,select PPOS into ? and PINJ into ? and POVR into ? and PICN into ? from PLAY where (PGID = ?)?
+PINJ,JNIP,0x0084DD5A,0x0044DD5A,query mention,0x0084DD40,0x0044DD40,0x006F722C,0x002F722C,select TGID into ? and PINJ into ? from PLGA where (PGID = ?)?
+PINJ,JNIP,0x0084E03B,0x0044E03B,query mention,0x0084E028,0x0044E028,0x006F7FF7,0x002F7FF7,update PLGA set PINJ = ? where PGID = ??
+PINJ,JNIP,0x0084E1D4,0x0044E1D4,query mention,0x0084E1A8,0x0044E1A8,0x006F7DD9,0x002F7DD9,select TGID into ? and PCPH into ? and PINJ into ? from PLGA where (PGID = ?)?
+PINJ,JNIP,0x00858DE6,0x00458DE6,query mention,0x00858C70,0x00458C70,0x007096FE,0x003096FE,fetch from ? COPS into ? and CATT into ? and CMAV into ? and PSPD into ? and PACC into ? and PSTR into ? and PAGI into ? and PAWR into ? and PCTH into ? and PCAR into ? and PTHP into ? and PTHA into ? and PKPR into ? and PKAC into ? and PBTK into ? and PRBK into ? and PPBK into ? and PTAK into ? and PJMP into ? and PKRT into ? and PINJ into ? and PSTA into ? and PTGH into ? and PIMP into ??
+PINJ,JNIP,0x00859275,0x00459275,query mention,0x00859168,0x00459168,0x0070A365,0x0030A365,update ? set PSPD = ? and PACC = ? and PSTR = ? and PAGI = ? and PAWR = ? and PCTH = ? and PCAR = ? and PTHP = ? and PTHA = ? and PKPR = ? and PKAC = ? and PBTK = ? and PRBK = ? and PPBK = ? and PTAK = ? and PJMP = ? and PKRT = ? and PINJ = ? and PSTA = ? and PTGH = ? and PIMP = ? where PGID = ??
+PINJ,JNIP,0x00859400,0x00459400,query mention,0x008592C0,0x004592C0,0x0070A241,0x0030A241,fetch from ? PSPD into ? and PACC into ? and PSTR into ? and PAGI into ? and PAWR into ? and PCTH into ? and PCAR into ? and PTHP into ? and PTHA into ? and PKPR into ? and PKAC into ? and PBTK into ? and PRBK into ? and PPBK into ? and PTAK into ? and PJMP into ? and PKRT into ? and PINJ into ? and PSTA into ? and PTGH into ? and PIMP into ? and PPOS into ? and TGID into ? and PGID into ??
+PINJ,JNIP,0x00871711,0x00471711,query mention,0x00871618,0x00471618,0x0074B49F,0x0034B49F,insert into SPLA set PGID = ? and DPNM = ? and DFRO = ? and DLRO = ? and PTAK = ? and PBTK = ? and PTHP = ? and PTHA = ? and PKPR = ? and PKAC = ? and PRBK = ? and PPBK = ? and PCTH = ? and PCAR = ? and PKRT = ? and PINJ = ? and PAWR = ? and PSPD = ? and PACC = ? and PAGI = ? and PSTR = ? and PJMP = ??
+PINJ,JNIP,0x008718A6,0x004718A6,query mention,0x00871778,0x00471778,0x0074B205,0x0034B205,fetch from ? PGID into ? and PPOS into ? and PDRO into ? and PDPI into ? and POVR into ? and PTAK into ? and PBTK into ? and PTHP into ? and PTHA into ? and PKPR into ? and PKAC into ? and PRBK into ? and PPBK into ? and PCTH into ? and PCAR into ? and PKRT into ? and PINJ into ? and PAWR into ? and PSPD into ? and PACC into ? and PAGI into ? and PSTR into ? and PJMP into ??
+PINJ,JNIP,0x00871BF6,0x00471BF6,query mention,0x00871B28,0x00471B28,0x0074B814,0x0034B814,select PTAK into ? and PBTK into ? and PTHP into ? and PTHA into ? and PKPR into ? and PKAC into ? and PRBK into ? and PPBK into ? and PCTH into ? and PCAR into ? and PKRT into ? and PINJ into ? and PAWR into ? and PSPD into ? and PACC into ? and PAGI into ? and PSTR into ? and PJMP into ? from SPLA where (PGID = ?)?
+PINJ,JNIP,0x00871D70,0x00471D70,query mention,0x00871C90,0x00471C90,0x0074B767,0x0034B767,select PPOS into ? and PTAK into ? and PBTK into ? and PTHP into ? and PTHA into ? and PKPR into ? and PKAC into ? and PRBK into ? and PPBK into ? and PCTH into ? and PCAR into ? and PKRT into ? and PINJ into ? and PAWR into ? and PSPD into ? and PACC into ? and PAGI into ? and PSTR into ? and PJMP into ? from PLAY where (PGID = ?)?
+PINJ,JNIP,0x008797D7,0x004797D7,query mention,0x00879440,0x00479440,0x0076127C,0x0036127C,insert into ? set PGID = ? and POID = ? and TGID = ? and PFNA = ? and PLNA = ? and PPOS = ? and PJEN = ? and PCOL = ? and PAGE = ? and PYRP = ? and PLHY = ? and PCPH = ? and PLPL = ? and PTEN = ? and POVR = ? and PSTY = ? and PHAN = ? and PSKI = ? and PFMK = ? and PVIS = ? and PEYE = ? and PBRE = ? and PNEK = ? and PLSH = ? and PRSH = ? and PLEL = ? and PREL = ? and PGSL = ? and PLWR = ? and PRWR = ? and PLHA = ? and PRHA = ? and TLEL = ? and TREL = ? and PTSL = ? and TLWR = ? and TRWR = ? and TLHA = ? and TRHA = ? and PJER = ? and PMUS = ? and PHED = ? and PHCL = ? and PHGT = ? and PWGT = ? and PSTR = ? and PAGI = ? and PSPD = ? and PACC = ? and PAWR = ? and PCTH = ? and PCAR = ? and PTHP = ? and PTHA = ? and PKPR = ? and PKAC = ? and PBTK = ? and PTAK = ? and PPBK = ? and PRBK = ? and PINJ = ? and PSTA = ? and PTGH = ? and PJMP = ? and PKRT = ? and PCEL = ? and PSBS = ? and PMAS = ? and PFAS = ? and PMTS = ? and PUTS = ? and PFTS = ? and PQTS = ? and PCHS = ? and PTSS = ? and PWSS = ? and PMGS = ? and PFGS = ? and PQGS = ? and PMHS = ? and PFHS = ? and PTPS = ? and PMCS = ? and PFCS = ? and PLSS = ? and PLTH = ? and PRTH = ? and PMPC = ? and PFEx = ? and PFGE = ? and PSTM = ? and PHLM = ? and PTAL = ? and PTAR = ? and POPS = ? and PMOR = ? and PPTI = ? and PYWT = ? and PDRO = ? and PDPI = ? and PCMT = ??
+PTGH,PTGH,0x00452E82,0x00052E82,code tag occurrence,,,,,
+PTGH,PTGH,0x00453026,0x00053026,code tag occurrence,,,,,
+PTGH,PTGH,0x008370EC,0x004370EC,literal/descriptor lead,,,,,
+PTGH,PTGH,0x00837E34,0x00437E34,literal/descriptor lead,,,,,
+PTGH,PTGH,0x00838B58,0x00438B58,literal/descriptor lead,,,,,
+PTGH,PTGH,0x0083D8DC,0x0043D8DC,literal/descriptor lead,,,,,
+PTGH,PTGH,0x0089AAF0,0x0049AAF0,literal/descriptor lead,,,,,
+PTGH,PTGH,0x008ADF1C,0x004ADF1C,literal/descriptor lead,,,,,
+PTGH,PTGH,0x008AF8E4,0x004AF8E4,literal/descriptor lead,,,,,
+PTGH,PTGH,0x008AFA8C,0x004AFA8C,literal/descriptor lead,,,,,
+PTGH,PTGH,0x008C4448,0x004C4448,literal/descriptor lead,,,,,
+PTGH,PTGH,0x008C5410,0x004C5410,literal/descriptor lead,,,,,
+PTGH,PTGH,0x008C5CB0,0x004C5CB0,literal/descriptor lead,,,,,
+PTGH,PTGH,0x008C5EC0,0x004C5EC0,literal/descriptor lead,,,,,
+PTGH,PTGH,0x008C7E44,0x004C7E44,literal/descriptor lead,,,,,
+PTGH,PTGH,0x008C836C,0x004C836C,literal/descriptor lead,,,,,
+PTGH,PTGH,0x008C87D0,0x004C87D0,literal/descriptor lead,,,,,
+PTGH,PTGH,0x008D6930,0x004D6930,literal/descriptor lead,,,,,
+PTGH,HGTP,0x0080EC84,0x0040EC84,literal/descriptor lead,,,,,
+PTGH,HGTP,0x0083237C,0x0043237C,query mention,0x00832138,0x00432138,0x00629A06,0x00229A06,select into ? PLAY.PFNA and PLAY.PLNA and PLAY.PGID and PLAY.TGID and PLAY.PPOS and PLAY.POVR and PLAY.PCYL and PLAY.PTSA and PLAY.PSBO and PLAY.PCSA and PLAY.PAGE and PLAY.PSPD and PLAY.PSTR and PLAY.PAWR and PLAY.PAGI and PLAY.PACC and PLAY.PCTH and PLAY.PCAR and PLAY.PJMP and PLAY.PBTK and PLAY.PTAK and PLAY.PTHP and PLAY.PTHA and PLAY.PPBK and PLAY.PRBK and PLAY.PKPR and PLAY.PKAC and PLAY.PKRT and PLAY.PIMP and PLAY.PSTA and PLAY.PINJ and PLAY.PTGH from PLAY inner join TEAM on PLAY.TGID = TEAM.TGID where ? and TEAM.TTYP != ? order by ? ??
+PTGH,HGTP,0x0083D768,0x0043D768,query mention,0x0083D598,0x0043D598,0x00657313 0x00657422,0x00257313 0x00257422,fetch from ? PFNA into ? and PLNA into ? and PPOS into ? and POVR into ? and PSPD into ? and PSTR into ? and PAWR into ? and PAGI into ? and PACC into ? and PCTH into ? and PCAR into ? and PJMP into ? and PBTK into ? and PTAK into ? and PTHP into ? and PTHA into ? and PPBK into ? and PRBK into ? and PKPR into ? and PKAC into ? and PKRT into ? and PIMP into ? and PAGE into ? and PSTA into ? and PINJ into ? and PTGH into ? and PJEN into ? and PGID into ??
+PTGH,HGTP,0x0084D514,0x0044D514,query mention,0x0084D50C,0x0044D50C,0x006F5B7D,0x002F5B7D,select PTGH into ? from PLAY where (PGID = ?)?
+PTGH,HGTP,0x0084DA1C,0x0044DA1C,query mention,0x0084D9D0,0x0044D9D0,0x006F703C,0x002F703C,fetch from ? ?.PGID into ? and ?.PPOS into ? and ?.POVR into ? and ?.PTGH into ? and ?.PINJ into ? and ?.INJT into ? and ?.INJL into ? and ?.PSTR into ? and ?.PAGI into ? and ?.PSPD into ? and ?.PACC into ? and ?.PAWR into ? and ?.PCTH into ? and ?.PCAR into ? and ?.PTHP into ? and ?.PTHA into ? and ?.PKPR into ? and ?.PKAC into ? and ?.PBTK into ? and ?.PTAK into ? and ?.PPBK into ? and ?.PRBK into ? and ?.PJMP into ? and ?.PKRT into ??
+PTGH,HGTP,0x00858E0A,0x00458E0A,query mention,0x00858C70,0x00458C70,0x007096FE,0x003096FE,fetch from ? COPS into ? and CATT into ? and CMAV into ? and PSPD into ? and PACC into ? and PSTR into ? and PAGI into ? and PAWR into ? and PCTH into ? and PCAR into ? and PTHP into ? and PTHA into ? and PKPR into ? and PKAC into ? and PBTK into ? and PRBK into ? and PPBK into ? and PTAK into ? and PJMP into ? and PKRT into ? and PINJ into ? and PSTA into ? and PTGH into ? and PIMP into ??
+PTGH,HGTP,0x00859293,0x00459293,query mention,0x00859168,0x00459168,0x0070A365,0x0030A365,update ? set PSPD = ? and PACC = ? and PSTR = ? and PAGI = ? and PAWR = ? and PCTH = ? and PCAR = ? and PTHP = ? and PTHA = ? and PKPR = ? and PKAC = ? and PBTK = ? and PRBK = ? and PPBK = ? and PTAK = ? and PJMP = ? and PKRT = ? and PINJ = ? and PSTA = ? and PTGH = ? and PIMP = ? where PGID = ??
+PTGH,HGTP,0x00859424,0x00459424,query mention,0x008592C0,0x004592C0,0x0070A241,0x0030A241,fetch from ? PSPD into ? and PACC into ? and PSTR into ? and PAGI into ? and PAWR into ? and PCTH into ? and PCAR into ? and PTHP into ? and PTHA into ? and PKPR into ? and PKAC into ? and PBTK into ? and PRBK into ? and PPBK into ? and PTAK into ? and PJMP into ? and PKRT into ? and PINJ into ? and PSTA into ? and PTGH into ? and PIMP into ? and PPOS into ? and TGID into ? and PGID into ??
+PTGH,HGTP,0x008797F5,0x004797F5,query mention,0x00879440,0x00479440,0x0076127C,0x0036127C,insert into ? set PGID = ? and POID = ? and TGID = ? and PFNA = ? and PLNA = ? and PPOS = ? and PJEN = ? and PCOL = ? and PAGE = ? and PYRP = ? and PLHY = ? and PCPH = ? and PLPL = ? and PTEN = ? and POVR = ? and PSTY = ? and PHAN = ? and PSKI = ? and PFMK = ? and PVIS = ? and PEYE = ? and PBRE = ? and PNEK = ? and PLSH = ? and PRSH = ? and PLEL = ? and PREL = ? and PGSL = ? and PLWR = ? and PRWR = ? and PLHA = ? and PRHA = ? and TLEL = ? and TREL = ? and PTSL = ? and TLWR = ? and TRWR = ? and TLHA = ? and TRHA = ? and PJER = ? and PMUS = ? and PHED = ? and PHCL = ? and PHGT = ? and PWGT = ? and PSTR = ? and PAGI = ? and PSPD = ? and PACC = ? and PAWR = ? and PCTH = ? and PCAR = ? and PTHP = ? and PTHA = ? and PKPR = ? and PKAC = ? and PBTK = ? and PTAK = ? and PPBK = ? and PRBK = ? and PINJ = ? and PSTA = ? and PTGH = ? and PJMP = ? and PKRT = ? and PCEL = ? and PSBS = ? and PMAS = ? and PFAS = ? and PMTS = ? and PUTS = ? and PFTS = ? and PQTS = ? and PCHS = ? and PTSS = ? and PWSS = ? and PMGS = ? and PFGS = ? and PQGS = ? and PMHS = ? and PFHS = ? and PTPS = ? and PMCS = ? and PFCS = ? and PLSS = ? and PLTH = ? and PRTH = ? and PMPC = ? and PFEx = ? and PFGE = ? and PSTM = ? and PHLM = ? and PTAL = ? and PTAR = ? and POPS = ? and PMOR = ? and PPTI = ? and PYWT = ? and PDRO = ? and PDPI = ? and PCMT = ??
+PTGH,HGTP,0x008C43CD,0x004C43CD,literal/descriptor lead,,,,,
+PTGH,HGTP,0x008C837D,0x004C837D,literal/descriptor lead,,,,,

@@ -1,0 +1,5 @@
+LIBRARY MaddenMods
+EXPORTS
+    DetourFinishHelperProcess=_DetourFinishHelperProcess@16 @1 NONAME
+    MaddenModsLaunchV1=_MaddenModsLaunchV1@4 @2
+    MaddenGameplayTickV1=_MaddenGameplayTickV1@0 @3

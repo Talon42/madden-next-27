@@ -4,6 +4,8 @@
 
 **19 December 2026 · Dry run · Original RL5 to Madden 2005 PC**
 
+**Subsequent native rating research (December 19).** See [Importance and durability](../Durability/README.md) for the recovered `70AE00` team-based IMP formula, validated across stock and both historical careers, plus the played-game fatigue, quick-simulation injury and toughness paths. The proposed next converter revision derives affiliated-player PIMP after final club membership/position/Overall, holds inherited FA values, and retains the existing direct durability mapping. The previous distribution-only injury/stamina/toughness trials are historical diagnostics. Neither the proposed IMP rule nor another durability mapping has been approved or implemented.
+
 [Overall charts](Atlas.html) · [Athletic comparison](Athletics.html) · [Attribute decisions](Audit.html) · [Players](players.csv) · [Validation](validation.csv) · [Remaining misses](misses.csv)
 
 ## Recommendation

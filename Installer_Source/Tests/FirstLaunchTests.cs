@@ -78,7 +78,38 @@ class FirstLaunchTests {
    Reject(()=>path.Invoke(null,new object[]{value}));
   TestBorderlessProfile();
   TestPortableMusicPath();
+  TestCombinedCatalogSelection();
   Console.WriteLine("PASS: missing/empty Vanilla receipt, valid first-launch setup, marker skips same version, new version prompts, owner and duplicates rejected, 11 unsafe/reserved executable cases rejected");
+ }
+ static void TestCombinedCatalogSelection(){
+  const string hash="0123456789ABCDEFFEDCBA98765432100123456789ABCDEFFEDCBA9876543210";
+  const string baseline="D809321038AEFA0E0CEBA439475820293F5DC17A5096A52D4F0E5DD4F133CFEB";
+  var combined=new Dictionary<string,object>{{"path","MaddenMods.dll"},{"owner","borderless-window"},{"sha256",hash}};
+  var legacy=new Dictionary<string,object>{{"path","d3d9.dll"},{"owner","borderless-window"},{"sha256",hash}};
+  var reshade=new Dictionary<string,object>{{"path","d3d9.dll"},{"owner","user-reshade"},{"sha256",hash}};
+  var otherOwner=new Dictionary<string,object>(combined);otherOwner["owner"]="unrelated";
+  var mod=new Dictionary<string,object>{{"id","borderless-window"},{"manifestSha256",hash}};
+  var doc=new Dictionary<string,object>{{"baselinePatchedMainappSha256",baseline},{"mods",new object[]{mod}}};
+  var select=typeof(Player).GetMethod("CombinedDigest",flags);
+  if(Player.CombinedDigest(null)!=null||Player.CombinedDigest(doc)!=null)
+   throw new Exception("Vanilla profile unexpectedly selects combined runtime.");
+  doc["files"]=new object[]{legacy};
+  if(Player.CombinedDigest(doc)!=null)throw new Exception("Legacy profile unexpectedly selects combined runtime.");
+  doc["files"]=new object[]{combined,reshade};
+  if(Player.CombinedDigest(doc)!=hash)throw new Exception("Valid combined profile with ReShade was rejected.");
+  foreach(object[] invalid in new[]{new object[]{combined,combined},new object[]{combined,legacy},new object[]{otherOwner}}){
+   doc["files"]=invalid;
+   Reject(()=>select.Invoke(null,new object[]{doc}));
+  }
+  doc["files"]=new object[]{combined};
+  doc["mods"]=new object[0];
+  Reject(()=>select.Invoke(null,new object[]{doc}));
+  doc["mods"]=new object[]{mod,mod};
+  Reject(()=>select.Invoke(null,new object[]{doc}));
+  doc["mods"]=new object[]{mod};
+  doc["baselinePatchedMainappSha256"]="not-patch-6";
+  Reject(()=>select.Invoke(null,new object[]{doc}));
+  Console.WriteLine("PASS: vanilla and legacy direct launch, valid combined catalog with optional ReShade, and invalid runtime receipts rejected.");
  }
  static void TestPortableMusicPath(){
   string saves=Path.Combine(root,"Saves"),music=Path.Combine(root,"Music"),ini=Path.Combine(saves,"madden.ini");

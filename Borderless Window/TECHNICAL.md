@@ -2,7 +2,11 @@
 
 The current Patch 6 mod puts Madden in a borderless window and controls the **actual** menu and field render resolution. It includes a monitor and resolution picker with automatic desktop sizing and presets through 3840×2160. It does not replace the game's executable or launcher.
 
-## Install with the manifest installer
+## Current combined release
+
+As of installer 1.2.7.0 the display runtime is linked into `MaddenMods.dll`, not a local D3D9 proxy. See [Gameplay technical guide](../Gameplay/TECHNICAL.md) for the complete release profile. The standalone legacy preview below remains a test/reference workflow, not the current installer payload.
+
+## Legacy split-DLL manifest installation
 
 The standalone installer always includes this Standard mod. The developer CLI can also exercise individual profiles. See mod.json for the current version. The manifest adds the Direct3D DLL, settings picker, default configuration, and Detours notice beside the game; it will reject any existing file at those paths rather than replace another wrapper or a user's settings.
 

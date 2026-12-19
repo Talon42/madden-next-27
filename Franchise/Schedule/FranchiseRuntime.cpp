@@ -15,7 +15,7 @@
 namespace {
 const unsigned char* engine=nullptr;
 std::wstring root;
-FILE* queryLog=nullptr;
+
 using RunQuery=int (__cdecl*)(void*,const char*,...);
 RunQuery runQuery=nullptr;
 bool Readable(const void* p, std::size_t bytes, const void* base) {
@@ -70,14 +70,12 @@ Gameplay::ModuleResult Tick(const Gameplay::ModuleContext& context) {
         std::memcmp(base+0x3463d4,caller,sizeof caller) ||
         !Readable(base+0x2b5eb0,32,base))
         return {context.startup ? ModuleStatus::Pending : ModuleStatus::Failed,L"Native schedule code unavailable"};
-    queryLog=_wfsopen((root+L"FranchiseSchedule.log").c_str(),L"w",_SH_DENYNO);
-    if(!queryLog) return {ModuleStatus::Failed,L"Cannot open franchise status log"};
     engine=base;
     runQuery=reinterpret_cast<RunQuery>(base+0x2b5eb0);
     const bool schedule=InstallSchedulePrototype(base);
     const bool fullback=InstallFullbackMinimumProbe(base);
-    if(!schedule || !fullback) return {ModuleStatus::Failed,L"Franchise hook mismatch; see FranchiseSchedule.log"};
+    if(!schedule || !fullback) return {ModuleStatus::Failed,L"Franchise hook mismatch; see unified mod log"};
     active=true;
-    return {ModuleStatus::Active,L"Franchise candidate initialized; see FranchiseSchedule.log"};
+    return {ModuleStatus::Active,L"Franchise candidate initialized; see unified mod log"};
 }
 }

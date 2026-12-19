@@ -1,5 +1,11 @@
 # Gameplay runtime
 
+## Current shared runtime (installer 1.2.7.0)
+
+Build the complete release with the contributor-guide profile including `-CombinedDisplayTrial`. Its verified output is `Gameplay/Local/CombinedDisplayTrial/MaddenMods.dll`; pin it in `Database/Local/ReleaseRuntime/MaddenMods.dll` with finance-release schema 3. The launcher validates the installed receipt, starts the game with that DLL, and the runtime delegates graphics factory calls to Windows-selected Direct3D9. The installer leaves the D3D9 filename free for ReShade. Display owns the DLL; the gameplay selection supplies `MaddenMods.ini` and the composed feature bundle. Existing graphics settings remain in `MaddenDisplay.ini`. Without gameplay config, display-only selections do not activate gameplay rules. The no-ReShade candidate passed at 2560x1440 with all 12 modules active. Fresh-install and ReShade acceptance are pending.
+
+The older split-DLL method below is historical, not current staging guidance.
+
 Gameplay rules live here instead of in the graphics DLL. Native Display looks for Gameplay.dll beside mainapp.exe using an absolute path and calls the versioned MaddenGameplayTickV1 entry point outside DllMain. The module is optional; it rejects unknown executable hashes and checks the expected live code for each rule. The executable file is not changed.
 
 ## Build and stage
@@ -40,3 +46,5 @@ To use stock overtime, close Madden, set [Overtime] Enabled=0 in Gameplay.ini, a
 On the initial possession, the offensive playcaller favors scrimmage plays through third down and uses Madden's native kick decision on fourth. A reply offense down one or two can kick to win. Down three, it favors a touchdown while retaining the tying kick. Down four through eight, it asks the offense selector for a scrimmage play even on fourth down. Regulation, manual play selection, and native sudden-death playcalling are unchanged.
 
 In the development test, the CPU took a fourth-down field goal on the tied opening drive and went for fourth-and-14 while down seven on the reply. The installer has the same decision logic but none of the fixture shortcuts, save bootstraps, or test saves. A complete inspection of all native selection paths, especially Ask Madden and edge-case special teams decisions, remains unverified; see the overtime research notes. To use stock playcalling with the overtime rules still active, set [Overtime] ModernAI=0 and restart. Trace is off by default.
+
+Rebuilt installer 1.2.7.0: `MaddenMods.log` is the single built-in runtime diagnostic log for Gameplay, Display and Schedule. It resets once per launch, uses timestamped component prefixes and serializes record writes. Log failures do not prevent game hooks; third-party and developer tracing logs are independent. Isolated concurrency tests passed; live verification pending.

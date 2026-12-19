@@ -1,0 +1,25 @@
+# Opening roster career statistics: source data
+
+This source workflow does not write any game archive, franchise save or installer. From the Madden Mods root, run `python -B Rosters/career_stats_sources.py` to regenerate local driver inputs from the cached sources under `Rosters/Local/CareerStats`. Pass `--download` to fetch the public source assets and write a URL/SHA-256 receipt. The default is the 2026 opening (last included season 2025). Set `--opening-year YEAR` for a later roster and review the unmatched/ambiguous report. The 2026-specific alias review is additionally pinned to opening year, PGID and exact Madden name so a reused PGID cannot obtain another player's stats.
+
+## Sources and joining
+
+- [NFLverse player IDs](https://nflreadr.nflverse.com/reference/load_players.html), `players/players.csv`: GSIS primary key, PFR ID, full name/aliases, birth date, position, height and debut evidence. An unambiguous normalized name and compatible profile are required. The prior ratings-workbook PFR ID only breaks ties when the Madden PGID/name and NFL profile agree. Fifty-five reviewed truncations, aliases and credible position changes have explicit pinned identities. No fuzzy best guess.
+- [NFLverse player stats](https://nflreadr.nflverse.com/reference/load_player_stats.html), `stats_player/stats_player_reg_{season}.csv`: uses the publisher's **regular-season** summaries for 1999–2025, one row per GSIS ID/season. No 2026 partial season, postseason or preseason results. Keep published numeric values, suffix/case and the separate rushing, passing, receiving, defense, specialist and return columns.
+- [PFR game-level snap counts via NFLverse](https://nflreadr.nflverse.com/reference/load_snap_counts.html), `snap_counts/snap_counts_{season}.csv`: count distinct REG game IDs with positive offense, defense or special-teams snaps per PFR ID. The 2012 asset has only a header, so usable depth begins in 2013. For GP use the larger of observed snap-game count and NFLverse stat-game count. This covers OL and players with no box-score events, but is a best observed count, not proof of official appearance in every case (zero-snap activations, incomplete pre-2013 evidence and provider differences). Snap-only rows have blank box-score fields; no fabricated zeros.
+- [PFR regular-season advanced stats](https://nflreadr.nflverse.com/reference/load_pfr_advstats.html), `pfr_advstats/advstats_season_{type}.csv`: rushing yards after **contact** and broken tackles, receiving drops/broken tackles and volumes, selected games/starts checks. Coverage starts in 2018. Choose the single aggregate `2TM`/`3TM` row rather than summing both it and the split team rows. Omit eight conflicting defensive PFR-ID/split rows with no unique total (including the David Long collision); NFLverse base rows are unaffected. Do not book a partial career as complete. Require each relevant season to have nonblank output and matched NFLverse/PFR activity count before summing. Coverage in the 2026 roster: rushing post-contact yards and rushing broken tackles 426/484; drops 533/597; receiving broken tackles 513/573.
+
+The main outputs are `opening_identity_crosswalk.csv`, `opening_player_seasons.csv`, `opening_pfr_advanced_seasons.csv` and `unresolved_players.csv`. Numeric Madden IDs join across the outputs; never use a display name as the database row key.
+
+## Opening 2026 coverage and checks
+
+2,379 of 2,381 opening players matched (all experienced players); 2,013 had documented prior REG history, with 9,067 observed player-seasons. The two unresolved source identities are opening rookies Diego Pavia and Luke Wysong, both intentionally excluded from historical output. Unmatched records and matched players without history are distinct.
+
+| Player | Prior regular-season spot check |
+| --- | --- |
+| Jamon Dumas-Johnson (in NFL sources as Jamon Johnson) | 2 games, 10 tackles, 1 pass defended in 2025; [NFL career stats](https://www.nfl.com/players/jamon-johnson/stats/career), [Packers media guide legal-name match](https://static.www.nfl.com/league/apps/league-site/media-guides/2025/GB.pdf#page=271). NFLverse stat-game count is 1; snap-game count and the NFL agree on 2. |
+| Myles Garrett | 134 games, 125.5 sacks, 379 combined tackles through 2025, matching [NFL career stats](https://www.nfl.com/players/myles-garrett/stats/career) after excluding 2026. Add NFLverse solo + assists, **not** `def_tackles_with_assist` again: 260 + 119 = 379, not 412. |
+| Derrick Henry | 153 games through 2025, matching [NFL career stats](https://www.nfl.com/players/derrick-henry/stats/career) after excluding 2026. |
+| Tress Way | 196 games through 2025, matching [NFL career stats](https://www.nfl.com/players/tress-way/stats/career) after excluding 2026. |
+
+This is a source receipt, not a guarantee of exact mapping into every native Madden field. The source doesn't include a universal compatible pancake/individual sacks-allowed measure. Treat absent specialty or archival data as unavailable; use separately verified play-level supplements only with their documented distribution and reconciliation rules.

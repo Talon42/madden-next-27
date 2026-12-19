@@ -1,12 +1,23 @@
-"""Read-only intake of the supplied Madden 27 RL5 snapshot."""
-import csv, json, zlib, hashlib
+"""Extract the pinned research snapshot, or validate and extract a new RL5 upload."""
+import argparse, csv, json, zlib, hashlib
 from pathlib import Path
 
 
-out=Path('Local/M27')
-raw=(out/'ROSTER-Official').read_bytes()
-if hashlib.sha256(raw).hexdigest()!='74156b370de1dd7f421747b015b8a5fd93cf71906b15c0d09bbcd9ebef930264':
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--upload',type=Path)
+parser.add_argument('--out',type=Path)
+args=parser.parse_args()
+PROJECT = Path(__file__).resolve().parents[1]
+out=args.out or Path('Local/M27')
+if args.upload and not args.out:
+    parser.error('--upload requires a new --out directory')
+if args.upload and (not out.resolve().is_relative_to(PROJECT.parent.resolve()) or out.exists()):
+    parser.error('--out must be a new directory under the project root')
+raw=(args.upload or out/'ROSTER-Official').read_bytes()
+if not args.upload and hashlib.sha256(raw).hexdigest()!='74156b370de1dd7f421747b015b8a5fd93cf71906b15c0d09bbcd9ebef930264':
     raise ValueError('Expected the reviewed RL5 snapshot')
+if raw[:8]!=b'FBCHUNKS' or not raw[46:74].startswith(b'Madden-27-RL5-'):
+    raise ValueError('Unsupported Madden 27 RL5 upload header')
 
 class Reader:
     def __init__(self,data):
@@ -83,10 +94,23 @@ def write(name,rows):
 players=tables['PLAY']
 ids={p['PGID'] for p in players}
 teams={t['TGID']:t['TSNA'] for t in tables['TEAM']}
-if len(ids)!=3148 or ids!=set(blobs) or any(v[1]['CNID']!=k for k,v in blobs.items()):
+if len(ids)!=len(players) or (not args.upload and len(ids)!=3148) or ids!=set(blobs) or any(v[1]['CNID']!=k for k,v in blobs.items()):
     raise ValueError('Appearance link mismatch')
 for name in ('DCHT','INJY','PLCT','PRSN'):
     if any(row['PGID'] not in ids for row in tables[name]):raise ValueError(name)
+if args.upload:
+    eligible=[p for p in players if p['TGID'] in (*range(1,33),1009) and 0<=p.get('PPOS',0)<=20]
+    if {p['TGID'] for p in eligible}!={*range(1,33),1009}:
+        raise ValueError('Expected a complete 32-club RL5 roster and FA pool')
+    out.mkdir(parents=True,exist_ok=False)
+    write('eligible_PLAY',eligible)
+    write('DCHT',tables['DCHT'])
+    (out/'intake_receipt.json').write_text(json.dumps({
+        'sourceSha256':hashlib.sha256(raw).hexdigest(),
+        'eligible':len(eligible),'excludedHistoricalOrUnsupported':len(players)-len(eligible)
+    },indent=2)+'\n',encoding='utf-8')
+    raise SystemExit(0)
+
 for name,rows in tables.items():
     write(name,rows)
 (out/'appearance.json').write_text(json.dumps(blobs,indent=1),encoding='utf8')

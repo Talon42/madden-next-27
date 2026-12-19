@@ -464,3 +464,79 @@ rebuilt Ravens depth chart does not establish that an unreordered
 chart would stay unchanged. RatingBuild is a single-player one-commit
 diagnostic. UI reload confirmation is pending.
 Jacob confirmed Speed 94 persisted after reloading EDITTEST.
+
+## Duplicate Franchise popup Edit, 19 December 2026
+
+Both visible Edit rows in installer 1.2.6.0 and the later desktop candidate
+opened the editor. The separate Team Management toolbar Edit is intentional.
+The append-after-filter patch (including the later exact-ordinal label guard)
+and the native-filter extension from 11 to 12 both left the underlying VM
+arrays at their stock size. Neither approach repaired the duplication.
+
+Read-only live inspection of Patch 6 with the native-filter candidate
+`E88C92D4AE1666596ED7F1175F81FA12F969CE0CAB2F94A862573A628AEE0693`
+found the actual expanded 16/7 scene at `0x22298020`. Object 0's relocated
+property pointer was `0x222BCC04` (scene + `0x24BE4`). Its arrays each
+start with a dimension count and an extent, followed by the element data.
+Both were `[1,11,...]`. With all eleven native flags true, the action
+count at root + `0x1D4` was 12, and the actual eleven stored ordinals at
+root + `0x19C` were `0,1,2,3,4,5,6,7,8,9,11`. The popup widget's row count
+was also 12. A second cached scene had count 4 and rendered `2,9,10,11`,
+consistent with the capacity failure being dependent on the eligible count.
+
+The native executable VM's indexed read (`0x5F`) uses the bounds check at
+VA `0x6E5975–0x6E5984` and the indexed write (`0x60`) uses the corresponding
+check at VA `0x6E5AD7–0x6E5AE6`. Both were disassembled from the retained
+Patch 6 code snapshot and byte-matched against the running executable by
+`Implementation/inspect-popup.py`. For every dimension, the VM substitutes
+`extent - 1` if the index is negative or at least the extent. The read
+loads `[array + 4*(dimensions + linear_index) + 4]` at VA `0x6E59D1`;
+the write stores at that address at VA `0x6E5B2A`. Thus the flag write
+for index 11 also overwrote the Progression flag (index 10). The list
+write for the twelfth eligible action overwrote ordinal 10 with ordinal 11.
+
+The following addresses are decoded scene offsets. The filter at
+`0xAC4DD–0xAC57F` writes each eligible ordinal to the dimensioned list at
+`0xAC555` and increments the count. The popup initializer at `0xADFF3`
+passes that count to the widget. The row-label loop at `0xAE2E8–0xAE3A5`
+reads the action with `0x5F` at `0xAE32F` (Franchise) or `0xAE358`
+(standalone) and calls the matching label switch. The selection routine
+at `0xAE443` reads the same array, adds 1 at `0xAE44F` and invokes
+`0xAE475`, which calls Franchise dispatch `0xAC932`/`0xAC946`. The native
+clamp means physical rows 10 and 11 both read ordinal 11 and dispatch
+command 12. The actual renderer and click paths explain both working Edit
+rows and the lost Progression without any second toolbar registration.
+
+The repair retains the native 12-iteration eligibility/filter approach,
+but `build-flow.py` allocates both arrays in the expanded Franchise scene
+with a one-dimensional extent of 12. It redirects all 50 stock flag
+references plus the new eligibility write (51 total), and all five list
+references, including the alternate population loop and both display and
+selection paths. New root-relative offsets are `0x8AD68` and `0x8ADA0`.
+The original root fields remain byte-identical. This stays within the
+16/7 returned copy and does not repack the UI archive. The existing
+toolbar, standalone 7/14 correction and editor commit guard are untouched.
+
+Reproduce the runtime readback by opening the full Franchise Team
+Management right-click popup and running `python -B Implementation/inspect-popup.py PID`
+from this feature directory with the running `mainapp` PID, using 64-bit
+Windows Python. The script requests read-only process access, pins the live
+VM clamp signatures, resolves the actual root and arrays from the relocated
+object table and script operands, and reports stored ordinals, count,
+rendered ordinals and click commands. Retained raw before-capture evidence
+is under `Local/PopupOrdinalCandidate/live-22298020.bin`. The full-menu
+expected repaired trace is extent 12, count 12, stored/rendered ordinals
+0–11 and commands 1–12. A filtered menu must preserve the original enabled
+ordinals, with exactly one Edit at the end and no forced Progression.
+
+The complete Gameplay profile built `5D29D2379DB05AE2F064E905053E84490357F03C5A525B670D5EDF3E9D3693E2`.
+Stock route, expanded scene, name lock and editor policy checks passed.
+An offline mapping model using the verified clamp behavior passed all
+2,048 stock eligibility masks, including Progression disabled, as well as
+the eleven stock labels/click cases and new exact ordinal-11 label.
+Finance-template guard, owner-cash arithmetic, schedule and broadcast
+tests, history math, chart transaction, startup and overtime/rules tests
+passed. The existing staged 1.2.6.0 release binary remains pinned at
+`E837537C42F839DD41B75872127DBDBF3D9C58140FA72734E3D661055EC0A8FF`.
+Previous desktop rollback is `Local/PopupArrayRepair/Before-ArrayRepair-Gameplay.dll`.
+The exact complete-profile candidate was installed into the closed desktop test build on December 19. SHA-256 readback matched; 101 protected files (including the newly recalculated roster tendencies, saves, database/UI archives and release stage) were checked before and after and remained identical. Live repaired rendering and click confirmation remain required before release promotion.

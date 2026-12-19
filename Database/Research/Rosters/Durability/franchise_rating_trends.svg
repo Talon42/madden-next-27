@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1050" viewBox="0 0 1000 1050">
+<rect width="100%" height="100%" fill="#fff"/>
+<g font-family="Segoe UI,Arial,sans-serif" fill="#203040">
+<text x="35" y="42" font-size="25" font-weight="600">Durability and importance over 30 seasons</text>
+<text x="35" y="70" font-size="14" fill="#576573">Club player means at regular-season opening. Changing cohorts, generated players and age progression.</text>
+<text x="35" y="113" font-size="17" font-weight="600">PSTA</text>
+<line x1="88" y1="276.0" x2="938" y2="276.0" stroke="#e3e8ed"/>
+<text x="79" y="280.0" font-size="12" text-anchor="end">40</text>
+<line x1="88" y1="239.8" x2="938" y2="239.8" stroke="#e3e8ed"/>
+<text x="79" y="243.8" font-size="12" text-anchor="end">55</text>
+<line x1="88" y1="203.5" x2="938" y2="203.5" stroke="#e3e8ed"/>
+<text x="79" y="207.5" font-size="12" text-anchor="end">70</text>
+<line x1="88" y1="167.2" x2="938" y2="167.2" stroke="#e3e8ed"/>
+<text x="79" y="171.2" font-size="12" text-anchor="end">85</text>
+<line x1="88" y1="131.0" x2="938" y2="131.0" stroke="#e3e8ed"/>
+<text x="79" y="135.0" font-size="12" text-anchor="end">100</text>
+<text x="88" y="293" font-size="12" text-anchor="middle">2026</text>
+<text x="230" y="293" font-size="12" text-anchor="middle">2030</text>
+<text x="371" y="293" font-size="12" text-anchor="middle">2035</text>
+<text x="513" y="293" font-size="12" text-anchor="middle">2040</text>
+<text x="655" y="293" font-size="12" text-anchor="middle">2045</text>
+<text x="796" y="293" font-size="12" text-anchor="middle">2050</text>
+<text x="938" y="293" font-size="12" text-anchor="middle">2055</text>
+<polyline fill="none" stroke="#2f72a6" stroke-width="2.5" points="88.0,175.7 229.7,187.4 371.3,202.4 513.0,214.6 654.7,215.9 796.3,215.9 938.0,215.7"/>
+<circle cx="88.0" cy="175.7" r="3.5" fill="#2f72a6"/>
+<circle cx="229.7" cy="187.4" r="3.5" fill="#2f72a6"/>
+<circle cx="371.3" cy="202.4" r="3.5" fill="#2f72a6"/>
+<circle cx="513.0" cy="214.6" r="3.5" fill="#2f72a6"/>
+<circle cx="654.7" cy="215.9" r="3.5" fill="#2f72a6"/>
+<circle cx="796.3" cy="215.9" r="3.5" fill="#2f72a6"/>
+<circle cx="938.0" cy="215.7" r="3.5" fill="#2f72a6"/>
+<line x1="92" y1="308" x2="112" y2="308" stroke="#2f72a6" stroke-width="3"/><text x="118" y="312" font-size="12">Narrow baseline</text>
+<polyline fill="none" stroke="#cf6c31" stroke-width="2.5" points="88.0,175.7 229.7,187.0 371.3,200.9 513.0,214.4 654.7,215.5 796.3,216.2 938.0,214.8"/>
+<circle cx="88.0" cy="175.7" r="3.5" fill="#cf6c31"/>
+<circle cx="229.7" cy="187.0" r="3.5" fill="#cf6c31"/>
+<circle cx="371.3" cy="200.9" r="3.5" fill="#cf6c31"/>
+<circle cx="513.0" cy="214.4" r="3.5" fill="#cf6c31"/>
+<circle cx="654.7" cy="215.5" r="3.5" fill="#cf6c31"/>
+<circle cx="796.3" cy="216.2" r="3.5" fill="#cf6c31"/>
+<circle cx="938.0" cy="214.8" r="3.5" fill="#cf6c31"/>
+<line x1="308" y1="308" x2="328" y2="308" stroke="#cf6c31" stroke-width="3"/><text x="334" y="312" font-size="12">Wide candidate</text>
+<text x="35" y="348" font-size="17" font-weight="600">PINJ</text>
+<line x1="88" y1="511.0" x2="938" y2="511.0" stroke="#e3e8ed"/>
+<text x="79" y="515.0" font-size="12" text-anchor="end">40</text>
+<line x1="88" y1="474.8" x2="938" y2="474.8" stroke="#e3e8ed"/>
+<text x="79" y="478.8" font-size="12" text-anchor="end">55</text>
+<line x1="88" y1="438.5" x2="938" y2="438.5" stroke="#e3e8ed"/>
+<text x="79" y="442.5" font-size="12" text-anchor="end">70</text>
+<line x1="88" y1="402.2" x2="938" y2="402.2" stroke="#e3e8ed"/>
+<text x="79" y="406.2" font-size="12" text-anchor="end">85</text>
+<line x1="88" y1="366.0" x2="938" y2="366.0" stroke="#e3e8ed"/>
+<text x="79" y="370.0" font-size="12" text-anchor="end">100</text>
+<text x="88" y="528" font-size="12" text-anchor="middle">2026</text>
+<text x="230" y="528" font-size="12" text-anchor="middle">2030</text>
+<text x="371" y="528" font-size="12" text-anchor="middle">2035</text>
+<text x="513" y="528" font-size="12" text-anchor="middle">2040</text>
+<text x="655" y="528" font-size="12" text-anchor="middle">2045</text>
+<text x="796" y="528" font-size="12" text-anchor="middle">2050</text>
+<text x="938" y="528" font-size="12" text-anchor="middle">2055</text>
+<polyline fill="none" stroke="#2f72a6" stroke-width="2.5" points="88.0,420.2 229.7,428.6 371.3,434.6 513.0,440.2 654.7,439.7 796.3,440.6 938.0,438.9"/>
+<circle cx="88.0" cy="420.2" r="3.5" fill="#2f72a6"/>
+<circle cx="229.7" cy="428.6" r="3.5" fill="#2f72a6"/>
+<circle cx="371.3" cy="434.6" r="3.5" fill="#2f72a6"/>
+<circle cx="513.0" cy="440.2" r="3.5" fill="#2f72a6"/>
+<circle cx="654.7" cy="439.7" r="3.5" fill="#2f72a6"/>
+<circle cx="796.3" cy="440.6" r="3.5" fill="#2f72a6"/>
+<circle cx="938.0" cy="438.9" r="3.5" fill="#2f72a6"/>
+<line x1="92" y1="543" x2="112" y2="543" stroke="#2f72a6" stroke-width="3"/><text x="118" y="547" font-size="12">Narrow baseline</text>
+<polyline fill="none" stroke="#cf6c31" stroke-width="2.5" points="88.0,420.2 229.7,427.2 371.3,434.0 513.0,439.2 654.7,439.7 796.3,440.6 938.0,440.1"/>
+<circle cx="88.0" cy="420.2" r="3.5" fill="#cf6c31"/>
+<circle cx="229.7" cy="427.2" r="3.5" fill="#cf6c31"/>
+<circle cx="371.3" cy="434.0" r="3.5" fill="#cf6c31"/>
+<circle cx="513.0" cy="439.2" r="3.5" fill="#cf6c31"/>
+<circle cx="654.7" cy="439.7" r="3.5" fill="#cf6c31"/>
+<circle cx="796.3" cy="440.6" r="3.5" fill="#cf6c31"/>
+<circle cx="938.0" cy="440.1" r="3.5" fill="#cf6c31"/>
+<line x1="308" y1="543" x2="328" y2="543" stroke="#cf6c31" stroke-width="3"/><text x="334" y="547" font-size="12">Wide candidate</text>
+<text x="35" y="583" font-size="17" font-weight="600">PTGH</text>
+<line x1="88" y1="746.0" x2="938" y2="746.0" stroke="#e3e8ed"/>
+<text x="79" y="750.0" font-size="12" text-anchor="end">40</text>
+<line x1="88" y1="709.8" x2="938" y2="709.8" stroke="#e3e8ed"/>
+<text x="79" y="713.8" font-size="12" text-anchor="end">55</text>
+<line x1="88" y1="673.5" x2="938" y2="673.5" stroke="#e3e8ed"/>
+<text x="79" y="677.5" font-size="12" text-anchor="end">70</text>
+<line x1="88" y1="637.2" x2="938" y2="637.2" stroke="#e3e8ed"/>
+<text x="79" y="641.2" font-size="12" text-anchor="end">85</text>
+<line x1="88" y1="601.0" x2="938" y2="601.0" stroke="#e3e8ed"/>
+<text x="79" y="605.0" font-size="12" text-anchor="end">100</text>
+<text x="88" y="763" font-size="12" text-anchor="middle">2026</text>
+<text x="230" y="763" font-size="12" text-anchor="middle">2030</text>
+<text x="371" y="763" font-size="12" text-anchor="middle">2035</text>
+<text x="513" y="763" font-size="12" text-anchor="middle">2040</text>
+<text x="655" y="763" font-size="12" text-anchor="middle">2045</text>
+<text x="796" y="763" font-size="12" text-anchor="middle">2050</text>
+<text x="938" y="763" font-size="12" text-anchor="middle">2055</text>
+<polyline fill="none" stroke="#2f72a6" stroke-width="2.5" points="88.0,646.3 229.7,649.3 371.3,653.8 513.0,659.6 654.7,660.1 796.3,660.4 938.0,661.0"/>
+<circle cx="88.0" cy="646.3" r="3.5" fill="#2f72a6"/>
+<circle cx="229.7" cy="649.3" r="3.5" fill="#2f72a6"/>
+<circle cx="371.3" cy="653.8" r="3.5" fill="#2f72a6"/>
+<circle cx="513.0" cy="659.6" r="3.5" fill="#2f72a6"/>
+<circle cx="654.7" cy="660.1" r="3.5" fill="#2f72a6"/>
+<circle cx="796.3" cy="660.4" r="3.5" fill="#2f72a6"/>
+<circle cx="938.0" cy="661.0" r="3.5" fill="#2f72a6"/>
+<line x1="92" y1="778" x2="112" y2="778" stroke="#2f72a6" stroke-width="3"/><text x="118" y="782" font-size="12">Narrow baseline</text>
+<polyline fill="none" stroke="#cf6c31" stroke-width="2.5" points="88.0,646.3 229.7,649.1 371.3,654.2 513.0,659.1 654.7,660.4 796.3,659.2 938.0,658.7"/>
+<circle cx="88.0" cy="646.3" r="3.5" fill="#cf6c31"/>
+<circle cx="229.7" cy="649.1" r="3.5" fill="#cf6c31"/>
+<circle cx="371.3" cy="654.2" r="3.5" fill="#cf6c31"/>
+<circle cx="513.0" cy="659.1" r="3.5" fill="#cf6c31"/>
+<circle cx="654.7" cy="660.4" r="3.5" fill="#cf6c31"/>
+<circle cx="796.3" cy="659.2" r="3.5" fill="#cf6c31"/>
+<circle cx="938.0" cy="658.7" r="3.5" fill="#cf6c31"/>
+<line x1="308" y1="778" x2="328" y2="778" stroke="#cf6c31" stroke-width="3"/><text x="334" y="782" font-size="12">Wide candidate</text>
+<text x="35" y="818" font-size="17" font-weight="600">PIMP</text>
+<line x1="88" y1="981.0" x2="938" y2="981.0" stroke="#e3e8ed"/>
+<text x="79" y="985.0" font-size="12" text-anchor="end">40</text>
+<line x1="88" y1="944.8" x2="938" y2="944.8" stroke="#e3e8ed"/>
+<text x="79" y="948.8" font-size="12" text-anchor="end">55</text>
+<line x1="88" y1="908.5" x2="938" y2="908.5" stroke="#e3e8ed"/>
+<text x="79" y="912.5" font-size="12" text-anchor="end">70</text>
+<line x1="88" y1="872.2" x2="938" y2="872.2" stroke="#e3e8ed"/>
+<text x="79" y="876.2" font-size="12" text-anchor="end">85</text>
+<line x1="88" y1="836.0" x2="938" y2="836.0" stroke="#e3e8ed"/>
+<text x="79" y="840.0" font-size="12" text-anchor="end">100</text>
+<text x="88" y="998" font-size="12" text-anchor="middle">2026</text>
+<text x="230" y="998" font-size="12" text-anchor="middle">2030</text>
+<text x="371" y="998" font-size="12" text-anchor="middle">2035</text>
+<text x="513" y="998" font-size="12" text-anchor="middle">2040</text>
+<text x="655" y="998" font-size="12" text-anchor="middle">2045</text>
+<text x="796" y="998" font-size="12" text-anchor="middle">2050</text>
+<text x="938" y="998" font-size="12" text-anchor="middle">2055</text>
+<polyline fill="none" stroke="#2f72a6" stroke-width="2.5" points="88.0,944.2 229.7,944.6 371.3,945.9 513.0,945.9 654.7,945.3 796.3,945.4 938.0,945.8"/>
+<circle cx="88.0" cy="944.2" r="3.5" fill="#2f72a6"/>
+<circle cx="229.7" cy="944.6" r="3.5" fill="#2f72a6"/>
+<circle cx="371.3" cy="945.9" r="3.5" fill="#2f72a6"/>
+<circle cx="513.0" cy="945.9" r="3.5" fill="#2f72a6"/>
+<circle cx="654.7" cy="945.3" r="3.5" fill="#2f72a6"/>
+<circle cx="796.3" cy="945.4" r="3.5" fill="#2f72a6"/>
+<circle cx="938.0" cy="945.8" r="3.5" fill="#2f72a6"/>
+<line x1="92" y1="1013" x2="112" y2="1013" stroke="#2f72a6" stroke-width="3"/><text x="118" y="1017" font-size="12">Narrow baseline</text>
+<polyline fill="none" stroke="#cf6c31" stroke-width="2.5" points="88.0,944.0 229.7,944.5 371.3,945.6 513.0,945.3 654.7,945.7 796.3,945.1 938.0,945.2"/>
+<circle cx="88.0" cy="944.0" r="3.5" fill="#cf6c31"/>
+<circle cx="229.7" cy="944.5" r="3.5" fill="#cf6c31"/>
+<circle cx="371.3" cy="945.6" r="3.5" fill="#cf6c31"/>
+<circle cx="513.0" cy="945.3" r="3.5" fill="#cf6c31"/>
+<circle cx="654.7" cy="945.7" r="3.5" fill="#cf6c31"/>
+<circle cx="796.3" cy="945.1" r="3.5" fill="#cf6c31"/>
+<circle cx="938.0" cy="945.2" r="3.5" fill="#cf6c31"/>
+<line x1="308" y1="1013" x2="328" y2="1013" stroke="#cf6c31" stroke-width="3"/><text x="334" y="1017" font-size="12">Wide candidate</text>
+</g>
+</svg>

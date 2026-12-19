@@ -33,15 +33,29 @@ def build(s,franchise,default_guard=None):
     space=tail+6
     if franchise:
         assert target(s,0xac500)==0xac57f
-        # Append popup ordinal 11 after stock filtering, bypassing the
-        # top widget updater. Command 12 takes the unchanged default exit.
-        assert s[0xac54f:0xac555]==bytes.fromhex('10 f7 ff ff ff 1a')
-        extra=s[0xac543:0xac54f]+lit(11)+s[0xac555:0xac56c]
-        buf[0xac500:0xac506]=branch(0xac500,space,63)
-        extra+=branch(space+len(extra),0xac57f)
+        # Supply Edit as a normal eligible action before the native filter loop.
+        # Let the native filter construct the list once, with ordinals 0
+        # through 11. build-flow.py also expands both dimensioned arrays:
+        # the native VM clamps index 11 of an eleven-element array to 10.
+        flag=s[0xac392:0xac3a9]
+        assert flag==lit(10)+bytes.fromhex('65 01 00 00 00')+lit(1)+bytes.fromhex('60 68 01 00 00 f4 ff 42')
+        reset=s[0xac4dd:0xac4e9]
+        assert reset==lit(0)+bytes.fromhex('56 d4 01 00 00 f6 ff')
+        extra=lit(11)+flag[5:]+reset
+        extra+=branch(space+len(extra),0xac4e9)
         assert space+len(extra)<=0xae19a
+        buf[0xac4dd:0xac4e3]=branch(0xac4dd,space)
+        assert s[0xac4fa:0xac500]==lit(11)+b'\x35'
+        buf[0xac4fa:0xac4ff]=lit(12)
         buf[space:0xae19a]=extra+b'\x44'*(0xae19a-space-len(extra))
-        assert target(buf,space+len(extra)-6)==0xac57f
+        # The loop is otherwise unchanged: each enabled ordinal has one
+        # insertion and one count increment. The normal exit is unmodified.
+        assert target(buf,0xac4dd)==space
+        assert target(buf,space+len(extra)-6)==0xac4e9
+        assert buf[0xac500:0xac57f]==s[0xac500:0xac57f]
+        # The twelve-command top menu already initializes Edit independently.
+        # The stock top enable dispatcher lets command 12 reach its safe exit.
+        assert target(s,0xaa501)==0xaa635 and s[0xaa635:0xaa637]==b'\x42\x44'
         for i in range(11):
             p=target(buf,0xae048+i*13)
             assert buf[p:p+6]==lit(262+i)+b'\x6f'
@@ -51,7 +65,7 @@ def build(s,franchise,default_guard=None):
         guarded=b'\x41'+lit(11)+b'\x36'+branch(g+7,end,63)+lit(279)+b'\x6f'+branch(g+19,tail)
         buf[g:g+len(guarded)]=guarded
         assert target(buf,g+7)==end and target(buf,g+19)==tail
-        spans=[(0xac500,0xac506),(0xae041,0xae19a),(g,g+len(guarded))]
+        spans=[(0xac4dd,0xac4e3),(0xac4fa,0xac4ff),(0xae041,0xae19a),(g,g+len(guarded))]
     else:
         # Replace only the standalone index 8 flag with false.
         a=0xac497

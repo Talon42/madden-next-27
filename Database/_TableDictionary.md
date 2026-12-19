@@ -5,7 +5,7 @@ This guide lists native field codes from every exported CSV. Meanings apply only
 **Unknown** means we have not verified a translation. Do not infer it from a similar code in another table.
 The import helpers `_row` and `_identity` are not Madden fields. Leave them unchanged.
 
-Tables: [CITY](#city) · [COCH](#coch) · [COLL](#coll) · [CTLC](#ctlc) · [CTLG](#ctlg) · [DCHT](#dcht) · [OSUI](#osui) · [OTGO](#otgo) · [OTVI](#otvi) · [OWCI](#owci) · [OWCP](#owcp) · [OWFW](#owfw) · [OWSM](#owsm) · [OWSP](#owsp) · [PLAY](#play) · [SADP](#sadp) · [SAYP](#sayp) · [SAYR](#sayr) · [SCHH](#schh) · [SLRI](#slri) · [SMRC](#smrc) · [STAD](#stad) · [TEAM](#team)
+Tables: [CITY](#city) · [COCH](#coch) · [COLL](#coll) · [CTLC](#ctlc) · [CTLG](#ctlg) · [DCHT](#dcht) · [OSUI](#osui) · [OTGO](#otgo) · [OTVI](#otvi) · [OWCI](#owci) · [OWCP](#owcp) · [OWFW](#owfw) · [OWSM](#owsm) · [OWSP](#owsp) · [PLAY](#play) · [SADP](#sadp) · [SAYP](#sayp) · [SAYR](#sayr) · [SCHH](#schh) · [SLRI](#slri) · [SMRC](#smrc) · [STAD](#stad) · [TEAM](#team) · [PCDE](#pcde) · [PCKI](#pcki) · [PCKP](#pckp) · [PCNG](#pcng) · [PCOF](#pcof) · [PCOL](#pcol) · [PSDE](#psde) · [PSKI](#pski) · [PSKP](#pskp) · [PSNG](#psng) · [PSOF](#psof) · [PSOL](#psol)
 
 ### Evidence and conflicts
 
@@ -575,3 +575,222 @@ This section combines TEAM exports. STREAM.TEAM.csv omits CART, CTHT, TFET and T
 | `TVIS` | Unknown |
 | `TVQS` | Unknown |
 | `TWRR` | Wide receivers rating |
+
+## PCDE
+
+| Field | Meaning |
+|---|---|
+| `PGID` | Player game ID |
+| `cdpd` | Passes defended |
+| `cdta` | Tackles |
+| `cdtl` | Tackles for loss |
+| `clbl` | Blocks |
+| `clff` | Forced fumbles |
+| `clfr` | Fumbles recovered |
+| `clft` | Fumble return TD |
+| `clfy` | Fumble return yards |
+| `clsa` | Safeties |
+| `clsk` | Sacks (check scale) |
+| `csin` | Interceptions |
+| `csit` | Interception TD |
+| `csiy` | Interception return yards |
+| `cslR` | Long interception return |
+
+## PCKI
+
+| Field | Meaning |
+|---|---|
+| `PGID` | Player game ID |
+| `ckaa` | Field goal attempts 1-29 yards |
+| `ckac` | Field goal attempts 30-39 yards |
+| `ckad` | Field goal attempts 40-49 yards |
+| `ckae` | Field goal attempts 50+ yards |
+| `ckea` | Extra points attempted |
+| `ckeb` | Extra points blocked |
+| `ckem` | Extra points made |
+| `ckfL` | Long field goal |
+| `ckfa` | Field goals attempted |
+| `ckfb` | Field goals blocked |
+| `ckfm` | Field goals made |
+| `ckma` | Field goal makes 1-29 yards |
+| `ckmc` | Field goal makes 30-39 yards |
+| `ckmd` | Field goal makes 40-49 yards |
+| `ckme` | Field goal makes 50+ yards |
+| `cknk` | Kickoffs |
+| `cktb` | Kickoff touchbacks |
+| `cpat` | Punts |
+| `cpbl` | Blocked punts |
+| `cplN` | Long punt |
+| `cpny` | Net punt yards |
+| `cppt` | Punts inside 20 |
+| `cptb` | Punt touchbacks |
+| `cpya` | Punt yards |
+
+## PCKP
+
+| Field | Meaning |
+|---|---|
+| `PGID` | Player game ID |
+| `crkL` | Long kick return |
+| `crka` | Kick returns |
+| `crkt` | Kick return TD |
+| `crky` | Kick return yards |
+| `crpL` | Long punt return |
+| `crpa` | Punt returns |
+| `crpt` | Punt return TD |
+| `crpy` | Punt return yards |
+
+## PCNG
+
+| Field | Meaning |
+|---|---|
+| `PGID` | Player game ID |
+| `cgmp` | Games played |
+
+## PCOF
+
+| Field | Meaning |
+|---|---|
+| `PGID` | Player game ID |
+| `caat` | Pass attempts |
+| `cacm` | Completions |
+| `cain` | Interceptions thrown |
+| `calN` | Long pass |
+| `casa` | Times sacked |
+| `catd` | Passing TD |
+| `caya` | Passing yards |
+| `ccca` | Receptions |
+| `ccdr` | Drops |
+| `ccrL` | Long reception |
+| `cctd` | Receiving TD |
+| `ccya` | Receiving yards |
+| `ccyc` | Yards after catch |
+| `cu2y` | Runs of 20+ yards |
+| `cuat` | Rush attempts |
+| `cubt` | Broken tackles |
+| `cufu` | Fumbles |
+| `culN` | Long run |
+| `cutd` | Rushing TD |
+| `cuya` | Rushing yards |
+| `cuyh` | Yards after contact |
+
+## PCOL
+
+| Field | Meaning |
+|---|---|
+| `PGID` | Player game ID |
+| `copa` | Pancakes |
+| `cosa` | Sacks allowed |
+
+## PSDE
+
+| Field | Meaning |
+|---|---|
+| `PGID` | Player game ID |
+| `SEYR` | Season offset |
+| `sdpd` | Passes defended |
+| `sdta` | Tackles |
+| `sdtl` | Tackles for loss |
+| `slbl` | Blocks |
+| `slff` | Forced fumbles |
+| `slfr` | Fumbles recovered |
+| `slft` | Fumble return TD |
+| `slfy` | Fumble return yards |
+| `slsa` | Safeties |
+| `slsk` | Sacks (check scale) |
+| `ssin` | Interceptions |
+| `ssit` | Interception TD |
+| `ssiy` | Interception return yards |
+| `sslR` | Long interception return |
+
+## PSKI
+
+| Field | Meaning |
+|---|---|
+| `PGID` | Player game ID |
+| `SEYR` | Season offset |
+| `skaa` | Field goal attempts 1-29 yards |
+| `skac` | Field goal attempts 30-39 yards |
+| `skad` | Field goal attempts 40-49 yards |
+| `skae` | Field goal attempts 50+ yards |
+| `skea` | Extra points attempted |
+| `skeb` | Extra points blocked |
+| `skem` | Extra points made |
+| `skfL` | Long field goal |
+| `skfa` | Field goals attempted |
+| `skfb` | Field goals blocked |
+| `skfm` | Field goals made |
+| `skma` | Field goal makes 1-29 yards |
+| `skmc` | Field goal makes 30-39 yards |
+| `skmd` | Field goal makes 40-49 yards |
+| `skme` | Field goal makes 50+ yards |
+| `sknk` | Kickoffs |
+| `sktb` | Kickoff touchbacks |
+| `spat` | Punts |
+| `spbl` | Blocked punts |
+| `splN` | Long punt |
+| `spny` | Net punt yards |
+| `sppt` | Punts inside 20 |
+| `sptb` | Punt touchbacks |
+| `spya` | Punt yards |
+
+## PSKP
+
+| Field | Meaning |
+|---|---|
+| `PGID` | Player game ID |
+| `SEYR` | Season offset |
+| `srkL` | Long kick return |
+| `srka` | Kick returns |
+| `srkt` | Kick return TD |
+| `srky` | Kick return yards |
+| `srpL` | Long punt return |
+| `srpa` | Punt returns |
+| `srpt` | Punt return TD |
+| `srpy` | Punt return yards |
+
+## PSNG
+
+| Field | Meaning |
+|---|---|
+| `PGID` | Player game ID |
+| `SEYR` | Season offset |
+| `sgYY` | Historical team ID |
+| `sgmp` | Games played |
+
+## PSOF
+
+| Field | Meaning |
+|---|---|
+| `PGID` | Player game ID |
+| `SEYR` | Season offset |
+| `saat` | Pass attempts |
+| `sacm` | Completions |
+| `sain` | Interceptions thrown |
+| `salN` | Long pass |
+| `sasa` | Times sacked |
+| `satd` | Passing TD |
+| `saya` | Passing yards |
+| `scca` | Receptions |
+| `scdr` | Drops |
+| `scrL` | Long reception |
+| `sctd` | Receiving TD |
+| `scya` | Receiving yards |
+| `scyc` | Yards after catch |
+| `su2y` | Runs of 20+ yards |
+| `suat` | Rush attempts |
+| `subt` | Broken tackles |
+| `sufu` | Fumbles |
+| `sulN` | Long run |
+| `sutd` | Rushing TD |
+| `suya` | Rushing yards |
+| `suyh` | Yards after contact |
+
+## PSOL
+
+| Field | Meaning |
+|---|---|
+| `PGID` | Player game ID |
+| `SEYR` | Season offset |
+| `sopa` | Pancakes |
+| `sosa` | Sacks allowed |

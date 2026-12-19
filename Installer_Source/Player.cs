@@ -240,6 +240,75 @@ class Player {
    }
   }
  }
+ const string CombinedDll="MaddenMods.dll";
+ const string CombinedOwner="borderless-window";
+ const uint SearchOnlyModDirectoryAndSystem32=0x00000100|0x00000800;
+ internal static string CombinedDigest(IDictionary<string,object> doc){
+  object rows;
+  if(doc==null||!doc.TryGetValue("files",out rows)||!(rows is object[]))return null;
+  string digest=null;
+  bool legacyDisplay=false;
+  foreach(var row in (object[])rows){
+   var entry=row as IDictionary<string,object>;
+   if(Same(Field(entry,"path"),"d3d9.dll")&&Same(Field(entry,"owner"),CombinedOwner))legacyDisplay=true;
+   if(Same(Field(entry,"path"),CombinedDll)){
+    if(digest!=null||!Same(Field(entry,"owner"),CombinedOwner)||!IsDigest(Field(entry,"sha256")))
+     throw new IOException("Invalid or duplicate MaddenMods.dll record in the installation receipt.");
+    digest=Field(entry,"sha256");
+   }
+  }
+  if(digest==null)return null;
+  if(legacyDisplay||!Same(Field(doc,"baselinePatchedMainappSha256"),patched)||
+     !doc.TryGetValue("mods",out rows)||!(rows is object[]))
+   throw new IOException("The installation receipt does not describe a valid combined display runtime.");
+  int owners=0;
+  foreach(var row in (object[])rows){
+   var mod=row as IDictionary<string,object>;
+   if(Same(Field(mod,"id"),CombinedOwner)){
+    if(!IsDigest(Field(mod,"manifestSha256")))
+     throw new IOException("The display runtime is missing its installed mod manifest fingerprint.");
+    owners++;
+   }
+  }
+  if(owners!=1)throw new IOException("The combined runtime does not match an installed display mod.");
+  return digest;
+ }
+ static FileStream OpenVerifiedCombined(string digest,out string path){
+  if(IntPtr.Size!=4)throw new IOException("The combined runtime requires the x86 Madden launcher.");
+  path=Path.Combine(root,CombinedDll);
+  for(var folder=new DirectoryInfo(root);folder!=null;folder=folder.Parent)
+   if((folder.Attributes&FileAttributes.ReparsePoint)!=0)throw new IOException("MaddenMods.dll cannot be loaded through a linked directory.");
+  if(!Plain(path,false))throw new IOException("The display mod is missing a normal MaddenMods.dll file. Reinstall the same mod selection.");
+  var locked=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read);
+  try{
+   if(!Same(Sha(locked),digest))throw new IOException("MaddenMods.dll does not match the installation receipt. Reinstall the same mod selection.");
+   return locked;
+  }catch{locked.Dispose();throw;}
+ }
+ [System.Runtime.InteropServices.DllImport("kernel32.dll",CharSet=System.Runtime.InteropServices.CharSet.Unicode,ExactSpelling=true,SetLastError=true)]
+ static extern IntPtr LoadLibraryExW(string path,IntPtr reserved,uint flags);
+ [System.Runtime.InteropServices.DllImport("kernel32.dll",CharSet=System.Runtime.InteropServices.CharSet.Ansi,ExactSpelling=true,SetLastError=true)]
+ static extern IntPtr GetProcAddress(IntPtr module,string symbol);
+ [System.Runtime.InteropServices.DllImport("kernel32.dll",ExactSpelling=true,SetLastError=true)]
+ static extern bool FreeLibrary(IntPtr module);
+ [System.Runtime.InteropServices.UnmanagedFunctionPointer(System.Runtime.InteropServices.CallingConvention.StdCall)]
+ delegate uint LaunchCombined(out uint exitCode);
+ static int StartGameWithInstalledMods(string digest){
+  string path;
+  using(var locked=OpenVerifiedCombined(digest,out path)){
+   IntPtr module=LoadLibraryExW(path,IntPtr.Zero,SearchOnlyModDirectoryAndSystem32);
+   if(module==IntPtr.Zero)throw new System.ComponentModel.Win32Exception(System.Runtime.InteropServices.Marshal.GetLastWin32Error(),"Could not load the verified combined Madden runtime.");
+   try{
+    IntPtr entry=GetProcAddress(module,"MaddenModsLaunchV1");
+    if(entry==IntPtr.Zero)throw new IOException("The combined Madden runtime has no supported launch entry point.");
+    var launch=(LaunchCombined)System.Runtime.InteropServices.Marshal.GetDelegateForFunctionPointer(entry,typeof(LaunchCombined));
+    uint exitCode;
+    uint error=launch(out exitCode);
+    if(error!=0)throw new System.ComponentModel.Win32Exception(unchecked((int)error),"The Madden runtime could not start or monitor the game.");
+    return unchecked((int)exitCode);
+   }finally{FreeLibrary(module);}
+  }
+ }
  static int RunGameAsInvoker(){
   if(IsElevated())throw new IOException("Open MaddenNext27.exe normally, not with Run as administrator. Windows will ask separately for the temporary Madden setup.");
   if(!EngineMatchesInstall())throw new IOException("mainapp.exe does not match Patch 6 or this install's recorded modded executable.");
@@ -265,7 +334,8 @@ class Player {
     RepairDefaultMusicPath();
     Link(link,saves);linked=true;
     if(helper.HasExited)throw new IOException("Temporary Madden registry setup stopped before the game could start.");
-    int result=Start("mainapp.exe","-launcher");
+    string combined=CombinedDigest(ReadReceipt());
+    int result=combined!=null?StartGameWithInstalledMods(combined):Start("mainapp.exe","-launcher");
     foreach(var p in Process.GetProcessesByName("mainapp"))using(p)p.WaitForExit();
     return result;
    }finally{
@@ -323,20 +393,29 @@ class Player {
   for(var folder=new DirectoryInfo(root);folder!=null;folder=folder.Parent)
    if((folder.Attributes&FileAttributes.ReparsePoint)!=0)return false;
   string config=Path.Combine(root,"MaddenDisplay.ini"),saves=Path.Combine(root,"Saves");
-  string stock=Path.Combine(saves,"madden.ini"),dll=Path.Combine(root,"d3d9.dll");
-  if(!Plain(config,false)||!Plain(saves,true)||!Plain(stock,false)||!Plain(dll,false)||
+  string stock=Path.Combine(saves,"madden.ini");
+  if(!Plain(config,false)||!Plain(saves,true)||!Plain(stock,false)||
      GetPrivateProfileInt("Display","Mode",0,config)!=3||new FileInfo(stock).Length>65536)
    return false;
   var receipt=ReadReceipt();
-  object rows;
-  if(receipt==null||!receipt.TryGetValue("files",out rows)||!(rows is object[]))return false;
-  int matches=0;
-  foreach(var row in (object[])rows){
-   var entry=row as IDictionary<string,object>;
-   if(Same(Field(entry,"path"),"d3d9.dll")&&Same(Field(entry,"owner"),"borderless-window")&&
-      Same(Field(entry,"sha256"),Hash("d3d9.dll")))matches++;
+  string combined=CombinedDigest(receipt);
+  if(combined!=null){
+   // Never treat an optional ReShade d3d9.dll as an installed display mod.
+   string dll;
+   using(var verified=OpenVerifiedCombined(combined,out dll)){}
+  }else{
+   string dll=Path.Combine(root,"d3d9.dll");
+   if(!Plain(dll,false))return false;
+   object rows;
+   if(receipt==null||!receipt.TryGetValue("files",out rows)||!(rows is object[]))return false;
+   int matches=0;
+   foreach(var row in (object[])rows){
+    var entry=row as IDictionary<string,object>;
+    if(Same(Field(entry,"path"),"d3d9.dll")&&Same(Field(entry,"owner"),"borderless-window")&&
+       Same(Field(entry,"sha256"),Hash("d3d9.dll")))matches++;
+   }
+   if(matches!=1)return false;
   }
-  if(matches!=1)return false;
   var encoding=System.Text.Encoding.GetEncoding(28591);
   string contents=encoding.GetString(File.ReadAllBytes(stock));
   if(contents.IndexOf('\0')>=0)return false;

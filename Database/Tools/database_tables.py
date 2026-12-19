@@ -159,7 +159,7 @@ def prepare_tables(root,yes,policy):
         merged_hashes=hashes
     return seed,result,merged_hashes,changes,overlays,journal,hashes
 
-def observed_changes(root, before, after):
+def observed_changes(root, before, after, allow_new_career_rows=False):
     _,names=registry(root)
     result={}
     for name in names:
@@ -167,6 +167,15 @@ def observed_changes(root, before, after):
         if before[path]==after[path]:continue
         first=read_table(before[path],index,table)
         last=read_table(after[path],index,table)
+        player_stats={p+s for p in ("PC","PS") for s in ("DE","KI","KP","NG","OF","OL")}
+        if allow_new_career_rows and table in player_stats and not first.rows and (last.rows or first.columns!=last.columns):
+            # Structural opening-history publication can fill empty tables and use
+            # the broader matching stock career schema in team copies. This is
+            # a summary only; the editor still rejects unreviewed row/schema changes.
+            extras={"PCDE":{"cdtl","cdpd","cslR","clbl","clsa"},"PCOF":{"cuyh","ccdr","cu2y"},"PCKI":{"ckfb","ckeb"}}
+            need(set(first.columns)<=set(last.columns) and set(last.columns)-set(first.columns)<=extras.get(table,set()),f"Unexpected seed schema change: {name}")
+            print(f"  {name}: {len(last.rows)} new player stat records from reviewed seed")
+            continue
         need(first.columns==last.columns,f"Unexpected schema change: {name}")
         changes=[]
         for i,(prev,now) in enumerate(zip(first.rows,last.rows,strict=True)):
@@ -303,20 +312,28 @@ def stage(root, yes, policy=None):
         from finance_template import compose, protected_tables_digest, PROTECTED_SHA256
         pair = json_read(active_finance)
         key = PATHS["TEMPLATES"]
-        if pair.get("schemaVersion") == 2:
+        if pair.get("schemaVersion") in (2, 3):
             # The unified release runtime is deliberately separate from transient
             # build outputs. Restaging an unrelated CSV doesn't discard modules.
             need(set(pair)=={"schemaVersion","gameplaySha256","protectedFinanceTablesSha256"},
                  "Invalid unified finance release pin")
-            runtime=read(root/"Local"/"ReleaseRuntime"/"Gameplay.dll")
+            runtime_name="MaddenMods.dll" if pair["schemaVersion"] == 3 else "Gameplay.dll"
+            runtime=read(root/"Local"/"ReleaseRuntime"/runtime_name)
+            if pair["schemaVersion"] == 3:
+                need(b"MaddenModsLaunchV1\0" in runtime, "Combined runtime export missing")
             need(digest(runtime)==pair["gameplaySha256"],"Unified runtime changed; reverify and re-pin")
             need(pair["protectedFinanceTablesSha256"]==PROTECTED_SHA256==
                  protected_tables_digest(result[key]),"Verified wide finance table bodies changed")
-            modules=("team-rating-trial","franchise-edit-player","owner-cash-trial","owner-revenue-trial",
+            modules=("team-rating-trial","franchise-edit-player","franchise-tendency","owner-cash-trial","owner-revenue-trial",
                      "franchise-2026","franchise-history","franchise-depth-chart","startup-videos",
                      "kickoff-touchback","kickoff-tee","overtime","MaddenMods.NEXT")
             need(all(s.encode("utf-16le") in runtime for s in modules),
                  "Unified runtime is missing a required module")
+            need(b"player career grid base year legacy=" in runtime and
+                 "Owner Mode history and Player Information historical awards enabled".encode("utf-16le") in runtime,
+                 "Unified runtime is missing verified career grid and player awards support")
+            need("Owner annual cash arithmetic and shared finance display use wide dollars and billions".encode("utf-16le") in runtime,
+                 "Unified runtime is missing the verified billions display")
             finance={"templateSha256":digest(result[key]),"gameplaySha256":digest(runtime)}
         else:
             donor = REPO/"Franchise"/"Budgets"/"Local"/"LateOffseason-20261217"/"Trial-DB_TEMPLATES.dat"
@@ -331,7 +348,7 @@ def stage(root, yes, policy=None):
             old={name:read(staged/name) for name in result}
             need(all(digest(data)==prior[name]["resultSha256"] for name,data in old.items()),
                  "Previous stage changed outside the builder")
-            summary(observed_changes(root,old,result),"the last installer stage")
+            summary(observed_changes(root,old,result,allow_new_career_rows=True),"the last installer stage")
         else:summary(changes)
     else:summary(changes)
     confirm("Stage these tables for the next installer build?",yes)

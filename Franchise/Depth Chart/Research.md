@@ -2,6 +2,8 @@
 
 > Development chronology. The released module is documented in the [feature guide](README.md); the canary and trace builds below are not installer payloads.
 
+**Related native research:** [PIMP, stamina, injury and toughness](../../Database/Research/Rosters/Durability/README.md) recovers the importance calculator. PIMP does not read the depth-chart slot directly. It depends on stored Overall, actual club membership and position-group means. Injury and fatigue can change availability independently. A depth-only reorder may leave importance unchanged if the calculator inputs remain identical; exact refresh timing after a manual reorder remains an open runtime observation.
+
 ## Observed in saves (read-only)
 - Before and after the Bears' manual Reorder, player records were unchanged. Five chart slots changed and eleven stored TEAM ratings refreshed; Bears OVR/OFF/DEF changed from 70/70/76 to 89/90/87.
 - From preseason Week 1 to Week 2, only the Titans refreshed their team ratings. Their player membership and three chart slots also changed. This does not prove exactly what triggered their refresh.

@@ -8,6 +8,7 @@ from pathlib import Path
 from build_roster import archive, member, rebuild, records, unpack
 from cap_builtin_rosters import changed_members
 from derived import overall
+from importance import native_room
 from ratings import BASE
 
 HERE = Path(__file__).resolve().parent
@@ -148,7 +149,7 @@ def stage(install, current, out):
              all(isinstance(q[k],int) and 0 <= q[k] <= 99 for k in keys),
              f"Unexpected edit on PGID {p['PGID']}: {sorted(keys)}")
         # Some editors write derived fields automatically. Recompute POVR with
-        # the same conversion model, and retain authored PIMP.
+        # the same conversion model; club PIMP is derived below for all peers.
         result = dict(p,**{k:q[k] for k in changed})
         result["POVR"] = overall(result["PPOS"],result)
         edits[p["PGID"]] = result
@@ -156,6 +157,15 @@ def stage(install, current, out):
         rating_report.append({"pgid":p["PGID"],"team":p["TGID"],"fields":sorted(changed),
                               "overall_before":p["POVR"],"overall_after":result["POVR"]})
     need(bool(edits), "No supported ratings changes")
+    importance_edits = []
+    for team in sorted(attributes.keys() & CLUBS):
+        peers = [edits.get(p["PGID"], p) for p in old if p["TGID"] == team]
+        scores = native_room((p["PPOS"], p["POVR"]) for p in peers)
+        for p, score in zip(peers, scores, strict=True):
+            if p["PIMP"] != score:
+                pid = p["PGID"]
+                edits[pid] = dict(p, PIMP=score)
+                importance_edits.append({"pgid": pid, "team": team, "before": p["PIMP"], "after": score})
     updated = [edits.get(p["PGID"],p) for p in old]
     orig_charts = records(orig,"DCHT")
     chart_groups = grouped(orig,"DCHT")
@@ -191,7 +201,7 @@ def stage(install, current, out):
     for name, blob in zip(NAMES,result):
         (out / name).write_bytes(blob)
     report = dict(before=hashes(pair),after=hashes(result),edits=len(edits), source=digest(edited),
-                  ratings=rating_report, chart_moves=chart_report, specialist_review=review)
+                  ratings=rating_report, importance=importance_edits, chart_moves=chart_report, specialist_review=review)
     (out / "receipt.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
     print(json.dumps(report,indent=2))
 

@@ -13,32 +13,49 @@
 #include <new>
 #include <cstring>
 #include "DisplayChoice.h"
+#ifdef MADDEN_COMBINED_RUNTIME
+#include <intrin.h>
+#include "../../Gameplay/Runtime/Diagnostics.h"
+extern "C" BOOL WINAPI MaddenGameplayTickV1();
+static void TickGameplayDisplay() { MaddenGameplayTickV1(); }
+#else
 #include "GameplayLoader.h"
+static void TickGameplayDisplay() { GameplayLoader::Tick(); }
+#endif
 
 namespace {
 static_assert(sizeof(void*) == 4, "Madden 05 is a 32-bit game.");
+#ifndef MADDEN_COMBINED_RUNTIME
 HMODULE realD3D;
+#endif
 INIT_ONCE initialized = INIT_ONCE_STATIC_INIT;
+#ifndef MADDEN_COMBINED_RUNTIME
 wchar_t logPath[MAX_PATH];
+#endif
 int mode;   // 0: pass through, 1: trace, 2: windowed, 3: borderless
 UINT width, height,frontendWidth,frontendHeight; LONG attemptCounter; bool primaryMonitor,autoResolution,resolvedDisplay;
 wchar_t configuredMonitor[CCHDEVICENAME];
 HMONITOR selectedMonitor;
 
 BOOL CALLBACK Init(PINIT_ONCE, PVOID, PVOID*) {
-    wchar_t system[MAX_PATH], game[MAX_PATH], ini[MAX_PATH];
+    wchar_t game[MAX_PATH], ini[MAX_PATH];
+#ifndef MADDEN_COMBINED_RUNTIME
+    wchar_t system[MAX_PATH];
     const UINT n = GetSystemDirectoryW(system, MAX_PATH);
     if (n && n + 10 < MAX_PATH) {
         wcscat_s(system, L"\\d3d9.dll");
         realD3D = LoadLibraryW(system);
     }
+#endif
     const DWORD len = GetModuleFileNameW(nullptr, game, MAX_PATH);
     auto slash = len && len < MAX_PATH ? wcsrchr(game,L'\\') : nullptr;
     if (!slash || _wcsicmp(slash+1,L"mainapp.exe")) return TRUE;
     slash[1]=0;
     if (wcslen(game) + 24 >= MAX_PATH) return TRUE;
     swprintf_s(ini,L"%sMaddenDisplay.ini",game);
+#ifndef MADDEN_COMBINED_RUNTIME
     swprintf_s(logPath,L"%sMaddenDisplay.log",game);
+#endif
     const UINT raw = GetPrivateProfileIntW(L"Display",L"Mode",0,ini);
     mode = raw<=3 ? static_cast<int>(raw) : 0;
     primaryMonitor = GetPrivateProfileIntW(L"Display",L"PrimaryMonitor",1,ini) != 0;
@@ -55,6 +72,10 @@ BOOL CALLBACK Init(PINIT_ONCE, PVOID, PVOID*) {
     return TRUE;
 }
 void Log(const char* fmt, ...) {
+#ifdef MADDEN_COMBINED_RUNTIME
+    if(!mode) return;
+    va_list a; va_start(a,fmt); Gameplay::LogFormatV(L"Display",fmt,a); va_end(a);
+#else
     if(!mode || !logPath[0]) return;
     FILE* file=nullptr;
     if(_wfopen_s(&file,logPath,L"a") || !file) return;
@@ -62,11 +83,14 @@ void Log(const char* fmt, ...) {
     va_list a; va_start(a,fmt); vfprintf(file,fmt,a); va_end(a);
     fputc('\n',file);
     fclose(file);
+#endif
 }
+#ifndef MADDEN_COMBINED_RUNTIME
 template<class Fn> Fn SystemFn(const char* n) {
     InitOnceExecuteOnce(&initialized,Init,nullptr,nullptr);
     return realD3D ? reinterpret_cast<Fn>(GetProcAddress(realD3D,n)) : nullptr;
 }
+#endif
 bool SameProcessWindow(HWND h) {
     DWORD pid=0;
     return h && GetWindowThreadProcessId(h,&pid) && pid==GetCurrentProcessId();
@@ -353,7 +377,7 @@ void LogFrame(HRESULT hr){
 #include "../../Franchise/Owner Mode/MetroAreaPoc.h"
 #include "../../Franchise/Owner Mode/StadiumSelectionTrace.h"
 HRESULT STDMETHODCALLTYPE PresentToHost(IDirect3DDevice9* d,const RECT* src,const RECT* dst,HWND window,const RGNDATA* dirty){
-    GameplayLoader::Tick();
+    TickGameplayDisplay();
     if(d==presentDevice && hostWindow){
         OwnerStateLogos::TryInstall();OwnerCityFields::TryInstall();OwnerMetroArea::TryInstall();OwnerStadiumTrace::TryInstall();OwnerStateLogos::Draw(d);
         RenderSnapshot(d,src,dst);const HRESULT hr=realPresent(d,src,dst,hostWindow,dirty);TextureLab::Tick(presentDevice);LogFrame(hr);return hr;
@@ -361,7 +385,7 @@ HRESULT STDMETHODCALLTYPE PresentToHost(IDirect3DDevice9* d,const RECT* src,cons
     return realPresent(d,src,dst,window,dirty);
 }
 HRESULT STDMETHODCALLTYPE ChainToHost(IDirect3DSwapChain9* s,const RECT* src,const RECT* dst,HWND window,const RGNDATA* dirty,DWORD flags){
-    GameplayLoader::Tick();
+    TickGameplayDisplay();
     if(s==presentChain && hostWindow){
         OwnerStateLogos::TryInstall();OwnerCityFields::TryInstall();OwnerMetroArea::TryInstall();OwnerStadiumTrace::TryInstall();if(presentDevice)OwnerStateLogos::Draw(presentDevice);
         if(presentDevice)RenderSnapshot(presentDevice,src,dst);const HRESULT hr=realChain(s,src,dst,hostWindow,dirty,flags);TextureLab::Tick(presentDevice);LogFrame(hr);return hr;
@@ -650,9 +674,8 @@ HRESULT STDMETHODCALLTYPE Create(IDirect3D9* obj,UINT adapter,D3DDEVTYPE type,HW
 }
 IDirect3D9Vtbl apiTable={Query,Add,ReleaseApi,Register,Count,Id,ModeCount,EnumMode,Display,Type,Format,Msaa,Depth,Convert,Caps,AdapterMonitor,Create};
 }
-extern "C" IDirect3D9* WINAPI M05Create9(UINT sdk) {
-    GameplayLoader::Tick();
-    auto fn=SystemFn<IDirect3D9*(WINAPI*)(UINT)>("Direct3DCreate9");
+using DisplayFactory = IDirect3D9*(WINAPI*)(UINT);
+static IDirect3D9* WrapDisplayFactory(DisplayFactory fn,UINT sdk) {
     if(!fn) return nullptr;
     IDirect3D9* obj=fn(sdk);
     Log("Direct3DCreate9 sdk=%u mode=%d optional override=%ux%u real=%p",sdk,mode,width,height,obj);
@@ -660,8 +683,15 @@ extern "C" IDirect3D9* WINAPI M05Create9(UINT sdk) {
     auto a=new(std::nothrow) Api{{&apiTable},obj};
     return a ? &a->iface : obj;
 }
+#ifdef MADDEN_COMBINED_RUNTIME
+#include "CombinedDisplayBootstrap.inl"
+#else
+extern "C" IDirect3D9* WINAPI M05Create9(UINT sdk) {
+    TickGameplayDisplay();
+    return WrapDisplayFactory(SystemFn<DisplayFactory>("Direct3DCreate9"),sdk);
+}
 extern "C" HRESULT WINAPI M05Create9Ex(UINT sdk,IDirect3D9Ex** out){
-    GameplayLoader::Tick();
+    TickGameplayDisplay();
     auto fn=SystemFn<HRESULT(WINAPI*)(UINT,IDirect3D9Ex**)>("Direct3DCreate9Ex");
     Log("Direct3DCreate9Ex passed through without modification");
     return fn ? fn(sdk,out) : E_NOTIMPL;
@@ -673,3 +703,4 @@ extern "C" void WINAPI M05Region(D3DCOLOR c,LPCWSTR t){auto f=SystemFn<void(WINA
 extern "C" BOOL WINAPI M05Repeat(){auto f=SystemFn<BOOL(WINAPI*)()>("D3DPERF_QueryRepeatFrame");return f?f():FALSE;}
 extern "C" DWORD WINAPI M05Status(){auto f=SystemFn<DWORD(WINAPI*)()>("D3DPERF_GetStatus");return f?f():0;}
 extern "C" void WINAPI M05Options(DWORD o){auto f=SystemFn<void(WINAPI*)(DWORD)>("D3DPERF_SetOptions");if(f)f(o);}
+#endif // MADDEN_COMBINED_RUNTIME

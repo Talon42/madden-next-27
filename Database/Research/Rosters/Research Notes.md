@@ -1,5 +1,7 @@
 # Rosters
 
+For a new upload, follow [RERATE.md](../../../Rosters/RERATE.md), the single current production guide. Below are research findings and historical examples, not alternate production instructions.
+
 **Current built installer 1.2.6.0:** 1,760 club players, 621 free agents, 110 club players at 90+, including the approved 57-player polish. The stage matches the test build; offline checks passed and fresh-franchise live verification is pending. Installer 1.2.5.0 predates this roster. See [Overall formulas](Overall%20Formula.md).
 
 ## Opening payroll candidate
@@ -83,6 +85,8 @@ The filtered roster contains 1,657 non-IR team players and 275 on IR. Arizona ne
 
 ## Player ratings
 
+**December 19 native research update:** [Importance, stamina, injury and toughness](Durability/README.md) supersedes the earlier depth-rank approximation for club PIMP and the distribution-only durability experiments below. Stock `70AE00` uses team/position-group Overall means and fixed position weights, with no depth-rank input. It matches 1,724/1,728 original club players and all 101,301 regular-season-opening club observations in the two 30-year careers. FA values ordinarily persist outside club membership. PSTA/PINJ share a quick-simulation injury gate with 1:3 weights, STA directly controls played-game fatigue and recovery, and TGH controls short-term injury recovery and injury-conditioned working rating penalties. Opening roster conversion proposal: derive club IMP after final Overall/affiliation/position, preserve known FA values and retain direct modern durability pending outcome calibration. [Dry-run CSV](Durability/Local/conversion_dry_run.csv), [evidence matrix](Durability/evidence_matrix.csv) and [raw checkpoint inventory](Durability/checkpoint_inventory.csv). This is research only. The following paragraphs document the original conversion and prior experiments.
+
 Run `python ratings.py` after capacity.py, then `python -m unittest test_ratings`. [Madden 05 ratings](../../../Rosters/Local/M27/ratings05.csv) contains source identifiers and 22 ratings. Copy 18 like-named ratings, rename PBKT to PBTK and round the equally weighted mean of PTAS, PTAM and PTAD to the nearest integer for PTHA at every position. Ignore other modern ratings. The earlier candidate selection still uses the source overall for free-agent ranking.
 
 Initialize POVR with the [MaddenAmp positional calculation](https://github.com/keylimesoda/MaddenAmp/blob/f10982720d17b934ec8cd7d3a4dee5e01f6f1acb/MaddenEditor/Core/Record/PlayerRecord.cs#L2650) without height or weight adjustment. Initialize PIMP from this converted Overall using [procwin’s importance estimator](https://github.com/procwin/madden-db-tools/blob/7c036cbc043627291dd61e1b3bb565b394916d32/save_tools.py#L86) and its [position coefficients](https://github.com/procwin/madden-db-tools/blob/7c036cbc043627291dd61e1b3bb565b394916d32/setup/pimp_ratings_calc.pkl). Both values are bounded to 0–99. The original source OVR still determines free-agent selection.
@@ -163,7 +167,7 @@ requires a new franchise created from the default roster.
 
 Start from the designated install's Phase 5 test, not from Madden 27 raw attributes. Use the NFL QB Index full 2025 review and Week 15 2026 as editorial cross-checks, weighted by sustained vs short-term performance rather than directly converting ordinals, plus the existing Madden 27 translation for player traits. Assign editorial tiers to 58 QBs; for the other 50, take back half the Phase 5 awareness uplift rather than claiming player-level data we do not have. Preserve movement, throw power, native calculated tendency and stored tendency. Edit only awareness, throw accuracy, and initialize stored QB Overall from the unchanged legacy project formula. An in-game freshness check is still needed.
 
-All 108 active roster/free-agent QB identities had exactly one copy on each archive side. Rehearsal and live readback verified 470 cells in 34 PLAY tables (DB_TEMPLATES entry 5 and DB_TEAMS club/free-agent entries). Club projected median 76 to 73; 90+ count 14 to 5. No other positions, salary data, depth charts, saves, DLLs or installer payloads changed. Player-level evidence, before/after values, and reversible archive copies: Rosters/Local/QBRerateTrial. Replay source: Rosters/Local/apply_qb_rerate_trial.py.
+All 108 active roster/free-agent QB identities had exactly one copy on each archive side. Rehearsal and live readback verified 470 cells in 34 PLAY tables (DB_TEMPLATES entry 5 and DB_TEAMS club/free-agent entries). Club projected median 76 to 73; 90+ count 14 to 5. No other positions, salary data, depth charts, saves, DLLs or installer payloads changed. Player-level before/after evidence: Rosters/Local/QBRerateTrial.
 
 Evidence: https://www.nfl.com/news/nfl-qb-rankings-index-week-15-2026-nfl-season and https://www.nfl.com/news/ranking-all-63-starting-quarterbacks-from-the-2025-nfl-season . Next: verify displayed and saved QB ratings at fresh franchise creation and Week 1, then keep all salary settings fixed for a matched offseason. Do not treat five as a hard quota or proof of improved cap balance.
 
@@ -355,7 +359,7 @@ Unadjusted within-run/year quartiles (broad proxy): bottom vs top average OVR 72
 
 Use the reproducible [Refined converter](Calibration/Refined/README.md) and [Initial FA](Calibration/Refined/InitialFA/README.md) calculation from the frozen original Madden 27 RL5 data. The converter first adjusts cross-generation movement scales, preserves protected traits, applies evidence-supported skill corrections and bounded positional OVR fitting; it never uses the edited roster as its ratings input. Opening FA aging/inactivity eligibility uses the final opening affiliation, not historical source status. The initial research scenario had 267 source/destination affiliation mismatches, so this eligibility correction matters (13 club players had been penalized; 220 destination FAs had been excluded). Verified deterministic and same source rank inputs; another commercial source edition not yet verified.
 
-Installed in desktop test build only, with pre-import archives retained under Rosters/Local/Calibration-Opening-Trial. Readback verified exactly 2,381 identities, each in two copies (34 PLAY tables), 92,932 changed cells across both copies, no unrelated changes, and all cached POVR values match the project estimator. No salary, contract, tendency, depth chart, or other table changes. Native in-game recalculation pending. Club mean 76.50 and FA mean 66.63. 114 club players at 90+, 34 at 95+, 5 at 99, six 90+ QBs. 94 of 622 opening FAs had their projected OVR reduced; zero 85+ FAs.
+At this historical checkpoint the candidate was tested only on desktop. Its local verification receipts are in Rosters/Local/Calibration-Opening-Trial. Readback verified exactly 2,381 identities, each in two copies (34 PLAY tables), 92,932 changed cells across both copies, no unrelated changes, and all cached POVR values match the project estimator. No salary, contract, tendency, depth chart, or other table changes. Native in-game recalculation pending. Club mean 76.50 and FA mean 66.63. 114 club players at 90+, 34 at 95+, 5 at 99, six 90+ QBs. 94 of 622 opening FAs had their projected OVR reduced; zero 85+ FAs.
 
 | Club OVR | Target | Installed test |
 | --- | ---: | ---: |
@@ -370,7 +374,7 @@ Installed in desktop test build only, with pre-import archives retained under Ro
 | 60-64 | 122 | 84 |
 | <60 | 32 | 27 |
 
-The lower tail is still compressed; do not widen skill penalties merely to force target counts. Test a fresh opening franchise and one season/renewal wave using frozen salary curves and 6% cap/demand growth. No release staging or installer rebuild yet.
+The lower tail is still compressed; do not widen skill penalties merely to force target counts. Test a fresh opening franchise and one season/renewal wave using frozen salary curves and 6% cap/demand growth. At this historical checkpoint no release was built; the later polished result was packaged in 1.2.6.0.
 
 ### Initial real-world transaction reconciliation
 
@@ -425,4 +429,4 @@ PFF 2026 season-to-date positional charts (cached Weeks 13–15), 2025 rankings,
 | 95+ | 34 | 30 |
 | 99 | 5 | 5 |
 
-372 cell deltas in both physical copies combined, 25 affected club members plus main template. Exact readback verified all 57 player target OVR and attributes; paired archives match across 2,381 club/FA identities. All unapproved player fields, depth charts, non-PLAY tables, salaries and gameplay runtime preserved. Backups and receipt saved in Rosters/Local/Calibration-Opening-Trial/PFF-Polish; apply_pff_polish.py is a pinned test-only utility. The result is included in built 1.2.6.0, not the older 1.2.5.0 installer. Start a fresh franchise for in-game confirmation; prior saves remain unchanged. Draft class generation and entering talent distribution are the next research task; progression is intentionally deferred.
+372 cell deltas in both physical copies combined, 25 affected club members plus main template. Exact readback verified all 57 player target OVR and attributes; paired archives match across 2,381 club/FA identities. All unapproved player fields, depth charts, non-PLAY tables, salaries and gameplay runtime preserved. Historical verification receipt: Rosters/Local/Calibration-Opening-Trial/PFF-Polish. The result is included in built 1.2.6.0, not the older 1.2.5.0 installer. Start a fresh franchise for in-game confirmation; prior saves remain unchanged. Draft class generation and entering talent distribution are the next research task; progression is intentionally deferred.

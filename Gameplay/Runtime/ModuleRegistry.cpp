@@ -1,6 +1,9 @@
 #include "ModuleRegistry.h"
 #include "Diagnostics.h"
 
+#ifdef MADDEN_TENDENCY_TRIAL
+namespace TendencyTrial { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&); }
+#endif
 #ifdef MADDEN_TEAM_RATING_TRIAL
 namespace TeamRatingTrial { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&); }
 #endif
@@ -58,6 +61,9 @@ Gameplay::ModuleSummary Gameplay::TickRegisteredModules(const ModuleContext& con
     static ModuleEntry modules[]={
 #ifdef MADDEN_EDIT_PLAYER_PRODUCTION
         {L"franchise-edit-player",LabelTraceTick},
+#endif
+#ifdef MADDEN_TENDENCY_TRIAL
+        {L"franchise-tendency",TendencyTrial::Tick},
 #endif
 #ifdef MADDEN_STARTUP_VIDEO_SKIP
         {L"startup-videos",StartupVideosTick},
