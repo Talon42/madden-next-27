@@ -3,9 +3,11 @@ from salary_scenario import *
 from build_roster import encode, unpack, records
 from statistics import mean
 CAP=301200000
-save=(HERE.parent/'Franchise/Schedule/Local/ScheduleOTIWSB.fra').read_bytes()
+save=(HERE.parent/'Franchise/Schedule/Research Inputs/ScheduleOTIWSB.fra').read_bytes()
+if digest(save) != 'bc4b5d490df3faf61539c65b50eee1c11ac8f14dc8b1de8134cc288169ac4a09':
+    raise ValueError('Frozen salary-study save changed')
 stock=defaultdict(list)
-with (HERE/'Local/Stock/NFL.csv').open(encoding='utf-8-sig') as f:
+with (HERE/'Working Data/Stock/NFL.csv').open(encoding='utf-8-sig') as f:
     for s in csv.DictReader(f):
         stock[int(s['TGID'])-1,s['PFNA'],s['PLNA']].append(s)
 audit=Counter()

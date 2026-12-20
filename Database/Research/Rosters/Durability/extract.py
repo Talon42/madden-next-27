@@ -103,7 +103,7 @@ def extract(path):
 
 if __name__ == '__main__':
     files = sorted((ROOT / 'FranchiseSim').glob('*/*.fra'))
-    with ProcessPoolExecutor(5) as pool, gzip.open(HERE/'Local/checkpoints.csv.gz','wt',encoding='utf8',newline='') as f, (HERE/'checkpoint_inventory.csv').open('w',encoding='utf8',newline='') as g:
+    with ProcessPoolExecutor(5) as pool, gzip.open(HERE/'Research Data/checkpoints.csv.gz','wt',encoding='utf8',newline='') as f, (HERE/'checkpoint_inventory.csv').open('w',encoding='utf8',newline='') as g:
         writer = inventory_writer = None
         for inventory, observations in pool.map(extract, files, chunksize=1):
             if writer is None:

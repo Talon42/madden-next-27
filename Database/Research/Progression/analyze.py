@@ -1,7 +1,7 @@
 from extract import *
 import re
 def writer(name,header):
- w=csv.writer(open('Local/'+name+'.csv','w',newline='',encoding='utf8'))
+ w=csv.writer(open('Evidence Data/'+name+'.csv','w',newline='',encoding='utf8'))
  w.writerow(header.split())
  return w.writerow
 inv=writer('inventory','run file sha256 SEYR SSYE SEST SEWT SEWN MCSA MPSA PLAY PSNGids clubs FA inactive prospects estimateMismatchClub')
@@ -71,7 +71,7 @@ def process(run,data):
       live=[k for k in b if k in cur and cur[k]['PYRP']==y-start and pool(cur[k])=='club']
       co([run,start,pos,y-start,len(b),len(live),mean([r['POVR'] for r in b.values()]),mean([b[k]['POVR'] for k in live]),mean([cur[k]['POVR'] for k in live]),mean([cur[k]['est'] for k in live])])
   prev=cur;before=phase
-with gzip.open('Local/cache.gz') as f:
+with gzip.open('Evidence Data/cache.gz') as f:
  for run,count in [('base',159),('wide',155)]:
   annual={}
   process(run,[pickle.load(f) for _ in range(count)])

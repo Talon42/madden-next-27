@@ -5,7 +5,7 @@ param(
  [string]$Select,
  [string]$TrustedScript,
  [string]$Destination,
- [string]$BuildDirectory=(Join-Path $PSScriptRoot 'Local\Build'),
+ [string]$BuildDirectory=(Join-Path $PSScriptRoot 'Build Outputs'),
  [string]$Catalog=(Join-Path $BuildDirectory 'Mods')
 )
 $ErrorActionPreference='Stop'

@@ -2,7 +2,7 @@ from pathlib import Path
 import sys,json,hashlib
 D=Path(__file__).resolve().parent
 C=D.parent
-sys.path[:0]=[str(C),str(C.parent/'Distribution/Local/lib'),str(C.parents[3]/'Rosters')]
+sys.path[:0]=[str(C),str(C.parent/'Distribution/Research Environment/lib'),str(C.parents[3]/'Rosters')]
 import pandas as pd,numpy as np
 from derived import POSITIONS as P,WEIGHTS,ALIASES,overall
 from ratings import BASE,DIRECT,ACCURACY,translate

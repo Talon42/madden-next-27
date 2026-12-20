@@ -1,17 +1,24 @@
-# Gameplay rules
+# Gameplay rules and shared runtime
 
-One `MaddenMods.dll` contains the display runtime plus kickoff, touchback, overtime, franchise schedule/history, depth-chart, startup, owner finance, team-rating display and Edit Player modules. The portable launcher loads the receipt-verified shared runtime when Madden opens.
+The standard rules move the kickoff tee and kickoff touchbacks to the 35, give both teams a first overtime possession, use sudden death if the reply ties, and cap the overtime clock at ten minutes. The overtime CPU recognizes tying/winning field goals and goes for it when trailing four to eight. Punt touchbacks stay at the 20. Display, franchise and game rules share MaddenMods.dll; there is no extra gameplay DLL.
 
-- **What ships:** The combined `MaddenMods.dll` and `MaddenMods.ini`. The historical base [mod.json](mod.json) identifies the legacy package; the current resolved catalog gives DLL ownership to borderless-window and INI ownership to gameplay-kickoff; the current paired runtime hash is resolved from Database/Local/Staged/receipt.json, not the historical base payload. The DLL checks the US Patch 6 executable’s SHA-256 before doing anything.
-- **What changes:** the running copy of `mainapp.exe` in memory, not the executable on disk. Each rule below lists its exact patch site. No roster or stadium tables are edited here.
-- **How to adjust:** close Madden, edit `MaddenMods.ini` beside the launcher, then relaunch. Check `MaddenMods.log` for the status of each rule. Keep traces and build outputs out of the installer.
+[Kickoff tee](Kickoff/README.md) | [Kickoff touchbacks](Touchbacks/README.md) | [Overtime](Overtime/README.md) | [Native builds and editing](TECHNICAL.md)
 
-| Rule | Where to start |
-|---|---|
-| [Kickoff](Kickoff/README.md) | `[Kickoff] YardLine`: standard tee at 30 or 35 |
-| [Touchbacks](Touchbacks/README.md) | `[Kickoff] TouchbackYardLine`: regular kickoff result at 20 or 35 |
-| [Overtime](Overtime/README.md) | `[Overtime] Enabled` and `ModernAI` |
+## Customize
 
-See the [technical guide](TECHNICAL.md) for the Windows build, supported executable, module registry, and testing steps.
+In the installed MaddenMods.ini, change a key and restart. The repository reference defaults are in [Runtime/Gameplay.release.ini](Runtime/Gameplay.release.ini).
 
-Rebuilt installer 1.2.7.0: `MaddenMods.log` is the single built-in runtime diagnostic log for Gameplay, Display and Schedule. It resets once per launch, uses timestamped component prefixes and serializes record writes. Log failures do not prevent game hooks; third-party and developer tracing logs are independent. Isolated concurrency tests passed; live verification pending.
+| Section / key | Default | Choices |
+|---|---:|---|
+| Kickoff / YardLine | 35 | 30 stock; 35 modern |
+| Kickoff / TouchbackYardLine | 35 | 20 stock; 35 modern kickoff only |
+| Overtime / Enabled | 1 | 0 stock; 1 modern |
+| Overtime / ModernAI | 1 | 0 stock AI; 1 modern AI with modern overtime |
+| Overtime / Trace | 0 | Development-only; release has no trace facility |
+| Development / LiveReload | 0 | Development-only; restart normal builds |
+
+Example: change TouchbackYardLine=35 to 20 and restart. An untouched kickoff downed in the end zone should spot the ball at the 20. The tee should still be at 35. Restore 35 and restart to undo. No franchise restart or DLL build is needed.
+
+## Folder guide
+
+Runtime contains the rule registry, startup bridge, default and example settings, diagnostics and shared tests. Kickoff, Touchbacks and Overtime contain each feature's code and evidence. Build-Test.ps1 generates binaries and runs synthetic checks in Build Output. Build Inputs/Legacy Catalog contains the pinned input files for the non-production root manifest. Research Inputs/Salary Curve and Kickoff/Research Captures are private pinned data for dependent roster and progression research. Current runtime diagnostics are in MaddenMods.log.

@@ -2,7 +2,7 @@
 #include <windows.h>
 #include <cwchar>
 #include <vector>
-#include "../../Franchise/Owner Mode/NextBundleFormat.h"
+#include "../../Franchise/Owner Mode/Source/NextBundleFormat.h"
 
 namespace Gameplay {
 // A FEAT section records installer membership, not user settings.

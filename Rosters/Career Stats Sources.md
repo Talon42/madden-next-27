@@ -1,6 +1,6 @@
 # Opening roster career statistics: source data
 
-This source workflow does not write any game archive, franchise save or installer. From the Madden Mods root, run `python -B Rosters/career_stats_sources.py` to regenerate local driver inputs from the cached sources under `Rosters/Local/CareerStats`. Pass `--download` to fetch the public source assets and write a URL/SHA-256 receipt. The default is the 2026 opening (last included season 2025). Set `--opening-year YEAR` for a later roster and review the unmatched/ambiguous report. The 2026-specific alias review is additionally pinned to opening year, PGID and exact Madden name so a reused PGID cannot obtain another player's stats.
+This source workflow does not write any game archive, franchise save or installer. From the Madden Mods root, run `python -B Rosters/career_stats_sources.py` to regenerate local driver inputs from the cached sources under `Rosters/Working Data/CareerStats`. Pass `--download` to fetch the public source assets and write a URL/SHA-256 receipt. The default is the 2026 opening (last included season 2025). Set `--opening-year YEAR` for a later roster and review the unmatched/ambiguous report. The 2026-specific alias review is additionally pinned to opening year, PGID and exact Madden name so a reused PGID cannot obtain another player's stats.
 
 ## Sources and joining
 

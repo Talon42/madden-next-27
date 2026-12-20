@@ -30,11 +30,11 @@ def table(path, records):
         writer.writerows(records)
 
 
-local = Path("Local/native")
+local = Path("Evidence Data/native")
 local.mkdir(parents=True, exist_ok=True)
 active = Path("../../../../MaddenNext27/data0")
 active_stream = (active / "StreamedData.db").read_bytes()
-baseline = (root / "Franchise/Schedule/Local/Week18-AWPL-test-DB_TEMPLATES.dat").read_bytes()
+baseline = (root / "Franchise/Schedule/Research Inputs/Week18-AWPL-test-DB_TEMPLATES.dat").read_bytes()
 assert (
     hashlib.sha256(baseline).hexdigest()
     == "1920e0cb2107a175f60417e921c798505dc02858eef7149c2e148e2b2e641880"

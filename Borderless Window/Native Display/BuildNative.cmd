@@ -4,8 +4,9 @@ pushd "%~dp0"
 for /f "usebackq tokens=*" %%I in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VS=%%I"
 if not defined VS goto fail
 call "%VS%\VC\Auxiliary\Build\vcvars32.bat" || goto fail
-if not exist bin mkdir bin
-if not defined MADDEN_DETOURS_ROOT set "MADDEN_DETOURS_ROOT=%CD%\bin\Detours401"
+if not exist "Build Output" mkdir "Build Output"
+if not defined MADDEN_DETOURS_ROOT set "MADDEN_DETOURS_ROOT=%CD%\..\Build Inputs\Detours401"
+if not exist "..\Build Inputs" mkdir "..\Build Inputs"
 if not exist "%MADDEN_DETOURS_ROOT%\src\detours.h" git clone --quiet --depth 1 --branch v4.0.1 https://github.com/microsoft/Detours.git "%MADDEN_DETOURS_ROOT%" || goto fail
 set "DETOURS_SHA="
 for /f %%I in ('git -C "%MADDEN_DETOURS_ROOT%" rev-parse HEAD') do set "DETOURS_SHA=%%I"
@@ -19,10 +20,10 @@ if not exist "%MADDEN_DETOURS_ROOT%\lib.X86\detours.lib" (
     )
     popd
 )
-cl /I"%MADDEN_DETOURS_ROOT%\include" /nologo /std:c++17 /W4 /O2 /MT /EHsc /LD /Fobin\MaddenDisplay.obj MaddenDisplay.cpp user32.lib ole32.lib windowscodecs.lib "%MADDEN_DETOURS_ROOT%\lib.X86\detours.lib" /link /DEF:MaddenDisplay.def /IMPLIB:bin\MaddenDisplay.lib /OUT:bin\d3d9.dll
+cl /I"%MADDEN_DETOURS_ROOT%\include" /nologo /std:c++17 /W4 /O2 /MT /EHsc /LD /Fo"Build Output\MaddenDisplay.obj" MaddenDisplay.cpp user32.lib ole32.lib windowscodecs.lib "%MADDEN_DETOURS_ROOT%\lib.X86\detours.lib" /link /DEF:MaddenDisplay.def /IMPLIB:"Build Output\MaddenDisplay.lib" /OUT:"Build Output\d3d9.dll"
 if errorlevel 1 goto fail
-rc /nologo /fo bin\DisplaySettings.res DisplaySettings.rc || goto fail
-cl /nologo /std:c++17 /W4 /O2 /MT /EHsc /Fobin\DisplaySettings.obj /Fe"bin\Madden 05 Display Settings.exe" DisplaySettings.cpp bin\DisplaySettings.res user32.lib /link /SUBSYSTEM:WINDOWS
+rc /nologo /fo "Build Output\DisplaySettings.res" DisplaySettings.rc || goto fail
+cl /nologo /std:c++17 /W4 /O2 /MT /EHsc /Fo"Build Output\DisplaySettings.obj" /Fe"Build Output\Madden 05 Display Settings.exe" DisplaySettings.cpp "Build Output\DisplaySettings.res" user32.lib /link /SUBSYSTEM:WINDOWS
 set "ERR=%errorlevel%"
 popd
 exit /b %ERR%

@@ -2,7 +2,7 @@
 
 Create a GitHub **draft** only after Jacob tests a numbered installer locally and explicitly asks to release that version. A successful build, a push to main, or a prior approval for another version is not release approval. Never rebuild, substitute a newer build, or publish the draft as part of this workflow.
 
-1. Record the approved four-part version and SHA-256 of the exact build. The only upload is `Installer_Source/Local/Releases/MaddenInstaller_<version>/MaddenNext27_Installer.exe`. No separate patch binary, disc images, saves, receipts, or extra attachments. GitHub may display its own source archives once a tag is published.
+1. Record the approved four-part version and SHA-256 of the exact build. The only upload is `Installer_Source/Releases/MaddenInstaller_<version>/MaddenNext27_Installer.exe`. No separate patch binary, disc images, saves, receipts, or extra attachments. GitHub may display its own source archives once a tag is published.
 2. Identify the matching source commit already on GitHub `main`. Use the build record, not necessarily the latest commit. For local build 1.2.1.0, the installer source changes are at `2064e93fd0a1cf517a8a8a6effd242b6293596dc`. Later documentation or test-only changes did not rebuild that installer.
 3. Write short notes for players based on what is actually included. Group related changes and omit internal logs, tooling, and unverified claims. Example: **Franchise** | Updated schedule for 2026.
 4. Preview locally. This checks the embedded version, official patch, mod catalog, and installer SHA-256 without contacting GitHub or editing release state.

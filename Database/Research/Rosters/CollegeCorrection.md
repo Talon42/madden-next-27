@@ -22,19 +22,17 @@ at IDs 277-328, leaves the original 277 records in order, and preserves
 every other StreamedData table byte-for-byte. Both roster archives undergo
 readback and comparison. The installer was not changed.
 
-Installed in MaddenNext27 and synchronized with Local/Current. Startup
+Installed in MaddenNext27 and synchronized with Rosters/Working Data/Current. Startup
 passed. Verify a new franchise's existing-school case (Lamar Jackson,
 Louisville) and an appended-school case (Dallas Goedert uses the existing
 South Dakota State entry; Tyreek Hill uses the new West Alabama entry).
 Existing franchise saves keep their original roster data.
 
-Rebuild the offline candidate from the reviewed baseline Current:
-download the pinned raw JSON, then run stage_colleges.py with the install
-directory, local JSON path, and an unused --out directory. The script
-refuses changed input hashes or dirty Current edits. Read
-Local/CollegeCandidate-2026/receipt.json and colleges-audit.csv for
-old/new archive hashes and player-level mapping. Rollback copies in
-Local/History/BeforeCollege2026 cover both game data and Current.
+The historical one-off writer was tied to an obsolete roster/archive pair.
+Keep the audited mapping and both old/new archive hashes in
+Rosters/Working Data/CollegeCandidate-2026. Use the live Database workflow for
+a new correction: update COLL and mirror the reviewed PCOL values; do not run
+an old roster-wide importer against newer ratings or table layouts.
 
 For installer integration, preserve the shared DB_TEMPLATES and DB_TEAMS
 merge, and stage the matching StreamedData with the exact original and

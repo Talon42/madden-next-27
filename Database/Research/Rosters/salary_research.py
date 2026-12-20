@@ -3,8 +3,8 @@ import csv, re, sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[3]/"Rosters"))
 from collections import Counter, defaultdict
-from current_roster import CURRENT, HERE, read_pair, verify_pair, CLUBS, FA, hashes
-out = HERE/'Local/SalaryResearch'
+from current_roster import HERE, read_pair, verify_pair, CLUBS, FA, hashes, digest
+out = HERE/'Working Data/SalaryResearch'
 sys.path.insert(0,str(out))
 import duckdb
 
@@ -17,20 +17,25 @@ def usd(v):
 
 codes = [''] + 'CHI CIN BUF DEN CLE TB AZ LAC KC IND DAL MIA PHI ATL SF NYG JAX NYJ DET GB CAR NE LV LAR BAL WAS NO SEA PIT TEN MIN HOU'.split()
 m27 = defaultdict(list)
-with (HERE/'Local/M27/players.csv').open(encoding='utf-8-sig') as f:
+with (HERE/'Working Data/M27/players.csv').open(encoding='utf-8-sig') as f:
     for m in csv.DictReader(f):
         m27[m['Team'],key(m['Name'])].append(m)
 families = ['QB','RB FB','WR','TE','LT LG C RG RT','LE RE DT ED IDL LOLB ROLB MLB LB','CB FS SS S','K','P']
 
-pair = read_pair(CURRENT)
-candidate = HERE.parent/'Franchise/Schedule/Local/InstallerCandidate-StartupVideos/Franchise/Assets'
-if pair != read_pair(candidate):
-    raise ValueError('Installer candidate differs from editing snapshot')
+candidate = HERE.parent/'Franchise/Schedule/Research Inputs/Startup-Roster-Archives'
+pair = read_pair(candidate)
+pins = {
+    'DB_TEMPLATES.dat': '145d7f082bc0ec137e83c34c16460e2554334a47dd2e8b652ca97236212be00d',
+    'DB_TEAMS.dat': 'defce04dacb24e93b4d091215b42a2c4f671ac0f7a75e445ff9b95236528e4f3',
+}
+if hashes(pair) != pins:
+    raise ValueError('Frozen salary-study archive pair changed')
 db, groups, _ = verify_pair(pair)
-if db != (CURRENT/'MaddenNext27.ros').read_bytes():
-    raise ValueError('Pending roster edits')
+contracts = out/'contracts.parquet'
+if digest(contracts.read_bytes()) != 'db35a63b5a94d6ad98b0ec0ef411ce5548e94fae1fbb364cf083bb12ee6d7e1c':
+    raise ValueError('Frozen salary-study contract input changed')
 print(hashes(pair))
-source = duckdb.read_parquet(str(out/'contracts.parquet')).filter('is_active')
+source = duckdb.read_parquet(str(contracts)).filter('is_active')
 index = defaultdict(list)
 for values in source.fetchall():
     row = dict(zip(source.columns,values))

@@ -1,7 +1,7 @@
 """Build public 2022–24 NFL report/availability targets. Standard library only."""
 import argparse, collections as C, csv, hashlib, json, pathlib, re, urllib.request
 HERE=pathlib.Path(__file__).resolve().parent
-LOCAL=HERE/'Local'
+LOCAL=HERE/'Research Data'
 ROOT=HERE.parents[3]
 YEARS=(2022,2023,2024)
 BASE='https://github.com/nflverse/nflverse-data/releases/download/'
@@ -61,7 +61,7 @@ def main():
  for y in YEARS:
   counts=quality[y]
   snaps_path=LOCAL/f'snap_counts_{y}.csv'
-  if not snaps_path.is_file():snaps_path=ROOT/'Rosters'/'Local'/'CareerStats'/snaps_path.name
+  if not snaps_path.is_file():snaps_path=ROOT/'Rosters'/'Working Data'/'CareerStats'/snaps_path.name
   played=set()
   games=set()
   for row in read(snaps_path):

@@ -86,7 +86,7 @@ def index():
         all_rows=rows(tab,db)
         if tab=='PYRA': subset=[{k:v for k,v in x.items() if k in ('PGSM','PGIN','PCPH','PGOP','PYRP','PPOS','POVR','PYRA','PGPT','PGRT','PGGR','PGRP') or k not in ('PGST','PGAG','PGSP','PGAC','PGTP','PGKP','PGJU')} for x in all_rows]
         else: subset=all_rows
-        write('Local/'+tab+'.csv',subset)
+        write('Research Data/'+tab+'.csv',subset)
     print('stock executable',hashlib.sha256(exe).hexdigest(),'captured text',hashlib.sha256(code).hexdigest(),'current executable',hashlib.sha256((PROJECT.parent/'MaddenNext27/mainapp.exe').read_bytes()).hexdigest())
 
 

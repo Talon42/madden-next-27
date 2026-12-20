@@ -2,9 +2,11 @@
 param()
 $ErrorActionPreference='Stop'
 $source=Split-Path -Parent $PSScriptRoot
-$fixture=Join-Path ([IO.Path]::GetTempPath()) ('Madden-Workspace-Tests-'+[guid]::NewGuid().ToString('N'))
+$fixtureRoot=Join-Path $source 'Test Outputs\Synthetic'
+New-Item -ItemType Directory -Path $fixtureRoot -Force|Out-Null
+$fixture=Join-Path $fixtureRoot ('Madden-Workspace-Tests-'+[guid]::NewGuid().ToString('N'))
 $fake=Join-Path $fixture 'Mods\Installer_Source'
-$build=Join-Path $fake 'Local\Build'
+$build=Join-Path $fake 'Build Outputs'
 New-Item -ItemType Directory -Path $build -Force|Out-Null
 foreach($name in 'TestWorkspace.ps1','LiveTest.ps1'){Copy-Item -LiteralPath (Join-Path $source $name) -Destination $fake}
 . (Join-Path $fake 'TestWorkspace.ps1')
@@ -30,7 +32,7 @@ class Mock {
 if($LASTEXITCODE){throw 'Fixture build failed'}
 $live=Join-Path $fake 'LiveTest.ps1'
 $scratch=Join-Path $fixture '_Installer Test Scratch'
-$logs=Join-Path $fake 'Local\Integration\Logs'
+$logs=Join-Path $fake 'Test Outputs\Integration\Logs'
 & $live -Media ignored -Profile VanillaPortable
 if(Test-Path -LiteralPath $scratch){throw 'Success left a generated scratch parent behind'}
 if(@(Get-ChildItem -LiteralPath $logs -Filter '*.receipt.json').Count -ne 1){throw 'Success failed to preserve its receipt'}
@@ -67,7 +69,7 @@ Remove-EmptyInstallerScratch $scratch
 if(Test-Path -LiteralPath $scratch){throw 'Empty scratch parent was not removed'}
 Assert-PlainTree $fixture
 $confirmed=(Resolve-Path -LiteralPath $fixture).ProviderPath
-Assert-Inside ([IO.Path]::GetTempPath()) $confirmed
+Assert-Inside $fixtureRoot $confirmed
 if($confirmed -ne [IO.Path]::GetFullPath($fixture) -or [IO.Path]::GetFileName($confirmed) -notmatch '^Madden-Workspace-Tests-[a-f0-9]{32}$'){
  throw 'Synthetic fixture cleanup path mismatch'
 }

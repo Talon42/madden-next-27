@@ -50,7 +50,7 @@ PSPD speed; PACC acceleration; PAGI agility; PSTR strength; PAWR awareness; PTHP
 
 ## Verification against stored ratings
 
-December 19 read-only check: the original Patch 6 NFL/FA export (`Rosters/Local/Stock/NFL.csv`) contains 2,009 players. The estimator agrees exactly with 1,643 (81.8%); every remaining record is within one point. This demonstrates close stock calibration, not exact native equivalence.
+December 19 read-only check: the original Patch 6 NFL/FA export (`Rosters/Working Data/Stock/NFL.csv`) contains 2,009 players. The estimator agrees exactly with 1,643 (81.8%); every remaining record is within one point. This demonstrates close stock calibration, not exact native equivalence.
 
 Current readback: Installed member 5 contains 1,760 club players and 621 free agents; all 2,381 cached POVRs match the estimator exactly. That proves initialization consistency, not the native formula. Historically, the earlier Phase 5 trial had 322 matches and a maximum difference of 12 because most non-QB cached OVRs were not refreshed. The table below records that earlier trial.
 
@@ -108,7 +108,7 @@ The decoded original game's `PORC_readable.csv` stores these floating-point valu
 | K | 60 | 93 | PKAW 3.5, PKPW 3, PAWW 0.5 |
 | P | 60 | 92.5 | PKAW 3, PKPW 3.5, PAWW 0.5 |
 
-Source: [Roster field audit](Audit.md), local stock export `Rosters/Local/Stock/PORC_readable.csv`, and [Roster Research Notes](Research%20Notes.md). Documentation only; no ratings, formula code, saves or installer assets modified.
+Source: [Roster field audit](Audit.md), local stock export `Rosters/Working Data/Stock/PORC_readable.csv`, and [Roster Research Notes](Research%20Notes.md). Documentation only; no ratings, formula code, saves or installer assets modified.
 
 
 ## Team overall (Patch 6, 19 December 2026)

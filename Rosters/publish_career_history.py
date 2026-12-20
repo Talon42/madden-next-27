@@ -9,7 +9,7 @@ from db_reader import directory,read_table
 from finance_template import protected_tables_digest,PROTECTED_SHA256
 from table_codec import read as table
 
-CAND=HERE/'Local/CareerStats/HistoryCandidate'
+CAND=HERE/'Working Data/CareerStats/HistoryCandidate'
 SEASON={'PS'+s[2:] for s in CAREER}
 STATS=CAREER|SEASON
 RESERVES={'PSDE':45000,'PSKI':5000,'PSKP':6500,'PSNG':62000}
@@ -73,9 +73,9 @@ def main(apply):
         added[f'TEMPLATES.{t}.csv']=f'TEMPLATES.{t}.9.csv'
         for i in [*range(32),228]:added[f'TEAMS.{meta["team_labels"][str(i)]}.{t}.csv']=f'TEAMS.{t}.{i}.csv'
     meta['tables'].update(added)
-    fields={(r['table'],r['field']):r['meaning'] for r in csv.DictReader((HERE/'Local/Stock/fields.csv').open(encoding='utf-8-sig')) if r['table'] in STATS}
-    with tempfile.TemporaryDirectory(dir=DB/'Local',prefix='CareerHistoryReview-') as path:
-        cand=Path(path);(cand/'Local').mkdir();db.dump(cand/'_tables.json',meta);db.write_payload(cand/'Local/Seed',new);_,names=db.registry(cand)
+    fields={(r['table'],r['field']):r['meaning'] for r in csv.DictReader((HERE/'Working Data/Stock/fields.csv').open(encoding='utf-8-sig')) if r['table'] in STATS}
+    with tempfile.TemporaryDirectory(dir=DB/'Build Data',prefix='CareerHistoryReview-') as path:
+        cand=Path(path);(cand/'Build Data').mkdir();db.dump(cand/'_tables.json',meta);db.write_payload(cand/'Build Data/Seed',new);_,names=db.registry(cand)
         for n,(p,i,t) in names.items():(cand/n).write_bytes(db.export_csv(new[p],i,t).encode('utf-8-sig'))
         _,rebuilt,_,diff=db.compile_tables(cand);db.need(rebuilt==new and not diff,'Editable history seed failed roundtrip')
         index=(DB/'_TableIndex.md').read_text(encoding='utf-8-sig').rstrip()+'\n';dictionary=(DB/'_TableDictionary.md').read_text(encoding='utf-8-sig');lines=dictionary.splitlines();line=next(i for i,v in enumerate(lines) if v.startswith('Tables: '));lines[line]+=' · '+' · '.join(f'[{t}](#{t.lower()})' for t in sorted(SEASON));dictionary='\n'.join(lines).rstrip()+'\n'
@@ -90,7 +90,7 @@ def main(apply):
         print(f'Canonical candidate {len(names)} editable tables, all byte-exact; prior stage unchanged.')
         if not apply:return
         db.game_closed();db.need(all(db.read(GAME/p)==b for p,b in old.items()),'Concurrent live change');db.need({p.name:db.digest(db.read(p)) for p in DB.glob('*.csv')}==hashes,'Concurrent CSV edit')
-        backup=db.make_backup(DB);targets={DB/n:db.read(cand/n) for n in [*names,*DOCS]};targets.update({DB/'Local/Seed'/p:b for p,b in new.items()});targets.update({GAME/p:b for p,b in new.items() if b!=old[p]});previous={}
+        backup=db.make_backup(DB);targets={DB/n:db.read(cand/n) for n in [*names,*DOCS]};targets.update({DB/'Build Data/Seed'/p:b for p,b in new.items()});targets.update({GAME/p:b for p,b in new.items() if b!=old[p]});previous={}
         for dst in targets:
             if dst.exists():
                 data=db.read(dst);previous[dst]=data;rel=Path('Game')/dst.relative_to(GAME) if dst.is_relative_to(GAME) else Path('Database')/dst.relative_to(DB);bp=backup/rel;bp.parent.mkdir(parents=True,exist_ok=True);bp.write_bytes(data)

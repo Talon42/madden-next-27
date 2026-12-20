@@ -3,7 +3,7 @@ import csv
 from pathlib import Path
 from derived import overall, importance
 
-SOURCE = Path('Local/M27')
+SOURCE = Path('Working Data/M27')
 DIRECT = 'PSPD PSTR PAWR PAGI PACC PCTH PCAR PJMP PTAK PTHP PPBK PRBK PKPR PKAC PKRT PSTA PINJ PTGH'.split()
 ACCURACY = ('PTAS', 'PTAM', 'PTAD')
 BASE = DIRECT + ['PBTK', 'PTHA']

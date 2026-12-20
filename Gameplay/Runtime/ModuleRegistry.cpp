@@ -1,6 +1,33 @@
 #include "ModuleRegistry.h"
 #include "Diagnostics.h"
 
+#ifdef MADDEN_SIM_DOWN_PASS_TRIAL
+namespace SimDownPassTrial { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&); }
+#endif
+
+#ifdef MADDEN_SIM_THIRD_DOWN_TRIAL
+namespace SimThirdDownTrial { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&); }
+#endif
+
+#ifdef MADDEN_COACH_PERSONALITY_TRIAL
+namespace CoachPersonalityTrial { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&); }
+#endif
+
+#ifdef MADDEN_SIM_DECISION_TRIAL
+namespace SimDecisionTrial { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&); }
+#endif
+#ifdef MADDEN_SIM_KICKING_TRIAL
+namespace SimKickingTrial { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&); }
+#endif
+#ifdef MADDEN_SIM_EFFICIENCY_TRIAL
+namespace SimEfficiencyTrial { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&); }
+#endif
+#ifdef MADDEN_SIM_PASS_TRIAL
+namespace SimPassingTrial { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&); }
+#endif
+#ifdef MADDEN_SIM_PACE_TRIAL
+namespace SimPaceTrial { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&); }
+#endif
 #ifdef MADDEN_TENDENCY_TRIAL
 namespace TendencyTrial { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&); }
 #endif
@@ -59,6 +86,30 @@ Gameplay::ModuleSummary Gameplay::TickModules(ModuleEntry* modules,std::size_t c
 Gameplay::ModuleSummary Gameplay::TickRegisteredModules(const ModuleContext& context) {
     // Explicit registration avoids static constructors and makes order visible.
     static ModuleEntry modules[]={
+#ifdef MADDEN_SIM_PACE_TRIAL
+        {L"franchise-sim-pace-trial",SimPaceTrial::Tick},
+#endif
+#ifdef MADDEN_SIM_PASS_TRIAL
+        {L"franchise-sim-pass-trial",SimPassingTrial::Tick},
+#endif
+#ifdef MADDEN_SIM_EFFICIENCY_TRIAL
+        {L"franchise-sim-efficiency-trial",SimEfficiencyTrial::Tick},
+#endif
+#ifdef MADDEN_SIM_KICKING_TRIAL
+        {L"franchise-sim-kicking-trial",SimKickingTrial::Tick},
+#endif
+#ifdef MADDEN_SIM_DECISION_TRIAL
+        {L"franchise-sim-decision-trial",SimDecisionTrial::Tick},
+#endif
+#ifdef MADDEN_COACH_PERSONALITY_TRIAL
+        {L"franchise-coach-personality-trial",CoachPersonalityTrial::Tick},
+#endif
+#ifdef MADDEN_SIM_THIRD_DOWN_TRIAL
+        {L"franchise-sim-third-down-trial",SimThirdDownTrial::Tick},
+#endif
+#ifdef MADDEN_SIM_DOWN_PASS_TRIAL
+        {L"franchise-sim-down-pass-trial",SimDownPassTrial::Tick},
+#endif
 #ifdef MADDEN_EDIT_PLAYER_PRODUCTION
         {L"franchise-edit-player",LabelTraceTick},
 #endif

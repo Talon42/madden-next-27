@@ -1,20 +1,18 @@
-# Franchise mode
+Franchise
+=========
 
-For table values, edit the [raw Database CSVs](../Database/README.md). The feature folders below document the runtime rules and keep links to historical research.
+Paths are relative to the Madden Mods repository. Use each feature's README for settings and examples: Franchise/Schedule, Franchise/Depth Chart, Franchise/Edit Player, Franchise/History, Franchise/Owner Mode, Franchise/Budgets, Franchise/Player Progression, Franchise/Sim Stats and Franchise/Simulator. The Simulator is standalone; features that change runtime code use MaddenMods.dll, not separate installed DLLs. Player Progression currently uses the stock native rules while its calibration is being established.
 
-Runtime mods, executable hex edits, DLL hooks and raw binary layout experiments stay with their mods. Research and testing that change or analyze table values belong under [Database/Research](../Database/Research). Changes to default tables do not rewrite existing saves.
+Shared build and controlled verification
+----------------------------------------
 
-| What to change | Start here |
-| --- | --- |
-| Teams, stadiums, markets and coaching staff | [League Data](../Database/README.md) |
-| Schedule, season calendar and rollover | [Schedule](Schedule/README.md) |
-| Salary cap, budgets and contract demands | [Budgets and release status](Budgets/README.md) |
-| Owner Mode and relocation display | [Owner Mode](Owner%20Mode/README.md) |
-| Historical team records | [History](History/README.md) |
-| Standalone 30-season simulation | [Simulator](Simulator/README.md) |
-| CPU-managed depth charts | [Depth Chart](Depth%20Chart/README.md) |
-| In-franchise player editing | [Edit Player](Edit%20Player/README.md) |
-| Rookies and draft research | [Draft Class](../Database/Research/Draft%20Class/TECHNICAL.md) |
-| Default roster | [Rosters](../Rosters/README.md) |
+From the repository root in PowerShell:
 
-[Schedule installer ownership and testing](Schedule/Installer%20Merge.md)
+    & ./Gameplay/Build-Test.ps1 -Release
+
+The complete x86 runtime is Gameplay/Build Output/SimLateDownTrial/MaddenMods.dll. This builds and tests; it does not install. For an authorized native test, close Madden, keep a hash-verified predecessor DLL under the project root, pair the new runtime with the guarded test database, restart and verify the relevant module in MaddenMods.log. Test a disposable franchise and the stated stock/negative control. Close Madden and restore the original DLL to undo. Do not touch the release runtime pin or staging unless staging was requested. Database-only edits use Database/_Test Import.cmd instead.
+
+Retained evidence
+-----------------
+
+Retired experiment archives were removed after their findings were documented. Results that depended on the original retired fixtures cannot be reproduced exactly from those removed snapshots. Schedule/Research Inputs contains the verified archived inputs still used by documented Database research; Simulator/Run Data contains the active screen fixtures and resumable journals. Neither is an installer release base.

@@ -1,20 +1,14 @@
-# Building the installer
+# Installer and launcher
 
-This folder builds `MaddenNext27_Installer.exe`. The public installer always installs the full bundle into a new folder. The game launcher it installs is `MaddenNext27.exe`.
+Builds the standalone Madden NEXT 27 installer and portable launcher. Public Setup always uses Full; the developer CLI can also resolve Vanilla Portable, Core Only, or Custom. The installer does not bundle the game discs. Only build or test an install when requested.
 
-1. Put the authorized cover, portable loader, official Patch 6 and the pinned Microsoft x86 runtime in `Local/BaselineAssets`. Keep them out of Git.
-2. Stage the tested payloads from each mod. Its `mod.json` says which paths it owns and gives the expected SHA-256 values. A hash is a file fingerprint, not an edit made to the game.
-3. Set the next four-part version in `InstallerReleaseVersion.txt` and run `Pack.ps1`. The numbered installer lands under `Local/Releases`.
-4. Verify the generated bundle and all declared file changes. Don't publish or draft a release without the approved local build; follow [Releasing](RELEASING.md).
+| Path | Purpose |
+| --- | --- |
+| Build Inputs/Catalog | Complete private base manifests and verified non-database payloads. |
+| Build Inputs/Baseline Assets | Private cover.png, portable version.dll.bin, verified official patch.exe, and signed vc_redist.x86.exe. |
+| Build Outputs | Replaceable setup, launcher, developer CLI, and build receipts. |
+| Releases | Newest three immutable numbered installers. |
+| Test Outputs | Synthetic fixtures, approved integration logs, and bounded rollback artifacts. |
+| Tests and Tools | Reproducible offline checks, runtime comparison, and binary-delta utility. |
 
-**Where game edits happen:** the installer applies the mod catalog. Check each [mod guide](../docs/MODS.md) for the specific file, archive member, table, or byte range. Don't add a second owner for a shared file just to get a build through.
-
-**What is in Local?** Inputs, build products, and release copies. Don't delete the whole folder: some files are required to rebuild. See the [technical build and verification guide](TECHNICAL.md) for commands and rollback.
-
-## Include updated database tables
-
-Edit the CSVs in the repo's Database folder, then run Database\_Stage Installer.cmd. It checks the data and prepares three binary deltas; it does not write to Madden or build a setup EXE.
-
-Pack.ps1 checks that the staged CSV hashes still match. It combines the three deltas with the shared installer catalog at Installer_Source\Build Inputs\Catalog (or a catalog explicitly supplied with -Catalog). Each database archive gets one writer, while the controller fonts and other non-database operations stay in the catalog. The canonical stage supplies the pinned unified Gameplay runtime and the installer composes the permanent MaddenMods.NEXT bundle rather than adding loose feature markers. The installer applies deltas to the verified Patch 6 originals; it does not bundle the complete EA archives.
-
-If Pack says the Database is missing or stale, rerun _Stage Installer.cmd. If the baseline or catalog files are missing, restore the verified local inputs rather than adjusting hashes. Staging does not approve a release.
+The database stage and paired MaddenMods.dll come from Database, not a feature-local archive or a partial runtime build. See the [technical reference](TECHNICAL.md) for exact commands and checks and [release approval](RELEASING.md) before publishing.

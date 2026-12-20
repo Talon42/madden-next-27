@@ -5,14 +5,13 @@ from hashlib import sha256
 import json
 from pathlib import Path
 
-from build_roster import archive, member, rebuild, records, unpack
-from cap_builtin_rosters import changed_members
+from build_roster import archive, member, rebuild, records, unpack, changed_members
 from derived import overall
 from importance import native_room
 from ratings import BASE
 
 HERE = Path(__file__).resolve().parent
-CURRENT = HERE / "Local" / "Current"
+CURRENT = HERE / "Working Data" / "Current"
 NAMES = ("DB_TEMPLATES.dat", "DB_TEAMS.dat")
 CLUBS = set(range(1, 33))
 FA = 1009

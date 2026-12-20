@@ -155,6 +155,7 @@ Find a table by its four-character code, then open the CSV listed on that row. T
 | SAYP | [TEMPLATES.SAYP.6.csv](TEMPLATES.SAYP.6.csv) | data0/DB_TEMPLATES.dat | 6 |
 | SAYR | [TEMPLATES.SAYR.csv](TEMPLATES.SAYR.csv) | data0/DB_TEMPLATES.dat | 9 |
 | SCHH | [TEMPLATES.SCHH.csv](TEMPLATES.SCHH.csv) | data0/DB_TEMPLATES.dat | 3 |
+| SCWE | [TEMPLATES.SCWE.csv](TEMPLATES.SCWE.csv) | data0/DB_TEMPLATES.dat | 3 |
 | SLRI | [TEMPLATES.SLRI.3.csv](TEMPLATES.SLRI.3.csv) | data0/DB_TEMPLATES.dat | 3 |
 | SLRI | [TEMPLATES.SLRI.6.csv](TEMPLATES.SLRI.6.csv) | data0/DB_TEMPLATES.dat | 6 |
 | SMRC | [TEMPLATES.SMRC.csv](TEMPLATES.SMRC.csv) | data0/DB_TEMPLATES.dat | 8 |

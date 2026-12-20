@@ -25,7 +25,7 @@ def audit(path):
     if prospects:
         draft = {d['PGID']: d for d in rows(b, 'DRPL')}
         if '--export' in sys.argv:
-            folder = Path(__file__).resolve().parent / 'Local'
+            folder = Path(__file__).resolve().parent / 'Research Outputs'
             folder.mkdir(exist_ok=True)
             with (folder / (path.stem + '.csv')).open('x', newline='', encoding='utf-8-sig') as out:
                 writer = csv.writer(out)

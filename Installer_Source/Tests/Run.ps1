@@ -3,8 +3,10 @@ param()
 $ErrorActionPreference='Stop'
 $d=Split-Path -Parent $PSScriptRoot
 $compiler=Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
-$out=Join-Path $d 'Local\Tests'
+$out=Join-Path $d 'Test Outputs\Synthetic'
 New-Item -ItemType Directory -Path $out -Force|Out-Null
+$env:TEMP=$out
+$env:TMP=$out
 Push-Location -LiteralPath $d
 try{
  $files=@('ModPlanner.cs','ModOperations.cs','Tests\ModEngineTests.cs')

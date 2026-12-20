@@ -1,6 +1,6 @@
 # Second-pass field audit
 
-[Offline atlas](../../../Rosters/Local/Stock/Atlas.html) · [All 898 before/after comparisons](../../../Rosters/Local/Stock/crosscheck.csv) · [Full schema](../../../Rosters/Local/Stock/fields.csv)
+[Offline atlas](../../../Rosters/Working%20Data/Stock/Atlas.html) · [All 898 before/after comparisons](../../../Rosters/Working%20Data/Stock/crosscheck.csv) · [Full schema](../../../Rosters/Working%20Data/Stock/fields.csv)
 
 Select **All** in the table list before filtering by evidence to search the full index. The 898 entries are table/field pairs across 65 tables in template members 5 and 9. They include empty tables. This scope excludes other members and DB_TEAMS-only schemas.
 
@@ -25,8 +25,8 @@ The first pass labeled 346 entries. The second supplies 356 additional labels or
 
 ## Database checks
 
-* [Overall weights](../../../Rosters/Local/Stock/PORC_readable.csv) decode as IEEE-754 single precision. QB throw accuracy weighs 4, power 3.5 and awareness 3. These are relative weights. The [community PORC discussion](https://www.footballidiot.com/forum/viewtopic.php?p=27487) supports the table role. No full overall formula was established.
-* [Coach preferences](../../../Rosters/Local/Stock/CPOM_readable.csv) cover 17 draft groups, three tendencies and three preference values. PRMO 255 decodes to -1. [Player](../../../Rosters/Local/Stock/PLML_readable.csv) and [coach](../../../Rosters/Local/Stock/CCML_readable.csv) milestone CLRF values decode into four-byte codes such as saya and CCWI.
+* [Overall weights](../../../Rosters/Working%20Data/Stock/PORC_readable.csv) decode as IEEE-754 single precision. QB throw accuracy weighs 4, power 3.5 and awareness 3. These are relative weights. The [community PORC discussion](https://www.footballidiot.com/forum/viewtopic.php?p=27487) supports the table role. No full overall formula was established.
+* [Coach preferences](../../../Rosters/Working%20Data/Stock/CPOM_readable.csv) cover 17 draft groups, three tendencies and three preference values. PRMO 255 decodes to -1. [Player](../../../Rosters/Working%20Data/Stock/PLML_readable.csv) and [coach](../../../Rosters/Working%20Data/Stock/CCML_readable.csv) milestone CLRF values decode into four-byte codes such as saya and CCWI.
 * Career notes compare the sum of linked season rows, or the maximum for long plays, skipping all-zero pairs. Passing yards match 114/114, receptions 395/395, sacks 494/494 and games 1,507/1,507. This checks relationships, not scale. Tackles match 685/688. Preserve the career and season sources separately.
 
 | PGID | Player | Career cdta | Sum of sdta |

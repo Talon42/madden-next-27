@@ -3,10 +3,10 @@ from pathlib import Path
 HERE=Path(__file__).resolve().parent; R=HERE.parent
 parser=argparse.ArgumentParser(description="Prepare audited Madden opening-roster historical NFL sources; no game files are changed.")
 parser.add_argument('--opening-year',default=2026,type=int)
-parser.add_argument('--download',action='store_true',help='Fetch the public NFLverse sources under Rosters/Local/CareerStats')
+parser.add_argument('--download',action='store_true',help='Fetch the public NFLverse sources under Rosters/Working Data/CareerStats')
 args=parser.parse_args()
 OPENING=args.opening_year
-D=HERE/'Local'/'CareerStats'
+D=HERE/'Working Data'/'CareerStats'
 D.mkdir(parents=True,exist_ok=True)
 BASE='https://github.com/nflverse/nflverse-data/releases/download/'
 if args.download:

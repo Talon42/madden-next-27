@@ -18,7 +18,7 @@ function Assert-Inside([string]$Root,[string]$Path) {
 function New-OwnedInstallRun([string]$SourceRoot,[string]$Kind) {
     $project=Split-Path -Parent (Split-Path -Parent $SourceRoot)
     $scratch=Join-Path $project '_Installer Test Scratch'
-    $logs=Join-Path $SourceRoot 'Local\Integration\Logs'
+    $logs=Join-Path $SourceRoot 'Test Outputs\Integration\Logs'
     Assert-RealPathChain $scratch
     Assert-RealPathChain $logs
     New-Item -ItemType Directory -Path $scratch,$logs -Force|Out-Null

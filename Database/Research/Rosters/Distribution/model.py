@@ -6,7 +6,7 @@ A=read('installed').copy()
 O=read('opening')
 C=read('career').query('TGID<32').copy()
 C['position']=C.PPOS.map(dict(enumerate(P)))
-V=M/'Gameplay/Local/VetAllCurveTrial'
+V=M/'Gameplay/Research Inputs/Salary Curve'
 N=pd.read_csv(V/'NativeBandAllocations.csv')
 mid=json.loads((V/'VetMidReplay.json').read_text())['rates']
 H=read('anchors').set_index(['PDRP','SRRI'])
@@ -201,10 +201,10 @@ U['slot']=U.slot.fillna(-1)
 out(U.groupby(['position','slot','injury_row']).POVR.agg(['size','mean','median']).reset_index(),'usage')
 print(U.groupby(U.slot.eq(0)).POVR.agg(['size','mean']))
 print(U.groupby('injury_row').POVR.agg(['size','mean']))
-Q=pd.read_csv(R/'Local/QBRerateTrial/QB-Ratings.csv')
+Q=pd.read_csv(R/'Working Data/QBRerateTrial/QB-Ratings.csv')
 print(Q.shape)
 out(Q,'qb_evidence')
-ref=pd.read_csv(R/'Local/M27/distribution_trials.csv')
+ref=pd.read_csv(R/'Working Data/M27/distribution_trials.csv')
 out(ref[ref.Field=='POVR'],'reference')
 sta=[]
 for curve in ['installed','VetMid']:

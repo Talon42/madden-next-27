@@ -3,10 +3,10 @@ F:\Madden 05\MaddenNext27\data0\DB_TEAMS.dat,69ba5111252cb8ba4aec32e80315ee9e196
 F:\Madden 05\MaddenNext27\data0\DB_TEMPLATES.dat,684850335bda07abed3626ba6666817e0cfe25fa30cd23b262d1c3d74de0a95a
 F:\Madden 05\MaddenNext27\Gameplay.dll,628bd13f669a8537595fef5b2c0098bde39e7ad866deab406b8dd184e5dd7e28
 F:\Madden 05\MaddenNext27\Saves\Saved\SimTest.fra,7e353d0dc4c49d7f80df83749da9438b22ba3e59b453515269f9033da01b81bd
-F:\Madden 05\Madden Mods\Database\Local\Staged\receipt.json,94267cd51770e33835737571b8fbdd6fac16b140771e06728784e87fab6f0448
+F:\Madden 05\Madden Mods\Database\Build Data\Staged\receipt.json,94267cd51770e33835737571b8fbdd6fac16b140771e06728784e87fab6f0448
 F:\Madden 05\Madden Mods\Database\TEMPLATES.SAYR.csv,6e2761cbcc33d1844a3f0d565a74186604c701a83e28bef9c8b16bef7e3b6beb
-F:\Madden 05\Madden Mods\Rosters\Local\M27\ROSTER-Official,74156b370de1dd7f421747b015b8a5fd93cf71906b15c0d09bbcd9ebef930264
-F:\Madden 05\Madden Mods\Rosters\Local\Stock\NFL.csv,a5a2b11f7e21aae75a2be6c017717015a6d1e341b68c4c0ed2216a3b11e06027
+F:\Madden 05\Madden Mods\Rosters\Working Data\M27\ROSTER-Official,74156b370de1dd7f421747b015b8a5fd93cf71906b15c0d09bbcd9ebef930264
+F:\Madden 05\Madden Mods\Rosters\Working Data\Stock\NFL.csv,a5a2b11f7e21aae75a2be6c017717015a6d1e341b68c4c0ed2216a3b11e06027
 F:\Madden 05\Madden Mods\Rosters\derived.py,d1879dca5fc940d09f8411f89289b62a7834f98467b924e24b4e0991e8d0fb9a
 F:\Madden 05\Madden Mods\Database\Research\Rosters\Distribution\snap_2023.csv,303b61aa5c33ffda863f93a750fc14483f397f9187ad502b1ce71e9b516a64c0
 F:\Madden 05\Madden Mods\Database\Research\Rosters\Distribution\snap_2024.csv,a2aa58efe093f8aa0ad5aadf09f81d8ec690a1183bd2dde68d20e7f109a9c335
@@ -14,5 +14,5 @@ F:\Madden 05\Madden Mods\Database\Research\Rosters\Distribution\snap_2025.csv,3f
 F:\Madden 05\Madden Mods\Database\Research\Rosters\Distribution\stats_2023.csv,ab1233ef9e57e48de352029da64604532e8325bc73e9dee5e56eed070570617c
 F:\Madden 05\Madden Mods\Database\Research\Rosters\Distribution\stats_2024.csv,7bb2e183d27dc36a2f6fa86a203da8b1d18c71028dd82c4e93e2f1e3a0c2c155
 F:\Madden 05\Madden Mods\Database\Research\Rosters\Distribution\stats_2025.csv,05ef1679989aadcad46b7c85349034cc7599cf657f5949894d92c9c62603683d
-F:\Madden 05\Madden Mods\Gameplay\Local\VetAllCurveTrial\VetMidReplay.json,cae8d8894e9f395014581eec48c0d6b34d2ff479b6f91f2647cb79fcae280fb7
-F:\Madden 05\Madden Mods\Gameplay\Local\VetAllCurveTrial\NativeBandAllocations.csv,b1bcce4336c4d85edd062d5ec934044dc5e0296952d6e32a79f97de7621ef8f0
+F:\Madden 05\Madden Mods\Gameplay\Research Inputs\Salary Curve\VetMidReplay.json,cae8d8894e9f395014581eec48c0d6b34d2ff479b6f91f2647cb79fcae280fb7
+F:\Madden 05\Madden Mods\Gameplay\Research Inputs\Salary Curve\NativeBandAllocations.csv,b1bcce4336c4d85edd062d5ec934044dc5e0296952d6e32a79f97de7621ef8f0

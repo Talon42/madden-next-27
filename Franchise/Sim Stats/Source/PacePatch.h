@@ -1,0 +1,44 @@
+#pragma once
+#include <array>
+#include <cstddef>
+#include <algorithm>
+
+namespace SimPace {
+// Patch 6 quick simulation only: the three independent jitter draws use the
+// same center and draw range. Change all three together to retain the bound-check semantics.
+inline constexpr unsigned ClockRva=0x45e4;
+inline constexpr unsigned CallRva=0xa7fe;
+inline constexpr std::array<unsigned char,5> Caller={0xe8,0xad,0x9d,0xff,0xff};
+inline constexpr std::array<unsigned char,100> Stock={
+  0x8b,0x0d,0x10,0x6a,0x8e,0x00,0x6a,0x0a,0x51,0xe8,0x2e,0x40,0x29,0x00,0x8b,0xd7,
+  0x2b,0xd0,0x83,0xc2,0x05,0x83,0xc4,0x08,0x83,0xfa,0x01,0x7d,0x0a,0xbf,0x01,0x00,
+  0x00,0x00,0xe9,0xa2,0x00,0x00,0x00,0xa1,0x10,0x6a,0x8e,0x00,0x6a,0x0a,0x50,0xe8,
+  0x08,0x40,0x29,0x00,0x8b,0xcf,0x2b,0xc8,0x83,0xc1,0x05,0x83,0xc4,0x08,0x83,0xf9,
+  0x3c,0x7e,0x07,0xbf,0x3c,0x00,0x00,0x00,0xeb,0x1f,0x8b,0x15,0x10,0x6a,0x8e,0x00,
+  0x6a,0x0a,0x52,0xe8,0xe4,0x3f,0x29,0x00,0xb9,0x05,0x00,0x00,0x00,0x2b,0xc8,0x83,
+  0xc4,0x08,0x03,0xf9
+};
+inline constexpr std::array<std::size_t,3> Centers={20,58,89};
+inline constexpr std::array<std::size_t,3> DrawLimits={7,45,81};
+inline constexpr unsigned char TrialCenter=6,TrialDrawLimit=11;
+inline constexpr auto Candidate(unsigned char center=TrialCenter,unsigned char limit=TrialDrawLimit) {
+    auto bytes=Stock;
+    for(auto i:Centers)bytes[i]=center;
+    for(auto i:DrawLimits)bytes[i]=limit;
+    return bytes;
+}
+inline constexpr bool SupportedCenter(unsigned center) { return center>=5 && center<=8; }
+inline constexpr bool SupportedDrawLimit(unsigned limit){return limit==10||limit==11;}
+// Replay of timing arithmetic AFTER the stock forced-eight-second decision.
+// The three native draws are separate; bounds are not a clamp on the same draw.
+inline constexpr int Duration(int base,int draw1,int draw2,int draw3,int center,bool hurry) {
+    int duration=base;
+    if(base!=0) {
+        if(base+center-draw1<1)return 1;
+        if(base+center-draw2>60)duration=60;
+        else duration=base+center-draw3;
+    }
+    if(duration>5 && hurry)duration/=2;
+    return duration;
+}
+}

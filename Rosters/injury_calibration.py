@@ -72,7 +72,7 @@ def observed_onsets(stint):
             yield pos,0 if s<16 else 1 if s<46 else 2,regions-prior[1]
 
 
-def load_evidence(data=DATA/'Local',snap_cache=HERE/'Local'/'CareerStats'):
+def load_evidence(data=DATA/'Research Data',snap_cache=HERE/'Working Data'/'CareerStats'):
     """Return (GSIS keyed history, diagnostics, input hashes)."""
     sources={}
     def rows(path):
@@ -235,9 +235,9 @@ def summary(rows):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--install',type=Path,default=HERE.parent.parent/'MaddenNext27')
-    p.add_argument('--out',type=Path,default=HERE/'Local'/'Durability')
-    p.add_argument('--identity',type=Path,default=HERE/'Local'/'CareerStats'/'opening_identity_crosswalk.csv')
-    p.add_argument('--source',type=Path,default=HERE/'Local'/'M27'/'PLAY.csv')
+    p.add_argument('--out',type=Path,default=HERE/'Working Data'/'Durability')
+    p.add_argument('--identity',type=Path,default=HERE/'Working Data'/'CareerStats'/'opening_identity_crosswalk.csv')
+    p.add_argument('--source',type=Path,default=HERE/'Working Data'/'M27'/'PLAY.csv')
     p.add_argument('--refined',type=Path,default=DATA.parent/'Calibration'/'Refined'/'players.csv')
     a=p.parse_args()
     players, baseline=opening(a.install,a.identity,a.source,a.refined)

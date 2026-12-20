@@ -1,6 +1,6 @@
 #include <memory>
 #include <vector>
-#include "../../Franchise/Owner Mode/NextBundleFormat.h"
+#include "../../Franchise/Owner Mode/Source/NextBundleFormat.h"
 #define WIN32_LEAN_AND_MEAN
 #define CINTERFACE
 #include <windows.h>
@@ -371,11 +371,11 @@ void LogFrame(HRESULT hr){
     if(n<=3 || n%900==0)Log("native host present #%ld HRESULT=0x%08lx",n,hr);
 }
 #include "../../Controller Config/Display Runtime/TextureLab.h"
-#include "../../Franchise/Owner Mode/NextBundleLoader.h"
-#include "../../Franchise/Owner Mode/StateLogosPoc.h"
-#include "../../Franchise/Owner Mode/CityFieldsPoc.h"
-#include "../../Franchise/Owner Mode/MetroAreaPoc.h"
-#include "../../Franchise/Owner Mode/StadiumSelectionTrace.h"
+#include "../../Franchise/Owner Mode/Source/NextBundleLoader.h"
+#include "../../Franchise/Owner Mode/Source/StateLogosPoc.h"
+#include "../../Franchise/Owner Mode/Source/CityFieldsPoc.h"
+#include "../../Franchise/Owner Mode/Source/MetroAreaPoc.h"
+#include "../../Franchise/Owner Mode/Source/StadiumSelectionTrace.h"
 HRESULT STDMETHODCALLTYPE PresentToHost(IDirect3DDevice9* d,const RECT* src,const RECT* dst,HWND window,const RGNDATA* dirty){
     TickGameplayDisplay();
     if(d==presentDevice && hostWindow){

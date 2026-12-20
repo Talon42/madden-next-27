@@ -2,7 +2,7 @@
 param([Parameter(Mandatory=$true)][string]$Media)
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'TestWorkspace.ps1')
-$build=Join-Path $PSScriptRoot 'Local\Build'
+$build=Join-Path $PSScriptRoot 'Build Outputs'
 $owned=New-OwnedInstallRun $PSScriptRoot 'Rollback'
 try {
  $a=[Reflection.Assembly]::LoadFrom((Join-Path $build 'MaddenNext27_Installer.exe'))

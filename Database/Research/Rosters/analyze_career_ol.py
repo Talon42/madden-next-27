@@ -1,5 +1,5 @@
 import pandas as pd, numpy as np, sys
-d=pd.read_csv('Rosters/Local/TraitOutcomeStudy/player_seasons.csv')
+d=pd.read_csv('Rosters/Working Data/TraitOutcomeStudy/player_seasons.csv')
 keys=['run','year','TGID']
 olpos=['LT','LG','C','RG','RT']
 attrs=['POVR','PPBK','PRBK','PSTR','PAWR','PSPD','PACC','PAGI','PSTA','PINJ','PTGH']

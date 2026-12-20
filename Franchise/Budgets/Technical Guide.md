@@ -62,10 +62,10 @@ This is an example of a display-only change. It does not change contract values,
 
    Set TEMP and TMP to a writable build folder under F:\Madden 05 before running the command. The script builds the DLL and runs the finance tests, including OwnerCashTests.cpp. It does not install the DLL into Madden. A failed test or build means do not use the output.
 
-5. The new file is Gameplay/Local/CombinedDisplayTrial/MaddenMods.dll.
+5. The new file is Gameplay/Build Output/CombinedDisplayTrial/MaddenMods.dll.
    To test it, close Madden. Keep a rollback copy of the existing MaddenMods.dll and madden05-build.json together under the project root, outside the installed game. Copy the new DLL into the test game folder, replacing only MaddenMods.dll. Calculate its SHA-256:
 
-   Get-FileHash "Gameplay/Local/CombinedDisplayTrial/MaddenMods.dll" -Algorithm SHA256
+   Get-FileHash "Gameplay/Build Output/CombinedDisplayTrial/MaddenMods.dll" -Algorithm SHA256
 
    Update only the corresponding MaddenMods.dll hash in the test game's madden05-build.json: the files entry with path MaddenMods.dll and owner borderless-window, and the borderless-window display-dll asset entry. Both must match the exact new file. Do not remove the receipt or disable the launcher verification. Do not update the release runtime or stage yet.
 

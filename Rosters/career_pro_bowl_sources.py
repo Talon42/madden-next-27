@@ -7,7 +7,7 @@ against official NFL selections. Event year is one greater than season year.
 import csv,re,unicodedata,urllib.request,concurrent.futures,collections,hashlib,json
 from pathlib import Path
 from bs4 import BeautifulSoup
-d=Path(__file__).resolve().parent / 'Local' / 'CareerStats'
+d=Path(__file__).resolve().parent / 'Working Data' / 'CareerStats'
 def rows(p):
  with p.open(encoding="utf-8-sig",newline="") as f:return list(csv.DictReader(f))
 def norm(s):return re.sub(r"[^a-z0-9]","",unicodedata.normalize("NFKD",s).casefold())

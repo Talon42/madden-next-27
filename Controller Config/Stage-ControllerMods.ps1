@@ -11,7 +11,9 @@ $config=$PSScriptRoot
 
 $python=(Get-Command python -CommandType Application -ErrorAction Stop|Select-Object -First 1).Source
 $gen=Join-Path $repo 'Installer_Source\Tools\Make-BinaryDelta.py'
-$stage=Join-Path ([IO.Path]::GetTempPath()) ('MaddenControllerAssets-'+[guid]::NewGuid().ToString('N'))
+$work=Join-Path $config 'Build Output'
+New-Item -ItemType Directory -Path $work -Force | Out-Null
+$stage=Join-Path $work ('MaddenControllerAssets-'+[guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $stage|Out-Null
 function Hash($file){(Get-FileHash -Algorithm SHA256 -LiteralPath $file).Hash.ToLowerInvariant()}
 function RequireHash($file,$expected){if((Hash $file) -ne $expected){throw "Unexpected bytes: $file"}}
@@ -68,10 +70,10 @@ try{
    if($LASTEXITCODE){throw "Delta generation failed: $($entry.id)"}
  }
  $manifest=Get-Content -LiteralPath (Join-Path $config 'mod.json') -Raw|ConvertFrom-Json
- $dest=Join-Path $config 'Local\Assets'
+ $dest=Join-Path $config 'Build Inputs\Legacy Catalog'
  foreach($asset in $manifest.assets){
    $name=Split-Path -Leaf $asset.path
-   if($asset.path -cne "Local/Assets/$name"){throw 'Unexpected controller asset path'}
+   if($asset.path -cne "Build Inputs/Legacy Catalog/$name"){throw 'Unexpected controller asset path'}
    RequireHash (Join-Path $local $name) $asset.sha256
    $target=Join-Path $dest $name
    if((Test-Path -LiteralPath $target) -and (Hash $target) -ne $asset.sha256){throw "Refusing to overwrite different staged bytes: $target"}
@@ -85,7 +87,7 @@ try{
  'Controller assets staged; no game files changed.'
 } finally{
  $found=(Resolve-Path -LiteralPath $stage).ProviderPath
- if($found -ne [IO.Path]::GetFullPath($stage) -or [IO.Path]::GetDirectoryName($found).TrimEnd('\') -ne [IO.Path]::GetTempPath().TrimEnd('\') -or [IO.Path]::GetFileName($found) -notmatch '^MaddenControllerAssets-[a-f0-9]{32}$'){
+ if($found -ne [IO.Path]::GetFullPath($stage) -or [IO.Path]::GetDirectoryName($found).TrimEnd('\') -ne $work.TrimEnd('\') -or [IO.Path]::GetFileName($found) -notmatch '^MaddenControllerAssets-[a-f0-9]{32}$'){
   throw 'Refusing to clean unexpected controller staging directory'
  }
  Remove-Item -LiteralPath $found -Recurse -Force

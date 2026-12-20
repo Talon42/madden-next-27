@@ -1,6 +1,9 @@
 @echo off
 setlocal
 pushd "%~dp0"
+if not exist "Build Outputs" mkdir "Build Outputs"
+set "TEMP=%CD%\Build Outputs"
+set "TMP=%TEMP%"
 if exist "..\Database\_tables.json" if not defined MADDEN_DATABASE_CATALOG_RESOLVED (
  powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0Build-FromStage.ps1"
  if errorlevel 1 goto fail
@@ -9,7 +12,7 @@ if exist "..\Database\_tables.json" if not defined MADDEN_DATABASE_CATALOG_RESOL
 )
 set "framework=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319"
 set "compiler=%framework%\csc.exe"
-set "assets=%CD%\Local\BaselineAssets"
+set "assets=%CD%\Build Inputs\Baseline Assets"
 if defined MADDEN_BASELINE_ASSETS set "assets=%MADDEN_BASELINE_ASSETS%"
 if not exist "%assets%\cover.png" goto missing
 if not exist "%assets%\version.dll.bin" goto missing
@@ -19,8 +22,8 @@ if not exist "%patch%" goto missing
 if not exist "%assets%\vc_redist.x86.exe" goto missing
 set "catalog=%CD%\.."
 if defined MADDEN_MOD_CATALOG set "catalog=%MADDEN_MOD_CATALOG%"
-if not exist Local\Build mkdir Local\Build
-set "out=%CD%\Local\Build"
+if not exist "Build Outputs" mkdir "Build Outputs"
+set "out=%CD%\Build Outputs"
 set "bundle=%out%\catalog-%RANDOM%-%RANDOM%.zip"
 set "candidate=%out%\setup-%RANDOM%-%RANDOM%.exe"
 "%compiler%" /nologo /target:winexe /platform:x86 /optimize+ /r:System.Web.Extensions.dll /out:"%out%\MaddenNext27.exe" /win32icon:MaddenNext27.ico /win32manifest:Player.manifest Player.cs XidiRuntime.cs || goto fail

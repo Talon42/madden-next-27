@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
-const html=fs.readFileSync('Local/Stock/Atlas.html','utf8');
+const html=fs.readFileSync('Working Data/Stock/Atlas.html','utf8');
 const js=html.split('<script>')[1].split('</script>')[0];
 function element(){return {style:{},value:'',append(){},add(){},replaceChildren(){this.value=''},createTHead:element,createTBody:element,insertRow:element,insertCell:element,appendChild:element}}
 const dom={};

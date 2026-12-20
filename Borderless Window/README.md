@@ -1,11 +1,19 @@
-# Borderless window and resolution
+# Borderless display and resolution
 
-**What it does:** Runs Madden in a borderless window and lets you choose a monitor and the actual render resolution. The full installer includes it.
+Madden defaults to borderless on the Windows primary monitor, using that monitor's desktop size. Set another monitor, a fixed render size or ordinary windowed mode with Madden 05 Display Settings.exe. The utility updates MaddenDisplay.ini only. Menu and gameplay render sizes can differ; Alt+Enter switches window mode without rewriting the saved profile.
 
-**To change a setting:** Close Madden, open **Madden 05 Display Settings.exe**, pick a monitor and resolution, and save. Launch Madden normally. The setting is stored in `MaddenDisplay.ini`.
+The display layer is part of MaddenMods.dll. Windows supplies Direct3D9, and the game-folder d3d9.dll filename is left free for optional ReShade. Do not put our old proxy in that slot. No roster edit or fresh franchise is needed.
 
-**What it changes:** Adds the shared `MaddenMods.dll`, the settings app, the INI, and a license notice next to the game. Installer 1.2.7.0 leaves `d3d9.dll` available for optional ReShade; the no-ReShade candidate passed, while live ReShade and fresh-install acceptance are pending. It does not edit any game database, save, or executable on disk. [mod.json](mod.json) describes the legacy package; the current database-stage resolver pins the combined runtime.
+## Customize
 
-**To rebuild:** Start in [Native Display](Native%20Display/README.md). Keep `Local/Assets`: it contains the verified files the installer needs. See [technical notes](TECHNICAL.md) for staging, rollback, and verification.
+Close Madden. In the settings app choose Fixed and 1920x1080, leaving menu size on its default. Restart through MaddenNext27.exe, check the logged gameplay back buffer, and verify menu pointer alignment and an exhibition. Restore Desktop and restart to undo. No runtime rebuild is needed.
 
-Rebuilt installer 1.2.7.0: `MaddenMods.log` is the single built-in runtime diagnostic log for Gameplay, Display and Schedule. It resets once per launch, uses timestamped component prefixes and serializes record writes. Log failures do not prevent game hooks; third-party and developer tracing logs are independent. Isolated concurrency tests passed; live verification pending.
+| Key in installed MaddenDisplay.ini | Default | Meaning |
+|---|---|---|
+| Mode | 3 | 0 passthrough; 1 diagnostics; 2 windowed; 3 borderless |
+| ResolutionMode | Desktop | Desktop uses selected monitor; Fixed uses Width and Height |
+| Monitor / PrimaryMonitor | Primary / 1 | Choose monitor by name, primary, or nearest through the app |
+| Width / Height | 0 / 0 | Valid fixed pairs 640x480 to 4096x2160 |
+| FrontendWidth / FrontendHeight | 0 / 0 | Optional separate menu pair; zero keeps the native preference, explicit minimum 800x600 |
+
+Native Display owns the runtime source, settings app, and optional Direct3D smoke fixture. Release/MaddenDisplay.ini is the reference default. Research preserves measured behavior. Build Inputs contains pinned Detours and legacy reference assets; Game is the protected Patch 6 baseline used by other tools, never a deployment target. See the [native mechanics and build guide](TECHNICAL.md).

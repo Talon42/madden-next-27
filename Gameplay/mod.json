@@ -14,7 +14,7 @@
   "assets": [
     {
       "id": "gameplay-dll",
-      "path": "Local/Assets/Gameplay.dll",
+      "path": "Build Inputs/Legacy Catalog/Gameplay.dll",
       "sha256": "f28df023bb73309a7e97d0e7e08371f10e3e58051df1c23319a29aed4bb94b88"
     },
     {
@@ -24,7 +24,7 @@
     },
     {
       "id": "franchise-history-marker",
-      "path": "Local/Assets/FranchiseHistory.enabled",
+      "path": "Build Inputs/Legacy Catalog/FranchiseHistory.enabled",
       "sha256": "4f92b26bc1089f09deb8c55ec6840601946fd09b11a0cce779addbc462fbb4e6"
     }
   ],

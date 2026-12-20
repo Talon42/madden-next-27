@@ -6,7 +6,7 @@ import argparse,csv,json,os,shutil,sys,tempfile
 from pathlib import Path
 from collections import Counter
 HERE=Path(__file__).resolve().parent
-DB=HERE.parent/'Database'; GAME=HERE.parent.parent/'MaddenNext27'; CAND=HERE/'Local/CareerStats/Candidate'
+DB=HERE.parent/'Database'; GAME=HERE.parent.parent/'MaddenNext27'; CAND=HERE/'Working Data/CareerStats/Candidate'
 sys.path.insert(0,str(DB/'Tools'))
 import database_tables as db
 from db_reader import archive_layout,directory,read_table
@@ -50,7 +50,7 @@ def main(apply):
     if apply:db.game_closed()
     db.validate_game(GAME)
     old={p:db.read(GAME/p) for p in db.PATHS.values()}
-    old_stage=db.json_read(DB/'Local/Staged/receipt.json')
+    old_stage=db.json_read(DB/'Build Data/Staged/receipt.json')
     db.need(all(db.digest(b)==old_stage['archives'][p]['resultSha256'] for p,b in old.items()),'Test archives differ from last reviewed stage')
     old_seed,compiled,hashes,changes=db.compile_tables(DB)
     db.need(compiled==old,'Canonical tables differ from live reviewed stage')
@@ -95,9 +95,9 @@ def main(apply):
         added[f'TEMPLATES.{t}.csv']=f'TEMPLATES.{t}.9.csv'
         for i in [*range(32),228]:added[f'TEAMS.{meta["team_labels"][str(i)]}.{t}.csv']=f'TEAMS.{t}.{i}.csv'
     meta['tables'].update(added)
-    fields={(r['table'],r['field']):r['meaning'] for r in csv.DictReader((HERE/'Local/Stock/fields.csv').open(encoding='utf-8-sig')) if r['table'] in CAREER}
-    with tempfile.TemporaryDirectory(dir=DB/'Local',prefix='CareerSeedReview-') as path:
-        candidate=Path(path);(candidate/'Local').mkdir();db.dump(candidate/'_tables.json',meta);db.write_payload(candidate/'Local/Seed',new)
+    fields={(r['table'],r['field']):r['meaning'] for r in csv.DictReader((HERE/'Working Data/Stock/fields.csv').open(encoding='utf-8-sig')) if r['table'] in CAREER}
+    with tempfile.TemporaryDirectory(dir=DB/'Build Data',prefix='CareerSeedReview-') as path:
+        candidate=Path(path);(candidate/'Build Data').mkdir();db.dump(candidate/'_tables.json',meta);db.write_payload(candidate/'Build Data/Seed',new)
         _,names=db.registry(candidate)
         for n,(p,i,t) in names.items():
             text=db.export_csv(new[p],i,t);(candidate/n).write_bytes(text.encode('utf-8-sig'))
@@ -122,7 +122,7 @@ def main(apply):
         db.need({p.name:db.digest(db.read(p)) for p in DB.glob('*.csv')}==hashes,'CSV inputs changed during review')
         backup=db.make_backup(DB);targets={}
         for n in [*names,*DOCS]:targets[DB/n]=db.read(candidate/n)
-        for p,b in new.items():targets[DB/'Local/Seed'/p]=b
+        for p,b in new.items():targets[DB/'Build Data/Seed'/p]=b
         for p,b in new.items():
             if b!=old[p]:targets[GAME/p]=b
         # Keep rollback in the root project; distinguish original live and database paths.

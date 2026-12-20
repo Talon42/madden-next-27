@@ -1,12 +1,17 @@
 import unittest
+from unittest.mock import patch
 from distribution import BASE, FIXED, SOURCE, experiment, read, overall
 
 
 class DistributionTests(unittest.TestCase):
     def test_selective(self):
-        experiment()
+        generated = {}
+        def capture(name, rows):
+            generated[name] = [{k:str(v) for k,v in r.items()} for r in rows]
+        with patch('distribution.write', side_effect=capture):
+            experiment()
         raw = read(SOURCE/'ratings05.csv')
-        trial = read(SOURCE/'trial_selective.csv')
+        trial = generated['trial_selective.csv']
         self.assertEqual(len(trial), 2232)
         for before, after in zip(raw, trial, strict=True):
             self.assertEqual(before['SourcePGID'], after['SourcePGID'])
@@ -36,6 +41,6 @@ class DistributionTests(unittest.TestCase):
             for cutoff in range(100):
                 target = sum(v <= cutoff for v in old)*len(new)/len(old)
                 self.assertLessEqual(abs(sum(v <= cutoff for v in new)-target), .500001)
-        for row, a, b in zip(read(SOURCE/'ratings_comparison.csv'), raw, trial, strict=True):
+        for row, a, b in zip(generated['ratings_comparison.csv'], raw, trial, strict=True):
             self.assertEqual(row['M05_unadjusted_POVR'],a['POVR'])
             self.assertEqual(row['M05_selective_PINJ'],b['PINJ'])

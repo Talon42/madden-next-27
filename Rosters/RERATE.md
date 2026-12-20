@@ -1,27 +1,87 @@
 # Rerate a new Madden roster
 
-**Use this guide when Jacob says “rerate referencing this.”** It defines the reusable opening-roster method. Produce a reviewable candidate from the raw upload; do not install, stage or ship it unless asked. It is not a draft, progression, salary, or franchise-save workflow.
+Use this procedure for a new original Madden roster upload. The result is a
+reviewable opening-roster candidate, not a live roster or an installer stage.
+Do not use a previous converted/polished roster as input. Do not install or
+stage unless separately authorized. Draft classes, progression, salary curves,
+and in-franchise free-agent signings are outside this workflow.
 
-## 1. Prepare the raw roster and run the converter
+## 1. Extract the raw upload and select the whole opening league
 
-Keep the uploaded file immutable and all scratch/output under F:\Madden 05. Use the complete opening league and intended free-agent pool, with final intended positions; never use a previous conversion, a polished roster, or a partial team sample as input. The raw Madden 27 RL5 layout is validated. Other editions require a verified schema adapter and cohort checks, not a renamed file. Historical clubs and positions unsupported by Madden 05 are excluded. Resolve source-to-legacy IDs and positions explicitly; do not assume PGIDs match between games.
+Paths and commands are relative to Madden Mods. Use Python 3.14 with NumPy and
+pandas from Database/Research/Rosters/Calibration/requirements.txt. A prepared
+checkout may already have the pinned packages under
+Database/Research/Rosters/Distribution/Research Environment/lib. A fresh checkout also needs
+the ignored source files listed in Rosters/Technical Guide.md; the frozen
+stock/calibration references and NFL caches are required, not optional.
 
-From the repository root, use the calibration Python environment (see [requirements](../Database/Research/Rosters/Calibration/requirements.txt)) and choose a new local output folder. The converter also reads the existing stock/distribution references, the local NFL player directory and the availability evidence documented in [Durability](../Database/Research/Rosters/Durability/README.md). Use the actual opening year (2026 below):
+Use a new work folder under the existing ignored roster area (replace
+ROSTER-Official with the actual original filename):
 
-    python -B Rosters/intake27.py --upload "Rosters/Local/Uploads/ROSTER-Official" --out "Rosters/Local/Rerate-New"
-    python -B "Database/Research/Rosters/Calibration/Refined/converter.py" "Rosters/Local/Rerate-New/eligible_PLAY.csv" "Rosters/Local/Rerate-New/candidate.csv" --opening-year 2026
+    python -B Rosters/intake27.py --upload "Rosters/Working Data/Uploads/ROSTER-Official" --out "Rosters/Working Data/Rerate-New"
 
-The intake records the raw SHA-256 and emits eligible_PLAY.csv and DCHT.csv. For example, one verified upload produced 3,107 eligible rows; that intake count is not the smaller reviewed Madden 05 opening pool. Make the reviewed pool selection before final calibration; dropping players afterward changes the population being fitted. If final positions differ, prepare a separate raw-input CSV with the reviewed positions before running conversion; preserve original raw traits and source identities. If final club assignments differ, maintain an explicit source-to-target affiliation crosswalk. For the optional converter PIMP preview, supply reviewed TargetTGID and verified ExistingPIMP for unsigned veterans; otherwise use the required final native pass below. The converter is a candidate generator, not an archive writer.
+The parser validates the original Madden 27 RL5 archive, records its SHA-256
+and produces eligible_PLAY.csv, DCHT.csv and intake_receipt.json. Parser support
+for another Madden year requires an independently verified schema; do not just
+rename a file. Only the full league (32 clubs and the intended FA pool) gives
+meaningful room-level calibration. Review the pool and final native positions
+before fitting. An intake with 3,107 eligible rows is not a selected final
+Madden 05 opening roster. Save the reviewed input as opening_PLAY.csv in the
+same work folder. Keep original traits and source IDs. Use opening_TGID for
+the reviewed final FA/club affiliation; keep source TGID for provenance.
 
-## 2. What belongs to the reusable rerate
+## 2. Generate and review the rating candidate
 
-- **Traits and Overall:** Translate source traits to the legacy scales, including short/medium/deep throw accuracy. Calibrate speed, agility and acceleration by exact position against stock Madden 05. Stock limits are evidence, not hard caps for exceptional athletes. Retain role distinctions and use the refined position-specific priors and bounded skill fitting, including specialist power/accuracy/awareness. Recalculate stored legacy POVR from final traits with the project [Overall estimator](../Database/Research/Rosters/Overall%20Formula.md); do not rewrite the game's native formula or force a quota. Inspect the whole distribution and position profiles, not just 90+ counts.
-- **Opening free agents:** Run the [InitialFA pass](../Database/Research/Rosters/Calibration/Refined/InitialFA/initial.py) on the same original inputs (not converter output), with opening_TGID reflecting the reviewed final opening affiliates and aligned, year-appropriate inactivity/usage evidence where verified. This curve uses position, age, experience, inactivity and usage, credits prior declines, and adjusts bounded skills before recalculating OVR. No evidence means no speculative deduction; club players receive none. Use initial_* traits and initial_POVR from this pass for final values; keep converted_PINJ from the main run because InitialFA does not generate history-based INJ. Verify one-to-one source identity before joining outputs. Never reuse the penalty for an in-franchise signing.
-- **Durability:** In the main production converter, provisional history-based INJ is on by default. Use the new roster's DCHT for starter context (automatic sibling lookup; use --depth-chart if needed). Match NFL identity conservatively; uncertain or absent history uses the calibrated source prior, not an invented NFL match or hand-set penalty. Review confidence and fallback counts and keep STA/TGH unchanged. The --no-injury-history switch is for controls, not a default rerate.
-- **Final derived fields:** After final trait edits, OVR, positions, experience and affiliation are locked, verify and mirror PLAY records. Recalculate native PIMP for the final 32 club rosters and preserve verified existing FA PIMP (never guess it for unknown veterans); an explicitly identified generated unsigned rookie is a separate valid initialization. Compute native PTEN, including the fullback rule, on the final traits/position/experience. From the repo root, preview Rosters/reset_importance.py and Rosters/reset_tendencies.py with python -B, then use --apply only for an authorized canonical update. Preserve historical rows; a raw CSV edit alone will not update Overall or depth charts.
+Example for a 2026 opening roster:
 
-## 3. Review before any promotion
+    python -B "Database/Research/Rosters/Calibration/Refined/converter.py" "Rosters/Working Data/Rerate-New/opening_PLAY.csv" "Rosters/Working Data/Rerate-New/candidate.csv" --opening-year 2026
 
-Verify the intake hash, identity and duplicate mirrors, legal positions, full player counts, per-position rating distributions/quantiles, role and movement outliers, FA evidence and exclusion rules, INJ fallbacks, and a deterministic repeat. Compare allowed fields only. Keep salaries, contracts, career history/awards, teams, depth assignments and unrelated database/runtime settings unchanged unless separately requested (approved opening affiliation is an input, not a rating outcome). Follow the [Database workflow](../Database/README.md) for an authorized import/stage; use the closed test build, verify both archives, and test a fresh franchise rather than treating old saves as updated.
+The converter reads the sibling DCHT.csv (override with --depth-chart), vetted
+NFL profiles and weekly injury evidence, and the stock references. It
+translates original traits, calibrates speed/agility/acceleration by native
+position, then fits bounded football skills and estimates stored native POVR.
+It does not force an elite quota or change the game's Overall formula. Injury
+history calibrates PINJ only; supported history is weighted by exposure, and
+an unverified link gets the source prior. Leave STA/TGH unchanged.
+--no-injury-history is for a research control, not a normal rerate.
 
-The 2026 PFF polish, individual overrides and date-specific team/contract corrections are optional roster-specific review, not converter steps. Preserve the [research index](../Database/Research/Rosters/Research%20Notes.md), [calibration evidence](../Database/Research/Rosters/Calibration/Refined/README.md), and [Project Page](https://chatgpt.com/space/page_924384031884819181b6d95c4ece59bc) for formulas, examples and results. They do not supersede this procedure.
+Run the separate opening-only FA analysis on the same reviewed raw input if
+you have appropriate period evidence. Do not pass candidate.csv to it:
+
+    python -B "Database/Research/Rosters/Calibration/Refined/InitialFA/initial.py" "Rosters/Working Data/Rerate-New/opening_PLAY.csv" "Rosters/Working Data/Rerate-New/free_agents.csv" --schema RL5
+
+Supply aligned gap, usage, performance and documented_drop columns as
+applicable. Missing evidence gives no speculative deduction. Use initial_
+traits and initial_POVR for the intended FA rows; retain converted_PINJ from the
+main candidate. Join by verified source identity and reject duplicate or
+unmatched IDs. This is an opening roster conversion policy, not runtime aging.
+
+Inspect every position's distribution, reserve and FA tail, athletic outliers,
+and injury match/fallback rates. Repeat deterministically before review. Keep
+observational stats separate from the question of what native Madden traits do.
+The 2026 PFF polish and individual roster/contract corrections were one-off
+choices and are not steps in this converter.
+
+## 3. Derive the final fields and verify a separately approved promotion
+
+Use the normal Database workflow to integrate approved final traits in both PLAY
+mirrors. Confirm PGID and POID with the name, position and expected affiliation.
+Leave contracts, roster assignments, career history and unrelated fields alone
+unless the request explicitly includes them. Preview native PIMP and PTEN after
+final attributes, POVR, positions, experience and affiliation are known:
+
+    python -B Rosters/reset_importance.py
+    python -B Rosters/reset_tendencies.py
+
+Use --apply only after the canonical edit was authorized and both previews have
+the expected scope. PIMP preserves verified legacy FA values. For an optional
+native PIMP preview in the earlier converter append the reviewed TargetTGID
+(1-32 or 1009). An unsigned veteran needs verified ExistingPIMP; use
+GeneratedRookie=1 only for an explicitly identified generated unsigned rookie.
+Do not use guessed veteran values. After the derived passes, verify mirrored
+records and allowed-field differences before the authorized test import. Use a
+closed test build and a new franchise; a prior save is not a valid readback.
+Database/README.md explains the test import and staging commands.
+
+Research and model limits: Database/Research/Rosters/Research Notes.md,
+Overall Formula.md and Injury Calibration.md in that same folder.

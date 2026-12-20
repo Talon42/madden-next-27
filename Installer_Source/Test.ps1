@@ -1,6 +1,6 @@
-param([string]$Media,[string]$BuildDirectory=(Join-Path $PSScriptRoot 'Local\Build'),[switch]$PreviewOnly)
+param([string]$Media,[string]$BuildDirectory=(Join-Path $PSScriptRoot 'Build Outputs'),[switch]$PreviewOnly)
 $ErrorActionPreference='Stop'
-$test=Join-Path $PSScriptRoot 'Local\Integration'
+$test=Join-Path $PSScriptRoot 'Test Outputs\Integration'
 New-Item -ItemType Directory -Path $test -Force|Out-Null
 Add-Type -AssemblyName System.Windows.Forms,System.Drawing
 [Windows.Forms.Application]::EnableVisualStyles()

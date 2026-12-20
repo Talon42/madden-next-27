@@ -5,7 +5,7 @@ if Path('hashes.json').exists():raise RuntimeError("Use a new capture directory 
 I=Path("inputs")
 I.mkdir(exist_ok=True)
 R=Path('../../../../Rosters')
-L=R/'Local'
+L=R/'Working Data'
 M=L/'M27'
 D=Path('../Distribution')
 I=Path('inputs')

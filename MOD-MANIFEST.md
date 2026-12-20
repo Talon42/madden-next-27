@@ -17,7 +17,7 @@ Use UTF-8 JSON with the exact lower-camel field names below. Paths are relative,
 | `order` | Optional integer; default 0. Smaller numbers precede larger numbers among ready mods; dependency edges take precedence. IDs break ties. |
 | `dependencies` | Optional array of `{ "id": "...", "version": "..." }`. A dependency is automatically selected when allowed by the profile, and must install first. |
 | `conflicts` | Optional array in the same format; selecting a matching mod fails even if the conflict is declared from only one side. |
-| `assets` | Optional array of `{ "id": "...", "path": "Local/Assets/...", "sha256": "..." }`. Put external/compiled/large payloads under the mod's ignored `Local/Assets/`. |
+| `assets` | Optional array of `{ "id": "...", "path": "Assets/...", "sha256": "..." }`. Put private or generated payloads in an appropriately named ignored `Build Inputs/` or `Build Outputs/` directory owned by the feature; use `Assets/` for tracked redistributable inputs. Legacy catalog paths are maintained only where required. |
 | `operations` | Required nonempty ordered array of operations; describe every file the mod creates or changes. |
 
 An omitted relationship version is `*`. A requirement can be an exact `1.2.3` or space-separated comparisons (operators `>=`, `<=`, `>`, `<`, `=`) such as `>=1.2.0 <2.0.0` (all must match). Missing mods, incompatible versions and dependency cycles fail resolution. An order number is not a conflict override.
@@ -58,7 +58,7 @@ All profiles start from the existing portable baseline. **Vanilla Portable** add
 
 Use a plan before applying. With a clean baseline directory the planner can check first-write preconditions against actual bytes; a plan does not run custom scripts or guarantee a game launch. Installation to a new destination checks each precondition and output hash as operations apply. The mod layer cannot target the existing Play.exe, official patch.exe, version.dll, version.json or installer-owned receipt. A declared engine patch is launchable only if the resulting mainapp.exe matches the locally recorded output hash; this is an integrity check, not a signature. Preserve the generated madden05-build.json build manifest, exact catalog revision, baseline inputs and local payload bytes; the manifest records the resolved order, versions and hashes but cannot recover deleted assets.
 
-See the [borderless manifest](Borderless%20Window/mod.json) for a working four-file package and the [project README](README.md) for exact CLI syntax.
+See the [borderless manifest](Borderless%20Window/mod.json) for a working four-file package and the Installer_Source/TECHNICAL.md for exact CLI syntax.
 
 ## Design references
 

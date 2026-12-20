@@ -48,7 +48,7 @@ for role in ['QB','HB','WR','TE']:
   b.loc[j,'evidence_range_max']=min(99,np.interp(row['rank']-1-radius,slots,r)+1)
 save(b,'diagnostic')
 print(b.confidence.value_counts())
-assets=[G/'data0/DB_TEAMS.dat',G/'data0/DB_TEMPLATES.dat',G/'Gameplay.dll',G/'Saves/Saved/SimTest.fra',M/'Database/Local/Staged/receipt.json',M/'Database/TEMPLATES.SAYR.csv',R/'Local/M27/ROSTER-Official',R/'Local/Stock/NFL.csv',R/'derived.py',*Path.cwd().glob('snap_*.csv'),*Path.cwd().glob('stats_*.csv'),*(M/'Gameplay/Local/VetAllCurveTrial').glob('*MidReplay.json'),M/'Gameplay/Local/VetAllCurveTrial/NativeBandAllocations.csv']
+assets=[G/'data0/DB_TEAMS.dat',G/'data0/DB_TEMPLATES.dat',G/'Gameplay.dll',G/'Saves/Saved/SimTest.fra',M/'Database/Build Data/Staged/receipt.json',M/'Database/TEMPLATES.SAYR.csv',R/'Working Data/M27/ROSTER-Official',R/'Working Data/Stock/NFL.csv',R/'derived.py',*Path.cwd().glob('snap_*.csv'),*Path.cwd().glob('stats_*.csv'),*(M/'Gameplay/Research Inputs/Salary Curve').glob('*MidReplay.json'),M/'Gameplay/Research Inputs/Salary Curve/NativeBandAllocations.csv']
 save(pd.DataFrame([(str(p),hashlib.sha256(p.read_bytes()).hexdigest()) for p in assets],columns=['source','sha256']),'sources')
 db=assets[0].read_bytes()
 f=pd.DataFrame([r for i in [*range(32),228] for r in records(member(db,i),'PLAY')])

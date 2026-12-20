@@ -1,9 +1,9 @@
 # Overtime
 
-Gives both teams a chance to possess the ball in regular-season-style overtime, restores sudden death after a tied exchange, and caps the clock at 10 minutes. The AI can take a winning or tying field goal, but goes for it when trailing by four to eight. This is not a postseason overtime replacement.
+Regular-season-style overtime allows a first possession for each team, then sudden death after a tied reply, with a ten-minute clock cap. Modern AI recognizes a tying/winning field goal and goes for it when down four to eight and three points cannot save the game. This is not a postseason overtime rewrite.
 
-- **What ships:** part of [Gameplay.dll](../README.md), controlled by `[Overtime]` in `Gameplay.ini`.
-- **Exact change:** hooks the running US Patch 6 `mainapp.exe` at RVAs `0x28810` (clock), `0x1245C0` (advance) and, for modern AI, `0x117810` (playcalling). The original byte signatures are `clockBytes`, `advanceBytes` and `builder` in [Overtime.cpp](Overtime.cpp). These are in-memory hooks, not file offsets. No roster or schedule table changes.
-- **To adjust:** set `Enabled=0` for stock overtime, or `ModernAI=0` to keep the new overtime rules with stock AI. Restart before testing. Use a fresh game; resuming a save made in overtime is not supported by this module.
+In installed MaddenMods.ini, [Overtime] Enabled=0 restores stock overtime. ModernAI=0 keeps the extended possessions and clock but uses stock AI. Restart and start a new game after a change; saves made during overtime do not restore the custom tracker.
 
-See [research and tested scenarios](Research.md) for edge cases, including Ask Madden.
+Example: keep Enabled=1 and change ModernAI from 1 to 0. In a new exhibition, after an opening overtime field goal the other team should still get the ball. Restore ModernAI=1 and restart to undo. One CPU play choice is not a policy test.
+
+Overtime.cpp owns version-guarded in-memory hooks for clock (RVA 0x28810), period transition (0x1245C0) and playcalling (0x117810). OvertimeRules.h, PossessionRules.h and PlaycallingAI.h isolate decisions covered by the two named tests. See [evidence and limits](Research.md) and the [shared runtime build](../TECHNICAL.md).

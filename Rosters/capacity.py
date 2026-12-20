@@ -4,7 +4,7 @@ from pathlib import Path
 from collections import Counter
 from db_reader import archive_layout, directory, read_table
 
-folder = Path('Local/M27')
+folder = Path('Working Data/M27')
 
 def read(name):
     with (folder / (name + '.csv')).open(encoding='utf-8-sig') as f:

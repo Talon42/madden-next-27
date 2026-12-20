@@ -27,9 +27,9 @@ foreach($line in $Change){
 }
 
 . (Join-Path $PSScriptRoot 'TestWorkspace.ps1')
-$folder=Join-Path $PSScriptRoot "Local\Releases\MaddenInstaller_$Version"
+$folder=Join-Path $PSScriptRoot "Releases\MaddenInstaller_$Version"
 $path=Join-Path $folder $name
-$cli=Join-Path $PSScriptRoot 'Local\Build\Madden05ModTool.exe'
+$cli=Join-Path $PSScriptRoot 'Build Outputs\Madden05ModTool.exe'
 foreach($check in @($path,$cli)){
     Assert-RealPathChain $check
     if(!(Test-Path -LiteralPath $check -PathType Leaf)){throw "Required local file not found: $check"}

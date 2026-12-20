@@ -1,9 +1,19 @@
-# Xbox controller artwork
+# Xbox prompt artwork
 
-Use the [root Artwork commands](../../../README.md) to preview and import controller art or stage it for the installer. Button mappings and the runtime stay in [Controller Config](../../../../Controller%20Config/README.md).
+Paths are relative to the Madden Mods root. Controller Config owns input and
+the renderer. Artwork owns images.
 
-- **Play Call and Coin Toss:** Edit the existing `Replacements/PlayCall-Badges.png` (512 × 512). Keep the ten [badge cells](TECHNICAL.md) in place and keep pixels outside them transparent. To work in another Replacements folder, move this file rather than leaving a duplicate.
-- **On-field receivers:** Copy a 64 × 64 `Original/Receiver-<button>.png` into any Replacements folder under Artwork. The adapter updates only its registered PASSICON sprite in `data1/STADATA.dat`, archive member 153. Keep transparency; Madden's shared palette limits available colors.
-- **Glyphs:** Editable source vectors and legacy exports. Update the PNG that the Artwork workflow uses when changing a source symbol.
+- Play Call and Coin Toss: edit
+  Artwork/Controller/Xbox/Replacements/PlayCall-Badges.png (512 x 512).
+  Preserve all ten 48 x 48 cells and keep pixels outside those cells transparent.
+- Receivers: export with & ".\Artwork\Controller\Xbox\_Export Xbox Originals.cmd".
+  Copy a 64 x 64 Receiver-<button>.png from Original into Replacements,
+  edit it, and keep transparency. Only the registered PASSICON slot changes.
+- Development/Glyphs contains editable masters. The game uses the staged PNG,
+  not these vectors. Do not reuse numbered or trigger artwork as a binding.
 
-The [root texture index](../../../TextureIndex.json) maps the PNG names to the game. Verified source copies live in ignored `_BuildData/Stock`; see [Restore an original](../../../README.md#where-things-live). Menu font atlases, mappings and controller runtime behavior are not replaced by this art import.
+The A cell begins at (128,324). To recolor A, change only the inner letter or
+rim of that cell, leave all other cells untouched, then use
+& ".\Artwork\Test Import.cmd" with Madden closed. Check A in Play Call and
+Coin Toss; the green formation markers must remain. Restore the PNG and import
+again to undo. Other cells and slot rules are in the adjacent TECHNICAL.md.

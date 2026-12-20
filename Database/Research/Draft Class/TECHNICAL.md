@@ -15,7 +15,7 @@ The installed data0/DB_TEMPLATES.dat franchise database (member 3) has
 used. Capacity does not establish class size. Member 9 DRPS has 17
 position parameter rows, with no player names or class years.
 
-The local AMP checkout under Rosters/Local/amp/MaddenEditor/Core identifies
+The local AMP checkout under Rosters/Working Data/amp/MaddenEditor/Core identifies
 DRAFTCLASS as 1015 in EditorModel.cs and DRPL as drafted players. Its
 DraftModel.cs custom generator belongs to the editor. It cannot establish
 how mainapp.exe generates players. A [2004 Xbox discussion](https://forums.operationsports.com/forums/forum/football/madden-nfl-football/madden-nfl-old-gen/madden-nfl-old-gen-rosters/74153-madden-2005-draft-classes-xbox-gr8fuldave)
@@ -36,18 +36,18 @@ from 43 to 84. DRPL.POVR differs for every prospect. Preserve both values.
 DRPL.DPNM has 224 distinct non-511 values and 33 entries set to 511.
 Do not interpret these as completed selections at scouting.
 
-The local export Local/Draft2026.csv contains names, positions, selected raw
+The local export Research Outputs/Draft2026.csv contains names, positions, selected raw
 PLAY fields and all DRPL fields sorted by descending PLAY.POVR. Use
-`python audit_draft.py --export Local/A.fra` for a new file. Existing exports
+`python audit_draft.py --export Research Outputs/A.fra` for a new file. Existing exports
 are protected against overwrite. Raw fields may use game-specific offsets.
 
 ## Reproduce and compare
 
 Run with Python 3 on local copies of PC DB v8 saves. Keep saves and exports
-under ignored Local/ storage. The script only reads files.
+under ignored Research Outputs/ storage. The audit does not modify inputs; --export writes a new CSV in Research Outputs.
 
 ```powershell
-python audit_draft.py Local/A.fra Local/B.fra
+python audit_draft.py Research Outputs/A.fra Research Outputs/B.fra
 ```
 
 Compare two independent franchises with identical rosters at the first

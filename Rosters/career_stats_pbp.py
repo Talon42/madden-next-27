@@ -7,7 +7,7 @@ import concurrent.futures as futures,csv,gzip,hashlib,io,json,re,time,urllib.req
 from collections import Counter
 from pathlib import Path
 
-root=Path(__file__).resolve().parent/"Local"/"CareerStats"
+root=Path(__file__).resolve().parent/"Working Data"/"CareerStats"
 url="https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_{}.csv.gz"
 cols=("passing_long","rushing_long","receiving_long","kickoff_return_long","punt_return_long","kickoff_return_tds","punt_return_tds","interception_return_long","interception_return_tds","def_fumble_return_tds","kickoffs","kickoff_touchbacks")
 

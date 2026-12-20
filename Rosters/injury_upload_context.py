@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 import unicodedata
 
-NFL_PLAYERS = Path(__file__).resolve().parent / "Local/CareerStats/players_nflverse.csv"
+NFL_PLAYERS = Path(__file__).resolve().parent / "Working Data/CareerStats/players_nflverse.csv"
 POSITION = [
     {"QB"}, {"HB", "RB", "FB"}, {"HB", "RB", "FB"}, {"WR", "PR"}, {"TE", "FB"},
     *[{"OT", "OL", "G", "T", "C", "OG", "OC"} for _ in range(5)],

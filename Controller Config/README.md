@@ -1,15 +1,39 @@
 # Xbox Controller Config and Artwork
 
-For custom Play Call/Coin Toss and receiver graphics, use the [Xbox Artwork replacement guide](../Artwork/README.md). Controller mappings and runtime are maintained here.
+Config 1 is the default Xbox layout. Xidi supplies one game-local virtual
+controller and corrects the left-stick direction-change slowdown. Matching
+Play Call, Coin Toss and receiver icons identify the actual buttons. No
+reWASD, custom profile, system driver or new digital trigger binding is needed.
 
-**What it does:** Makes the approved Xbox layout the default Config 1. Xidi translates controller input and addresses the change-of-direction slowdown. The game uses matching Xbox prompts. You don't need reWASD or a custom profile. Triggers are not added as separate digital buttons.
+## What is editable
 
-**What it changes:**
-- In `data0/DB_TEMPLATES.dat`, member index 4 (fifth entry), updates the `EVTX` label field in the `EVBN` table. The member begins at file offset `0x8DD00`. Within it, the two groups start at `0xBCCC` (10 labels) and `0xC154` (8 labels), 20 bytes apart. The patch writes a glyph byte and a zero terminator per label, then refreshes the 4-byte checksum at member offset `0xC294`. The labels aren't action bindings.
-- In `data0/UIS_LIB_FONTS.dat`, updates menu font members 11 and 12 and adds the `0xA1` glyph alias in member 15 for Coin Toss. Indexes start at zero.
-- In `data1/STADATA.dat`, updates the receiver `PASSICON` artwork bank (member index 153). The display DLL also reads the installed `ControllerArtwork/PlayCall-Badges.png`.
-- Adds game-local Xidi files, including `dinput8.dll`, `Xidi.32.dll`, and `Xidi.ini`. It does not install a Windows driver.
+- Controller Config/Xidi.ini: [Mapper] Type selects the one approved layout.
+  The named mapping assigns A/B/X/Y/LB/RB/View/Menu/LS/RS in that order.
+  [Properties] CircleToSquarePercentStickLeft = 100 is a percent (0 to 100).
+  0 is uncorrected. [Workarounds] ActiveVirtualControllerMask = 0x01 exposes
+  one controller. The staged configuration is hash-pinned; an edit requires
+  coordinated launcher and manifest pins, not just a change to the text.
+- Controller Config/Config1Bindings.json: reference for context-specific
+  behavior, not a live setting. Labels are not action bindings.
+- Xbox prompt artwork: use Artwork/README.md. Example: edit the black
+  A badge inside Artwork/Controller/Xbox/Replacements/PlayCall-Badges.png,
+  retaining its 48 x 48 cell at x=128, y=324 in the 512 x 512 sheet. Use
+  Artwork/Test Import.cmd with Madden closed. A still selects in Practice,
+  its badge changes visually, and green player markers stay unchanged.
+  Restore the previous image and rerun Test Import to undo.
 
-**To make a change:** Start with [the binding reference](Config1Bindings.json) for input or [the source art](../Artwork/README.md) for labels and badges. Stage with [Stage-ControllerMods.ps1](Stage-ControllerMods.ps1), then test the affected prompts and buttons. Don't hand-edit the shared game archives. [mod.json](mod.json) pins the exact before/after file hashes. `Local/Assets` contains required installer payloads, not disposable test files.
+## Where things live
 
-See [artwork packaging](Artwork%20Packaging.md) and [technical notes](TECHNICAL.md) for the build and test details.
+- Display Runtime: active shared renderer source and focused cache tests.
+  Builds include it in MaddenMods.dll, not a separate controller DLL.
+- Tools: stock archive transformations for labels, menu fonts and Coin Toss.
+  Stage-ControllerMods.ps1 composes verified inputs; mod.json pins outputs.
+- Build Inputs/Legacy Catalog: ignored, hash-pinned assets for the historical standalone manifest; the installer uses its canonical shared catalog.
+- ThirdParty/Xidi: notices for the game-local upstream Win32 controller files.
+- Retained Evidence: old Config 1 mapper trial captures and rollback inputs, not an active installer payload.
+- Launcher: historical prototype; the production launcher is owned by
+  Installer_Source, and does not write to a running game process.
+- Research: the recorded controller mapping/format findings and small
+  authored samples. Not an installer input.
+
+See Controller Config/TECHNICAL.md for native fields and exact staging.

@@ -1,5 +1,5 @@
 import numpy as np,pandas as pd
-d=pd.read_csv('Rosters/Local/TraitOutcomeStudy/player_seasons.csv')
+d=pd.read_csv('Rosters/Working Data/TraitOutcomeStudy/player_seasons.csv')
 keys=['run','year','TGID']
 # Eligible team seasons require near-complete observations for passing and receiving, no injuries at opening for individual sensitivity.
 t=d.groupby(keys)[['gcca','gacm','guat']].sum()

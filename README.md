@@ -17,7 +17,7 @@ MaddenNext27 is a Windows PC mod for the original Madden NFL 2005. The portable 
 3. Under **Install location**, choose where the game should go. Enter a **New game folder name**. Setup creates that folder for you.
 4. Click **Install game**. When the official patch says **Madden NFL 2005 has been successfully updated**, click **OK** and wait for setup to finish.
 
-The setup window shows the installer version. The screenshot below shows the layout from the previous release.
+The setup window shows the installer version.
 
 <img src="docs/images/portable-setup.png" alt="Portable setup: game media folder, install location, and new game folder name" width="690">
 
@@ -28,7 +28,7 @@ The setup window shows the installer version. The screenshot below shows the lay
 1. In the new game folder, open **`MaddenNext27.exe`**. That's the game launcher; `MaddenNext27_Installer.exe` is the installer.
 2. At **Madden first-launch setup**, click **Yes** to open the display settings.
 3. Choose your monitor and render resolution, then click **Save**.
-4. If Madden shows its one-time graphics settings dialog, **leave everything as-is and click OK**. The screen may stay black through the intro video. Once the intro ends, the game opens on the selected monitor.
+4. If Madden shows its one-time graphics settings dialog, **leave everything as-is and click OK**. The screen may stay black briefly at startup before the game opens on the selected monitor.
 5. On later launches, a small window may appear briefly during the intro. It closes when the main game window opens.
 
 <img src="docs/images/first-launch.png" alt="Madden first-launch setup: choose Yes to configure your display" width="402">
@@ -47,7 +47,7 @@ All saves and game settings are in the game folder under **`Saves`**.
 
 - [Database: edit native tables, test-import, and stage the installer](Database/README.md)
 - [Mod guide: what each mod changes and how to edit it](docs/MODS.md)
-- [Beginner guide](START%20HERE.txt) and `Mod Menu.cmd` for building and checking local mods
+- Mod Menu.cmd opens the common development tasks; see docs/MODS.md for the menu and current feature guides.
 - [Installer source and build instructions](Installer_Source/README.md)
 - [Franchise budgets and salary cap](Franchise/Budgets/README.md)
 - [Franchise draft class research and save audit](Database/Research/Draft%20Class/TECHNICAL.md)

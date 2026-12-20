@@ -5,7 +5,7 @@ This guide lists native field codes from every exported CSV. Meanings apply only
 **Unknown** means we have not verified a translation. Do not infer it from a similar code in another table.
 The import helpers `_row` and `_identity` are not Madden fields. Leave them unchanged.
 
-Tables: [CITY](#city) · [COCH](#coch) · [COLL](#coll) · [CTLC](#ctlc) · [CTLG](#ctlg) · [DCHT](#dcht) · [OSUI](#osui) · [OTGO](#otgo) · [OTVI](#otvi) · [OWCI](#owci) · [OWCP](#owcp) · [OWFW](#owfw) · [OWSM](#owsm) · [OWSP](#owsp) · [PLAY](#play) · [SADP](#sadp) · [SAYP](#sayp) · [SAYR](#sayr) · [SCHH](#schh) · [SLRI](#slri) · [SMRC](#smrc) · [STAD](#stad) · [TEAM](#team) · [PCDE](#pcde) · [PCKI](#pcki) · [PCKP](#pckp) · [PCNG](#pcng) · [PCOF](#pcof) · [PCOL](#pcol) · [PSDE](#psde) · [PSKI](#pski) · [PSKP](#pskp) · [PSNG](#psng) · [PSOF](#psof) · [PSOL](#psol)
+Tables: [CITY](#city) · [COCH](#coch) · [COLL](#coll) · [CTLC](#ctlc) · [CTLG](#ctlg) · [DCHT](#dcht) · [OSUI](#osui) · [OTGO](#otgo) · [OTVI](#otvi) · [OWCI](#owci) · [OWCP](#owcp) · [OWFW](#owfw) · [OWSM](#owsm) · [OWSP](#owsp) · [PLAY](#play) · [SADP](#sadp) · [SAYP](#sayp) · [SAYR](#sayr) · [SCHH](#schh) · [SCWE](#scwe) · [SLRI](#slri) · [SMRC](#smrc) · [STAD](#stad) · [TEAM](#team) · [PCDE](#pcde) · [PCKI](#pcki) · [PCKP](#pckp) · [PCNG](#pcng) · [PCOF](#pcof) · [PCOL](#pcol) · [PSDE](#psde) · [PSKI](#pski) · [PSKP](#pskp) · [PSNG](#psng) · [PSOF](#psof) · [PSOL](#psol)
 
 ### Evidence and conflicts
 
@@ -397,6 +397,15 @@ Tables: [CITY](#city) · [COCH](#coch) · [COLL](#coll) · [CTLC](#ctlc) · [CTL
 | `SEWT` | Phase code (0 preseason, 25 regular, 50 wild card, 75 divisional, 100 conference, 125 Super Bowl, 150 Pro Bowl) |
 | `SEYR` | Season index |
 | `SGNM` | Game number within week |
+
+## SCWE
+
+| Field | Meaning |
+|---|---|
+| `PPRD` | Performance progression period (0 preseason, 1-3 regular, 4 playoffs, 5 Super Bowl; absent row treated as 7) |
+| `PRAR` | Progression award flag; a participating team can be eligible in this week or one week earlier when idle in the flagged week |
+| `SEST` | Season phase (9 preseason, 0 regular season/postseason) |
+| `SEWN` | Zero-based week in the phase; NEXT regular indexes 0-17, playoffs 18-21 |
 
 ## SLRI
 

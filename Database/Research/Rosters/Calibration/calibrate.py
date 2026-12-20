@@ -2,9 +2,9 @@ from pathlib import Path
 import hashlib,json,os,sys
 ROOT=Path(__file__).resolve().parent
 os.chdir(ROOT)
-os.environ['MPLCONFIGDIR']=str(ROOT/'Local')
+os.environ['MPLCONFIGDIR']=str(ROOT.parent/'Distribution/Research Environment')
 os.environ['OPENBLAS_NUM_THREADS']='1'
-sys.path.insert(0,str(ROOT.parent/'Distribution/Local/lib'))
+sys.path.insert(0,str(ROOT.parent/'Distribution/Research Environment/lib'))
 if not __debug__: raise RuntimeError("Validation required")
 import numpy as np,pandas as pd
 from derived import overall,POSITIONS as P,ALIASES,WEIGHTS

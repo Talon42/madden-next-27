@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DB = ROOT / "Database"
 GAME = ROOT.parent / "MaddenNext27"
 ARCHIVES = ("data0/DB_TEMPLATES.dat", "data0/DB_TEAMS.dat", "data0/StreamedData.db")
-STAGE = DB / "Local" / "Staged"
+STAGE = DB / "Build Data" / "Staged"
 STAGE_RECEIPT = STAGE / "receipt.json"
 REQUIRED = ("PGID", "position", "old_PINJ", "proposed_PINJ", "source_PINJ")
 MIRROR = ("POID", "TGID", "PFNA", "PLNA", "PPOS", "PINJ", "PSTA", "PTGH", "PIMP", "POVR")
@@ -137,7 +137,7 @@ def apply(path, expected_hash, receipt, write):
     print(f"Candidate covers {len(candidate)} players; changed: {counts}; {len(changes)} mirror CSVs.")
     if not write:
         return
-    need(receipt.resolve().is_relative_to((DB / "Local").resolve()), "Receipt must be under Database/Local")
+    need(receipt.resolve().is_relative_to((DB / "Build Data").resolve()), "Receipt must be under Database/Build Data")
     need(not receipt.exists(), "Refusing to replace existing proof receipt")
     backup = make_backup(DB)
     snapshot = dict(candidate=str(path.resolve()), candidate_sha256=expected_hash, previous_stage=prior,

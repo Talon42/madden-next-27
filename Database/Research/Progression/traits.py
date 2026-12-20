@@ -2,7 +2,7 @@ from extract import *
 from array import array
 g=defaultdict(lambda:[array('b') for _ in A])
 seen=set();counts=Counter()
-for r in csv.reader(open('Local/deltas.csv',encoding='utf8')):
+for r in csv.reader(open('Evidence Data/deltas.csv',encoding='utf8')):
  if r[0]=='run':continue
  run,y,event=r[:3]
  counts['switch']+=r[9]!=r[10]
@@ -14,7 +14,7 @@ for r in csv.reader(open('Local/deltas.csv',encoding='utf8')):
   if typ not in seen and (abs(int(r[19]))>=2 or (any(d) and r[19]=='0' and event=='Pre-Reg')):
    print(','.join(r[:24]),[(k,v) for k,v in zip(A,d) if v]);seen.add(typ)
 print(counts)
-with open('Local/traits.csv','w',newline='') as f:
+with open('Evidence Data/traits.csv','w',newline='') as f:
  w=csv.writer(f);w.writerow('run event trait n gain loss min p10 median p90 max mean'.split())
  for (run,event),arrays in g.items():
   for k,a in zip(A,arrays):

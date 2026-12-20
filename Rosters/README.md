@@ -1,21 +1,53 @@
 # Rosters
 
-Start at the [canonical rerate guide](RERATE.md) for new roster uploads, calculation order, current policies, and verification.
+The default roster supplies player traits, bios, positions, clubs, contracts,
+depth assignments, and historical statistics when a new franchise is created.
+These edits do not rewrite any existing franchise save.
 
-For default player ratings, bios, and depth charts, edit the [Database CSVs](../Database/README.md). Use the sync review to keep the franchise and per-team copies aligned. Apply them with Database/_Test Import.cmd or stage them with Database/_Stage Installer.cmd. Existing saves do not inherit these edits.
+## What can I change?
 
-- DB_TEMPLATES.dat, member **5**, stores the league-wide PLAY (players) and DCHT (depth chart) tables.
-- DB_TEAMS.dat stores each club's copies and the free-agent player table. Use the [Table Index](../Database/_TableIndex.md) to find a team.
-- This folder keeps the shared roster readers, converters, rating tools, and their local snapshots. The .ros under Local/Current is a reference capture, not the production editing source. A manual rating edit in a raw CSV does not automatically recalculate Overall or reorder the depth chart.
+Start here for hand edits to the current roster. Use Rosters/RERATE.md instead
+for a full conversion from a new Madden roster upload. Paths below are relative
+to the Madden Mods repository.
 
-See [Roster Research](../Database/Research/Rosters/Research%20Notes.md) for the old converters' workflows, roster balance, and rating and contract experiments.
+- Player ratings and identity: Database/TEMPLATES.PLAY.csv is the league copy;
+  team and free-agent copies in Database/TEAMS.*.PLAY.csv must match. Use
+  Database/_TableIndex.md to find the right table mirror, using the PGID and
+  exact player identity rather than row number or name alone.
+- Native attributes such as PAWR, PSPD, PTHA, PINJ, PSTA and PTGH are 0-99.
+  A CSV edit does not automatically update stored POVR, native importance,
+  tendency, the depth chart or a cached team Overall.
+- Read Rosters/RERATE.md for derived values and safety checks. The cap, contract
+  negotiation rules and career-history source files are separate systems.
 
-See [Overall formula reference](../Database/Research/Rosters/Overall%20Formula.md) for all 21 positional calculations, stock PORC weights, rounding, and stored-rating verification.
+## Worked example
 
-For the source-driven opening-roster conversion, see [reusable calibration](../Database/Research/Rosters/Calibration/Refined/README.md) and [opening free agents](../Database/Research/Rosters/Calibration/Refined/InitialFA/README.md). These describe the mathematical converter. The verified 2026 opening roster, affiliation correction and approved 57-player PFF polish are now installed in the test build and staged in the canonical Database CSVs and included in installer 1.2.6.0. The one-off polish is not baked into the rating converter.
+Suppose a QB in the opening roster has PAWR 70 and should have 72. Verify his
+PGID, PAWR and native position in TEMPLATES.PLAY.csv and the team's PLAY mirror.
+Edit PAWR in the paired copies and recalculate his stored POVR with the exact
+native position estimator documented in
+Database/Research/Rosters/Overall Formula.md. Recalculate club PIMP and native
+PTEN as described in Rosters/RERATE.md. Do not edit PGID, depth assignment,
+salary or unrelated fields. Review the CSV diff, close the test game and use
+Database/_Test Import.cmd for the authorized test import. Check the updated
+attribute in a fresh franchise. To undo, restore those reviewed CSV rows and
+their derived values, then repeat the test import. Existing saves do not change.
+This example is hypothetical; no opening player is edited by this guide.
 
-### Opening-roster importance (PIMP)
+## What is here?
 
-After final club membership, position and stored OVR are known, run `python -B Rosters/reset_importance.py` from the repository root to preview, then repeat with `--apply`. This is the required final pass after canonical roster changes. It recalculates the 32 club rosters, checks PGID mirrors, changes only PIMP, and preserves all existing free-agent PIMP values. Then use the normal Database test-import and staging commands. The separate `current_roster.py stage-ratings` pathway recalculates every peer on affected clubs automatically.
+- RERATE.md: supported conversion steps, exact commands and review gates.
+- Technical Guide.md: current tools/build consumers, working inputs and outputs,
+  and why older compatibility paths remain.
+- Career Stats Sources.md: source IDs and public statistical data used for
+  career histories and awards; read this before refreshing the season cache.
+- Python modules beside this guide: native readback and roster development
+  components. Some are kept only to reproduce prior research and are not inputs
+  to the installer. See the Technical Guide for the distinction.
+- Ignored working data: original RL5 and stock captures, NFL source/cache
+  inputs, current scratch receipts and authorized candidate outputs. These are
+  not installed files. Never publish copyrighted originals or large exports.
 
-The reusable converter computes native PIMP by default when `TargetTGID` supplies final Madden 05 opening affiliates (1–32 or 1009). For unsigned players also provide `ExistingPIMP` from a verified previous legacy or complete last-club context. Only a genuinely newly generated unsigned rookie can use the explicit `GeneratedRookie=1` initialization; unknown veterans stop the production CLI rather than receiving an estimate. See [mechanics and validation](../Database/Research/Rosters/Durability/README.md).
+No independent roster DLL is required. The installer uses the staged Database
+archives, not the scratch copy under Rosters. Database/README.md is authoritative
+for import, stage, and rollback safeguards.

@@ -16,7 +16,7 @@ from derived import POSITIONS, importance as legacy_importance
 
 RATINGS = ('PIMP','PSTA','PINJ','PTGH')
 CLUB = lambda r: 0 <= r['TGID'] <= 32
-LOCAL = HERE / 'Local'
+LOCAL = HERE / 'Research Data'
 
 
 def csv_rows(path):

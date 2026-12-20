@@ -10,7 +10,7 @@ from pathlib import Path
 import csv, collections as C
 from nfl_availability import physical
 HERE=Path(__file__).resolve().parent
-LOCAL=HERE/'Local'
+LOCAL=HERE/'Research Data'
 ROOT=HERE.parents[3]
 def rows(p):
     with p.open(encoding='utf-8-sig',newline='') as f:
@@ -56,7 +56,7 @@ def main():
             if w==last[t] and (active or ir):end.add((t,r['pfr_id']))
         played=C.defaultdict(set); starters=C.defaultdict(list)
         path=LOCAL/f'snap_counts_{y}.csv'
-        if not path.exists():path=ROOT/'Rosters'/'Local'/'CareerStats'/path.name
+        if not path.exists():path=ROOT/'Rosters'/'Working Data'/'CareerStats'/path.name
         for r in rows(path):
             if r['game_type']!='REG' or not r['pfr_player_id']:continue
             t=team(r['team']);w=num(r['week']);pid=r['pfr_player_id'];p=group(r['position'])

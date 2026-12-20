@@ -9,7 +9,7 @@ from database_tables import ROOT, need, registry
 
 # Field meanings are table-specific. Only add a label with evidence.
 # Team/city/coach/venue coordinates: Research/League Data/PC Integration.md and
-# Research/Legacy League Data/Franchise planner source. Roster labels: Rosters
+# Research/League Data source evidence. Roster labels: Rosters
 # bio, ratings, payroll, and contract scripts, and the roster research notes.
 KNOWN = {
     "TEAM": {

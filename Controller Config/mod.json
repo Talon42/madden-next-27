@@ -14,57 +14,57 @@
   "assets": [
     {
       "id": "xidi-dinput8",
-      "path": "Local/Assets/dinput8.dll",
+      "path": "Build Inputs/Legacy Catalog/dinput8.dll",
       "sha256": "7f2a1c7616515153d899b726c8ecf72d5fa81c27a9d14b5c394cdd2e09f325c5"
     },
     {
       "id": "xidi-core",
-      "path": "Local/Assets/Xidi.32.dll",
+      "path": "Build Inputs/Legacy Catalog/Xidi.32.dll",
       "sha256": "771c991cfbf7d02dc58eb1a83ca39a68b1a029446cfef1f8875150de6aca38a8"
     },
     {
       "id": "xidi-config",
-      "path": "Local/Assets/Xidi.ini",
+      "path": "Build Inputs/Legacy Catalog/Xidi.ini",
       "sha256": "a2b56f846dc70bfb150b1ef18c4206691bf8fbe0ec895fd690a8ff8307c467bd"
     },
     {
       "id": "xidi-notice-license",
-      "path": "Local/Assets/LICENSE",
+      "path": "Build Inputs/Legacy Catalog/LICENSE",
       "sha256": "67d6602b211972d9648f1d82a15d538332d3c434d17da786fb01a7c90ce149db"
     },
     {
       "id": "xidi-notice-boost-license",
-      "path": "Local/Assets/Boost_LICENSE",
+      "path": "Build Inputs/Legacy Catalog/Boost_LICENSE",
       "sha256": "beb8e42e9d6b4284e03304d05a81a0755200a965fc8d0a5e0aea1e84cf805d6e"
     },
     {
       "id": "xidi-notice-hookshot-license",
-      "path": "Local/Assets/Hookshot_LICENSE",
+      "path": "Build Inputs/Legacy Catalog/Hookshot_LICENSE",
       "sha256": "6c9de1f585b401176901c1716457033f84f0755538cb21b4ddeae01f90ba9f3c"
     },
     {
       "id": "xidi-notice-xstdbitset-license",
-      "path": "Local/Assets/XstdBitSet_LICENSE",
+      "path": "Build Inputs/Legacy Catalog/XstdBitSet_LICENSE",
       "sha256": "beb8e42e9d6b4284e03304d05a81a0755200a965fc8d0a5e0aea1e84cf805d6e"
     },
     {
       "id": "playcall-hd",
-      "path": "Local/Assets/PlayCall-Badges.png",
+      "path": "Build Inputs/Legacy Catalog/PlayCall-Badges.png",
       "sha256": "890c8a418b694473dabdb81a1b2c58879bbbc001ab4dc2ec65833de510ed7aed"
     },
     {
       "id": "button-labels",
-      "path": "Local/Assets/button-labels.bdelta",
+      "path": "Build Inputs/Legacy Catalog/button-labels.bdelta",
       "sha256": "70145badbefcd7ca53dbeb4430ec28cef2d50e605addf9f203887e08116b3ff9"
     },
     {
       "id": "button-font",
-      "path": "Local/Assets/button-font.bdelta",
+      "path": "Build Inputs/Legacy Catalog/button-font.bdelta",
       "sha256": "d03003b9d27b17f9fcc559de02abf74abad9648bd98f66e12c58df14ff5786c1"
     },
     {
       "id": "receiver-badges",
-      "path": "Local/Assets/receiver-badges.bdelta",
+      "path": "Build Inputs/Legacy Catalog/receiver-badges.bdelta",
       "sha256": "c8c638316d5b1255829942a17b55a3249edfa6b83cdf4c071a3ee55618421106"
     }
   ],

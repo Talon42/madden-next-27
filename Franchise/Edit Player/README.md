@@ -1,9 +1,8 @@
-# Franchise Edit Player
+Franchise Edit Player
+=====================
 
-> Installer 1.2.6.0 contains the guarded Franchise editor. Live testing confirmed two working right-click Edit rows where all eleven stock actions are eligible. The native VM clamps both popup arrays to their declared eleven-element capacity. The desktop repair expands those arrays to twelve elements; see [the technical notes](TECHNICAL.md#duplicate-franchise-popup-edit-19-december-2026) for the live failure evidence and repaired build status.
+Adds Edit to Team Management and right-click, opening the highlighted player. Franchise names are read-only; mapped ratings and appearance controls can be saved. Unsupported bulk changes, invalid position moves and mismatched native layouts are rejected. Standalone editing remains separate. Existing supported franchises can use the editor; no save conversion or separate DLL is needed.
 
-Adds Edit to the Team Management toolbar and right-click menu. Both should open the highlighted player in the game's native editor. Unmapped field changes are rejected rather than sent through the full native player commit.
+Source/ contains the guarded native editor. Tools/ produces pinned scene fragments under Build Output/, which is local generated output. Tests/ checks allowed edits, rollback and bounded writes. Research/ explains the native route and duplicate-menu diagnosis.
 
-**Scope:** Runtime in Gameplay.dll. It supplies guarded copies of data0/UIS_GRP_ALL.dat scenes, not a repacked archive. Franchise menu group/member 16/7 shares a layout with standalone 7/14; the editor is 7/17, and Information is 7/11. Edits target the active PLAY row and can involve DCHT for position changes. The native commit guard is RVA 0x24CE2E. See the [installer handoff](INSTALLER-HANDOFF.md) and [technical notes](TECHNICAL.md) for pinned bytes and field mappings.
-
-**Verify:** Use a disposable franchise save. Test both Edit buttons and Cancel first; confirm the highlighted player, then test one supported edit across normal save/reload. Check the standalone editor separately.
+Worked check: in a disposable save, try both Edit paths on the same player. Set Speed 93 to 94 and save normally. Reopen after franchise save/reload and verify speed is 94 while contract/name remain unchanged. Cancel a second edit and verify it did not persist. Restore 93 or discard the disposable copy. See Technical Guide.md for the allowlist and rebuild example.

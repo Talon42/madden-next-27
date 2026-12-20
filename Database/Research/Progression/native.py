@@ -6,7 +6,7 @@ from capstone import Cs, CS_ARCH_X86, CS_MODE_32
 
 root = Path("../../..")
 exe = (root / "Borderless Window/Game/mainapp.exe").read_bytes()
-session = root / "Gameplay/Kickoff/Local/Session-20261214-194319"
+session = root / "Gameplay/Kickoff/Research Captures"
 code = (session / "kickoff-before.text.bin").read_bytes()
 data = (session / "kickoff-before.data.bin").read_bytes()
 b = bytes(0x400000) + exe[:4096] + code + exe[0x40A000:0x494000] + data

@@ -33,7 +33,7 @@ def compare(file, stock):
 
 
 if __name__ == '__main__':
-    with (ROSTERS/'Local/Stock/NFL.csv').open(encoding='utf-8-sig') as f:
+    with (ROSTERS/'Working Data/Stock/NFL.csv').open(encoding='utf-8-sig') as f:
         baseline = {int(p['POID']): p for p in csv.DictReader(f)}
     for path in sys.argv[1:]:
         compare(Path(path), baseline)

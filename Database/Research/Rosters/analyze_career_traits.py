@@ -138,7 +138,7 @@ for (pos,out),q in res.query('subset=="all"').groupby(['position','outcome']):
  q=q[q.trait!='POVR'].sort_values('adjusted_rank_r',key=lambda a:a.abs(),ascending=False)
  print(pos,out,int(q.n.iloc[0]),'; '.join(f"{v.trait}:{v.adjusted_rank_r:+.2f}" for v in q.iloc[:4].itertuples()),flush=True)
 if '--write' in sys.argv:
- outdir=Path('Rosters/Local/TraitOutcomeStudy')
+ outdir=Path('Rosters/Working Data/TraitOutcomeStudy')
  outdir.mkdir(parents=True,exist_ok=True)
  for name,frame in [('player_seasons',df),('checkpoints',audit),('association',res)]:
   path=outdir/(name+'.csv')

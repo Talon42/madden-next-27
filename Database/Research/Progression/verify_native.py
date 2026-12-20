@@ -2,7 +2,7 @@
 
 import sys, random, collections
 
-sys.path.insert(0, "Local/emulator")
+sys.path.insert(0, "Evidence Data/emulator")
 from unicorn import Uc, UC_ARCH_X86, UC_MODE_32
 from unicorn.x86_const import (
     UC_X86_REG_EAX as A,

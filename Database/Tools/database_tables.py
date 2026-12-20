@@ -70,7 +70,7 @@ def registry(root):
 def init(root, game):
     """One-time capture; never overwrites editable CSVs."""
     meta,names=registry(root)
-    need(not (root/"Local"/"Seed").exists(),"Seed already exists; do not re-export over canonical tables")
+    need(not (root/"Build Data"/"Seed").exists(),"Seed already exists; do not re-export over canonical tables")
     need(not any(root.glob("*.csv")),"CSV already exists; refusing to overwrite it")
     validate_game(game)
     blobs={name:read(game/name) for name in PATHS.values()}
@@ -82,7 +82,7 @@ def init(root, game):
         result,changes=import_csv(blobs[path],index,table,content)
         need(result==blobs[path] and not changes,f"{name} failed the byte-exact round trip")
         tables[name]=content
-    seed=root/"Local"/"Seed"
+    seed=root/"Build Data"/"Seed"
     seed.mkdir(parents=True)
     try:
         for path,blob in blobs.items():
@@ -99,7 +99,7 @@ def compile_tables(root, overlays=None):
     meta,names=registry(root)
     actual={p.name for p in root.glob("*.csv")}
     need(actual==set(names),f"Missing tables: {sorted(set(names)-actual)}; unexpected CSVs: {sorted(actual-set(names))}")
-    seed={p:read(root/"Local"/"Seed"/p) for p in PATHS.values()}
+    seed={p:read(root/"Build Data"/"Seed"/p) for p in PATHS.values()}
     need({k:digest(v) for k,v in seed.items()}==meta["seed"],"Seed archives changed; restore the original seed")
     result=dict(seed)
     hashes,changes={},{}
@@ -307,7 +307,7 @@ def stage(root, yes, policy=None):
     result[PATHS["TEMPLATES"]]=expand_awards(result[PATHS["TEMPLATES"]])
     print(f"Franchise template: AWPL reserves {CAPACITY} player-award slots.")
     finance = None
-    active_finance = root/"Local"/"FinanceRelease.json"
+    active_finance = root/"Build Data"/"FinanceRelease.json"
     if active_finance.is_file():
         from finance_template import compose, protected_tables_digest, PROTECTED_SHA256
         pair = json_read(active_finance)
@@ -318,7 +318,7 @@ def stage(root, yes, policy=None):
             need(set(pair)=={"schemaVersion","gameplaySha256","protectedFinanceTablesSha256"},
                  "Invalid unified finance release pin")
             runtime_name="MaddenMods.dll" if pair["schemaVersion"] == 3 else "Gameplay.dll"
-            runtime=read(root/"Local"/"ReleaseRuntime"/runtime_name)
+            runtime=read(root/"Build Data"/"ReleaseRuntime"/runtime_name)
             if pair["schemaVersion"] == 3:
                 need(b"MaddenModsLaunchV1\0" in runtime, "Combined runtime export missing")
             need(digest(runtime)==pair["gameplaySha256"],"Unified runtime changed; reverify and re-pin")
@@ -334,14 +334,24 @@ def stage(root, yes, policy=None):
                  "Unified runtime is missing verified career grid and player awards support")
             need("Owner annual cash arithmetic and shared finance display use wide dollars and billions".encode("utf-16le") in runtime,
                  "Unified runtime is missing the verified billions display")
+            if pair["schemaVersion"] == 3:
+                sim_modules=("franchise-sim-pace-trial","franchise-sim-pass-trial",
+                             "franchise-sim-efficiency-trial","franchise-sim-kicking-trial",
+                             "franchise-sim-decision-trial","franchise-coach-personality-trial",
+                             "franchise-sim-third-down-trial","franchise-sim-down-pass-trial",
+                             "Third completion -13, fourth -22")
+                need(all(s.encode("utf-16le") in runtime for s in sim_modules),
+                     "Unified release runtime is missing the approved quick-sim/coach profile")
+                need("franchise-sim-trace".encode("utf-16le") not in runtime,
+                     "Diagnostic simulation tracing cannot enter the release runtime")
             finance={"templateSha256":digest(result[key]),"gameplaySha256":digest(runtime)}
         else:
             donor = REPO/"Database"/"Build Inputs"/"Legacy Finance Template.dat"
-            runtime = read(REPO/"Gameplay"/"Local"/"FinanceCandidate"/"Gameplay.dll")
+            runtime = read(REPO/"Gameplay"/"Build Data"/"FinanceCandidate"/"Gameplay.dll")
             result[key] = compose(result[key],read(donor))
             finance = {"templateSha256":digest(result[key]),"gameplaySha256":digest(runtime)}
             need(pair==finance,"Finance candidate pair changed; verify and re-pin it before staging")
-    staged=root/"Local"/"Staged"
+    staged=root/"Build Data"/"Staged"
     if (staged/"receipt.json").exists():
         prior=json_read(staged/"receipt.json").get("archives",{})
         if set(prior)==set(result):
@@ -352,8 +362,8 @@ def stage(root, yes, policy=None):
         else:summary(changes)
     else:summary(changes)
     confirm("Stage these tables for the next installer build?",yes)
-    local=root/"Local"
-    with tempfile.TemporaryDirectory(dir=local,prefix="installer-stage-") as tmp:
+    build_data=root/"Build Data"
+    with tempfile.TemporaryDirectory(dir=build_data,prefix="installer-stage-") as tmp:
         payload=Path(tmp)/"payload";payload.mkdir()
         write_payload(payload,result)
         receipt=payload/"receipt.json"
@@ -365,7 +375,7 @@ def stage(root, yes, policy=None):
         subprocess.run([sys.executable,"-B",str(REPO/"Installer_Source"/"Stage-DatabasePayload.py"),
                         "--output",str(payload),"--receipt",str(receipt)],check=True)
         commit_csvs(root,overlays,journal,original)
-        target=local/"Staged"
+        target=build_data/"Staged"
         previous=None
         if target.exists():
             plain_dir(target)
@@ -383,7 +393,7 @@ def test_import(root, game, yes, policy=None):
     from table_sync import commit_csvs
     seed,result,hashes,changes,overlays,journal,original=prepare_tables(root,yes,policy)
     key=digest(str(game).casefold().encode())[:16]
-    records=root/"Local"/"Test Imports"/key
+    records=root/"Build Data"/"Test Imports"/key
     marker=records/"last.json"
     old=json_read(marker) if marker.exists() else {}
     expect=old.get("after",{})

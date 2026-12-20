@@ -113,3 +113,35 @@ __pycache__/
 # Private Madden 05 installer and database build inputs
 /Database/Build Inputs/
 /Installer_Source/Build Inputs/
+
+# Private purpose-named build, fixture and output directories
+/Franchise/Owner Mode/Build Inputs/
+/Franchise/History/Research Inputs/
+/Franchise/Schedule/Research Inputs/
+/Franchise/Edit Player/Build Output/
+/Franchise/History/Build Output/
+/Franchise/Simulator/Build Output/
+/Franchise/Simulator/Run Data/
+/Franchise/Depth Chart/Build Output/
+/Gameplay/Build Output/
+/Borderless Window/Native Display/Build Output/
+/Installer_Source/Build Outputs/
+/Installer_Source/Releases/
+/Installer_Source/Test Outputs/
+/Gameplay/Build Inputs/
+/Gameplay/Kickoff/Research Captures/
+/Gameplay/Research Inputs/
+/Borderless Window/Build Inputs/
+/Database/Build Data/
+/Franchise/Schedule/Build Output/
+
+# Database research captures, replay libraries and generated exports
+/Database/Research/Progression/Evidence Data/
+/Database/Research/Draft Class/Research Outputs/
+/Rosters/Working Data/
+/Rosters/Research Inputs/
+/Database/Research/Rosters/Distribution/Research Environment/
+/Database/Research/Rosters/Durability/Research Data/
+/Controller Config/Build Inputs/
+/Controller Config/Build Output/
+/Controller Config/Retained Evidence/

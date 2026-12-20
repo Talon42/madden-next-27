@@ -1,62 +1,43 @@
-"""Inspect Madden 05 SPAD and build an isolated QB accuracy experiment."""
+"""Read SPAD skill bins from an explicitly supplied Madden 05 StreamedData.db."""
+import argparse
 import csv
-import hashlib
 from pathlib import Path
-import struct
 import sys
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[2] / 'Rosters'))
-from db_reader import directory, read_table, crc, need
+sys.path.insert(0, str(HERE.parents[2] / "Rosters"))
+from db_reader import directory, read_table
 
-SOURCE = HERE.parents[3] / 'MaddenNext27/data0/StreamedData.db'
-STOCK = 'fb0b733cd91cb1c53d79dfac3bfb732a6ac6654f940ded0110c3038180680591'
-FIELDS = 'PSTR PAGI PSPD PACC PAWR PCTH PCAR PTHP PTHA PKPR PKAC PBTK PTAK PPBK PRBK PINJ PSTA PTGH PJMP PKRT'.split()
+# Only name slots independently resolved in the native generation trace.
+FIELDS = {34: "PAWR", 37: "PTHP", 38: "PTHA", 45: "PINJ", 46: "PSTA", 47: "PTGH"}
 
 
 def inspect(data):
     _, entries = directory(data)
-    start, end = next((s, e) for name, s, e in entries if name == 'SPAD')
+    start, end = next((s, e) for name, s, e in entries if name == "SPAD")
     table = read_table(data, start, end)
-    return table, list(table.records(data, table.fields))
+    return list(table.records(data, table.fields))
 
 
-def build(stock):
-    need(hashlib.sha256(stock).hexdigest() == STOCK, 'Unrecognized source database')
-    table, rows = inspect(stock)
-    result = bytearray(stock)
-    expected = [r.copy() for r in rows]
-    targets = [i for i, r in enumerate(rows) if r['PDRP'] == 0 and r['SPAI'] == 38]
-    need([rows[i]['SAOR'] for i in targets] == [308,309,310,311], 'Unexpected QB bins')
-    for i in targets:
-        offset = table.start + 40 + 16 * len(table.fields) + i * table.size
-        value = int.from_bytes(result[offset:offset+table.size], 'little')
-        for field, rating in [('SPAM', 90), ('SPAA', 99)]:
-            _, bit, width = table.fields[field]
-            need(rating < 1 << width, 'Rating overflow')
-            value = (value & ~(((1 << width)-1) << bit)) | (rating << bit)
-            expected[i][field] = rating
-        result[offset:offset+table.size] = value.to_bytes(table.size, 'little')
-    struct.pack_into('<I', result, table.end, crc(result[table.start+40:table.end]))
-    need(inspect(result)[1] == expected, 'SPAD verification failed')
-    need(result[:table.start] == stock[:table.start] and result[table.end+4:] == stock[table.end+4:], 'Unexpected external edits')
-    return result, rows
+def main():
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("archive", type=Path, help="owned DB8 StreamedData.db to read")
+    cli.add_argument("--group", type=int, help="only this native SPAD.PDRP value")
+    cli.add_argument("--field", choices=FIELDS.values(), help="only this verified attribute")
+    cli.add_argument("--spai", type=int, help="only this raw SPAI index")
+    args = cli.parse_args()
+    fields = "PDRP SPAI SAOR SPAM SPAA SPAP".split()
+    writer = csv.writer(sys.stdout, lineterminator="\n")
+    writer.writerow(["Field", *fields])
+    for r in sorted(inspect(args.archive.read_bytes()), key=lambda row: row["SAOR"]):
+        if not 30 <= r["SPAI"] <= 49:
+            continue
+        field = FIELDS.get(r["SPAI"], "")
+        if ((args.group is None or args.group == r["PDRP"])
+                and (args.field is None or args.field == field)
+                and (args.spai is None or args.spai == r["SPAI"])):
+            writer.writerow([field, *(r[k] for k in fields)])
 
 
-if __name__ == '__main__':
-    candidate, rows = build(SOURCE.read_bytes())
-    folder = HERE / 'Local/QB90/data0'
-    folder.mkdir(parents=True, exist_ok=True)
-    out = folder / SOURCE.name
-    if out.exists():
-        need(out.read_bytes() == candidate, 'Existing candidate differs')
-    else:
-        with out.open('xb') as stream:
-            stream.write(candidate)
-    with (HERE / 'Local/stock_rating_bins.csv').open('w', newline='') as stream:
-        writer = csv.writer(stream)
-        writer.writerow(['Field','PDRP','SPAI','SAOR','SPAM','SPAA','SPAP'])
-        for row in sorted(rows, key=lambda r: r['SAOR']):
-            if 30 <= row['SPAI'] <= 49:
-                writer.writerow([FIELDS[row['SPAI']-30]] + [row[k] for k in 'PDRP SPAI SAOR SPAM SPAA SPAP'.split()])
-    print(len(rows), 'SPAD rows verified', hashlib.sha256(out.read_bytes()).hexdigest())
+if __name__ == "__main__":
+    main()

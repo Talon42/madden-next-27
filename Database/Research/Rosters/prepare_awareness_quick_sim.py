@@ -11,7 +11,7 @@ sys.path.insert(0, str(_HelperPath(__file__).resolve().parent))
 import save_probe_helpers as _probe
 a=vars(_probe)
 r=a['records']; unpack=a['unpack']; save=a['SAVES']; need=a['require']
-OUT=ROOT/'Rosters/Local/AwarenessQuickSim'
+OUT=ROOT/'Rosters/Working Data/AwarenessQuickSim'
 parser=argparse.ArgumentParser()
 parser.add_argument('seed',nargs='?',default='SimTestReg')
 parser.add_argument('--field',choices=('PAWR','PTHP','PTHA'),default='PAWR')

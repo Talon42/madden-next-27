@@ -3,7 +3,7 @@ def key(r):return tuple(r[k] for k in ('POID','PFNA','PLNA','PHGT','PCOL'))
 def status(r):
  if not r:return 'absent'
  return 'club' if r['TGID']<32 else str(r['TGID'])
-with gzip.open('Local/cache.gz') as f,open('Local/moves.csv','w',newline='',encoding='utf8') as out:
+with gzip.open('Evidence Data/cache.gz') as f,open('Evidence Data/moves.csv','w',newline='',encoding='utf8') as out:
  w=csv.writer(out);w.writerow('run file POID first last height college old new pos age exp stored'.split())
  for run,count in [('base',159),('wide',155)]:
   prev={}

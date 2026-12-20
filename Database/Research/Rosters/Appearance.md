@@ -1,6 +1,6 @@
 # Appearance conversion references
 
-Run `python appearance.py` after roster intake and stock extraction. It generates a [legacy field reference](../../../Rosters/Local/M27/appearance05_reference.csv), a [modern item inventory](../../../Rosters/Local/M27/equipment27_inventory.csv) and [body slider trials](../../../Rosters/Local/M27/body05_trial.csv). These are research exports.
+Run `python appearance.py` after roster intake and stock extraction. It generates a [legacy field reference](../../../Rosters/Working%20Data/M27/appearance05_reference.csv), a [modern item inventory](../../../Rosters/Working%20Data/M27/equipment27_inventory.csv) and [body slider trials](../../../Rosters/Working%20Data/M27/body05_trial.csv). These are research exports.
 
 ## Faces and hair
 

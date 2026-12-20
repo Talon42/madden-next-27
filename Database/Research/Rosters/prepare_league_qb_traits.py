@@ -79,7 +79,7 @@ for arm,_,_ in arms:
     rr=[row for row in report if row['arm']==arm]
     print(arm,[row['team'] for row in rr], [round(np.mean([row[k] for row in rr]),2) for k in ('ovr','awr_before','awr_test','thp_before','thp_test','tha_before','tha_test','spd','acc','offense')])
 if '--apply' in sys.argv:
-    folder=ROOT/'Rosters/Local/AwarenessQuickSim'
+    folder=ROOT/'Rosters/Working Data/AwarenessQuickSim'
     buf=io.StringIO(newline='')
     w=csv.DictWriter(buf,fieldnames=list(report[0]));w.writeheader();w.writerows(report)
     outputs={folder/'LeagueQBTraits.json':(json.dumps(receipt,indent=2)+'\n').encode(),folder/'LeagueQBTraits.csv':buf.getvalue().encode(),dest:new}

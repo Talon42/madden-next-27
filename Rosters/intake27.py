@@ -8,7 +8,7 @@ parser.add_argument('--upload',type=Path)
 parser.add_argument('--out',type=Path)
 args=parser.parse_args()
 PROJECT = Path(__file__).resolve().parents[1]
-out=args.out or Path('Local/M27')
+out=args.out or Path('Working Data/M27')
 if args.upload and not args.out:
     parser.error('--upload requires a new --out directory')
 if args.upload and (not out.resolve().is_relative_to(PROJECT.parent.resolve()) or out.exists()):
@@ -118,7 +118,7 @@ write('players',[dict(Team=teams[p['TGID']],Name=p['PFNA']+' '+p['PLNA'],Positio
     Overall=p['POVR'],Age=p['PAGE'],PlayerID=p['PGID'],**p) for p in players])
 write('equipment',[dict(PGID=k,Loadout=i,**item) for k,(_,v) in blobs.items()
     for i,loadout in enumerate(v.get('LOUT',[])) for item in loadout.get('PINS',[])])
-with open('Local/Stock/fields.csv',encoding='utf-8-sig') as f:
+with open('Working Data/Stock/fields.csv',encoding='utf-8-sig') as f:
     old={x['field']:x for x in csv.DictReader(f) if x['table']=='PLAY'}
 new=set().union(*players)
 print('PLAY codes',len(new),len(new&old.keys()),len(old.keys()-new))

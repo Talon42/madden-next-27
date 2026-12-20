@@ -1,12 +1,19 @@
 import unittest
+from unittest.mock import patch
 from match_overall import BASE, FIXED, SOURCE, fit, overall, importance, read, histogram
 
 
 class MatchTests(unittest.TestCase):
     def test_full_curve(self):
-        fit()
+        generated = {}
+        def capture(name, rows):
+            generated[name] = [{k:str(v) for k,v in r.items()} for r in rows]
+        with patch('match_overall.write', side_effect=capture), patch('pathlib.Path.write_text') as atlas:
+            fit()
+        self.assertEqual(atlas.call_count, 1)
+        self.assertNotIn('/*DATA*/', atlas.call_args.args[0])
         old = read(SOURCE.parent/'Stock/NFL.csv')
-        new = read(SOURCE/'ratings05_matched.csv')
+        new = generated['ratings05_matched.csv']
         previous = read(SOURCE/'trial_selective.csv')
         self.assertEqual(len(new),2232)
         for fa in (None,True,False):

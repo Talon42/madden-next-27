@@ -70,7 +70,7 @@ for pos in ('K','P'):
         rr=[x for x in rows if x['position']==pos and x['arm']==arm]
         print(pos,arm,len(rr),[round(np.mean([x[k] for x in rr]),1) for k in ('PKAC_test','PKPR_test','PAWR_test','POVR_test')],','.join(x['team'] for x in rr))
 if '--apply' in sys.argv:
-    folder=ROOT/'Rosters/Local/AwarenessQuickSim'
+    folder=ROOT/'Rosters/Working Data/AwarenessQuickSim'
     buf=io.StringIO(newline='');w=csv.DictWriter(buf,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
     outputs={folder/'SpecialistTraits.json':(json.dumps(receipt,indent=2)+'\n').encode(),folder/'SpecialistTraits.csv':buf.getvalue().encode(),dest:new}
     need(not any(z.exists() for z in outputs),'Output collision')

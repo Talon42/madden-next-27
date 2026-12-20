@@ -1,6 +1,6 @@
 from extract import *
 def read(name):return list(csv.DictReader(open(name+'.csv')))
-rates=read('Local/rates')
+rates=read('Evidence Data/rates')
 def start(title,note):
  global art
  art=['<style>text{font:14px Segoe UI,sans-serif;fill:#173453} .title{font-size:24px;font-weight:bold}</style>',f'<text class="title" x="30" y="38">{title}</text>']
@@ -41,7 +41,7 @@ for j,run in enumerate(['base','wide']):
   label(235+1550*p,y+4,f"{p:.2%}   {r['raw']} / {r['n']}")
 end('events',680)
 start('Rostered rookies  /  2027–2047 entry classes','Stored OVR • blue current mean • orange same players at entry • gray entire entry class • n = rostered at each observation, including returns')
-c=read('Local/cohorts')
+c=read('Evidence Data/cohorts')
 for j,run in enumerate(['base','wide']):
  x=70+j*575;label(x,107,run)
  for v in range(60,86,5):
@@ -65,7 +65,7 @@ for j,run in enumerate(['base','wide']):
  y=115+j*405;label(25,y,run);label(115,y,'Goal')
  for i in range(11):
   b=i+9;label(25,y+27+i*31,'0–49' if not i else f'{5*b}–{5*b+4}')
- for k,r in enumerate([None]+[r for r in read('Local/distribution') if r['pool']=='club' and r['metric']=='POVR' and r['position']=='All' and r['run']==run]):
+ for k,r in enumerate([None]+[r for r in read('Evidence Data/distribution') if r['pool']=='club' and r['metric']=='POVR' and r['position']=='All' and r['run']==run]):
   x=115+34*k
   if k:label(x,y,r['year'][2:])
   for b in range(9,20):

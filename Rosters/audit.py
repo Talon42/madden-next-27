@@ -1,6 +1,6 @@
 import re,csv
 from pathlib import Path
-root=Path('Local/amp/MaddenEditor/Core/Record')
+root=Path('Working Data/amp/MaddenEditor/Core/Record')
 sources=dict(zip('PLAY TEAM COCH CITY STAD TUNI DCHT INJY PORC PCDE PCOF PCKI PCKP PCOL PSDE PSOF PSKI PSKP PSOL PSNG TSSE'.split(),'PlayerRecord TeamRecord CoachRecord CityRecord StadiumRecord UniformRecord DepthChartRecord InjuryRecord OverallRecord CareerStatsDefenseRecord CareerStatsOffenseRecord CareerPuntKickRecord CareerPKReturnRecord CareerStatsOffensiveLineRecord SeasonStatsDefenseRecord SeasonStatsOffenseRecord SeasonPuntKickRecord SeasonPKReturnRecord SeasonStatsOffensiveLineRecord SeasonGamesPlayedRecord SeasonStatsTeamRecord'.split()))
 import struct
 from collections import Counter
@@ -73,7 +73,7 @@ def readable(x,v):
     return v
 
 def compare_ps2(pool):
-    with open('Local/ref/saves/DEFAULT/DEFAULT_PLAY.csv',encoding='utf-8-sig') as f:
+    with open('Working Data/ref/saves/DEFAULT/DEFAULT_PLAY.csv',encoding='utf-8-sig') as f:
         ps={r['PGID']:r for r in csv.DictReader(f)}
     matches=[(p,ps[str(p['PGID'])]) for p in pool if str(p['PGID']) in ps and
              all(p[k]==ps[str(p['PGID'])][k] for k in ('PFNA','PLNA'))]

@@ -10,12 +10,12 @@ from collections import Counter
 
 from db_reader import archive_layout, directory, read_table, need
 
-out = Path('Local/Stock')
+out = Path('Working Data/Stock')
 stock = Path('../Borderless Window/Game/data0')
 live = Path('../../Madden NFL 2005/data0')
 stats = dict(line.split(' ',1) for line in Path('stats.txt').read_text().splitlines())
 labels = {}
-with zipfile.ZipFile('Local/ref/setup/mdb05_data_dict.ods') as z:
+with zipfile.ZipFile('Working Data/ref/setup/mdb05_data_dict.ods') as z:
     sheets = ET.fromstring(z.read('content.xml')).findall('.//{*}table')
 for name,sheet in zip(('PLAY','TEAM','DCHT','INJY'),sheets[1:]):
     for row in sheet.findall('.//{*}table-row')[1:]:

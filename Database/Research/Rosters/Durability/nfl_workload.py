@@ -15,7 +15,7 @@ def ranks(v):
 
 
 def main():
-    source=PROJECT/'Rosters/Local/CareerStats'
+    source=PROJECT/'Rosters/Working Data/CareerStats'
     cross={int(r['PGID']):r for r in csv_rows(source/'opening_identity_crosswalk.csv')}
     roster=csv_rows(LOCAL/'conversion_dry_run.csv'); ids=Counter(r['PFR_ID'] for r in cross.values() if r['PFR_ID']); snaps=defaultdict(list)
     for season in (2023,2024,2025):

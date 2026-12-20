@@ -1,5 +1,5 @@
-# Touchbacks
+# Kickoff touchback mechanism
 
-This module changes eligible regular kickoff touchbacks from the receiving team's 20 to its 35 when [Kickoff] TouchbackYardLine=35. It does not move the tee, change punt touchbacks, or implement modern kickoff alignment. The tested punt touchback remained at the 20. Out-of-range or absent settings retain the stock 20.
+Patch 6 entry RVA 0x32D60 and caller window at 0x33457 are signature-checked before installing the resolver detour. After the original resolution, the wrapper calls Touchbacks::TouchbackSpot using the pre-spot, down, flags and longitudinal result. The rule targets only standard kickoff touchbacks resolving to the native 20. Normal returns, punts, penalty-displaced tees and other outcomes are outside the filter. Live checking found a punt touchback still at 20. If the guarded hook cannot install, MaddenMods.log reports the status and stock placement remains.
 
-The module owns its supported-build check, placement filter, guarded resolver hook, and startup result. It refuses to install beyond the startup window; if a requested hook cannot be verified and installed, Gameplay.log reports failure separately from the kickoff tee. See ../Kickoff/README.md for the original research and ../README.md for building and validation.
+See the [feature settings](README.md) and the [full runtime rebuild](../TECHNICAL.md).

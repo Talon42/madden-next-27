@@ -1,9 +1,8 @@
-# 2026 Franchise Schedule
+2026 Franchise Schedule
+=======================
 
-Starts new modded franchises with three preseason weeks and an 18-week, 272-game regular season. The 2026 matchups are bundled; users do not import a CSV or edit a save. Eligible modded franchises carry the expanded schedule into later seasons. Stock franchises are not rewritten on load.
+New supported franchises get three preseason weeks and an 18-week, 272-game regular season (17 games per team), with modern postseason and later rollover behavior. Official 2026 matchups ship in the opening fixture. Existing stock-origin saves are not rewritten on load.
 
-**Scope:** Both an on-disk archive contribution and Patch 6 runtime logic. In data0/DB_TEMPLATES.dat, the schedule updates member 3 (OTIW, SCHD, SCHH) and appends opening seed 12; stock seed 7 stays intact. The year-zero import calls use seed 12 at RVAs 0x35FE42 and 0x3726B2. See [installer ownership and conflict rules](Installer%20Merge.md) and [integration evidence with exact guards](Integration%20Evidence.md).
+Source/ contains the opening/rollover and broadcast runtime and the compact standings index. Saves/ScheduleRanks.bin is generated normally; no legacy loose-file imports. Assets/2026.csv is a reference, not a game configuration. Tools/ verifies the reference and compares a disposable save. Tests/ covers slots, matchups, standings and rollover. Research/ records verified limits; ignored Research Inputs/ contains exactly the old evidence still consumed by Database studies, not installer inputs.
 
-**Packaged in 1.2.5.0:** The 133-slot AWPL reserve prevents the reproduced Week 18 early stop caused by a full award table. The runtime puts per-season standings in one generated `Saves/ScheduleRanks.bin`; it does not import obsolete loose root files. See the [integration evidence](Integration%20Evidence.md).
-
-**Verify:** Run python validate.py to check [2026.csv](2026.csv), then test New Franchise, PRE 3 to REG 1, Week 18, postseason and a rollover. The offline validator checks the reference schedule, not the game DLL. See [technical notes](TECHNICAL.md) for historical experiments and acceptance checks.
+Verify: python -B Franchise/Schedule/Tools/validate.py from the repo root. Expect 48 preseason games and 272 regular-season games. For a disposable in-game check, compare preseason, regular Week 18, postseason and rollover to the next year; check a stock-origin control. Editing the reference CSV alone does not change a game. See Technical Guide.md for a worked broadcast code edit.

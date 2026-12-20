@@ -159,7 +159,7 @@ def review(root, seed, result, hashes, changes, yes, policy):
         return {},None
     meta,names = registry(root)
     pin = digest(json.dumps(meta,sort_keys=True).encode("utf-8"))
-    checkpoint = root/"Local"/JOURNAL
+    checkpoint = root/"Build Data"/JOURNAL
     old = json_read(checkpoint) if checkpoint.exists() else {}
     previous = old.get("fields",{}) if old.get("registry")==pin else {}
     peers = list(locate_groups(names,seed,result,changes))
@@ -234,11 +234,11 @@ def commit_csvs(root, overlays, journal, hashes, backup=None):
     verify_snapshot(root,hashes)
     if not overlays:
         return
-    local=root/"Local"
+    build_data=root/"Build Data"
     own_backup=backup is None
     folder=(backup or make_backup(root))/"CSV"
     folder.mkdir()
-    checkpoint=local/JOURNAL
+    checkpoint=build_data/JOURNAL
     before={}
     pending={}
     try:

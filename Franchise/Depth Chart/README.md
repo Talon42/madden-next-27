@@ -1,7 +1,10 @@
-# Franchise Depth Chart
+Franchise Depth Chart
+=====================
 
-Refreshes CPU-managed lineups before Play or Sim. A human-owned team with Reorder Depth Chart set to **User** keeps its manual lineup. **CPU** enables the refresh. Later games in the same week only reconsider teams whose inputs changed.
+Refreshes CPU-managed lineups before Play or Sim. On the human team, Reorder Depth Chart = User preserves manual lineups; CPU delegates them. Teams with no changed inputs in the same week are not rewritten. No new save or separate DLL is required.
 
-**Scope:** Runtime in the primary Gameplay.dll, included in the 1.2.5.0 Gameplay payload and guarded by the Patch 6 executable and Franchise 2026 bundle membership. Older installations can use the legacy Franchise2026.enabled marker. No archive replacement or standalone save patch. The routine works with the live DCHT depth chart and roster, injury and rating inputs; normal game saving handles persistence. See [native paths and test evidence](Research.md) for exact hook locations and byte checks.
+The related team Overall adjustment is display-only. It uses the weighted starters and does not replace the native grade used to simulate outcomes. There is no slider for the team rating.
 
-**Verify:** Check Play and Sim, a same-week reload, and both lineup settings. Build-Dev.ps1 runs synthetic rollback tests and emits a local test DLL without installing or launching it. See [technical notes](TECHNICAL.md) for release build and packaging.
+Source/ holds the native Patch 6 lineup transaction, week cache and display scaling. Tests/ holds bounded-write and rating checks. Research/ retains native observations.
+
+Worked check: manually swap two healthy players in a disposable franchise with Reorder Depth Chart = User, then Play or Sim and verify that order stays. Repeat with CPU enabled and a clearly better eligible reserve; the CPU-managed lineup may reorder. Undo by restoring User and restoring the manual slots or discarding the disposable save. Technical Guide.md gives a code-level display example.

@@ -23,6 +23,6 @@ def extract(f):
   r['est']=overall(r['PPOS'],r)
  return [f.parent.name,f.name,hashlib.sha256(b).hexdigest(),*s.values(),*m.values(),len(players),len(starts)],players
 if __name__=='__main__':
- with ProcessPoolExecutor(5) as pool,gzip.open('Local/cache.gz','wb',compresslevel=1) as out:
+ with ProcessPoolExecutor(5) as pool,gzip.open('Evidence Data/cache.gz','wb',compresslevel=1) as out:
   for item in pool.map(extract,sorted(Path('../../../../FranchiseSim').glob('*/*.fra'))):
    pickle.dump(item,out)

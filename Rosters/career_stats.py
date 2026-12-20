@@ -2,7 +2,7 @@
 
 From the repo root: python -B Rosters/career_stats.py
 Inputs: matched regular-season NFLverse player seasons and optional exact PBP
-supplement under Rosters/Local/CareerStats. Output stays in its Candidate dir.
+supplement under Rosters/Working Data/CareerStats. Output stays in its Candidate dir.
 """
 from collections import Counter, defaultdict
 import csv
@@ -15,7 +15,7 @@ from build_roster import archive, member, rebuild, unpack, records
 from db_reader import archive_layout, directory, need
 
 HERE = Path(__file__).resolve().parent
-WORK = HERE / 'Local' / 'CareerStats'
+WORK = HERE / 'Working Data' / 'CareerStats'
 GAME = HERE.parents[1] / 'MaddenNext27' / 'data0'
 OPENING_YEAR = 2026
 PINS = {

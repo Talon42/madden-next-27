@@ -23,16 +23,16 @@ class SyncDecisionTests(unittest.TestCase):
         self.assertEqual(sync.classify("test",(a,b),False,{"test":45}).winner,44)
 
 
-@unittest.skipUnless((db.ROOT/"Local/Seed").exists(),"Local archive seeds not available")
+@unittest.skipUnless((db.ROOT/"Build Data/Seed").exists(),"Checked archive seeds not available")
 class ArchiveSyncTests(unittest.TestCase):
     def test_review_cancel_no_sync_and_sync_across_real_copies(self):
         with tempfile.TemporaryDirectory(prefix="madden-sync-test-") as temp:
             root=Path(temp)/"Database"
             root.mkdir()
             shutil.copy2(db.ROOT/"_tables.json",root)
-            shutil.copytree(db.ROOT/"Local/Seed",root/"Local/Seed")
+            shutil.copytree(db.ROOT/"Build Data/Seed",root/"Build Data/Seed")
             _,names=db.registry(root)
-            seeds={p:(root/"Local/Seed"/p).read_bytes() for p in db.PATHS.values()}
+            seeds={p:(root/"Build Data/Seed"/p).read_bytes() for p in db.PATHS.values()}
             for name,(path,offset,table) in names.items():
                 with (root/name).open("w",encoding="utf-8-sig",newline="") as f:
                     f.write(db.export_csv(seeds[path],offset,table))
@@ -65,7 +65,7 @@ class ArchiveSyncTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError,"Cancelled"):
                         db.prepare_tables(root,False,None)
                 self.assertIn("Proposed shared value", output.getvalue())
-                self.assertFalse((root/"Local"/sync.JOURNAL).exists())
+                self.assertFalse((root/"Build Data"/sync.JOURNAL).exists())
                 candidate=db.prepare_tables(root,True,"no-sync")
                 self.assertFalse(candidate[4])
                 self.assertNotIn("TEMPLATES.COCH.csv",candidate[3])

@@ -8,14 +8,14 @@ $version=(Get-Content -LiteralPath (Join-Path $PSScriptRoot 'InstallerReleaseVer
 if($version -notmatch "\A$versionPattern\z"){
  throw 'InstallerReleaseVersion.txt must contain four dot-separated numbers, e.g. 1.1.0.0.'
 }
-$releaseRoot=Join-Path $PSScriptRoot 'Local\Releases'
+$releaseRoot=Join-Path $PSScriptRoot 'Releases'
 foreach($path in @((Split-Path -Parent $releaseRoot),$releaseRoot)){
  if((Test-Path -LiteralPath $path) -and ((Get-Item -LiteralPath $path -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)){
   throw "Release paths must not be links: $path"
  }
 }
 $release=Join-Path $releaseRoot ("MaddenInstaller_"+$version)
-$build=Join-Path $PSScriptRoot 'Local\Build'
+$build=Join-Path $PSScriptRoot 'Build Outputs'
 if(Test-Path -LiteralPath $release){throw "Installer version $version already exists. Bump InstallerReleaseVersion.txt; releases are never overwritten."}
 
 # Own only plain, version-named directories containing exactly our regular setup EXE.
@@ -43,12 +43,15 @@ try {
  $repo=Split-Path -Parent $PSScriptRoot
  $database=Join-Path $repo 'Database'
  if(Test-Path -LiteralPath $database){
-  $staged=Join-Path $database 'Local\Staged'
+  $staged=Join-Path $database 'Build Data\Staged'
   if(-not (Test-Path -LiteralPath (Join-Path $staged 'receipt.json') -PathType Leaf)){
    throw 'Database tables are not staged. Run Database\_Stage Installer.cmd first.'
   }
   $baseCatalog=if($env:MADDEN_MOD_CATALOG){$env:MADDEN_MOD_CATALOG}else{Join-Path $repo 'Installer_Source\Build Inputs\Catalog'}
-  $resolvedCatalog=Join-Path ([IO.Path]::GetTempPath()) ('MaddenNext27-Catalog-'+[Guid]::NewGuid().ToString('N'))
+   . (Join-Path $PSScriptRoot 'TestWorkspace.ps1')
+  Assert-RealPathChain $build
+  New-Item -ItemType Directory -Path $build -Force | Out-Null
+  $resolvedCatalog=Join-Path $build ('MaddenNext27-Catalog-'+[Guid]::NewGuid().ToString('N'))
   & python -B (Join-Path $PSScriptRoot 'Stage-DatabasePayload.py') --catalog $baseCatalog --stage $staged --csv-root $database --output $resolvedCatalog
   if($LASTEXITCODE){throw 'Database catalog validation failed. No installer was built.'}
   $env:MADDEN_MOD_CATALOG=$resolvedCatalog
@@ -63,10 +66,11 @@ try {
  $env:MADDEN_DATABASE_CATALOG_RESOLVED=$oldDatabaseResolved
  if($resolvedCatalog -and (Test-Path -LiteralPath $resolvedCatalog)){
   $owned=Get-Item -LiteralPath $resolvedCatalog -Force
-  $tmpParent=(Get-Item -LiteralPath ([IO.Path]::GetTempPath()) -Force).FullName.TrimEnd('\')
+  $tmpParent=(Get-Item -LiteralPath $build -Force).FullName.TrimEnd('\')
   if($owned.Parent.FullName.TrimEnd('\') -eq $tmpParent -and
      $owned.Name -cmatch '\AMaddenNext27-Catalog-[a-f0-9]{32}\z' -and
      -not ($owned.Attributes -band [IO.FileAttributes]::ReparsePoint)){
+   if(Get-ChildItem -LiteralPath $owned.FullName -Force -Recurse | Where-Object {$_.Attributes -band [IO.FileAttributes]::ReparsePoint}){throw 'Linked item in temporary catalog'}
    Remove-Item -LiteralPath $owned.FullName -Recurse -Force
   }else{throw "Unexpected temporary installer catalog location: $resolvedCatalog"}
  }
