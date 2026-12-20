@@ -155,7 +155,7 @@ def main():
     spec=importlib.util.spec_from_file_location("stage_resolver",db.REPO/"Installer_Source"/"Stage-DatabasePayload.py")
     resolver=importlib.util.module_from_spec(spec);spec.loader.exec_module(resolver)
     catalog=work/"ResolvedCatalog"
-    base=db.REPO/"Franchise"/"Budgets"/"Local"/"Finance2026"/"Catalog"
+    base=db.REPO/"Installer_Source"/"Build Inputs"/"Catalog"
     resolver.resolve(base,newstage,candidate,catalog)
     cli=db.REPO/"Installer_Source"/"Local"/"Build"/"Madden05ModTool.exe"
     for profile, extra in [("Full",[]),("VanillaPortable",[]),("CoreOnly",[]),("Custom",["--select","franchise-2026"])]:

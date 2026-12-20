@@ -9,7 +9,7 @@ import tempfile
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[1]
 TOOL=ROOT/"Installer_Source"
-CATALOG=ROOT/"Franchise"/"Budgets"/"Local"/"Finance2026"/"Catalog"
+CATALOG=ROOT/"Installer_Source"/"Build Inputs"/"Catalog"
 DB=ROOT/"Database"
 OLD="d51ef015191687f6760c20d321a36a56524df9a601aa99d328828d2c1215a464"
 NEW="f28df023bb73309a7e97d0e7e08371f10e3e58051df1c23319a29aed4bb94b88"

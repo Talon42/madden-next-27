@@ -1,11 +1,9 @@
-# Owner accounting after the Pro Bowl
+# Owner cash, income, prices and costs
 
-[Project page](https://chatgpt.com/space/page_c9c88815e1088191b9e13795d3a95971) · [Inventory](../../../Franchise/Budgets/Inventory/README.md)
+## What was investigated
+Matched 2026/2027 Baltimore post-Pro Bowl saves measured cash, annual and weekly receipts, shared revenue and TV. This is a separate ledger from cap room; extra ticket sales do not create cap space. Player payroll can feed expense accounting, so the ledgers are related but not interchangeable.
 
-**Baltimore’s owner ledger uses $50,000 per unit in both seasons.** The 2026 and 2027 balance sheets supplied with SalaryEndY1 and SalaryEndY2 were taken after advancing the Pro Bowl. The TV notice appeared in 2027 preseason Week 1. These saves supersede the earlier SalaryTest2 estimate for this run.
-
-## Income reconciliation
-
+## Baltimore reconciliation
 |Line|2026 units|2027 units|2026 dollars|2027 dollars|
 |---|---:|---:|---:|---:|
 |Tickets|732|953|$36.60M|$47.65M|
@@ -16,18 +14,17 @@
 |Local TV|0|84|$0|$4.20M|
 |Total|2617|3304|$130.85M|$165.20M|
 
-OTIW weekly sales cover eight and nine paid home dates respectively. OWTI.OWEM stayed 620 and the displayed maintenance stayed $31M. OWTI.OWIV 84 and OWTY 3 agree with the $4.20M annual award for three years. SalaryTest2 had a different award of 104 units. All five parking prices match the Year 2 screen directly in dollars and are identical in both saves. Zero advertising provides no conversion test.
+Owner units were $50,000 here. OTIW covers eight vs nine paid home dates; OWTI.OWEM stayed 620 ($31M maintenance). OWTI.OWIV 84 and OWTY 3 match $4.20M/year local TV for three years; a separate save had 104 units, not a correction to this pair. Five parking prices match the Year 2 screen directly in dollars. Zero ad spend does not prove ad conversion.
 
-## Shared revenue and annual growth
+OWMI.OWRI follows the outgoing season cap rounded down to $50K units (e.g. $94,989,992 -> $94.95M); SLRI.SCAD already holds the following cap at these checkpoints. Consequently never multiply the following cap into the prior year's shared-income reconciliation. OWII.OINM/OEXM were 50,000. OWLI/OWOI approximately 0.01/1.01 in the second save are leads, not a proven independent inflation policy.
 
-The earlier 20% estimate used the wrong unit. OWMI.OWRI matches the outgoing season cap rounded down to $50,000 increments in both examples. $94,989,992 becomes $94,950,000. The saves already hold the following cap in SLRI.SCAD, first $94,989,992 and then $112,088,184. The second increase is about 18%. All 19 minimums and four RFA amounts rise 1% at the second transition. This matches SAYR rows 0 and 1. OWMI.OWLI and OWOI decode to approximately 0.01 and 1.01 in the second save. Verify any later effects before introducing recurring inflation.
+Cash: displayed Year 1 expenses $114.45M, net $16.40M. The completed Year 1 OTIS row later recorded income 2,617 ($130.85M), expense 2,373 ($118.65M), net $12.20M. Add current $25.30M net to get $37.50M cash. The intervening expense cause is unknown. Year 2 player expense $103.35M matches truncating (TMSA 9296 + TCP0 1041) / 5 in owner units even though TMSA already includes TCP0. This is a possible double-count in that path, not proven universal; isolate a second penalized club.
 
-## Cash reconciliation
+## Owner data keys and price policy
+- OWGP defines 22 categories; OTGO 704 prices keyed by team/category; OTAD has 128 team ads and OADI four definitions. OTIW weekly OWIT/OWIC/OWIM/OWIP are ticket/concession/merchandise/parking receipts, OWFA/OWFS attendance/support, OWEA weekly expenses. OTIS records annual history; OWTI team financials and OWTS sponsorships are distinct.
+- StreamedData.db OWSP.OWGA matches seating by stadium and item. OWCP.OWGA matches city and item on other prices. OSUI.STUC/STUM give upgrade price and signed maintenance change. Check TGID/venue/city before joining; not all owner menu values use owner-ledger or player-money units.
+- Selected fixed prices were modernized once, not indexed to recurring cap/demand growth. Historical CPI-U values 197.6 (Nov 2005) and 336.040 (Nov 2026), ratio 1.700607 (about +70.06%). Examples at $50K/unit: 84 -> 143 units ($4.20M -> $7.15M), and 620 -> 1054 ($31M -> $52.70M) when this factor is applied. Medical Facility changed $8M -> $13.6M and its upkeep $2M -> $3.4M. Check canonical editable tables for exact implemented rows; do not replay the old 8% financial generator.
+- Do not infer every expense or price scaled correctly from the 30-year ledger totals alone. Full ad/upgrade affordability, expense components, annual staff totals and the unexplained historical history adjustment are still open. Long Franchise Audit.md covers the independent width, signed-division and formatter changes.
 
-Year 1 showed $114.45M expenses and $16.40M net. In the Year 2 save, the completed Year 1 OTIS row records 2617 income and 2373 expense units. That is $130.85M less $118.65M, leaving $12.20M. Add the current $25.30M net to get exactly $37.50M cash. The change is on the historical expense side. The saves cannot identify the intervening transaction. The identical $4.20M TV figure is included in Year 2 income.
-
-Year 2 player expenses of $103.35M match truncating (TMSA 9296 + TCP0 1041) divided by five to whole owner units. TMSA already includes TCP0. Check another penalized club before treating this as duplicate charging. Annual staff totals cannot be read directly from OWEC at this stage.
-
-## 2026 implementation decision
-
-Keep the $50,000 conversion unchanged. Test the new $301.2M cap for 6024 shared units before modifying shared revenue. Apply the agreed one-time CPI adjustment to fixed local TV offers and base maintenance. An 84-unit award would become 143 units ($7.15M) and 620 maintenance units would become 1054 ($52.70M), rounding once to nearest unit. Validate a nonzero upgrade quote separately. Leave contract length, eligibility and recurring growth untouched during the first test.
+## Evidence and repeatability
+Field inventory and source checks: Franchise/Budgets/Research/Field Inventory. The matched values here remain as evidence; exact old saves were not kept as project dependencies. Recreate by inspecting actual save checkpoints with current read-only finance tools: compare the same club before and after Pro Bowl and first preseason/TV posting; verify each native field and liability separately. A one-click controlled price change helps determine menu units. Use owner cash and cap space as two separate metrics.

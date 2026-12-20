@@ -1,8 +1,10 @@
-# Field dictionary
+Field dictionary
+================
 
-All monetary columns ending in USD contain numeric dollars, including historical amounts converted from source millions. Every pct column is on the 0–100 percentage scale (20 means 20%). Blank signifies unavailable, inapplicable or suppressed coverage. A measured zero is retained when available.
+All monetary columns ending in USD contain numeric dollars, including historical amounts converted from source millions. Every pct column is on the 0-100 percentage scale (20 means 20%). Blank signifies unavailable, inapplicable or suppressed coverage. A measured zero is retained when available.
 
-## ContractObservations.csv
+ContractObservations.csv
+------------------------
 
 | Field | Definition |
 |---|---|
@@ -26,7 +28,8 @@ All monetary columns ending in USD contain numeric dollars, including historical
 | flags | Verified clauses or unknown detail annotation; no comprehensive clause coverage |
 | source_url, verification_url, confidence | Player profile, direct supplementary verification and evidence quality |
 
-## VeteranBands.csv and RookieBands.csv
+VeteranBands.csv and RookieBands.csv
+------------------------------------
 
 | Field | Definition |
 |---|---|
@@ -34,8 +37,8 @@ All monetary columns ending in USD contain numeric dollars, including historical
 | n, year_mix, market_mix | Count and distribution of retained events |
 | apy_median_usd | Median nominal APY across years, unadjusted |
 | target_apy_cap_pct | Median signing-year APY share, suppressed below 3 observations |
-| p25_cap_pct, p75_cap_pct | Central 50% empirical APY-share interval, n≥8 |
-| p10_cap_pct, p90_cap_pct | Empirical tails, n≥20 |
+| p25_cap_pct, p75_cap_pct | Central 50% empirical APY-share interval, n>=8 |
+| p10_cap_pct, p90_cap_pct | Empirical tails, n>=20 |
 | observed_min_cap_pct, observed_max_cap_pct | Observed sample extrema, descriptive |
 | lower_delta_pct, upper_delta_pct | Relative deviation of quartiles from median |
 | median_term | Median contract years; fractional median indicates adjacent terms |
@@ -45,7 +48,8 @@ All monetary columns ending in USD contain numeric dollars, including historical
 | confidence | Data count based confidence; structural limitations still apply |
 | median_total_usd, median_first_cap_hit_usd, median_first_cap_hit_cap_pct, median_guarantees_usd | Medians of available total, rookie first cap charge, charge share and source-reported guarantee |
 
-## MaddenTargets2026-2055.csv
+MaddenTargets2026-2055.csv
+--------------------------
 
 | Field | Definition |
 |---|---|
@@ -60,7 +64,8 @@ All monetary columns ending in USD contain numeric dollars, including historical
 | wide_total_limit_exceeded, wide_bonus_limit_exceeded, wide_flat_charge_limit_exceeded | Boolean comparison against audited wide packed limits for these three quantities |
 | confidence | Band confidence |
 
-## Other CSVs
+Other CSVs
+----------
 
 CapProjection.csv: year, audited cap, rounded compound formula, audited minus formula. AuditedCapInput.csv: source wide run regular opening cap, stage and year. PositionCrosswalk.csv: source group and proposed Madden mapping. Exclusions.csv: reason and excluded row count. TeamCapBenchmark.csv: checkpoint coverage statement and blank unavailable real distribution. RosterIllustration.csv: scenario group, headcount, assumed charge shares per player and aggregate shares. Sources.csv: source identifier, direct reference URL, retrieval date and scope.
 

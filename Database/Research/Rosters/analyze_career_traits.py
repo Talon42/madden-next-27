@@ -1,8 +1,11 @@
-import sys,runpy,collections,hashlib,time
+import sys,collections,hashlib,time
 from pathlib import Path
 import pandas as pd,numpy as np
-sys.path.insert(0,'Database/Research/Budgets')
-a=runpy.run_path('Database/Research/Budgets/stage_veteran_balance_v1.py')
+
+from pathlib import Path as _HelperPath
+sys.path.insert(0, str(_HelperPath(__file__).resolve().parent))
+import save_probe_helpers as _probe
+a=vars(_probe)
 from ratings import BASE
 from derived import POSITIONS
 from db_reader import directory,read_table

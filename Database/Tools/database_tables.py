@@ -336,7 +336,7 @@ def stage(root, yes, policy=None):
                  "Unified runtime is missing the verified billions display")
             finance={"templateSha256":digest(result[key]),"gameplaySha256":digest(runtime)}
         else:
-            donor = REPO/"Franchise"/"Budgets"/"Local"/"LateOffseason-20261217"/"Trial-DB_TEMPLATES.dat"
+            donor = REPO/"Database"/"Build Inputs"/"Legacy Finance Template.dat"
             runtime = read(REPO/"Gameplay"/"Local"/"FinanceCandidate"/"Gameplay.dll")
             result[key] = compose(result[key],read(donor))
             finance = {"templateSha256":digest(result[key]),"gameplaySha256":digest(runtime)}

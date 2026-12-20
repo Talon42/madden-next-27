@@ -1,12 +1,15 @@
 """Specialist quick-sim fixture. No edits to installed assets or the source save."""
-import sys, runpy, json, csv, io
+import sys, json, csv, io
 from pathlib import Path
 from collections import Counter
 import numpy as np
 ROOT=Path(__file__).resolve().parents[3]
-for f in ('Rosters','Database/Research/Budgets'):sys.path.insert(0,str(ROOT/f))
+for f in ('Rosters',):sys.path.insert(0,str(ROOT/f))
 from derived import overall
-a=runpy.run_path(str(ROOT/'Database/Research/Budgets/stage_veteran_balance_v1.py'))
+from pathlib import Path as _HelperPath
+sys.path.insert(0, str(_HelperPath(__file__).resolve().parent))
+import save_probe_helpers as _probe
+a=vars(_probe)
 r,need=a['records'],a['require']
 p=a['SAVES']; seed=p/'SimTest.fra'; dest=p/'6_KPTraits.fra'; b=seed.read_bytes()
 need(a['digest'](b)=='7e353d0dc4c49d7f80df83749da9438b22ba3e59b453515269f9033da01b81bd','Seed differs')

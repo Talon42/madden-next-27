@@ -42,23 +42,25 @@ if($FranchiseSimTrace){
 $financeTests=''
 if($FinanceCandidate){
     if(!$FranchiseHistory -or $FranchiseSimTrace){throw 'Finance candidate requires the complete release gameplay profile without simulator tracing.'}
-    $finance=Join-Path $root 'Franchise\Budgets\Binary Research'
+    $finance=Join-Path $root 'Franchise\Budgets\Source'
+    $financeTestsRoot=Join-Path $root 'Franchise\Budgets\Tests'
+    $salaryTrial=Join-Path $root 'Franchise\Budgets\Research\Salary Curve'
     $out=Join-Path $PSScriptRoot 'Local\FinanceCandidate'
     $franchiseSources+=' /DMADDEN_FINANCE_CANDIDATE /DMADDEN_OWNER_CASH_TRIAL /DMADDEN_OWNER_REVENUE_TRIAL "'+$finance+'\OwnerCashTrial.cpp" "'+$finance+'\OwnerRevenueTrial.cpp"'
-    $financeTests='cl /nologo /std:c++17 /W4 /WX /MT "'+$finance+'\OwnerCashTests.cpp" /Fe:OwnerCashTests.exe && OwnerCashTests.exe || exit /b 1'
+    $financeTests='cl /nologo /std:c++17 /W4 /WX /MT "'+$financeTestsRoot+'\OwnerCashTests.cpp" /Fe:OwnerCashTests.exe && OwnerCashTests.exe || exit /b 1'
 }
 $curveTests=''
 if($QbCurveTrial -and $VetAllCurveTrial){throw "Choose only one curve trial."}
 if($QbCurveTrial -or $VetAllCurveTrial){
     if(!$FinanceCandidate){throw 'QB curve trial requires the complete finance runtime.'}
     $out=Join-Path $PSScriptRoot 'Local\QbCurveTrial'
-    $franchiseSources+=' /DMADDEN_QB_CURVE_TRIAL "'+$finance+'\QbAskCurveTrial.cpp"'
-    $curveTests='cl /nologo /std:c++17 /W4 /WX /O2 /MT "'+$finance+'\QbAskCurveTests.cpp" /Fe:QbAskCurveTests.exe && QbAskCurveTests.exe || exit /b 1'
+    $franchiseSources+=' /DMADDEN_QB_CURVE_TRIAL "'+$salaryTrial+'\QbAskCurveTrial.cpp"'
+    $curveTests='cl /nologo /std:c++17 /W4 /WX /O2 /MT "'+$salaryTrial+'\QbAskCurveTests.cpp" /Fe:QbAskCurveTests.exe && QbAskCurveTests.exe || exit /b 1'
 }
 if($VetAllCurveTrial){
     $out=Join-Path $PSScriptRoot 'Local\VetAllCurveTrial'
     $franchiseSources+=' /DMADDEN_VET_ALL_CURVE_TRIAL'
-    $curveTests+=[Environment]::NewLine+'cl /nologo /std:c++17 /W4 /WX /O2 /MT "'+$finance+'\VetAllCurveTests.cpp" /Fe:VetAllCurveTests.exe && VetAllCurveTests.exe || exit /b 1'
+    $curveTests+=[Environment]::NewLine+'cl /nologo /std:c++17 /W4 /WX /O2 /MT "'+$salaryTrial+'\VetAllCurveTests.cpp" /Fe:VetAllCurveTests.exe && VetAllCurveTests.exe || exit /b 1'
 }
 $teamTests=''
 if($TeamRatingTrial) {

@@ -24,7 +24,7 @@ Bonus sources include the linked OTC player notes and NBC Sports for [Prescott](
 
 ## 2026 payroll and franchise tests
 
-Run [contract_test.py](contract_test.py) from this research folder with the research dependencies and original local snapshots. This regenerates the earlier CSVs, [club payrolls](../../../Rosters/Local/SalaryResearch/payroll.csv) and [player tests](../../../Rosters/Local/SalaryResearch/contract_test.csv). Field tests encode and decode synthetic records in memory. No roster or save writes. See [budget plan](../Budgets/Technical%20Implementation%20Plan.md) and [NFL cap](https://www.nfl.com/news/nfl-announces-2026-salary-cap-set-at-301-2-million-per-team).
+Run [contract_test.py](contract_test.py) from this research folder with the research dependencies and original local snapshots. This regenerates the earlier CSVs, [club payrolls](../../../Rosters/Local/SalaryResearch/payroll.csv) and [player tests](../../../Rosters/Local/SalaryResearch/contract_test.csv). Field tests encode and decode synthetic records in memory. No roster or save writes. See [opening payroll and salary research](../Budgets/Research%20Notes.md) and [NFL cap](https://www.nfl.com/news/nfl-announces-2026-salary-cap-set-at-301-2-million-per-team).
 
 For 1,759 assigned players, annual averages total $326.13M per club on average. Using 1,441 positive 2026 club charges with 318 annual averages substituted gives $240.68M after rounding each player to $10,000. Only eight clubs are within 10% of the $301.2M ceiling. This excludes dead money, players outside the roster, carryover and team adjustments. Neither test predicts native salary generation. Do not pad individual salaries to close the difference.
 

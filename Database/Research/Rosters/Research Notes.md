@@ -14,7 +14,7 @@ The Salary2 release test showed that subtracting 6,005 units from Baltimore's in
 
 For runtime testing, verify both input hashes against the receipt and stage both archives together under data0 in a disposable copy. Start a new franchise, check all opening totals and repeat the release, save and reload. Existing franchises retain their own TEAM records. Discard the test copy to roll back. Keep the candidate separate from Current until verified.
 
-[Player salary implementation plan](../Budgets/Player%20Salary%20Implementation%20Plan.md) · [Contract research](SalaryResearch.md)
+[Opening payroll and salary research](../Budgets/Research%20Notes.md) · [Contract research](SalaryResearch.md)
 
 See [franchise finances and contract limits](../../../Franchise/Budgets/README.md) before converting salaries to 2026 dollars.
 

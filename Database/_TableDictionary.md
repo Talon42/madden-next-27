@@ -13,7 +13,7 @@ Tables: [CITY](#city) · [COCH](#coch) · [COLL](#coll) · [CTLC](#ctlc) · [CTL
 
 - [PC appearance tests](Research/Rosters/Appearance.md) establish `PMGS` as rear muscle despite MaddenAmp’s rear fat label. The test did not identify rear fat. The PS2 guide calls the alternate equipment set turf gear, while MaddenAmp calls it team gear. The PC switching rule remains unknown.
 - [PC salary research](Research/Rosters/SalaryResearch.md) records differences between `PVTS` and `PTSA`. MaddenAmp calls the PV fields previous contracts. Their update timing on PC is unverified. Use `PTSA`, `PSBO` and `PCON` for current contract totals and term.
-- [Owner accounting](Research/Budgets/OwnerAccounting.md), [budget tests](Research/Budgets/Technical%20Implementation%20Plan.md) and the [stadium audit](Research/Stadiums/Owner%20Mode%20Audit.md) cover money units and venue lookups. The [franchise inventory](../Franchise/Budgets/Inventory/Research%20Notes.md) matched all 704 opening prices in the tested saves. Match seating by stadium and item, other prices by city and item.
+- [Owner accounting](Research/Budgets/OwnerAccounting.md), [budget tests](Research/Budgets/Research%20Notes.md) and the [stadium audit](Research/Stadiums/Owner%20Mode%20Audit.md) cover money units and venue lookups. The [franchise inventory](../Franchise/Budgets/Research/Field%20Inventory/README.md) matched all 704 opening prices in the tested saves. Match seating by stadium and item, other prices by city and item.
 - Madden references include the [Madden 05 PS2 dictionary](https://github.com/procwin/madden-db-tools/blob/7c036cbc043627291dd61e1b3bb565b394916d32/setup/mdb05_data_dict.ods), [MaddenAmp records](https://github.com/keylimesoda/MaddenAmp/tree/f10982720d17b934ec8cd7d3a4dee5e01f6f1acb/MaddenEditor/Core/Record) and [Madden 08 tables](https://github.com/futurepr0n/Madden08-Explorer/tree/d773cd8d9b7d14db3df8007695447aebd139c560/Madden08.API/src/TDB/Table). Editor-derived labels describe the compatible fields observed here. They have not all been tested in game.
 - [NCAA DB Editor definitions](https://github.com/antdroidx/NCAA-DB-Editor/blob/2408f00ad471f40951030eaaf39cd5ddf02a0719/NCAA_XDBE/Resources/definitions.def) supplied leads only. All 253 distinct template `PLAY.PCOL` values resolve to `COLL.COID`. Madden’s player dictionary identifies college and skin tone for `PCOL` and `PSKI`. In SCHH, the two `GFTG` flags occur on Thursday of week index 11 before play, so the tied-game interpretation is unsupported.
 
@@ -377,7 +377,7 @@ Tables: [CITY](#city) · [COCH](#coch) · [COLL](#coll) · [CTLC](#ctlc) · [CTL
 |---|---|
 | `SCIP` | Annual salary cap increase (%) |
 | `SEYR` | Season index |
-| `SLIP` | Annual salary market growth (%) — [tested independently of cap growth](Research/Budgets/SLIP%20Test.md) |
+| `SLIP` | Annual salary market growth (%) — [tested independently of cap growth](Research/Budgets/Research%20Notes.md) |
 
 ## SCHH
 
@@ -410,7 +410,7 @@ Tables: [CITY](#city) · [COCH](#coch) · [COLL](#coll) · [CTLC](#ctlc) · [CTL
 | `SAMU` | Salary adjustment step in dollars |
 | `SCAD` | Salary cap in dollars |
 | `SIIP` | Unknown — MaddenAmp suggests a salary increase percentage. Both SIIP and SAIP are 2 here, with no isolated growth test |
-| `SMAD` | Global annual salary offer ceiling in dollars ([PC test](Research/Budgets/Demand%20Pilot.md)) |
+| `SMAD` | Global annual salary offer ceiling in dollars ([PC test](Research/Budgets/Negotiations.md)) |
 
 ## SMRC
 

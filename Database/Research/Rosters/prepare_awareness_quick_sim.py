@@ -1,12 +1,15 @@
 
 """Create pinned one-field Madden quick-sim fixtures from a Week 1 save."""
-import argparse, csv, json, runpy, sys
+import argparse, csv, json, sys
 from collections import Counter
 from pathlib import Path
 from hashlib import sha256
 ROOT=Path(__file__).resolve().parents[3]
-sys.path.insert(0,str(ROOT/'Database/Research/Budgets'))
-a=runpy.run_path(str(ROOT/'Database/Research/Budgets/stage_veteran_balance_v1.py'))
+
+from pathlib import Path as _HelperPath
+sys.path.insert(0, str(_HelperPath(__file__).resolve().parent))
+import save_probe_helpers as _probe
+a=vars(_probe)
 r=a['records']; unpack=a['unpack']; save=a['SAVES']; need=a['require']
 OUT=ROOT/'Rosters/Local/AwarenessQuickSim'
 parser=argparse.ArgumentParser()

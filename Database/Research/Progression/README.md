@@ -28,6 +28,8 @@ Local CSV guide
 
 ## Smallest next tests
 
+Current testing sequence: Calibrate draft classes before tuning progression. Keep the accepted salary curves frozen until roster, draft and progression evidence warrants retuning.
+
 1. Clone a Week 1 preseason save. Take an ordinary reload/resave control, then capture the franchise hub before and after each Simulate Week and each separate Advance prompt through Week 1, playoffs, Pro Bowl, Owner Mode, retirements, RFA and Camp. Keep Progression screen captures before and after opening it on a sibling copy. Compare all teams. A change on reload or before Advance falsifies advance-only timing. At the first positive interval compare one played game with a sim sibling, tracking CPU teams too. Different stats limit attribution.
 2. At the first isolated award boundary clone the same pre-advance save. On a disposable research branch vary only one position stat for matched QBs, holding starts fixed. Use untouched teammates and repeated unchanged clones for random variation. Capture stats, depth, Progression and PLAY immediately before and after. A repeatable difference beyond controls supports causality. Equal awards across a broad sweep reject a deterministic threshold in that range. Repeat separately with PAGE alone around 28–33 before the first physical loss, holding PYRP fixed. Capture rating writes and call stacks if available to identify the actual calculation.
 3. Clone Camp before selecting drills. Skip versus complete one drill with one player. Save at result, Camp hub and Pre Week 1, then reload. Compare participant and unused teammates. No persistent difference rejects a permanent award for that result. Compare UI against raw values to isolate temporary effects.

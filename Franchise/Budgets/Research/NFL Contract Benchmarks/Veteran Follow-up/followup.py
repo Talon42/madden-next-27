@@ -1,13 +1,20 @@
 import argparse, csv, collections, statistics
 from pathlib import Path
-import pyarrow.parquet as pq
-
-parser=argparse.ArgumentParser()
-parser.add_argument('--history',type=Path,default=Path('WorkingData/historical_contracts.parquet'))
-parser.add_argument('--out',type=Path,default=Path('.'))
+HERE=Path(__file__).resolve().parent
+parser=argparse.ArgumentParser(description='Regenerate veteran research from refreshed or pinned benchmark inputs.')
+parser.add_argument('--history',type=Path,required=True,help='Raw NFL contract-history parquet')
+parser.add_argument('--benchmark',type=Path,required=True,help='Base benchmark result directory')
+parser.add_argument('--evidence',type=Path,default=HERE,help='Frozen reviewed override/terms/storage CSV directory')
+parser.add_argument('--out',type=Path,required=True,help='New project-local output directory')
 args=parser.parse_args()
 out=args.out.resolve()
-base=out.parent
+base=args.benchmark.resolve()
+root=Path(__file__).resolve().parents[6]
+if not out.is_relative_to(root) or out.exists():
+    parser.error('Output must be new and located under the Madden project root')
+import pyarrow.parquet as pq
+
+out.mkdir(parents=True,exist_ok=False)
 positions={'QB','ED','WR','LT','RT','CB'}
 hist_url='https://github.com/nflverse/nflverse-data/releases/download/contracts/historical_contracts.parquet'
 def read(path):
@@ -73,9 +80,9 @@ for pos in sorted(positions):
     print('EST FIRST',[(e['player'],e['signed_year'],e['term'],e['value_usd']) for e in events if e['position']==pos and e['comparison_status']=='comparable' and e['cohort']=='first_same_club' and e['usage_role']=='established_usage'])
 
 # Apply separately documented transaction/position corrections and precise terms.
-overrides={(r['player'],r['year']):r for r in read(out/'ClassificationOverrides.csv')}
-verified={(r['player'],r['year']):r for r in read(out/'VerifiedTermsInput.csv')}
-replacements={r['player']:r for r in read(out/'ReplacementEvidence.csv')}
+overrides={(r['player'],r['year']):r for r in read(args.evidence/'ClassificationOverrides.csv')}
+verified={(r['player'],r['year']):r for r in read(args.evidence/'VerifiedTermsInput.csv')}
+replacements={r['player']:r for r in read(args.evidence/'ReplacementEvidence.csv')}
 for e in events:
     e['original_position']=e['position']
     e['classification_source']=''
@@ -185,7 +192,7 @@ for g in groups:
 
 # Check each annual base and bonus slot against the audit instead of assuming slot 0
 # applies to every year. Use exact 10k-unit schedules and independent boundary tests.
-limits={(r['run'],r['field']):int(r['storage_max_usd']) for r in read(out/'AuditedStorageLimits.csv')}
+limits={(r['run'],r['field']):int(r['storage_max_usd']) for r in read(args.evidence/'AuditedStorageLimits.csv')}
 def split_units(total,n,first=None):
     if first is not None:return [first]+split_units(total-first,n-1)
     units=round(total/10000);avg,rem=divmod(units,n)

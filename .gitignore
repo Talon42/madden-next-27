@@ -109,3 +109,7 @@ __pycache__/
 *.obj
 *.exp
 *.lib
+
+# Private Madden 05 installer and database build inputs
+/Database/Build Inputs/
+/Installer_Source/Build Inputs/

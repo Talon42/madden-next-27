@@ -47,7 +47,7 @@ try {
   if(-not (Test-Path -LiteralPath (Join-Path $staged 'receipt.json') -PathType Leaf)){
    throw 'Database tables are not staged. Run Database\_Stage Installer.cmd first.'
   }
-  $baseCatalog=if($env:MADDEN_MOD_CATALOG){$env:MADDEN_MOD_CATALOG}else{Join-Path $repo 'Franchise\Budgets\Local\Finance2026\Catalog'}
+  $baseCatalog=if($env:MADDEN_MOD_CATALOG){$env:MADDEN_MOD_CATALOG}else{Join-Path $repo 'Installer_Source\Build Inputs\Catalog'}
   $resolvedCatalog=Join-Path ([IO.Path]::GetTempPath()) ('MaddenNext27-Catalog-'+[Guid]::NewGuid().ToString('N'))
   & python -B (Join-Path $PSScriptRoot 'Stage-DatabasePayload.py') --catalog $baseCatalog --stage $staged --csv-root $database --output $resolvedCatalog
   if($LASTEXITCODE){throw 'Database catalog validation failed. No installer was built.'}

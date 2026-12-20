@@ -3,18 +3,21 @@ import collections
 import csv
 import re
 from pathlib import Path
+parser = argparse.ArgumentParser(description='Regenerate research tables from public NFL source snapshots.')
+parser.add_argument('--data', type=Path, required=True, help='Folder with downloaded NFL source files')
+parser.add_argument('--audit', type=Path, required=True)
+parser.add_argument('--out', type=Path, required=True, help='New project-local output directory')
+a = parser.parse_args()
+root = Path(__file__).resolve().parents[5]
+if not a.out.resolve().is_relative_to(root) or a.out.exists():
+    parser.error('Output must be new and located under the Madden project root')
 import numpy as np
 import pyarrow.parquet as pq
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
-parser = argparse.ArgumentParser()
-parser.add_argument('--data', type=Path, required=True)
-parser.add_argument('--audit', type=Path, required=True)
-parser.add_argument('--out', type=Path, required=True)
-a = parser.parse_args()
-a.out.mkdir(parents=True, exist_ok=True)
+a.out.mkdir(parents=True, exist_ok=False)
 
 cap = {2024:255400000, 2025:279200000, 2026:301200000}
 cross = {'QB':'QB','RB':'HB','FB':'FB','WR':'WR','TE':'TE','LT':'LT','RT':'RT','LG':'LG','RG':'RG','C':'C','ED':'LE/RE or LOLB/ROLB (rush)','IDL':'DT or 3-4 LE/RE (interior)','LB':'MLB or LOLB/ROLB (off-ball)','CB':'CB','S':'FS/SS','K':'K','P':'P','LS':'LS (separate specialist, no native position assumed)'}
