@@ -6,7 +6,7 @@ Question
 What do COCH.COTA (offensive aggression) and COCH.CDTA (defensive
 aggression) control in quick simulation and played games? Addresses
 below are virtual addresses (VA); subtract 0x400000 for the RVA. All
-findings use the verified decoded executable in Database/Research/Progression/native.py.
+findings use the verified decoded executable in Franchise/Player Progression/Native Research/native.py.
 Stock COCH stores unsigned 7-bit COTA at bit 184 and CDTA at bit 177;
 COTR/CDTR/CRBT are 7-bit too. COPS is 2-bit. The supported slider
 range is 0..100; the 7-bit storage can represent up to 127. The native
@@ -607,7 +607,7 @@ Focused follow-up (read-only trace; no game files need changing)
 
 Reproduction
 
-From Database/Research/Progression use python -B and native.py, which
+From Franchise/Player Progression/Native Research use python -B and native.py, which
 validates all three capture/image hashes on import. Examples:
   python -B -c "from native import *; d(0x408310,0x260); d(0x4076b0,0x510); d(0x404860,0x102)"
   python -B -c "from native import *; d(0x517680,0x180); d(0x517b80,0xa6); d(0x5180b0,0x320); d(0x5188c0,0xf2)"

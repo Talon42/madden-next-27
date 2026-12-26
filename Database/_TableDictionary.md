@@ -5,7 +5,7 @@ This guide lists native field codes from every exported CSV. Meanings apply only
 **Unknown** means we have not verified a translation. Do not infer it from a similar code in another table.
 The import helpers `_row` and `_identity` are not Madden fields. Leave them unchanged.
 
-Tables: [CITY](#city) · [COCH](#coch) · [COLL](#coll) · [CTLC](#ctlc) · [CTLG](#ctlg) · [DCHT](#dcht) · [OSUI](#osui) · [OTGO](#otgo) · [OTVI](#otvi) · [OWCI](#owci) · [OWCP](#owcp) · [OWFW](#owfw) · [OWSM](#owsm) · [OWSP](#owsp) · [PLAY](#play) · [SADP](#sadp) · [SAYP](#sayp) · [SAYR](#sayr) · [SCHH](#schh) · [SCWE](#scwe) · [SLRI](#slri) · [SMRC](#smrc) · [STAD](#stad) · [TEAM](#team) · [PCDE](#pcde) · [PCKI](#pcki) · [PCKP](#pckp) · [PCNG](#pcng) · [PCOF](#pcof) · [PCOL](#pcol) · [PSDE](#psde) · [PSKI](#pski) · [PSKP](#pskp) · [PSNG](#psng) · [PSOF](#psof) · [PSOL](#psol)
+Tables: [CITY](#city) · [COCH](#coch) · [COLL](#coll) · [CTLC](#ctlc) · [CTLG](#ctlg) · [DCHT](#dcht) · [OSUI](#osui) · [OTGO](#otgo) · [OTVI](#otvi) · [OWCI](#owci) · [OWCP](#owcp) · [OWFW](#owfw) · [OWSM](#owsm) · [OWSP](#owsp) · [PLAY](#play) · [SADP](#sadp) · [SAYP](#sayp) · [SAYR](#sayr) · [SCHH](#schh) · [SCWE](#scwe) · [SLRI](#slri) · [SMRC](#smrc) · [STAD](#stad) · [TEAM](#team) · [PCDE](#pcde) · [PCKI](#pcki) · [PCKP](#pckp) · [PCNG](#pcng) · [PCOF](#pcof) · [PCOL](#pcol) · [PSDE](#psde) · [PSKI](#pski) · [PSKP](#pskp) · [PSNG](#psng) · [PSOF](#psof) · [PSOL](#psol) / [DRPS](#drps) / [MOPT](#mopt) / [PLLO](#pllo) / [PLPS](#plps) / [PTCB](#ptcb) / [PTDE](#ptde) / [PTDT](#ptdt) / [PTFS](#ptfs) / [PTSS](#ptss) / [PWRA](#pwra) / [PYRA](#pyra) / [SPAD](#spad)
 
 ### Evidence and conflicts
 
@@ -803,3 +803,206 @@ This section combines TEAM exports. STREAM.TEAM.csv omits CART, CTHT, TFET and T
 | `SEYR` | Season offset |
 | `sopa` | Pancakes |
 | `sosa` | Sacks allowed |
+
+## DRPS
+
+Native grouped-position roster constraints. Keep corresponding PLPS minima synchronized; the tested TE minimum is 3 in both tables.
+
+| Field | Meaning |
+|---|---|
+| `PDRP` | Native grouped position code (17 rows). |
+| `PORI` | Unknown |
+| `PPDF` | Unknown |
+| `PPGR` | Unknown |
+| `PPIA` | Minimum available group count. |
+| `PPIM` | Unknown |
+| `PPIR` | Required total group roster count. |
+| `PPOS` | Natural position code associated with the group. |
+| `PPPS` | Unknown |
+| `PPSG` | Unknown |
+
+## MOPT
+
+Native franchise option rows in members 3 and 6. These are not blanket runtime feature toggles; do not change unverified fields.
+
+| Field | Meaning |
+|---|---|
+| `FNDR` | Unknown |
+| `MCPL` | Unknown |
+| `MMFA` | Unknown; exact SIM048 native option value preserved in both physical copies. Do not change without reverse-engineering. |
+| `MNSE` | Unknown |
+| `MOAC` | Unknown |
+| `MOEC` | Unknown |
+| `MOEN` | Read with OGIO by the native injury-persistence gate; full option meaning unverified. |
+| `MOEO` | Unknown |
+| `MOOC` | Unknown |
+| `MORS` | Unknown |
+| `MRPL` | Unknown |
+| `OAUS` | Unknown |
+| `OBOX` | Unknown |
+| `OCNS` | Unknown |
+| `OCRB` | Unknown |
+| `ODCP` | Unknown |
+| `OFDN` | Unknown |
+| `OFFT` | Unknown |
+| `OFNT` | Unknown |
+| `OFPT` | Unknown |
+| `OFST` | Unknown |
+| `OGIO` | Read by the native injury-persistence transfer gate; full option meaning unverified. |
+| `OIMR` | Unknown |
+| `OLRC` | Unknown |
+| `OMRM` | Unknown |
+| `ONWT` | Unknown |
+| `OPBA` | Unknown |
+| `OPFD` | Unknown |
+| `OPLP` | Native stock player-progression option (1 enables the original award path); replacement runtime separately controls actual progression. |
+| `OPRS` | Unknown |
+| `OPTA` | Unknown |
+| `OPTG` | Unknown |
+| `OSBH` | Unknown |
+| `OSFS` | Unknown |
+| `OSHI` | Unknown |
+| `OSPS` | Unknown |
+| `OTCA` | Unknown |
+| `OTRC` | Unknown |
+| `OVSA` | Unknown |
+| `OWLP` | Unknown |
+
+## PLLO
+
+Legacy native eligibility cutoffs; see Franchise/Player Progression/Native Research/Native.md. The replacement engine governs actual development; do not assume editing these thresholds alone changes current gameplay.
+
+| Field | Meaning |
+|---|---|
+| `PCPH` | Career phase index. |
+| `PDRP` | Native position group. |
+| `PL1P` | Low award performance-point threshold. |
+| `PL2P` | Middle award performance-point threshold. |
+| `PL3P` | High award performance-point threshold. |
+| `PLSP` | Native no-appearance score and negative-award boundary. |
+| `PRGR` | Pre-award overall tier index. |
+
+## PLPS
+
+Native natural-position roster constraints. See Franchise/Depth Chart/Technical Guide.md for PPIR/PPIA and matching grouped table.
+
+| Field | Meaning |
+|---|---|
+| `PDRP` | Native grouped position code. |
+| `PORI` | Unknown |
+| `PPDF` | Unknown |
+| `PPGR` | Unknown |
+| `PPIA` | Minimum available (not injured) player count. |
+| `PPIM` | Unknown |
+| `PPIR` | Required total roster count for this natural position. |
+| `PPOS` | Natural position code (21 rows). |
+| `PPPS` | Unknown |
+| `PPSG` | Unknown |
+
+## PTCB
+
+Legacy native performance-scoring grid. See Franchise/Player Progression/Native Research/Native.md for exact stat terms and scoring; active replacement progression must be validated separately.
+
+| Field | Meaning |
+|---|---|
+| `PPRD` | Native progression scoring period index. |
+| `PSIT` | Opponent rating/situation index. |
+| `PSTP` | Signed 6-bit performance score weight (native 63 represents -1). |
+| `PSTT` | Stat/term index specific to this position scorer. |
+
+## PTDE
+
+Legacy native performance-scoring grid. See Franchise/Player Progression/Native Research/Native.md for exact stat terms and scoring; active replacement progression must be validated separately.
+
+| Field | Meaning |
+|---|---|
+| `PPRD` | Native progression scoring period index. |
+| `PSIT` | Opponent rating/situation index. |
+| `PSTP` | Signed 6-bit performance score weight (native 63 represents -1). |
+| `PSTT` | Stat/term index specific to this position scorer. |
+
+## PTDT
+
+Legacy native performance-scoring grid. See Franchise/Player Progression/Native Research/Native.md for exact stat terms and scoring; active replacement progression must be validated separately.
+
+| Field | Meaning |
+|---|---|
+| `PPRD` | Native progression scoring period index. |
+| `PSIT` | Opponent rating/situation index. |
+| `PSTP` | Signed 6-bit performance score weight (native 63 represents -1). |
+| `PSTT` | Stat/term index specific to this position scorer. |
+
+## PTFS
+
+Legacy native performance-scoring grid. See Franchise/Player Progression/Native Research/Native.md for exact stat terms and scoring; active replacement progression must be validated separately.
+
+| Field | Meaning |
+|---|---|
+| `PPRD` | Native progression scoring period index. |
+| `PSIT` | Opponent rating/situation index. |
+| `PSTP` | Signed 6-bit performance score weight (native 63 represents -1). |
+| `PSTT` | Stat/term index specific to this position scorer. |
+
+## PTSS
+
+Legacy native performance-scoring grid. See Franchise/Player Progression/Native Research/Native.md for exact stat terms and scoring; active replacement progression must be validated separately.
+
+| Field | Meaning |
+|---|---|
+| `PPRD` | Native progression scoring period index. |
+| `PSIT` | Opponent rating/situation index. |
+| `PSTP` | Signed 6-bit performance score weight (native 63 represents -1). |
+| `PSTT` | Stat/term index specific to this position scorer. |
+
+## PWRA
+
+Legacy native award packages; see Franchise/Player Progression/Native Research/Native.md. Replacement progression may intercept writes; preserve tested values unless the active route is verified.
+
+| Field | Meaning |
+|---|---|
+| `PDRP` | Native position group. |
+| `PGAW` | Signed 5-bit awareness delta. |
+| `PGBT` | Signed 5-bit break tackle delta. |
+| `PGCA` | Signed 5-bit carrying attribute delta. |
+| `PGCT` | Signed 5-bit catching delta. |
+| `PGKA` | Signed 5-bit kick accuracy delta. |
+| `PGKR` | Signed 5-bit kick return delta. |
+| `PGPB` | Signed 5-bit pass blocking delta. |
+| `PGRB` | Signed 5-bit run blocking delta. |
+| `PGSA` | Signed 5-bit stamina delta. |
+| `PGTA` | Signed 5-bit throw accuracy delta. |
+| `PGTK` | Signed 5-bit tackling delta. |
+| `PLEV` | Native selected award level. |
+| `PRGR` | Starting overall tier index. |
+
+## PYRA
+
+Legacy annual physical multipliers; see Franchise/Player Progression/Native Research/Native.md. The replacement progression runtime determines actual live policy; these retained native values are not standalone active tuning controls.
+
+| Field | Meaning |
+|---|---|
+| `PDRP` | Native position group. |
+| `PGAC` | Annual acceleration multiplier, integer percent. |
+| `PGAG` | Annual agility multiplier, integer percent. |
+| `PGIN` | Annual injury resistance multiplier, integer percent. |
+| `PGJU` | Annual jumping multiplier, integer percent. |
+| `PGKP` | Annual kick power multiplier, integer percent. |
+| `PGSM` | Annual stamina multiplier, integer percent. |
+| `PGSP` | Annual speed multiplier, integer percent. |
+| `PGST` | Annual strength multiplier, integer percent. |
+| `PGTP` | Annual throw power multiplier, integer percent. |
+| `PRGR` | Pre-pass overall tier index. |
+| `PYRP` | Effective experience index (native annual pass). |
+
+## SPAD
+
+Native generated-rookie recipes; see Database/Research/Draft Class/TECHNICAL.md and Stock.md for mapped attribute slots and weights.
+
+| Field | Meaning |
+|---|---|
+| `PDRP` | Native draft position group. |
+| `SAOR` | Range ordering index. |
+| `SPAA` | Inclusive maximum rating for the selected interval. |
+| `SPAI` | Native draft attribute slot. |
+| `SPAM` | Inclusive minimum rating for the selected interval. |
+| `SPAP` | Range selection weight; per group/attribute total 10000. |

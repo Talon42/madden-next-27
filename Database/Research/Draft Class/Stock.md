@@ -109,7 +109,7 @@ acceptance comparisons admit stored native OVR 40 through 85 inclusive
 is about 0.0705 AGI, 0.2115 SPD, 0.4231 AWR, 0.4936 THP, 0.5641 THA and
 0.0705 BTK. ACC has no direct QB OVR term, but is important for simulated QB
 rushing. Use the stock calculator, not a guessed cross-position scale; see
-Database/Research/Progression/Native.md for PORC and replay.
+Franchise/Player Progression/Native Research/Native.md for PORC and replay.
 
 For an isolated proof, verify stock bins first, then compare edited and
 control QB trait bins in matched fresh franchises before any picks (multiple
@@ -169,3 +169,124 @@ Fresh 2026 scouting to 2027 Training Camp, CPU-controlled draft and signings, be
 | Not present at Camp | 30 | 55.20 |
 
 Club round means 1-7 are 75.3, 66.8, 67.5, 65.6, 63.6, 59.9, 58.2. First-round count 32, fourth round 31; all other rounds 32. Selection lifts the mean only 1.41 points in this class. It does not justify treating the whole pre-pick pool as the signed-roster distribution. The long-term project must modernize positional archetypes (athletic QB and OL/DL/LB, receiving TEs and FBs, etc.) while jointly tuning veteran gains, award frequency, and age-related decline to maintain the approved full distribution. Do not force a uniform entry-OVR boost. Draft group population imbalance, particularly an excess of FBs and shortage of retained TEs, is independent from the rating profile; DRPS appears relevant, but exact count-generation rules are not yet verified.
+
+## Fullback removal and draft supply
+
+The 2026 opening checkpoint in Run-20261220-142010-26918 had 16
+natural FBs across 15 clubs. All 17 clubs with no natural FB had a TE
+at FB1 in DCHT and finished the regular-season sim. The installed
+runtime log shows the existing NoFB zero-divisor guard was active.
+This does not verify played formations, a league with zero natural
+FBs, or fallback after injury/depth-chart rebuild. Preserve the
+internal position ID and FB alignment for old saves and playbooks.
+Test I-Form, Strong/Weak I, goal line, auto-reorder, and a TE shortage.
+
+In the same run, natural FBs accounted for 97/15,044 rush attempts and
+93/11,288 catches in 2026, and 439/14,845 attempts and 394/12,069
+catches in 2040 (regular-season BOFF joined by player ID). The sim
+selector still reserves a nonzero FB row in both pools. Keep plays
+and receptions accounted for if redirecting those slots, preferably
+to reserve HB on carries and reserve TE on catches. A TE listed at
+FB1 can also play at TE, so season totals cannot isolate FB-role
+touches. A matched full-season test should compare team totals,
+skill-position shares, and missing/duplicate player assignments.
+
+DRPB in StreamedData.db defines target draft position percentages.
+PPER is a native float32, not an integral percentage. Patch 6 RVA
+32FD70 fetches each PPER and PPOS, uses the scheduled class size to
+fill nominal position deficits, then 32FEB0-32FEC4 fills a remaining
+count using a position draw across the 21 groups. A zero FB weight
+alone cannot guarantee no FB prospects. The existing 257-row scouting
+sample has 11 FBs, in line with the 4.4% nominal share. SPAD controls
+which attributes that position rolls; it is not the position quota.
+
+A disposable quota-only copy based on ModernProgressionBalanceTrial.db
+uses FB 4.4->0.0, WR 8.3->9.1, LE/RE 4.0->4.5 each, DT 6.0->7.3,
+CB 8.3->9.6. Sum remains 100%. At 257 prospects, independent integer
+truncation predicts 0 FB, 23 WR, 11 LE, 11 RE, 18 DT, 24 CB, and ten
+unassigned draws before the native random fill. It does not change the
+class size or guarantee these final counts. The archived
+ModernProgressionFBDraftQuotaProbe.db checksum is
+616483713d656a30fe07720c04f7c6bd1157c19d6f7a4f3272165ada41dcda2b.
+Only six PPER values and the corresponding DRPB checksum changed.
+This quota-only copy was not installed. Current desktop scope is listed
+in Fullback Removal/README.md.
+
+### Recommended draft quota split
+
+Hold total class size and skill rolls fixed for the first zero-FB test.
+The current 4.4% FB target represents about 11 prospects in a 257-player
+pool, not 11 guaranteed picks. Reallocate it to the existing position
+recipes, not to conversions of prospects already rolled as FB.
+
+Position  Old PPER  New PPER  Nominal 257-player allocation
+CB          8.3%      9.9%      21 -> 25 (+4)
+TE          4.4%      5.6%      11 -> 14 (+3)
+WR          8.3%      9.1%      21 -> 23 (+2)
+DT          6.0%      6.8%      15 -> 17 (+2)
+FB          4.4%      0.0%      11 ->  0
+
+Evidence: compare Reg2026 with the mean of Reg2036-2040 across
+Run-20261220-134827-20704 and Run-20261220-142010-26918.
+Count natural PLAY positions on TGID 0-31 only; distinguish free agents
+(TGID 1009) and retired records. Opening to mature club counts:
+CB 176 -> 143.5; TE 98 -> 66.8; WR 190 -> 142.3; DT 165 -> 108.1.
+The current converted test roster has 112 TEs. In the ten late
+snapshots, 222/320 team-seasons had fewer than five CBs; 296/320
+had fewer than three TEs; 204/320 fewer than five WRs; and 225/320
+fewer than four DTs. These are depth markers, not game minimums.
+None of these four groups had 80+ OVR free agents in the late snapshots.
+
+CBs have both a depth and a quality gap (11 opening 90+ vs 1.2 in the
+late snapshots). WRs need depth, not a stronger top-end recipe
+(13 opening 90+ vs 27.2 late). DTs also need a separate rating check:
+neither run had a 90+ DT in the final five seasons. DE elite scarcity
+looks more like a quality issue than a depth issue for this pass:
+clubs averaged 4.25 DEs and were never below four. QBs, OL, K and P
+do not get extra slots in this trial.
+
+The earlier WR/DE/DT/CB quota-only file remains a technical probe, not
+the recommended allocation. The native leftover draw must also exclude
+FB without shrinking the pool. Verify at least three full pre-pick
+classes (zero FB in both PLAY and DRPL, class size and pick order
+unchanged), then compare signed rookies and mature depth before tuning
+rating recipes or veteran progression. No game data or saves were
+changed by this analysis. See Fullback Removal/README.md for the current FB
+test-state index.
+
+### Formation personnel and full position removal
+
+The default alignment comes from GAMEDATA.dat playbook SETP rows,
+not a single hard-coded FB coordinate. Runtime SQL at VA 0x813D80
+selects EPos and DPos by SETL and poso. EPos is the natural depth
+position and DPos its one-based rank. SPKF links a formation to
+SPKG overrides, which the query at VA 0x8235D8 reads by package ID
+and slot. Formation Subs overrides also use saved PLSU with
+TGID/PFIO/PLFO/PFPI and PGID; do not blindly discard manual overrides.
+
+Worked offline example: in members 8 and 9, I Form / Normal is
+SETL 3. SETP 36 (poso 2) is EPos 2 / DPos 1 (FB1). Changing only
+EPos to 4 and DPos to 2 placed TE2 next to the existing TE1 without
+changing 11 distinct depth assignments, formation coordinates, or any
+other table bytes. This was a decoded DB8 import and readback, not a
+repacked or played test. The user's Bengals screenshot shows a TE and
+two HBs in the manual substitution list for the lead spot.
+
+Across members 8-45, 584 of 1,027 set records used one native FB slot,
+including 118 I Form, 77 Strong I, 56 Weak I, 38 Goaline and numerous
+special-teams sets. This includes repeated common sets across books,
+not 584 distinct formation designs. TE2 was already in 182 of those
+base lineups. There were 289 set-package combinations with two FB
+assignments after SPKG overlays, so set-only rewrites are incomplete.
+Jumbo Backfield can replace both backfield roles. Validate package
+overlays, 11 distinct live player IDs, and repacking separately.
+
+The feature target is no selectable or visible FB position across
+depth charts, player menus, stats, transactions and draft. Reserve
+the legacy enum value, but do not use it for active roster players,
+formation assignments, package overrides or new generators. Prefer a
+blocking TE for ordinary lead spots, a reserve RB in ball-handling
+packages, and a spare OL only after the full play set verifies the
+role is blocking-only. Legacy PLAY/PLSU migration and the exact UI
+filter call sites remain unverified. Do not replace all position-2
+references or ship the quota prototype by itself.

@@ -602,3 +602,16 @@ Find a table by its four-character code, then open the CSV listed on that row. T
 | PSOL | [TEAMS.HOU.PSOL.csv](TEAMS.HOU.PSOL.csv) | data0/DB_TEAMS.dat | 31 |
 | PSOL | [TEAMS.FA.PSOL.csv](TEAMS.FA.PSOL.csv) | data0/DB_TEAMS.dat | 228 |
 | PSOL | [TEMPLATES.PSOL.csv](TEMPLATES.PSOL.csv) | data0/DB_TEMPLATES.dat | 9 |
+| DRPS | [TEMPLATES.DRPS.9.csv](TEMPLATES.DRPS.9.csv) | data0/DB_TEMPLATES.dat | 9 |
+| MOPT | [TEMPLATES.MOPT.3.csv](TEMPLATES.MOPT.3.csv) | data0/DB_TEMPLATES.dat | 3 |
+| MOPT | [TEMPLATES.MOPT.6.csv](TEMPLATES.MOPT.6.csv) | data0/DB_TEMPLATES.dat | 6 |
+| PLLO | [STREAM.PLLO.csv](STREAM.PLLO.csv) | data0/StreamedData.db | - |
+| PLPS | [TEMPLATES.PLPS.9.csv](TEMPLATES.PLPS.9.csv) | data0/DB_TEMPLATES.dat | 9 |
+| PTCB | [STREAM.PTCB.csv](STREAM.PTCB.csv) | data0/StreamedData.db | - |
+| PTDE | [STREAM.PTDE.csv](STREAM.PTDE.csv) | data0/StreamedData.db | - |
+| PTDT | [STREAM.PTDT.csv](STREAM.PTDT.csv) | data0/StreamedData.db | - |
+| PTFS | [STREAM.PTFS.csv](STREAM.PTFS.csv) | data0/StreamedData.db | - |
+| PTSS | [STREAM.PTSS.csv](STREAM.PTSS.csv) | data0/StreamedData.db | - |
+| PWRA | [STREAM.PWRA.csv](STREAM.PWRA.csv) | data0/StreamedData.db | - |
+| PYRA | [STREAM.PYRA.csv](STREAM.PYRA.csv) | data0/StreamedData.db | - |
+| SPAD | [STREAM.SPAD.csv](STREAM.SPAD.csv) | data0/StreamedData.db | - |

@@ -35,6 +35,8 @@ Gameplay rules: Gameplay/README.md
 Startup videos: Startup Videos/README.md
 Modern player roster: Rosters/README.md
   Import and rerate a new roster: Rosters/RERATE.md
+Playbooks and formation personnel: Playbooks/README.md
+Fullback removal across systems: Fullback Removal/README.md
 Raw game tables and imports: Database/README.md
 Franchise overview: Franchise/README.md
   Budgets and salaries: Franchise/Budgets/README.md
@@ -47,7 +49,7 @@ Franchise overview: Franchise/README.md
   Sim stats: Franchise/Sim Stats/README.md
   Simulator: Franchise/Simulator/README.md
 Draft classes: Database/Research/Draft Class/TECHNICAL.md
-Progression: Database/Research/Progression/README.md
+Progression: Franchise/Player Progression/Native Research/README.md
 Installer build: Installer_Source/README.md
 Mod manifests: MOD-MANIFEST.md
 Project development rules: AGENTS.md

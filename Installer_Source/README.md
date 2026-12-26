@@ -12,3 +12,5 @@ Builds the standalone Madden NEXT 27 installer and portable launcher. Public Set
 | Tests and Tools | Reproducible offline checks, runtime comparison, and binary-delta utility. |
 
 The database stage and paired MaddenMods.dll come from Database, not a feature-local archive or a partial runtime build. See the [technical reference](TECHNICAL.md) for exact commands and checks and [release approval](RELEASING.md) before publishing.
+
+[Release Candidate Pins.json](Release%20Candidate%20Pins.json) records the exact staged database, runtime, source and committed artwork hashes for the current combined candidate. It does not replace the private local staging inputs or assert a public release.

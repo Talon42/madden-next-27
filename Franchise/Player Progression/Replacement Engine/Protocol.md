@@ -1,0 +1,5 @@
+# System B offline research protocol
+
+Comparison parent SIM-018, accepted franchise baseline none. Standalone research only. No tuning payload or release decision. Audit v2.5.0 RAT-01 through 08, PRG-01 through 03b and positional starters. Guardrails DRF, SIM, PLY, INJ, TEAM, ROS, MKT and CAP. No changes to SPAD, aging, finance, simulation or calendar. All paths use SIM-018 observed incoming rookie supply, club capacity and PYRA. Compare archived and resampled parent, A guarded packages, practice only (AWR vs technique), game only (conditional PP vs conditional rates), combined and elite taper alternatives. Multiple seeds under historical and current donors. Report all bands, transitions and maturity. No replacement acceptance score.
+
+Prediction training SIM-013/014/016 2026-35. Test only future windows and consecutive seasons in 2036-40, including SIM-018. Compare separately by natural position on identical cases, with both future efficiency and future PP as outcomes. Report uncertainty by archive-season, opportunity sensitivity, and limitations of observational results. No independent prospective career available. Do not promote on proxy evidence.

@@ -15,6 +15,7 @@ import sys
 import tempfile
 
 from PIL import Image
+import committed_art as committed
 
 ART=Path(__file__).resolve().parents[1]
 REPO=ART.parent
@@ -69,8 +70,16 @@ def dump(value):
 
 def artwork_index(root):
     data=read_json(safe(root,INDEX))
-    need(data.get("schema")==1 and isinstance(data.get("packs"),dict),
+    need(data.get("schema") in (1,2) and isinstance(data.get("packs"),dict),
          f"Unsupported artwork index: {INDEX}")
+    if data["schema"]==2:
+        packs={}
+        for mid,ref in data["packs"].items():
+            need(set(ref)=={"index"},"Invalid artwork index pointer")
+            path=safe(root,ref["index"]); props=read_json(path)
+            need(path==safe(root,props["folder"]+"/TextureIndex.json"),"Texture index must be co-located with its pack")
+            packs[mid]=props
+        return {"schema":1,"packs":packs}
     return data
 
 
@@ -83,9 +92,17 @@ def registered(root):
         canonical=props["folder"].casefold()
         need(canonical not in folders,f"Duplicate artwork pack folder: {folder}")
         folders.add(canonical)
-        need(props["adapter"] in {"terf-indexed-mmap","controller-atlas"},f"Unknown adapter: {props['adapter']}")
+        need(props["adapter"] in {"terf-indexed-mmap","controller-atlas","native-portrait"},f"Unknown adapter: {props['adapter']}")
         found[mid]=(folder,props)
     return found
+
+
+def atomic_json(path,value):
+    with tempfile.NamedTemporaryFile(dir=path.parent,prefix=".index-",delete=False) as f:
+        temporary=Path(f.name)
+        f.write(dump(value));f.flush();os.fsync(f.fileno())
+    try:os.replace(temporary,path)
+    finally:temporary.unlink(missing_ok=True)
 
 
 def register_export(root,mid,props):
@@ -110,6 +127,18 @@ def register_export(root,mid,props):
     need(len(names)==len(set(names)),f"Duplicate export filename for {mid}")
     data["packs"][mid]=props
     before=read_json(path) if path.exists() else None
+    if before and before.get("schema")==2:
+        idx=safe(root,props["folder"]+"/TextureIndex.json")
+        previous_ref=before["packs"].get(mid)
+        need(previous_ref is None or previous_ref=={"index":idx.relative_to(root).as_posix()},"Pack index location changed")
+        need(previous_ref is not None or not idx.exists(),"Unregistered pack index already exists")
+        idx.parent.mkdir(parents=True,exist_ok=True)
+        if not idx.exists() or read_json(idx)!=props:
+            atomic_json(idx,props)
+        if previous_ref is None:
+            before["packs"][mid]={"index":idx.relative_to(root).as_posix()}
+            atomic_json(path,before)
+        return
     if before!=data:
         payload=(json.dumps(data,indent=2,ensure_ascii=False)+chr(10)).encode("utf-8")
         temporary=None
@@ -296,11 +325,14 @@ def replacement_inputs(root, found, available):
     return routed
 
 
-def assemble(root):
+def assemble(root,reset=None,committed_only=False,include_portraits=True):
     root=root.absolute()
     packs={}
     owners={}
     found=registered(root)
+    prior_folder,prior_receipt=committed.locate(root,sys.modules[__name__])
+    need(reset is None or reset in found,f'Unknown artwork pack: {reset}')
+    need(set(prior_receipt.get('packs',{})).issubset(found),'Committed artwork pack disappeared from TextureIndex')
     available={}
     for mid,(folder,index) in found.items():
         lookup={}
@@ -310,24 +342,46 @@ def assemble(root):
             lookup[name]=row
         need(lookup,f"{mid}: empty texture index")
         available[mid]=(index,lookup)
-    all_inputs=replacement_inputs(root,found,available)
+    all_inputs=defaultdict(dict) if committed_only else replacement_inputs(root,found,available)
+    def report(pack,mid,lookup,observed):
+        old=pack.get("old") or {}
+        prior=old.get("textures")
+        if prior is None:
+            prior={Path(name).name.casefold():{"sha256":h} for name,h in old.get("inputs",{}).items() if name!=INDEX}
+        pack["report"]={"registered":len(lookup),"incoming":set(observed),
+                        "prior":set(prior),"reset":reset==mid,
+                        "folder":found[mid][0]/"Replacements",
+                        "sources":{next((p for p in path.parents if p.name.casefold()=="replacements"),path.parent)
+                                   for path in observed.values()}}
+        return pack
     for mid,(folder,props) in found.items():
         fingerprint={INDEX:digest(dump(props))}
         index,lookup=available[mid]
         observed=all_inputs[mid]
-        if props["adapter"]=="controller-atlas":
-            import controller_art
-            pack=controller_art.prepare(folder,props,fingerprint,lookup,observed,root,sys.modules[__name__])
+        if props["adapter"]=="native-portrait":
+            if not include_portraits:continue
+            import portrait_stage
+            pack=portrait_stage.prepare_standard(mid,props,fingerprint,lookup,observed,prior_folder,prior_receipt,reset==mid)
             if pack is not None:
                 for a in pack["archives"]:
                     key=a.casefold()
                     need(key not in owners,f"Archive conflict: {mid} and {owners.get(key)} write {a}")
                     owners[key]=mid
-                packs[mid]=pack
+                packs[mid]=report(pack,mid,lookup,observed)
+            continue
+        if props["adapter"]=="controller-atlas":
+            import controller_art
+            pack=controller_art.prepare(folder,props,fingerprint,lookup,observed,root,sys.modules[__name__],prior_folder,prior_receipt,reset==mid)
+            if pack is not None:
+                for a in pack["archives"]:
+                    key=a.casefold()
+                    need(key not in owners,f"Archive conflict: {mid} and {owners.get(key)} write {a}")
+                    owners[key]=mid
+                packs[mid]=report(pack,mid,lookup,observed)
             continue
         targets={"data0/"+name:pin for name,pin in index["archiveSha256"].items()}
         stock_path=stock_dir(root,mid)
-        if not observed and not stock_path.exists():
+        if not observed and not stock_path.exists() and mid not in prior_receipt.get('packs',{}):
             continue  # source-only checkout without any active artwork
         need(stock_path.is_dir(),f"{mid}: missing verified stock archives in {stock_path}")
         hashes=fingerprint
@@ -341,6 +395,11 @@ def assemble(root):
             need(digest(data)==pin,f"Stock archive changed: {game_path}")
             stock[game_path]=data
             directory[game_path]=members(data)
+        before,ledger,old=committed.previous_pack(mid,stock,index,lookup,prior_folder,prior_receipt,sys.modules[__name__])
+        detected=observed
+        if reset==mid:before,ledger,observed={},{},{}
+        staged={a:bytearray(data) for a,data in before.items()}
+        for a,data in staged.items():need(members(data)==directory[a],'Committed archive directory changed')
         locations=set()
         notes=[]
         for name,src in sorted(observed.items()):
@@ -355,20 +414,24 @@ def assemble(root):
             original=stock[game_path][off:off+n]
             need(digest(original)==row["nativeMemberSha256"],f"Wrong native texture slot: {relative}")
             png=read(src)
-            hashes[relative]=digest(png)
+            source_hash=digest(png)
+            if ledger.get(name,{}).get('sha256')==source_hash:continue
+            ledger[name]={'sha256':source_hash,'source':relative}
+            current=bytes(staged[game_path][off:off+n]) if game_path in staged else original
             with Image.open(BytesIO(png)) as im:
                 expected=(row["width"],row["height"])
                 need(im.format=="PNG" and im.size==expected and not getattr(im,"is_animated",False),
                      f"{mid}/{relative} must be a still PNG at {expected[0]}x{expected[1]}")
                 im=im.convert("RGBA")
-            if canonical(im)==canonical(native_pixels(original)):
+            if canonical(im)==canonical(native_pixels(current)):
                 continue
-            edited,quantized=replace(original,im)
-            if edited==original:
+            edited,quantized=replace(current,im)
+            if edited==current:
                 continue
             dest=staged.setdefault(game_path,bytearray(stock[game_path]))
             dest[off:off+n]=edited
             notes.append((game_path,i,relative,quantized))
+        staged={a:data for a,data in staged.items() if bytes(data)!=stock[a]}
         for game_path,data in staged.items():
             key=game_path.casefold()
             need(key not in owners,f"Archive conflict: {mid} and {owners.get(key)} write {game_path}")
@@ -377,112 +440,193 @@ def assemble(root):
             need(members(data)==directory[game_path],"Texture archive directory changed")
             for i,(off,n) in enumerate(directory[game_path]):
                 if i not in allowed:
-                    need(data[off:off+n]==stock[game_path][off:off+n],f"Unrelated member changed: {game_path}/{i}")
-        packs[mid]={"name":props["name"],"inputs":hashes,"stock":stock,
-                    "archives":{a:bytes(v) for a,v in staged.items()},"notes":notes}
+                    need(data[off:off+n]==before.get(game_path,stock[game_path])[off:off+n],f"Unrelated member changed: {game_path}/{i}")
+        packs[mid]=report({"name":props["name"],"inputs":hashes,"stock":stock,
+                    "archives":{a:bytes(v) for a,v in staged.items()},"notes":notes,
+                    "textures":ledger,"old":old,"prior_folder":prior_folder},mid,lookup,detected)
     return packs
 
 
-def summary(packs):
+def summary(packs,root=None):
+    print("\nArtwork plan (no game or installer files changed)")
     count=0
+    if root is not None:
+        for mid,(_,props) in registered(root).items():
+            if mid not in packs:
+                print(f"  {props['name']} | Artwork/{props['folder']}/Replacements: {len(props['textures']):,} registered; 0 incoming; not staged.")
     for mid,pack in packs.items():
-        for game_path,i,name,quantized in pack["notes"]:
-            print(f"{mid}: {name} -> {game_path}, member {i}"+(" (indexed palette reduced)" if quantized else ""))
-            count+=1
-    print(f"{count} changed artwork texture(s).")
+        report=pack["report"];incoming=report["incoming"];prior=report["prior"]
+        changed={Path(n).name.casefold() for _,_,n,_ in pack["notes"]}
+        replaced=changed&prior;new=changed-prior
+        retained=(prior-incoming)&set(pack["textures"]) if not report["reset"] else set()
+        unchanged=incoming-changed
+        initial=len(pack["textures"]) if "requirements" in pack and not pack.get("old") else 0
+        count+=len(changed)
+        print(f"  {pack['name']}:")
+        print(f"    Folder: {report['folder']}")
+        for folder in sorted(report["sources"]-{report["folder"]}):
+            print(f"    Additional source: {folder}")
+        print(f"    Registered: {report['registered']:,} | Incoming PNGs: {len(incoming):,} | Unchanged pixels: {len(unchanged):,}")
+        print(f"    Added edits: {len(new):,} | Overwritten edits: {len(replaced):,} | Retained prior omitted: {len(retained):,}")
+        if report["reset"]:
+            print("    Explicit reset requested; incoming PNGs ignored.")
+        if initial:
+            print(f"    Initial portrait archive: {initial:,} assigned textures included (baseline plus any incoming edits).")
+        old_archives=(pack.get("old") or {}).get("archives",{})
+        for target,data in sorted(pack["archives"].items()):
+            previous=old_archives.get(target)
+            status="NEW PAYLOAD" if previous is None else ("RETAINED" if previous["resultSha256"]==digest(data) else "UPDATED")
+            kind="file replacement" if pack["stock"][target] is None else "binary delta"
+            print(f"    {status}: {target} ({kind})")
+        for target in sorted(set(old_archives)-set(pack["archives"])):
+            print(f"    REMOVED STAGED OVERRIDE: {target} (approved baseline restored)")
+        if not pack["archives"] and not old_archives:
+            print("    No additional payload; existing installer baseline unchanged.")
+    print(f"Total changed native texture(s): {count:,}.")
+    if any("requirements" in p for p in packs.values()):
+        print("Portrait archive included in this stage. Installer build requires verified native compatibility and exact final database/runtime dependencies.")
 
 
-def stage(root,yes=False):
-    packs=assemble(root)
-    summary(packs)
+def stage(root,yes=False,reset=None):
+    with committed.transaction(root,sys.modules[__name__]):
+        return _stage(root,yes,reset)
+
+
+def _stage(root,yes=False,reset=None):
+    packs=assemble(root,reset)
+    summary(packs,root)
+    folder,existing=committed.locate(root,sys.modules[__name__])
+    if folder and existing.get("schema")==2 and set(existing["packs"])==set(packs) and all(
+        existing["packs"][mid]["textures"]==pack["textures"] and
+        existing["packs"][mid].get("requirements")==pack.get("requirements") and
+        {a:r["resultSha256"] for a,r in existing["packs"][mid]["archives"].items()}=={a:digest(b) for a,b in pack["archives"].items()}
+        for mid,pack in packs.items()):
+        print("Committed artwork unchanged; no new generation.")
+        return
+    if not packs and folder is None:
+        print("No artwork to commit.")
+        return
+    if folder and existing.get("schema")==1:
+        print("The existing legacy stage will migrate to the committed generation format.")
     if not yes:
-        need(input("Stage this artwork for the installer? Type YES: ").strip()=="YES","Cancelled; nothing staged")
+        prompt=f"Reset the entire committed {reset} pack to its approved baseline? Type YES: " if reset else "Commit this staging plan (not game or installer)? Type YES: "
+        need(input(prompt).strip()=="YES","Cancelled; nothing staged")
     local=safe(root,BUILD_DATA)
     local.mkdir(parents=True,exist_ok=True)
-    target=safe(local,"Staged")
-    old=read_json(target/"receipt.json").get("packs",{}) if target.exists() else {}
-    receipt={"schema":1,"packs":{}}
-    with tempfile.TemporaryDirectory(prefix="ArtStage-",dir=local) as tmp:
+    receipt={"schema":2,"packs":{}}
+    with tempfile.TemporaryDirectory(prefix="ArtCommit-",dir=local) as tmp:
         output=Path(tmp)/"new";output.mkdir()
         for mid,pack in packs.items():
-            state={"inputs":pack["inputs"],"archives":{}}
+            state={"inputs":pack["inputs"],"textures":pack["textures"],"archives":{}}
+            if "requirements" in pack:state["requirements"]=pack["requirements"]
             targets={a:digest(b) for a,b in pack["archives"].items()}
-            before=old.get(mid,{})
+            before=pack["old"] or {}
             last=before.get("revision",0)
             state["revision"]=last+int(targets!={a:r["resultSha256"] for a,r in before.get("archives",{}).items()})
             for i,(a,data) in enumerate(sorted(pack["archives"].items())):
                 original=pack["stock"][a]
-                if original is None:
-                    asset=f"{mid}-{i}.png"
-                    payload=output/asset
+                expected="absent" if original is None else digest(original)
+                asset=f"{mid}-{i}.png" if original is None else f"{mid}-{i}.bdelta"
+                payload=output/asset
+                previous=before.get("archives",{}).get(a)
+                if previous and previous["resultSha256"]==targets[a] and previous["expectedSha256"]==expected:
+                    payload.write_bytes(read(safe(pack["prior_folder"],previous["asset"])))
+                elif original is None:
                     payload.write_bytes(data)
-                    expected="absent"
+                elif "requirements" in pack:
+                    import portrait_stage
+                    portrait_stage.make_delta(original,data,payload)
                 else:
-                    asset=f"{mid}-{i}.bdelta"
-                    payload=output/asset
                     oldfile=Path(tmp)/"before.bin";oldfile.write_bytes(original)
                     newfile=Path(tmp)/"after.bin";newfile.write_bytes(data)
                     args=[sys.executable,"-B",str(REPO/"Installer_Source/Tools/Make-BinaryDelta.py"),
                           str(oldfile),str(newfile),str(payload)]
                     subprocess.run(args,check=True)
-                    expected=digest(original)
-                state["archives"][a]={"asset":asset,"assetSha256":digest(read(payload)),
+                raw=read(payload)
+                need((raw if original is None else committed.decode(original,raw,sys.modules[__name__]))==data,
+                     f"Generated artwork payload failed readback: {a}")
+                state["archives"][a]={"asset":asset,"assetSha256":digest(raw),
                                       "expectedSha256":expected,"resultSha256":targets[a]}
             receipt["packs"][mid]=state
-        (output/"receipt.json").write_bytes(dump(receipt))
-        prior=Path(tmp)/"prior"
-        if target.exists():
-            target.rename(prior)
-        try:
-            output.rename(target)
-        except OSError:
-            if prior.exists():prior.rename(target)
-            raise
-    print(f"Artwork staged at {target}. No installer was built.")
+        dest=committed.publish(root,output,receipt,sys.modules[__name__])
+    print(f"Artwork committed at {dest}. No installer was built.")
 
 
-def catalog_packages(root):
-    """Return resolved v1 package tuples for the installer catalog composer."""
+def catalog_packages(root,dependencies=None):
+    """Return packages only from verified committed content, not omitted loose files."""
     packs=assemble(root)
-    if not packs:
-        return {}
-    folder=safe(root,BUILD_DATA+"/Staged")
-    receipt_path=folder/"receipt.json"
+    if not packs:return {}
+    folder,receipt=committed.locate(root,sys.modules[__name__])
     expected_changes=any(p["archives"] for p in packs.values())
-    if not receipt_path.exists():
+    if folder is None:
         need(not expected_changes,"Artwork changes are not staged. Run Artwork/Stage Installer.cmd.")
         return {}
-    receipt=read_json(receipt_path)
-    need(receipt["schema"]==1,"Unknown artwork stage receipt")
     need(set(receipt["packs"])==set(packs),"Artwork pack list changed. Run Artwork/Stage Installer.cmd.")
     out={}
     for mid,pack in packs.items():
         r=receipt["packs"][mid]
-        need(r["inputs"]==pack["inputs"] and set(r["archives"])==set(pack["archives"]),
+        # Input omission is no-op; newly changed/incoming content must be committed.
+        old_ledger=(pack["old"] or {}).get("textures")
+        if receipt["schema"]==1:
+            old_ledger={Path(p).name.casefold():{"sha256":h,"source":p} for p,h in r["inputs"].items() if p!=INDEX}
+        need(old_ledger==pack["textures"] and set(r["archives"])==set(pack["archives"]),
              "Artwork stage is stale. Run Artwork/Stage Installer.cmd.")
-        if not r["archives"]:
-            continue
+        if not r["archives"]:continue
+        if "requirements" in pack:
+            import portrait_stage
+            portrait_stage.require_release(pack["requirements"],dependencies)
         assets=[];ops=[];payloads={}
         for i,(a,data) in enumerate(sorted(pack["archives"].items())):
-            rec=r["archives"][a]
-            original=pack["stock"][a]
+            rec=r["archives"][a];original=pack["stock"][a]
             expected="absent" if original is None else digest(original)
             need(rec["expectedSha256"]==expected and rec["resultSha256"]==digest(data),
-                 f"Artwork stage archives changed: {a}")
+                 f"Artwork stage archives changed: {a}; commit incoming edits first")
             payload=read(safe(folder,rec["asset"]))
             need(digest(payload)==rec["assetSha256"],f"Artwork payload failed its hash: {a}")
-            if original is None:
-                need(payload==data,"Staged direct texture differs from source")
-            asset=f"art-{i}"
-            ext="png" if original is None else "bdelta"
+            need((payload if original is None else committed.decode(original,payload,sys.modules[__name__]))==data,
+                 "Staged texture differs from source")
+            asset=f"art-{i}";ext="png" if original is None else "bdelta"
             name=f"Local/Assets/{asset}.{ext}"
             assets.append(dict(id=asset,path=name,sha256=rec["assetSha256"]))
             payloads[name]=payload
             ops.append(dict(type="addFile" if original is None else "binaryDelta",target=a,asset=asset,
                             expectedSha256=expected,resultSha256=rec["resultSha256"]))
         manifest=dict(schemaVersion=1,id=mid,name=pack["name"],category="Standard",
-                      version=f"1.0.{r['revision']}",assets=assets,operations=ops,dependencies=[],conflicts=[])
+                      version=f"1.0.{r['revision']}",assets=assets,operations=ops,dependencies=portrait_stage.catalog_dependencies(dependencies) if "requirements" in pack else [],conflicts=[])
         out[mid]=("Artwork-"+mid,manifest,payloads)
+    return out
+
+
+def export_committed(root,mid,filename,destination):
+    """Recover native pixels from the durable committed archive (not original source PNG bytes)."""
+    need(mid and filename and destination is not None,"Supply --export-pack, --texture and --export-folder")
+    destination=destination.absolute()
+    need(destination.resolve().is_relative_to(REPO.parent.resolve()) and not destination.exists(),
+         "Choose a new export folder under Madden 05")
+    folder,receipt=committed.locate(root,sys.modules[__name__])
+    need(folder is not None and receipt.get("schema")==2,"No committed artwork generation")
+    packs=assemble(root,committed_only=True)
+    props=registered(root)[mid][1];pack=packs[mid]
+    matches=[r for r in props["textures"] if PurePosixPath(r["file"]).name.casefold()==filename.casefold()]
+    need(len(matches)==1,"Unknown or ambiguous texture filename")
+    row=matches[0];target=row["archive"]
+    data=pack["archives"].get(target,pack.get("install_stock",pack["stock"])[target])
+    if props["adapter"]=="controller-atlas":
+        import controller_art as ctrl
+        if target==ctrl.ATLAS:image=Image.open(BytesIO(data)).convert("RGBA")
+        else:
+            _,bank,slots,palettes=ctrl.receiver_bank(data,sys.modules[__name__],pinned=False)
+            image=ctrl.sprite(bank,slots[row["sprite"]],palettes[0])
+    elif props["adapter"]=="native-portrait":
+        import portrait_stage
+        from portrait_archive import pixels
+        _,native=portrait_stage.rp.parse(data)
+        image=pixels(native[row["member"]].decoded())
+    else:
+        off,n=members(data)[row["member"]];image=native_pixels(data[off:off+n])
+    destination.mkdir(parents=True)
+    out=destination/PurePosixPath(row["file"]).name
+    with out.open("xb") as stream:image.save(stream,format="PNG")
     return out
 
 
@@ -503,8 +647,10 @@ def test_import(root,game,yes=False):
     closed()
     game=game.absolute()
     game_valid(game,root)
-    packs=assemble(root)
+    packs=assemble(root,include_portraits=False)
     summary(packs)
+    if "portrait-artwork" in registered(root):
+        print("Portraits are not applied by Test Import. Use the dedicated ReplacePortraits.cmd with a verified compatible game.")
     local=safe(root,BUILD_DATA)
     key=digest(str(game).casefold().encode())[:16]
     receipt=safe(local,f"TestImports/{key}.json")
@@ -571,13 +717,35 @@ def test_import(root,game,yes=False):
 def main():
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--root",type=Path,default=ART)
-    cli.add_argument("mode",choices=("check","stage","test-import"))
+    cli.add_argument("mode",choices=("check","stage","test-import","rollback","export-committed"))
     cli.add_argument("--game",type=Path)
     cli.add_argument("--yes",action="store_true")
+    cli.add_argument("--reset-pack",help="Explicitly reset one entire committed pack to approved baseline")
+    cli.add_argument("--portraits-test",action="store_true",help="Use separate test-only committed portrait stage; never official catalog")
+    cli.add_argument("--portrait-incoming",type=Path,help="Optional separate incoming logical portrait PNG folder")
+    cli.add_argument("--export-pack")
+    cli.add_argument("--texture")
+    cli.add_argument("--export-folder",type=Path)
     a=cli.parse_args()
     try:
-        if a.mode=="check":summary(assemble(a.root))
-        elif a.mode=="stage":stage(a.root,a.yes)
+        if a.portraits_test:
+            import portrait_stage
+            target=safe(a.root,BUILD_DATA+"/Portrait Test Stage")
+            need(a.mode in ("stage","rollback","export-committed"),"Unsupported portrait test command")
+            need(a.reset_pack in (None,portrait_stage.PACK),"Invalid portrait test reset pack")
+            if a.mode=="rollback":
+                need(a.yes or input("Restore previous committed portrait test generation? Type YES: ").strip()=="YES","Cancelled")
+                print(committed.rollback(target,sys.modules[__name__]))
+            elif a.mode=="export-committed":print(portrait_stage.export_one(target,a.texture,a.export_folder))
+            else:portrait_stage.stage(target,a.portrait_incoming or portrait_stage.rp.IMAGES,a.yes,bool(a.reset_pack))
+            return
+        need(a.portrait_incoming is None,"--portrait-incoming requires --portraits-test")
+        if a.mode=="check":summary(assemble(a.root),a.root)
+        elif a.mode=="stage":stage(a.root,a.yes,a.reset_pack)
+        elif a.mode=="export-committed":print(export_committed(a.root,a.export_pack,a.texture,a.export_folder))
+        elif a.mode=="rollback":
+            need(a.yes or input("Restore previous committed artwork generation? Type YES: ").strip()=="YES","Cancelled")
+            print("Restored committed artwork:",committed.rollback(a.root,sys.modules[__name__]))
         else:
             need(a.game is not None,"Supply the selected test installation with --game")
             test_import(a.root,a.game,a.yes)

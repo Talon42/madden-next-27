@@ -1,6 +1,9 @@
 # Player Progression - Technical Guide
 
-Paths below are relative to Madden Mods. The canonical native research is Database/Research/Progression/Native.md; the guide below explains the controls and how to verify them without duplicating its code-site inventory.
+For the active replacement test engine, see Replacement Tuning Guide.md for the compact settings and Replacement Engine/Technical Reference.md for the detailed mathematics, source locations and recovery workflow.
+This technical guide otherwise documents the historical original native system. It is not the tuning procedure for Trial55.
+
+Paths below are relative to Madden Mods. The canonical native research is Franchise/Player Progression/Native Research/Native.md; the guide below explains the controls and how to verify them without duplicating its code-site inventory.
 
 ## Native development
 
@@ -34,7 +37,7 @@ Pro Bowl                 22             no period row
 
 The preseason early rule is consistent with past Pre-to-Reg saves: all 32 clubs recorded before-image coverage and some players gained native PWRA traits. The regular Week 18 mismatch is a table-level finding, not proof of how often every live player was awarded. Postseason placeholder team assignments can affect the native early-award condition; inspect live checkpoint saves or trace the commit before asserting exact playoff frequency.
 
-The live 2026 control confirmed the mismatch: 457 players across all 32 clubs changed PWRA skills in Week 17, and zero changed in Week 18. PPGA reset to zero after Week 17 and became one for every club player after Week 18, carrying regular-season performance into the postseason period. Wild Card changed 137 players across seven clubs. See Database/Research/Progression/Native.md for the full control table.
+The live 2026 control confirmed the mismatch: 457 players across all 32 clubs changed PWRA skills in Week 17, and zero changed in Week 18. PPGA reset to zero after Week 17 and became one for every club player after Week 18, carrying regular-season performance into the postseason period. Wild Card changed 137 players across seven clubs. See Franchise/Player Progression/Native Research/Native.md for the full control table.
 
 A 26-row expanded save failed to load. The successful test preserves the 25-row table: all 60 preseason schedules across the two careers have three games, so index 3 is unnecessary and the preseason flag moves to index 2. Index 17 is the last regular flag, index 20 the postseason flag, and index 21 the Super Bowl flag. Pro Bowl remains excluded. The corrected save produced 434 player skill changes at Week 18, zero at Week 17, 189 at Divisional, 88 at Conference and 34 at Super Bowl. This is a native table edit, not a DLL. Database/TEMPLATES.SCWE.csv contains the validated calendar. A fresh franchise is required for the default template to take effect. Fresh-franchise validation confirmed zero changes before preseason Week 3 and 184 players changing after Week 3, all 32 clubs covered, with both counters reset before the regular season.
 
@@ -50,7 +53,7 @@ It prints the actual template phase and award flag alongside the opening schedul
 
 For the Week 18 calendar check, use one fresh test franchise with progression enabled and automatic coaching. Save at the start of Week 17, Week 18, Wild Card and Divisional, advancing exactly one week between checkpoints. Compare the four saves in order. A flag is only eligibility, not proof of a gain; PROR also can be rewritten with identical values.
 
-## What will be edited
+## Historical native tuning procedure (not the active replacement)
 
 Do not edit the archived progression table exports in research. Before selecting tuning values, add or verify the real native tables in the Database workflow, including signed value packing and independent readback. Only after the live calendar and baseline are understood should the corresponding native table rows change. Preserve the existing OVR calculation, award writer and other unrelated fields.
 
@@ -60,4 +63,4 @@ Worked tuning concept (not applied): increasing the highest early-career 70-75 Q
 
 Use new roster/draft cohorts and record each position's award frequency, size of gains/losses, age and rating distribution. Measure the score distribution from our actual sim, not NFL raw statistics. Aim for the approved position and league-wide rating distribution over time, preserving performance differences, rookie development, regression and retirement as separate effects.
 
-Database/Research/Progression/replay.py reconstructs the existing calculations. Database/Research/Progression/verify_native.py checks them against the captured executable instructions with synthetic cases. The offline validation is not a substitute for live checkpoint verification.
+Franchise/Player Progression/Native Research/replay.py reconstructs the existing calculations. Franchise/Player Progression/Native Research/verify_native.py checks them against the captured executable instructions with synthetic cases. The offline validation is not a substitute for live checkpoint verification.

@@ -1,0 +1,158 @@
+{
+  "artwork_committed_generation": "g-a0131a72faba44d7518e6065a214e18bd1e7a7657ec09d5aa83eeeff229dce4b",
+  "artwork_committed_receipt_sha256": "a0131a72faba44d7518e6065a214e18bd1e7a7657ec09d5aa83eeeff229dce4b",
+  "canonical_csv_count": 611,
+  "canonical_source_current_sha256": {
+    "Franchise/Budgets/Source/ExtensionDim.h": "71abe745870fc5f2e014026008cb8397a8ffd5af6b68bedffc0234a0d6725f4d",
+    "Franchise/Budgets/Source/ExtensionScene.h": "bb1d024e5a1d17b0f4a700462bde155ce18a1a9421f43ba245c03f26870a9333",
+    "Franchise/Budgets/Source/ManualExtension.h": "9f23119741cfbf6fde1c36a7231328a7c7fd64fc8d13c94e488b14053525d82c",
+    "Franchise/Budgets/Source/ManualExtension.inl": "60649edad633000616f6825005b09974a417207d0d29a8f94b28071ff91039cb",
+    "Franchise/Budgets/Source/ManualExtensionPins.inc": "08957678a3d1ff06e5a8701c94db93685a3c56505f1e7eb72245ea938adc0dc5",
+    "Franchise/Budgets/Source/RookieScaleTrial.cpp": "28e626ed7096e0fac82de3c7acb22a3df8ebbd82850ca5ea4eb1a71fe6da8f17",
+    "Franchise/Budgets/Tests/ExtensionDimTests.cpp": "08ad9ebf20ad33b95e6ae178451076a9323a0b7eba70f12aa57949b02809f8d2",
+    "Franchise/Budgets/Tests/ManualExtensionTests.cpp": "18e37f3639f2eb6bd6216578b7eb8c72da15eff14f6b2b6a96d58671d3ce2da2",
+    "Franchise/Budgets/Tests/OffseasonReSignTests.cpp": "01757cbb45089d37cbe3b4f1b83ba8592992f1cdf7ef9c042657cd83298d5e6e",
+    "Franchise/Budgets/Tests/SceneFixtureTests.cpp": "d9b5283b7a0c131d7687d7ba80c508f19949d393dffce4d75d11dd5591178afd",
+    "Franchise/Edit Player/Source/MappedEditPreview.cpp": "73be032468ddc5a1b470ab841f5a1df5b50fa87f135f0435c3b4667f3f7deff9",
+    "Franchise/Player Progression/Embedded Ledger Format.md": "7e14f1d82908881d540099e9f3ae48e073d1b599b4d23528c82fc9384586ef3d",
+    "Franchise/Player Progression/README.md": "6c9f70c9b93859b0e0d5c1c0ce4c56915bebfe60305ee5447f56dddb08d6445e",
+    "Franchise/Player Progression/Replacement Engine/elite_maintenance.py": "473db0df99ead82ede14e20c52ff7318ff2a169f5e66334e6851fe9ef56113e0",
+    "Franchise/Player Progression/Replacement Engine/feedback_league.py": "9f3cc34159d34f06b911f9a8db07e83684f1b9a3fb4f1c17f8900c43f1f46e0f",
+    "Franchise/Player Progression/Replacement Engine/live_ledger_replay.py": "17720dbed95b23bda355fdbbbfca86513795165f310dd28640d1556eeb5e7fb8",
+    "Franchise/Player Progression/Replacement Engine/live_progression_parity.py": "6d1c73aa5ede285b2d8ad341cfbd5f706796d21c7597a066b0893a36a2a118ac",
+    "Franchise/Player Progression/Replacement Engine/te_workload_screen.py": "dd5cd63c01a6d6f508986edefddf7d7d37f995e0ee1d358f9301dfbca6f4e473",
+    "Franchise/Player Progression/Source/CampDisplay.h": "ac94d160235f371c72928fde588dc256023b71de77c1add9b8f955db9c33f96b",
+    "Franchise/Player Progression/Source/CampDisplayRuntime.inl": "1cf12b662afd7bd7f3ee45f94f14d015c843f6dddc7289ad22e3441e02acc364",
+    "Franchise/Player Progression/Source/ReplacementProgression.cpp": "f629a499027530f34a4016d4a98c64d0f9a69dd9698772bd62de5d26cae466f1",
+    "Franchise/Player Progression/Source/ReplacementSavePair.h": "d5dea75590e240927e14a6fb37b2c1bca7faaa7750f60cf55feb3f135ae48c40",
+    "Franchise/Player Progression/Tests/CampDisplayTests.cpp": "cbe74466a0e1acd57534c501bf13c0decfb78ccef972af4fc201ae9f76943e38",
+    "Franchise/Player Progression/Tests/ReplacementModelTests.cpp": "3353e72b1c02d05ae256f37609e5eae6916d6135c0111a3a4e9d6255b6ae35b2",
+    "Franchise/Player Progression/Tests/generate_ledger_tests.py": "c1727b7a0ae7b570729fdb217df6cfcb7822dea816e9d654434841630f55db50",
+    "Franchise/Simulator/README.md": "9938438587a775a6660681100a5c7996c586427e0909c044d2efc442c500dac5",
+    "Franchise/Simulator/Tests/test_progression_wire.py": "8cdd5c8d1169e019ca720866aa997bf748a5b201c97f0417fd7ce3f8b68cce7c",
+    "Franchise/Simulator/Tools/Runtime Ledger Pins.json": "2f4872859158d2409b1da6c639ef7966c4e35d97df8b0cee72dd59ecc9a6f5cf",
+    "Franchise/Simulator/Tools/full_simulator.py": "6b56cea124b942eb1cff749079cba4587f9790714100264c2b169279904f2e82",
+    "Franchise/Simulator/Tools/paired_experiment.py": "70b4d915f54f62d0d5cc42b06b41bd55e80bfe5ab4bbfb63cf5e420d8f4ad4d3",
+    "Franchise/Simulator/Tools/progression_wire.py": "2fb4be4705f64a33cdf56680b1e20c0878bb72ff9d959e15629c665d66527bf5",
+    "Gameplay/Build-Test.ps1": "4ee9f3e6edc1fbef9b22fc6f2617882c6a9762cd16b2b1c0c1c858ab5d0909d8",
+    "Rosters/Portraits/Source/PortraitArchiveGuard.h": "3c5c38f5c3780e12819a90f408b5078a93693e651600ff7422fb97448e75b2d7",
+    "Rosters/Portraits/Source/PortraitBound.h": "8901c125bc26f75f81b64d29071bf087d6ace0aa350e84eed85bd5828f54fee1",
+    "Rosters/Portraits/Tests/PortraitBoundTests.cpp": "924af9f7ad68a0ff4bf7f2a19fb4719b6934dd6ad18a1d571beea2cbe058dd89",
+    "Rosters/Portraits/Tests/PortraitMaskTests.cpp": "97736b188855ac271936e523386ecb19974c440e50c76528e1086a58a76bacff"
+  },
+  "catalog_preflight_sha256": "687da5c738d3a0fde64f3d21323984a1bdec840c2860cc1732d44da1bf181cc5",
+  "database_archives": {
+    "data0/DB_TEAMS.dat": {
+      "asset": "DB_TEAMS.dat.bdelta",
+      "assetSha256": "7f3ba884172981fe385018ff34f8515cd1f90a84a1e3ec7e61b8e48e7c29d053",
+      "expectedSha256": "ce550fb2c3eacedae235dafb1c5c605d6dedb455f1daa518c7a4f2e6bbe5b639",
+      "resultSha256": "ce21e6c59bb6d9525e04684f2a179761c9c216da244e27a3e47f063cd3949bed"
+    },
+    "data0/DB_TEMPLATES.dat": {
+      "asset": "DB_TEMPLATES.dat.bdelta",
+      "assetSha256": "2fb2508dcc47c84b912c695493c197050a132fea48016caf3a0365ad3157b5fe",
+      "expectedSha256": "14506eb0c7d200a49bfbed9e773a63e31f0fac72a9fd2b6ba2fc5214ee63c2ae",
+      "resultSha256": "9d0835c2b645f4d206ec7a2867915429e9093f7172b908afd2cc9491f07ba5be"
+    },
+    "data0/StreamedData.db": {
+      "asset": "StreamedData.db.bdelta",
+      "assetSha256": "be350cab4e557c600e15b5225119548be08d9b6a3ca0fc6583741b3c207ea7b3",
+      "expectedSha256": "d6eecc2db3f63626d51679e0e91d4df9c9bccbb159932262e9a964222b3f02ae",
+      "resultSha256": "c50077a833eaea9e4b67e0fdcbc2c27003c3235939481facbfbe03726d87f59a"
+    }
+  },
+  "database_stage_adoption_sha256": "7c611345eec7b289ba129951ef7a8dd44f1108c8851fab619f8ab34ec065aad9",
+  "database_stage_receipt_sha256": "6914b230ab1ae27104249b0fc5c5371f499697899cc6ef88d56d8291b0b53f9f",
+  "full_plan_packages": [
+    {
+      "id": "borderless-window",
+      "manifestSha256": "4dc08caa51d9c8e16839c4e2107a58ee61c955aabcd0d04f9afa2b7b406e0c6c",
+      "version": "1.4.2"
+    },
+    {
+      "id": "gameplay-kickoff",
+      "manifestSha256": "631c3cccdfb29380209c7bc2ef3b5da6640d120dec3351e8ec65968d22351b0e",
+      "version": "1.8.2"
+    },
+    {
+      "id": "franchise-2026",
+      "manifestSha256": "74b5f1026a85ededb5bd7f7e3db5bfd828d5a2e5cdc4d0b1d55e7bd0cd269b05",
+      "version": "1.2.2"
+    },
+    {
+      "id": "controller-config",
+      "manifestSha256": "94acd56629acbbda645f92cf2a68b2989c52a8a5a5411bad0a307c97cce69a91",
+      "version": "1.3.4"
+    },
+    {
+      "id": "owner-mode-city-ui",
+      "manifestSha256": "9fd0d233fb53f07e12fe446c0c13677eff53e92a71ccb8bf9e57956f8e07f438",
+      "version": "1.1.0"
+    },
+    {
+      "id": "portrait-artwork",
+      "manifestSha256": "1b000ffa83504b00cd4e7174888362bd86015ad1c4616d51372ba083b08b4453",
+      "version": "1.0.1"
+    },
+    {
+      "id": "startup-videos",
+      "manifestSha256": "b95f2761a029b610b17ed5bd391872f6674cd29f443ec3742d3b12d94b982861",
+      "version": "1.0.1"
+    }
+  ],
+  "installerReleaseVersion": "1.2.8.0",
+  "local_input_note": "Raw DB CSVs, game archives, downloaded portraits, committed deltas, compatibility policy and native proofs remain local ignored inputs. Hashes identify them; Git alone is not the full build data.",
+  "portrait_artwork_payload": {
+    "data0/UIS_LIB_PLAYER_PORT.dat": {
+      "asset": "portrait-artwork-0.bdelta",
+      "assetSha256": "3b0e4e69243b2bc4a4f64b454dd6a81ded2e4cc62c2b4244d8a85e821b536601",
+      "expectedSha256": "ae77063616a92c9020e8314e86a1d98f388197609fe26cee12a0a218e2e7bd41",
+      "resultSha256": "dc3743a18e82333d1bb9a94122f3833f5017889c4827d82f98208811bfa21581"
+    }
+  },
+  "portrait_compatibility_policy_sha256": "37c87822a3776545294b1c9452fa1714749f0e8598231eeabad0db84bb3ad947",
+  "portrait_native_evidence_sha256": "4958bbf0669cb88eb146a6148571d019bfbae894fb5f85df839f90b7b17f03fd",
+  "portrait_registry_sha256": "63aad3dba5b463bb40aaefa0970bc27e51a5841346d4ffbb4d45a74d15059ccb",
+  "portrait_updated_csv_sha256": {
+    "TEAMS.ARI.PLAY.csv": "0e77ff2d2c9d1547c65a01016d0e7a6814799175626e538b8f73c40352165f89",
+    "TEAMS.ATL.PLAY.csv": "9bee20799cc96903741be56344bfae4eccd90a4f46dae4973ef37a889c68fa0d",
+    "TEAMS.BAL.PLAY.csv": "422b4586f099429e2959aa881d03a5ea1418286e4cb1c113cf0dd3c2b4373b01",
+    "TEAMS.BUF.PLAY.csv": "1c6f14e4c499d903c714c946d3b651212607bdb4569097e01b9951f41211d1d3",
+    "TEAMS.CAR.PLAY.csv": "54dd190dd0df82f7c49d722045d921c850fe147c320dfc19d0bd7fdcd3ef1d38",
+    "TEAMS.CHI.PLAY.csv": "bb9dc2003587b812f2b43d32e44007f003c7364d34885ac9b668a5fb45755640",
+    "TEAMS.CIN.PLAY.csv": "1c77fe38d16a99e92d90205aae3a61969fc2dd2f2e8205e965ca4f4fb27fbf21",
+    "TEAMS.CLE.PLAY.csv": "b8ff4ad01da004ea6f04275a006d1d5c26986c811d606f8a9fe89f2823c6fb72",
+    "TEAMS.DAL.PLAY.csv": "4a1d09df2837bedfb6e74286b01258bad877d1cda36b168118b04e999bd3668a",
+    "TEAMS.DEN.PLAY.csv": "cc1b66b6062ef82ea38267af04c21d14bc3428c34e200f8197f30caa0689b684",
+    "TEAMS.DET.PLAY.csv": "ac0467d616468889a76745c2d9fc4b8c57152b75b94d9b45f4af410014e51963",
+    "TEAMS.FA.PLAY.csv": "aabbc8ebb3aaaae958078c185e91567e30921391a762e63583630d82203a7d67",
+    "TEAMS.GB.PLAY.csv": "66812877fd114cef1774a4fc9c13fc09e6c243ded00b8231cdfabb847521ac98",
+    "TEAMS.HOU.PLAY.csv": "de7e43fc152ec8c41edfca1631fc637fa1239d215fec0820c0856c600c6bbba5",
+    "TEAMS.IND.PLAY.csv": "510ef5bc96247982a7c8da79945fc14b1c209ad1d7e51d8293a5b8a44b8914da",
+    "TEAMS.JAX.PLAY.csv": "97dc8d3d6fa17081a0a9dde2c91abe142d2a2b3bcfa20b24d7580dc47dd0d706",
+    "TEAMS.KC.PLAY.csv": "ceadaf591a78069791a49b0feb882d9c4669453c792ddd4529c2c2eba767b8c3",
+    "TEAMS.LAC.PLAY.csv": "524100d75386394527603dcec7a1d7fa619743b49b663ce6bfcbf2dc15839e6b",
+    "TEAMS.LAR.PLAY.csv": "e360f2f7553c4ac5ebc5365543fa29a03e087eaf343ccaed1106dc46edd5d098",
+    "TEAMS.LV.PLAY.csv": "a319146467ebccc0ac89a69d358e34ed55e17c7cf3909c620d7fb97ae9f12254",
+    "TEAMS.MIA.PLAY.csv": "81b52dc016d236220a3a2b54d3d42e61ae7bdd750465a61c6fdd6c7e7f097aab",
+    "TEAMS.MIN.PLAY.csv": "9f2ec4225c4fc41b5d2770f14cd50141e13574d511499a3348172649d1127de1",
+    "TEAMS.NE.PLAY.csv": "d08db8bf8ddc08dddabbca41bb582676f28d2cabfa8d78ca1b80c91691f839fc",
+    "TEAMS.NO.PLAY.csv": "117f1a45fa4b192f88160d1e1c433cd475115ad3807aefc556c78b3e82fc7959",
+    "TEAMS.NYG.PLAY.csv": "3caf01161ef4c6b562acf8b721b20add143950dbb167f37889b66fc0c5293d93",
+    "TEAMS.NYJ.PLAY.csv": "c7082791d649730bf9bf6848763466dfaaf13ea56f78c85abd7ed8b0fe997a4e",
+    "TEAMS.PHI.PLAY.csv": "2ead4dbec190c400e1cfdd5cef183e08494700e0a5aac4bd8ca8a58bdafbebc0",
+    "TEAMS.PIT.PLAY.csv": "7e4c77b2ecb7efa00f839b5840a9649ac4b1a8939f299591e6d80bbade38307e",
+    "TEAMS.SEA.PLAY.csv": "768ca97a955fea578082a4b86a9be7ef3f793014b98201a1c95c2a8c00c61a85",
+    "TEAMS.SF.PLAY.csv": "3a152debc38cf7feb0c90022cb70926515c656ed13972557a547bc5645eebea6",
+    "TEAMS.TB.PLAY.csv": "9004f7ffef14dc3f7cb0a4522ee416576bfd6926e62bde43e39bf94064fcb060",
+    "TEAMS.TEN.PLAY.csv": "205dd61748c6645b3d7f1e1ba72940c73a323ba75d270623997f8fe8d95e8d6f",
+    "TEAMS.WAS.PLAY.csv": "52d1fb5e865d35d75e6099921cdcc6a84da7316c66954f38f5b73d9d7000f1b6",
+    "TEMPLATES.PLAY.csv": "b6d18ddf246d7e09bac6b0a24de6d2093cad654f735f64829f53249b3a4ae787"
+  },
+  "runtime_sha256": "d8faa24525bb57c8dd558059bfceefd418a8fcdea06442b64b9e5ec85a526752",
+  "schema": 1,
+  "simulator_adoption_receipt_sha256": "d2df4da9fa64567bcad2d68d73775c80d009067f53e9fa4ddc2a19e1bc2463ef",
+  "source_adoption_receipt_sha256": "f89570d7503ea4b3a6c420f6a51976cda59b47e1f40f8c4b844f78ec9a7a7cee",
+  "source_equivalence_proof_sha256": "cfce090414d79703e5fbc8590c58f39b42ab0b22d4596111bff69cb3316870ab",
+  "status": "local staged combined installer candidate; native portrait compatibility verified by composed evidence; current UI and franchise ledger lifecycle manual verification pending; no installer build or public release asserted"
+}

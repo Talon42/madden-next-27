@@ -379,3 +379,166 @@ WAS | DC | 192 | Daronte Jones | 49 | generated
 WAS | ST | 62 | Larry Izzo | 69 | generated
 
 Opening coach COTR/COTA/CDTA values are staged in the canonical 34 COCH copies. The shared runtime assigns new retired-player and fictional coaches distinct offensive philosophies and retains neutral defensive aggression. Four retired-player coaches were verified in the 2027 rollover; fictional replacement creation remains a long-run validation item. See Franchise/Sim Stats/Technical Guide.md.
+
+2026 injury-aware running-back usage calibration (proposal)
+-----------------------------------------------------------
+209 completed NFL games, 418 team-games through Dec 19 2026; NFLverse public weekly stats, PFR snap counts and injury reports, joined by GSIS-to-PFR ID where available, else unique normalized player/team/week identity. For each team pick top two RBs by season carries; condition on both recording offensive snaps and combined >=8 carries, neither explicitly Out/Doubtful in injury report. Exclude missing/ambiguous identities, compare minimum 10% and 20% snap share as sensitivity checks; within-game injuries and workload limits cannot be conclusively identified from game-level snapshots. Use the larger concurrent carry share to infer lead (season total rank can reverse due to injuries). 29 teams with at least four overlapping games averaged 29.2% secondary share, unweighted by team. Three teams have two matched games; estimates shrink toward league prior with four pseudo-games. Do not interpret sparse results as definitive coach tendencies. CRBT sets native lead-HB weight, not observed season carry share. In 1_PlayerEndA/B, both opening HBs had >=1 carry and combined >=8: CRBT 50 yielded mean actual lead 50.1% (7 teams), CRBT 70 61.1% (2), 79 68.4% (4), 85 73.1% (2), 90 77.8% (13). Earlier randomized crossover from 50->90 raised opening HB1 share 14.57pp, 17.72pp in eligible matched fixtures. First-pass inverse of observed response: CRBT=round(clamp(50+(targetLead-50)/0.6925,50,100)); estimate, not exact formula. Re-evaluate after rushing role allocation and matched pair. Existing opening roster depth must not be swapped solely to match names and no historical/created-coach changes have been applied yet.
+Sources: https://github.com/nflverse/nflverse-data/releases/download/stats_player/stats_player_week_2026.csv (e9ddd87e38252fd5d10b1337767b2afe0cd5bc592e3e7939e3accec88c310422), snap_counts/snap_counts_2026.csv (6bd72fd2d2efd10614ec6b9ee61c19f3f9c47dd18086994aeffaef61488ce003), injuries/injuries_2026.csv (e6d0a5ac6609d90bab38a7ec240aebe70cf7e9df32716d1d85892e746d9d33a9), same release base. Each line gives inferred lead/secondary, matched games, observed lead%, shrink target%, proposed CRBT, and raw second-listed season-carry leader share at 10% and 20% snap thresholds (may reverse if role changes).
+ARI Jeremiyah Love Tyler Allgeier games 6 raw lead 62.3 target lead 65.7 CRBT 73 snap sensitivity 62.3 65.7
+ATL Bijan Robinson Brian Robinson games 6 raw lead 67.7 target lead 68.9 CRBT 77 snap sensitivity 32.3 33.3
+BAL Derrick Henry Justice Hill games 13 raw lead 81.2 target lead 78.8 CRBT 92 snap sensitivity 18.8 18.8
+BUF James Cook Ray Davis games 12 raw lead 91.8 target lead 86.6 CRBT 100 snap sensitivity 9.0 18.8
+CAR Chuba Hubbard Trevor Etienne games 7 raw lead 87.9 target lead 81.7 CRBT 96 snap sensitivity 15.7 46.2
+CHI D'Andre Swift Kyle Monangai games 7 raw lead 53.9 target lead 60.0 CRBT 65 snap sensitivity 46.1 46.1
+CIN Chase Brown Samaje Perine games 13 raw lead 64.1 target lead 65.7 CRBT 73 snap sensitivity 35.9 35.9
+CLE Quinshon Judkins Raheim Sanders games 6 raw lead 86.7 target lead 80.3 CRBT 94 snap sensitivity 11.0 10.3
+DAL Javonte Williams Tyler Goodson games 6 raw lead 74.7 target lead 73.1 CRBT 83 snap sensitivity 25.3 26.7
+DEN Jonah Coleman J.K. Dobbins games 6 raw lead 66.4 target lead 68.2 CRBT 76 snap sensitivity 36.5 43.4
+DET Jahmyr Gibbs Sione Vaki games 12 raw lead 83.3 target lead 80.2 CRBT 94 snap sensitivity 16.7 20.0
+GB Josh Jacobs Kaleb Johnson games 2 raw lead 53.7 target lead 65.1 CRBT 72 snap sensitivity 46.3 0.0
+HOU David Montgomery Woody Marks games 7 raw lead 54.5 target lead 60.4 CRBT 65 snap sensitivity 54.5 59.8
+IND Jonathan Taylor Seth McGowan games 11 raw lead 76.4 target lead 74.9 CRBT 86 snap sensitivity 25.5 30.6
+JAX Bhayshul Tuten Chris Rodriguez Jr. games 10 raw lead 71.5 target lead 71.3 CRBT 81 snap sensitivity 28.5 34.1
+KC Kenneth Walker III Emmett Johnson games 10 raw lead 87.6 target lead 82.8 CRBT 97 snap sensitivity 12.4 15.2
+LA Blake Corum Kyren Williams games 13 raw lead 50.6 target lead 55.4 CRBT 58 snap sensitivity 49.4 47.5
+LAC Omarion Hampton Keaton Mitchell games 13 raw lead 77.1 target lead 75.6 CRBT 87 snap sensitivity 25.9 27.1
+LV Ashton Jeanty Mike Washington Jr. games 13 raw lead 61.1 target lead 63.4 CRBT 69 snap sensitivity 40.2 49.2
+MIA Ollie Gordon II Jaylen Wright games 8 raw lead 79.1 target lead 76.3 CRBT 88 snap sensitivity 22.1 36.0
+MIN Jordan Mason Aaron Jones games 9 raw lead 58.0 target lead 61.9 CRBT 67 snap sensitivity 58.0 58.0
+NE Rhamondre Stevenson Corey Kiner games 13 raw lead 66.7 target lead 67.7 CRBT 76 snap sensitivity 35.7 38.3
+NO Travis Etienne Kendre Miller games 2 raw lead 62.9 target lead 68.2 CRBT 76 snap sensitivity 37.1 50.0
+NYG Cam Skattebo Devin Singletary games 7 raw lead 78.6 target lead 75.8 CRBT 87 snap sensitivity 23.7 26.8
+NYJ Breece Hall Braelon Allen games 8 raw lead 59.8 target lead 63.5 CRBT 69 snap sensitivity 59.8 59.8
+PHI Saquon Barkley Will Shipley games 8 raw lead 69.8 target lead 70.1 CRBT 79 snap sensitivity 26.9 15.4
+PIT Jaylen Warren Rico Dowdle games 10 raw lead 64.6 target lead 66.4 CRBT 74 snap sensitivity 35.4 38.0
+SEA Zach Charbonnet Emanuel Wilson games 2 raw lead 63.1 target lead 68.2 CRBT 76 snap sensitivity 63.1 63.1
+SF Christian McCaffrey Kaelon Black games 14 raw lead 63.1 target lead 64.8 CRBT 71 snap sensitivity 36.9 40.5
+TB Bucky Irving Kenny Gainwell games 11 raw lead 74.9 target lead 73.8 CRBT 84 snap sensitivity 25.1 26.4
+TEN Tony Pollard Tyjae Spears games 7 raw lead 81.4 target lead 77.5 CRBT 90 snap sensitivity 18.6 18.6
+WAS Jacory Croskey-Merritt Rachaad White games 8 raw lead 75.0 target lead 73.6 CRBT 84 snap sensitivity 27.5 27.5
+
+
+Carry-split trial implementation
+---------------------------------
+Current HC and assistant calculations applied to the test build only; the validated previous sim/coach stage remains pinned, not promoted. Historical assistant inputs use the actual last NFL head-coaching tenure (including interim stints), 4-game league shrinkage, identical mutual-snap and injury-report criteria. Source weekly and injuries are NFLverse for the years below; PFR snap counts were already cached under Rosters/Working Data/CareerStats. Exact results (CCID, name, year, team, first/last week, eligible games, lead %, proposed CRBT, leading season pair, injury source):
+HIST 160 Nathaniel Hackett 2022 DEN 1 16 5 62.4 73 Latavius Murray | Melvin Gordon inj_source True
+HIST 112 Jeff Ulbrich 2024 NYJ 6 18 11 74.6 84 Breece Hall | Braelon Allen inj_source True
+HIST 221 Dennis Allen 2024 NO 1 9 8 79.1 88 Alvin Kamara | Jamaal Williams inj_source True
+HIST 197 Vance Joseph 2018 DEN 1 17 13 58.1 66 Phillip Lindsay | Royce Freeman inj_source True
+HIST 224 Darren Rizzi 2024 NO 10 18 2 53.7 72 Alvin Kamara | Kendre Miller inj_source True
+HIST 232 Jonathan Gannon 2025 ARI 1 18 8 51.5 61 Michael Carter | Bam Knight inj_source True
+HIST 190 Steve Spagnuolo 2017 NYG 14 17 4 50.0 65 Orleans Darkwa | Wayne Gallman inj_source True
+HIST 75 Mike McDaniel 2025 MIA 1 18 16 79.6 90 De'Von Achane | Ollie Gordon II inj_source True
+HIST 89 Chris Tabor 2023 CAR 13 18 6 78.9 87 Chuba Hubbard | Miles Sanders inj_source True
+HIST 105 Brian Flores 2021 MIA 1 18 5 62.8 74 Myles Gaskin | Duke Johnson inj_source True
+HIST 117 Josh McDaniels 2023 LV 1 8 5 87.1 93 Josh Jacobs | Zamir White inj_source True
+HIST 133 Brandon Staley 2023 LAC 1 15 11 69.8 79 Austin Ekeler | Joshua Kelley inj_source True
+HIST 225 Matt Nagy 2021 CHI 1 18 12 89.1 100 David Montgomery | Khalil Herbert inj_source True
+HIST 106 Frank Reich 2023 CAR 1 12 10 50.5 59 Chuba Hubbard | Miles Sanders inj_source True
+HIST 91 Vic Fangio 2021 DEN 1 18 16 53.0 59 Melvin Gordon | Javonte Williams inj_source True
+HIST 230 Raheem Morris 2025 ATL 1 18 17 66.7 75 Bijan Robinson | Tyler Allgeier inj_source True
+HIST 141 Brian Daboll 2025 NYG 1 10 6 57.5 69 Cam Skattebo | Tyrone Tracy Jr. inj_source True
+HIST 142 Gus Bradley 2016 JAX 1 15 9 60.0 69 T.J. Yeldon | Chris Ivory inj_source True
+HIST 143 John Fassel 2016 LA 15 17 3 87.9 91 Todd Gurley | Malcolm Brown inj_source True
+
+All 200 unique occupied coach IDs reconciled (474 copies, 34 source CSVs); 32 current and 19 historical coach profiles measured, 149 unknown/unassigned hashed triangular draws 55..100. The independent hash is implemented in Franchise/Sim Stats/Source/CoachPersonalityPatch.h (seed 0x43524254, CCID and up to 17 bytes of name, salts 0x71a2d3f5 and 0xc49e806b). Exact measured assignments:
+RBSETTING 3 S.Payton 0 4 76 measured
+RBSETTING 4 T.Monken 0 5 94 measured
+RBSETTING 5 S.Steichen 0 10 86 measured
+RBSETTING 8 A.Reid 0 9 97 measured
+RBSETTING 11 J.Hafley 0 12 88 measured
+RBSETTING 12 N.Sirianni 0 13 79 measured
+RBSETTING 14 D.Campbell 0 19 94 measured
+RBSETTING 16 J.Harbaugh 0 16 87 measured
+RBSETTING 17 A.Glenn 0 18 69 measured
+RBSETTING 19 M.LaFleur 0 20 72 measured
+RBSETTING 21 M.Vrabel 0 22 76 measured
+RBSETTING 22 T.Bowles 0 6 84 measured
+RBSETTING 23 S.McVay 0 24 58 measured
+RBSETTING 24 J.Minter 0 25 92 measured
+RBSETTING 25 J.Harbaugh 0 8 87 measured
+RBSETTING 26 K.Moore 0 27 76 measured
+RBSETTING 27 M.Macdonald 0 28 76 measured
+RBSETTING 28 M.McCarthy 0 29 74 measured
+RBSETTING 29 R.Saleh 0 30 90 measured
+RBSETTING 30 M.LaFleur 0 7 73 measured
+RBSETTING 31 D.Ryans 0 32 65 measured
+RBSETTING 50 D.Canales 0 21 96 measured
+RBSETTING 53 K.O'Connell 0 31 67 measured
+RBSETTING 75 M.McDaniel 1 8 90 measured
+RBSETTING 87 K.Kubiak 0 23 69 measured
+RBSETTING 89 C.Tabor 3 12 87 measured
+RBSETTING 91 V.Fangio 2 13 59 measured
+RBSETTING 97 K.Stefanski 0 14 77 measured
+RBSETTING 105 B.Flores 2 31 74 measured
+RBSETTING 106 F.Reich 1 18 59 measured
+RBSETTING 112 J.Ulbrich 2 14 84 measured
+RBSETTING 115 L.Coen 0 17 81 measured
+RBSETTING 117 J.McDaniels 1 22 93 measured
+RBSETTING 124 B.Johnson 0 1 65 measured
+RBSETTING 130 Z.Taylor 0 2 73 measured
+RBSETTING 133 B.Staley 2 27 79 measured
+RBSETTING 138 J.Brady 0 3 100 measured
+RBSETTING 141 B.Daboll 1 30 69 measured
+RBSETTING 142 G.Bradley 2 30 69 measured
+RBSETTING 143 J.Fassel 3 30 91 measured
+RBSETTING 150 B.Schottenheim 0 11 83 measured
+RBSETTING 160 N.Hackett 1 7 73 measured
+RBSETTING 190 S.Spagnuolo 2 9 65 measured
+RBSETTING 193 K.Shanahan 0 15 71 measured
+RBSETTING 197 V.Joseph 2 4 66 measured
+RBSETTING 221 D.Allen 2 1 88 measured
+RBSETTING 224 D.Rizzi 3 4 72 measured
+RBSETTING 225 M.Nagy 1 16 100 measured
+RBSETTING 230 R.Morris 2 15 75 measured
+RBSETTING 232 J.Gannon 2 20 61 measured
+RBSETTING 236 D.Quinn 0 26 84 measured
+
+Verified 462 changed CRBT cells in both source and test archive copies; all other cells and table extents unchanged. The matched 2_PlayerRB.fra differs from 1_PlayerStat only in 125 coach CRBT cells plus native bookkeeping; original save preserved. Existing generated-coach profiles are deterministic estimates, not attributed real-world data. No live engine carry-selection code changed.
+
+
+The 462 CRBT cells are included in the December 20 canonical installer stage; all other archive table fields were unchanged. Native RB carry-selection code remains stock. The complete release runtime includes generated-coach CRBT preference; its synthetic/native guards pass, but new-coach RB insertion still needs in-game rollover validation. All 128 current coach profiles persisted in both approved 4_PlayerEnd seasons.
+
+Offseason staffing stall
+------------------------
+The visible coaching menu is not the last hiring step. Advancing to
+the offseason runs CPU hiring (RVA 3124F0) before draft generation
+(RVA 32FF10). The stock hiring loop retries if it encountered a
+vacancy, even if a complete pass could not fill it.
+
+Post2029 in run 170913-27279 reproduces the stall intermittently. In
+seven successive retry passes, Tampa Bay's special-teams job had 104
+eligibility rejections per pass: 88 lateral moves by employed staff,
+15 rejected by the owner check for a candidate already tied to an
+offer, and one already on Tampa Bay's staff. No salary checks
+rejected candidates. Live stack samples showed four otherwise
+unattached candidates (COCH.TGID 1009) with a different club already
+in OWSC.SCOT. The same checkpoint has also advanced and produced a
+draft class. This is not evidence of a salary limit or fullback
+draft-generation bug. The exact initial vacancy trigger
+and the influence of earlier season results were not isolated.
+
+Reproduce with the untouched Post2029 checkpoint and the desktop
+observation-only build; choose Off-Season Schedule. MaddenMods.log
+records offseason-stage, coach-hiring and coach-eligibility. Do not
+compare counts across attempts without their separate entry markers.
+The same checkpoint also reproduced a desktop-trial fallback failure.
+Tampa Bay obtained a newly generated candidate and a valid market record:
+salary 27 units, requested term two years, and allowed salary 13-379.
+The trial sent 27 units for one year. The native submission returned 0,
+but offer verification returned 0 (not booked) and no draft call began.
+The UI can move on without updating the season on disk. Do not accept
+a camp screenshot as proof of rollover; validate SEAI.SEYR and phase.
+A replay matching that demand (27 units for two years) failed the
+same offer verification, so term alone did not explain the failure.
+The next desktop trial supplies a verified unclaimed candidate and
+retries Madden's existing hiring pass rather than submitting an offer
+directly. In a replay with two Tampa Bay vacancies, two ordinary
+passes left the defensive and special-teams roles vacant. The trial
+added free candidates 8 and 42. Madden claimed both for Tampa Bay,
+both vacancies cleared, and draft generation returned successfully.
+This verifies the CPU retry on that checkpoint, not the manual-team
+path or long-run reliability. A replay that never uses the fallback
+is not a fallback test.
+
+No production hiring change was installed or staged.

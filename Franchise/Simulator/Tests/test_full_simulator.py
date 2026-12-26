@@ -2,11 +2,183 @@ from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "Tools"))
 
-from io import BytesIO
+from io import BytesIO, TextIOWrapper
 from pathlib import Path
 from unittest import TestCase, mock
 from PIL import Image
 import full_simulator as full
+
+
+class OCRPipeTest(TestCase):
+    def worker(self, data):
+        def launch(*args, **kwargs):
+            return mock.Mock(stdin=mock.Mock(), stdout=TextIOWrapper(
+                BytesIO(data), encoding=kwargs['encoding']))
+        return mock.patch.object(full.subprocess, 'Popen', side_effect=launch)
+
+    def test_utf8_response_and_following_line(self):
+        first = 'SKIP TRAINING CAMP \u0161'
+        data = ('[{"text":"' + first + '","words":[]}]\n[]\n').encode('utf-8')
+        frame = Image.new('RGB', (10, 10))
+        with self.worker(data), full.OCR() as ocr:
+            self.assertEqual(ocr.read(frame, (0, 0, 10, 10))[0]['text'], first)
+            frame.putpixel((4, 4), (255, 255, 255))
+            self.assertEqual(ocr.read(frame, (0, 0, 10, 10)), [])
+
+    def test_identical_ocr_pixels_reuse_result_but_changed_pixels_do_not(self):
+        data=b'[{"text":"Save","words":[]}]\n[{"text":"Load","words":[]}]\n'
+        first=Image.new('RGB',(15,15))
+        repeat=first.copy()
+        repeat.putpixel((14,14),(255,255,255))
+        changed=repeat.copy()
+        changed.putpixel((7,7),(255,255,255))
+        box=(0,0,10,10)
+        with self.worker(data), full.OCR() as ocr:
+            self.assertEqual(ocr.read(first,box)[0]['text'],'Save')
+            self.assertEqual(ocr.read(repeat,box)[0]['text'],'Save')
+            self.assertEqual(ocr.p.stdin.write.call_count,1)
+            self.assertEqual(ocr.read(changed,box)[0]['text'],'Load')
+            self.assertEqual(ocr.p.stdin.write.call_count,2)
+
+    def test_bad_response_encoding_fails_without_timeout(self):
+        frame = Image.new('RGB', (10, 10))
+        with self.worker(b'\x9a\n'), full.OCR() as ocr:
+            with self.assertRaisesRegex(full.Wait, 'response could not be read'):
+                ocr.read(frame, (0, 0, 10, 10))
+
+
+class FocusStartupTest(TestCase):
+    def test_native_host_resizes_but_legacy_stays_strict(self):
+        ref=full.rules()['camp'].image
+        for size in ((1280,720),(1280,800),(1024,768),(800,600)):
+            with self.subTest(size=size):
+                resized=ref.resize(size,Image.Resampling.BILINEAR)
+                image=full.probe.normalized(resized,native_host=True)
+                self.assertEqual(image.size,full.probe.SIZE)
+                # All unmodified checks must still positively recognize Camp.
+                self.assertTrue(full.rules()['camp'].matches(image))
+        with self.assertRaises(ValueError):
+            full.probe.normalized(Image.new('RGB',(1024,768)))
+        with self.assertRaises(ValueError):
+            full.probe.normalized(Image.new('RGB',(640,480)),native_host=True)
+
+    def test_explicit_resume_accepts_same_window_new_bounds(self):
+        d=full.Driver.__new__(full.Driver)
+        old=[1,2,[0,0,2560,1440]]
+        current=(1,2,(0,0,1280,800))
+        d.s={'target':old,'armed':'existing action','step':'waiting'}
+        d.w=mock.Mock()
+        d.w.prepare.return_value=current
+        d.w.sample.return_value=Image.new('RGB',full.probe.SIZE)
+        d.persist=mock.Mock()
+        self.assertEqual(d.acquire_start(),current)
+        self.assertEqual(d.owner,current)
+        self.assertEqual(d.s['target'],[1,2,[0,0,1280,800]])
+        self.assertEqual(d.s['armed'],'existing action')
+        self.assertEqual(d.s['step'],'waiting')
+        d.persist.assert_called_once()
+        d.w.sample.assert_called_once_with(current)
+        d.w.send.assert_not_called()
+
+    def test_explicit_resume_rejects_different_window(self):
+        d=full.Driver.__new__(full.Driver)
+        d.s={'target':[1,2,[0,0,2560,1440]]}
+        d.w=mock.Mock()
+        d.w.prepare.return_value=(3,2,(0,0,1280,800))
+        with self.assertRaisesRegex(ValueError,'same Madden window'):
+            d.acquire_start()
+        d.w.sample.assert_not_called()
+        d.w.send.assert_not_called()
+
+    def test_acquire_activates_only_unique_candidate(self):
+        w=full.probe.Window.__new__(full.probe.Window)
+        target=(1,2,(0,0,1280,800))
+        w.current=mock.Mock(side_effect=[None,target])
+        w.owners=mock.Mock(return_value=[10])
+        w.activate=mock.Mock()
+        self.assertEqual(w.acquire([1,2,[0,0,2560,1440]],timeout=2),target)
+        w.activate.assert_called_once_with(10)
+
+    def test_already_focused_does_not_activate(self):
+        w=full.probe.Window.__new__(full.probe.Window)
+        target=(1,2,(0,0,1280,800))
+        w.current=mock.Mock(return_value=target)
+        w.owners=mock.Mock()
+        w.activate=mock.Mock()
+        self.assertEqual(w.acquire(timeout=2),target)
+        w.activate.assert_not_called()
+        w.owners.assert_not_called()
+
+
+    def test_default_suffix_alias_requires_unique_saved_slot(self):
+        import tempfile
+        with tempfile.TemporaryDirectory(dir=full.REFS) as td:
+            d=full.Driver.__new__(full.Driver);d.save_dir=Path(td)
+            (d.save_dir/'franchise00.fra').write_bytes(b'test')
+            self.assertEqual(d.current_default_names('franchise00'),('FRANCHISE00','FRANCHISEOO'))
+            self.assertEqual(d.current_default_names('TestSim'),('TESTSIM',))
+            (d.save_dir/'franchiseOO.fra').write_bytes(b'other')
+            self.assertEqual(d.current_default_names('franchise00'),('FRANCHISE00',))
+            (d.save_dir/'franchise01.fra').write_bytes(b'test')
+            self.assertIn('FRANCHISEOI',d.current_default_names('franchise01'))
+            self.assertIn('FRANCHISEOL',d.current_default_names('franchise01'))
+            (d.save_dir/'franchiseOI.fra').write_bytes(b'other')
+            self.assertEqual(d.current_default_names('franchise01'),('FRANCHISE01',))
+
+    def test_monitor_off_full_season_route_captures(self):
+        root=full.REFS/'Runs'/'Run-20261223-094000-Trial50'
+        files={'owner-welcome':'Pause-c9f5b8b4.png','owner-hub':'Pause-b9ad0c99.png',
+               'schedule-select':'Pause-4636cc57.png'}
+        notices=['Pause-2160e66d.png','Pause-ad4335ba.png']
+        others=notices+['Pause-d6c9d552.png']
+        if not all((root/n).is_file() for n in list(files.values())+others):
+            self.skipTest('Local full-season monitor-off captures unavailable')
+        import tempfile
+        with tempfile.TemporaryDirectory(dir=full.REFS) as td, full.OCR() as o:
+            d=full.Driver.__new__(full.Driver);d.refs=full.rules();d.ocr=o
+            d.owner=(1,2,(0,0,800,600));d.w=mock.Mock(remote_windowed=True)
+            d.s={'year':0};d.cfg={'display_base':2026};d.save_dir=Path(td)
+            for name,pic in files.items():
+                with Image.open(root/pic) as f:
+                    frame=f.convert('RGB');self.assertTrue(d.known(frame,name),name)
+                    for other in files:
+                        if other!=name:self.assertFalse(d.known(frame,other),(name,other))
+            for pic in notices:
+                with Image.open(root/pic) as f:
+                    self.assertIsNotNone(d.owner_notice(f.convert('RGB')),pic)
+            self.assertIsNone(d.owner_notice(d.refs['training-staff'].image))
+            self.assertIsNone(d.owner_notice(d.refs['owner-hub'].image))
+            with Image.open(root/'Pause-d6c9d552.png') as f:
+                (d.save_dir/'franchise01.fra').write_bytes(b'test')
+                (d.save_dir/'franchise00.fra').write_bytes(b'other')
+                self.assertTrue(any(o.overwrite_name(f,n) for n in d.current_default_names('franchise01')))
+                self.assertFalse(any(o.overwrite_name(f,n) for n in d.current_default_names('franchise00')))
+
+    def test_remote_actual_low_resolution_checks(self):
+        root=full.PROJECT/'Madden Mods'/'Franchise'/'Player Progression'/'Build Output'/'ReplacementProgressionTrial'/'Trial50'
+        # PROJECT points at Madden 05. Retain actual live capture checks when
+        # test artifacts exist; do not version large screenshots.
+        files={'camp':'RemoteCamp.png','file-screen':'RemoteFileForm.png',
+               'preseason-confirm':'RemoteCurrent.png','preseason-hub':'RemoteCurrent2.png',
+               'simulate-menu':'RemoteCurrent3.png','simulate-entire-preseason':'RemoteCurrent4.png',
+               'wild-card':'RemoteCurrent5.png','post-ready':'RemoteCurrent6.png'}
+        if not all((root/n).is_file() for n in files.values()):
+            self.skipTest('Local monitor-off captures unavailable')
+        d=full.Driver.__new__(full.Driver);d.refs=full.rules()
+        d.owner=(1,2,(0,0,800,600));d.w=mock.Mock(remote_windowed=True)
+        d.s={'year':0};d.cfg={'display_base':2026}
+        with full.OCR() as o:
+            d.ocr=o
+            for expected,name in files.items():
+                with Image.open(root/name) as frame:
+                    frame=full.probe.normalized(frame,native_host=True) if frame.size!=full.probe.SIZE else frame.convert('RGB')
+                    self.assertTrue(d.known(frame,expected),expected)
+                    for other in files:
+                        if other!=expected:
+                            self.assertFalse(d.known(frame,other),(expected,other))
+            d.w.remote_windowed=False
+            with Image.open(root/'RemoteCamp.png') as frame:
+                self.assertFalse(d.known(full.probe.normalized(frame,native_host=True),'camp'))
 
 
 class RouteTest(TestCase):
@@ -25,6 +197,35 @@ class RouteTest(TestCase):
         d.refs['preseason-hub'].matches.return_value=True
         self.assertTrue(d.known(tv,'tv-contract'))
         self.assertFalse(d.known(tv,'preseason-hub'))
+
+    def test_tv_contract_watermark_does_not_affect_recognition(self):
+        d=full.Driver.__new__(full.Driver)
+        d.refs=full.rules()
+        tv=d.refs['tv-contract']
+        frame=tv.image.copy().convert("RGB")
+        # Simulate a different team logo behind the television icon.
+        # Its dark pixels may vary substantially; bright icon glyphs stay.
+        for y in range(451,513):
+            for x in range(982,1067):
+                if max(frame.getpixel((x,y)))<100:
+                    frame.putpixel((x,y),(90,78,65))
+        self.assertTrue(d.known(frame,'tv-contract'))
+        self.assertFalse(d.known(frame,'preseason-hub'))
+        self.assertFalse(d.known(frame,'file-ready:preseason-hub'))
+        # The message wording is an independent guard: title/icon/button
+        # alone must not authorize a click on a different modal.
+        frame.paste((0,0,0),(770,576,1282,610))
+        self.assertFalse(d.known(frame,'tv-contract'))
+        # Preserve the actual positive captures when the local evidence
+        # exists; tests are still useful if raw run screenshots were removed.
+        for capture in (
+            full.REFS/'Runs'/'Run-20261222-192210-27790'/'Pause-b9403b31.png',
+            full.REFS/'Remote Trial 20261221-105028'/'tv-contract.png',
+        ):
+            if capture.is_file():
+                with self.subTest(capture=capture.name), Image.open(capture) as actual:
+                    self.assertTrue(d.known(actual.convert('RGB'),'tv-contract'))
+                    self.assertFalse(d.known(actual.convert('RGB'),'preseason-hub'))
 
     def test_year_and_offseason_split(self):
         for mode in (True, False):
@@ -148,6 +349,106 @@ class RouteTest(TestCase):
                                  for label in ('Camp','Reg','Post')])
         self.assertEqual(d.s['step'],'complete')
 
+    def test_launcher_lean_fifteen_stops_after_post_without_offseason(self):
+        launcher=(Path(full.__file__).resolve().parents[1]/'Run Franchise Sim.cmd').read_text()
+        self.assertIn('choice /C 12345',launcher)
+        self.assertLess(launcher.index('if errorlevel 5 goto lean15'),
+                        launcher.index('if errorlevel 4 goto lean'))
+        self.assertIn('set "NEW_MODE=--detail lean"\ngoto launch_new\n:lean15',launcher)
+        args=launcher.split('\n:lean15\n',1)[1].split('set "NEW_MODE=',1)[1].split('"',1)[0].split()
+        self.assertEqual(args,['--detail','reg-post','--seasons','15','--stop-before-final-offseason'])
+        for first_year in (0,5):
+            with self.subTest(first_year=first_year):
+                d=full.Driver.__new__(full.Driver)
+                d.cfg={'first_year':first_year,'seasons':int(args[3]),
+                       'finish_offseason':False,'detail':args[1]}
+                d.s={'cursor':'start','step':'route','year':first_year,'armed':None}
+                d.owner=(10,20,(0,0,2048,1152))
+                d.refs=full.rules()
+                d.persist=mock.Mock()
+                d.output=Path('TestOutput')
+                d.save_dir=Path('TestOutput')
+                d.click=mock.Mock()
+                d.stable=lambda names,*_: (names[-1],None)
+                archived=[]
+                def save():
+                    archived.append((d.s['save'],d.s['year']))
+                    d.s.update(step='route',saved=d.s['cursor'])
+                d.save=save
+                d.loop()
+                self.assertEqual(archived,[(label,year) for year in range(first_year, first_year+15)
+                                           for label in ('Reg','Post')])
+                self.assertEqual((d.s['step'],d.s['cursor']),('complete','post-ready'))
+                offseason_years=[call.args[-1] for call in d.click.call_args_list
+                                 if call.args[-1]=='post-ready']
+                self.assertEqual(len(offseason_years),14)
+
+    def test_stable_handoff_skips_only_repeat_waits_and_keeps_fresh_predicates(self):
+        def run(no_reuse):
+            d=full.Driver.__new__(full.Driver)
+            d.cfg={'first_year':0,'seasons':15,'finish_offseason':False,'detail':'lean'}
+            d.s={'cursor':'start','step':'route','year':0,'armed':None}
+            d.owner=(10,20,(0,0,2048,1152))
+            d.refs=full.rules()
+            d.known=lambda frame,key:frame==key
+            d.staff_signature=lambda frame:'staffing' if frame=='training-staff' else None
+            d.persist=mock.Mock()
+            d.output=Path('TestOutput')
+            d.save_dir=Path('TestOutput')
+            d.stable=mock.Mock(side_effect=lambda names,*_,**__: (names[-1],names[-1]))
+            clicks=[]
+            saves=[]
+            def click(xy,predicate,label):
+                self.assertFalse(predicate('unexpected'))
+                self.assertTrue(predicate(label))
+                clicks.append(label)
+            def save():
+                saves.append((d.s['year'],d.s['save']))
+                d.s.update(step='route',saved=d.s['cursor'])
+            d.click=click
+            d.save=save
+            checks=full.RECHECK_ROUTE | set(d.refs) if no_reuse else full.RECHECK_ROUTE
+            with mock.patch.object(full,'RECHECK_ROUTE',checks):
+                d.loop()
+            return clicks,saves,d.stable.call_args_list
+        prior,modified=run(True),run(False)
+        self.assertEqual(prior[:2],modified[:2])
+        self.assertEqual(len(prior[1]),45)
+        removed=len(prior[2])-len(modified[2])
+        self.assertGreaterEqual(removed,180)
+        for state in full.RECHECK_ROUTE:
+            with self.subTest(state=state):
+                self.assertEqual(sum(c.args==((state,),) for c in prior[2]),
+                                 sum(c.args==((state,),) for c in modified[2]))
+
+    def test_tv_contract_can_arrive_after_preseason_hub_was_accepted(self):
+        d=full.Driver.__new__(full.Driver)
+        d.cfg={'first_year':0,'seasons':15,'detail':'lean'}
+        d.s={'cursor':'preseason-hub','step':'route','year':5,'armed':None}
+        d.refs=full.rules()
+        d.known=lambda frame,name:frame==name
+        d.persist=d.drain_archive=mock.Mock()
+        d.checkpoint=lambda _:None
+        presses=[]
+        def stable(names,*args,**kwargs):
+            target='preseason-hub' if presses else 'tv-contract'
+            self.assertIn(target,names)
+            return target,target
+        def click(xy,predicate,label):
+            self.assertTrue(predicate(label))
+            presses.append(label)
+            if label=='tv-contract':
+                self.assertEqual(xy,d.refs[label].button)
+            else:
+                self.assertEqual(label,'preseason-hub')
+                self.assertFalse(predicate('tv-contract'))
+                raise RuntimeError('preseason recovered')
+        d.stable=stable
+        d.click=click
+        with self.assertRaisesRegex(RuntimeError,'preseason recovered'):
+            d.loop()
+        self.assertEqual(presses,['tv-contract','preseason-hub'])
+
     def test_other_modes_preserve_preseason_checkpoint(self):
         d=full.Driver.__new__(full.Driver)
         for mode in ('all','selected','off'):
@@ -188,13 +489,35 @@ class RouteTest(TestCase):
     def test_current_file_retries_blank_without_guessing_or_switching_saves(self):
         ocr=mock.Mock()
         first,second=Path('TestRun.fra'),Path('Other.fra')
-        ocr.current_name.side_effect=['','TestRun','','TestRun']
-        with mock.patch('full_simulator.resolve_seed',
-                        side_effect=[ValueError('blank'),first,ValueError('blank'),first]):
+        ocr.current_names.side_effect=[[],['TestRun'],[],['TestRun']]
+        with mock.patch('full_simulator.resolve_seed',side_effect=[first,first]):
             self.assertEqual(full.verify_current_seed(Path('.'),None,ocr,object(),object),first)
-        ocr.current_name.side_effect=['TestRun','Other']
+        ocr.current_names.side_effect=[['TestRun'],['Other']]
         with mock.patch('full_simulator.resolve_seed',side_effect=[first,second]),self.assertRaises(ValueError):
             full.verify_current_seed(Path('.'),None,ocr,object(),object)
+
+    def test_current_file_uses_second_exact_ocr_rendering_without_guessing(self):
+        import tempfile
+        with tempfile.TemporaryDirectory(dir=full.REFS) as td:
+            d=Path(td).resolve()
+            seed=d/'SimTest.fra'
+            seed.write_bytes(b'seed')
+            frame=Image.new('RGB',(2048,1152))
+            ocr=full.OCR.__new__(full.OCR)
+            ocr.read=mock.Mock(side_effect=[
+                [{'text':'SlmTest'}],[{'text':'SimTest'}],[{'text':'SlmTest'}],
+                [{'text':'SlmTest'}],[{'text':'SlmTest'}],[{'text':'Sim Test'}],
+            ])
+            self.assertEqual(full.verify_current_seed(d,'SimTest',ocr,frame,lambda:frame),seed)
+            self.assertEqual(ocr.read.call_count,6)
+            ocr=mock.Mock()
+            ocr.current_names.return_value=['SlmTest']
+            with self.assertRaisesRegex(full.Wait,'no Save click was sent'):
+                full.verify_current_seed(d,None,ocr,frame,lambda:frame)
+            (d/'SlmTest.fra').write_bytes(b'another seed')
+            ocr.current_names.return_value=['SlmTest','SimTest']
+            with self.assertRaisesRegex(ValueError,'two different saves'):
+                full.verify_current_seed(d,'SimTest',ocr,frame,lambda:frame)
 
     def test_recognizes_saved_blue_and_unsaved_red_file_forms(self):
         refs=full.rules()
@@ -256,10 +579,11 @@ class RouteTest(TestCase):
              'working_sha':'old','armed':None}
         d.save_dir=Path('KnownSaves')
         d.persist=mock.Mock()
-        d.stable=lambda names,**_: (names[0], names[0])
+        d.stable=mock.Mock(side_effect=lambda names,**_: (names[0],names[0]))
         d.known=lambda f,name:f==name
         d.ocr=mock.Mock()
-        d.ocr.current_name.return_value='TestRun'
+        d.last_action_check={}
+        d.ocr.current_names.return_value=['Typo','TestRun']
         d.ocr.exact_name.return_value=True
         d.ocr.overwrite_name.return_value=True
         d.archive=mock.Mock(return_value='new')
@@ -272,13 +596,139 @@ class RouteTest(TestCase):
         d.click=click
         before=[1,10,'old']
         after=[2,11,'new']
-        with mock.patch('full_simulator.slot_fingerprint',
-                        side_effect=[(before,b'old'),(before,b'old'),(after,b'new')]):
+        with mock.patch('full_simulator.resolve_seed',
+                        side_effect=[full.UnmatchedCurrentFile('Typo'),d.save_dir/'TestRun.fra']), \
+             mock.patch('full_simulator.slot_fingerprint',
+                        side_effect=[(before,b'old'),(before,b'old'),(before,b'old'),(after,b'new')]):
             d.save()
             d.drain_archive(wait=True)
         self.assertEqual([xy for xy,label in pressed],[full.SAVE_BUTTON,full.OVERWRITE_YES])
+        self.assertEqual(sum(c.args==(('overwrite-confirm',),)
+                             for c in d.stable.call_args_list),1)
         d.archive.assert_called_once_with(Path('KnownSaves')/'TestRun.fra','Pre',data=b'new')
         self.assertEqual(d.s['working_sha'],'new')
+
+    def test_newly_opened_save_form_reuses_stability_but_still_requires_fresh_click(self):
+        d=full.Driver.__new__(full.Driver)
+        d.cfg={'save_mode':'overwrite-current','slot':'TestRun'}
+        d.s={'save':'Reg','cursor':'regular-hub','step':'save-entry','year':0,
+             'working_sha':'old','armed':None}
+        d.save_dir=Path('KnownSaves')
+        d.stable=mock.Mock()
+        d.open_save_form=mock.Mock(side_effect=lambda:d.s.update(step='save-form'))
+        d.click=mock.Mock(side_effect=full.Wait('stop at fresh click check'))
+        with mock.patch('full_simulator.slot_fingerprint',return_value=([1,10,'old'],b'old')):
+            with self.assertRaisesRegex(full.Wait,'stop at fresh click check'):
+                d.save()
+        d.open_save_form.assert_called_once()
+        d.stable.assert_not_called()
+        self.assertEqual(d.click.call_args.args[0],full.SAVE_BUTTON)
+
+    def test_preseason_resume_requires_expected_year_and_week_one(self):
+        d=full.Driver.__new__(full.Driver)
+        d.cfg={'display_base':2026}
+        d.s={'year':5}
+        d.known=mock.Mock(wraps=d.known)
+        frame=object()
+        verify=d.known._mock_wraps
+        for text,hub,expected in [('2031SEASONWEEK1',True,True),
+                                  ('2031SEASONWEEK12',True,False),
+                                  ('2030SEASONWEEK1',True,False),
+                                  ('2031PRESEASONWEEK1',True,False),
+                                  ('2031SEASONWEEK1',False,False)]:
+            d.known.return_value=hub
+            d.ocr_text=mock.Mock(return_value=text)
+            self.assertEqual(verify(frame,'same-year-regular-week-one'),expected)
+
+    def test_owner_hub_footer_fallback_requires_owner_anchors_and_exact_action(self):
+        d=full.Driver.__new__(full.Driver)
+        d.refs=full.rules()
+        ref=d.refs['owner-hub']
+        frame=ref.image.copy()
+        footer,_=ref.anchors[2]
+        frame.paste('black',footer)
+        self.assertFalse(ref.matches(frame))
+        d.ocr_text=mock.Mock(return_value='OFFSEASONSCHEDULE')
+        self.assertTrue(d.known(frame,'owner-hub'))
+        d.ocr_text=mock.Mock(return_value='OFFSEASONSCHEDULEOTHER')
+        self.assertFalse(d.known(frame,'owner-hub'))
+        d.ocr_text=mock.Mock(return_value='OFFSEASONSCHEDULE')
+        frame.paste('black',ref.anchors[0][0])
+        self.assertFalse(d.known(frame,'owner-hub'))
+
+    def test_bowl_menu_fallback_requires_exact_year_round_and_both_buttons(self):
+        d=full.Driver.__new__(full.Driver)
+        d.refs=full.rules()
+        d.cfg={'display_base':2026}
+        d.s={'year':0}
+        for name,round_name in (('super-bowl-sim-menu','SUPERBOWL'),
+                                ('pro-bowl-sim-menu','PROBOWL')):
+            ref=d.refs[name]
+            frame=ref.body.image.copy()
+            box,_=ref.body.anchors[1]
+            frame.paste('black',box)
+            self.assertFalse(ref.matches(frame))
+            verified={(350,208,565,248):round_name,
+                      (1440,411,1930,450):f'2026SEASON{round_name}',
+                      (916,539,1130,572):'SIMULATEGAME',
+                      (906,621,1146,664):'CANCEL'}
+            d.ocr_text=lambda f,b:verified[b]
+            self.assertTrue(d.known(frame,name))
+            for key in list(verified):
+                previous=verified[key]
+                verified[key]='MISMATCH'
+                self.assertFalse(d.known(frame,name))
+                verified[key]=previous
+
+    def test_super_bowl_resume_only_accepts_the_expected_unplayed_pro_bowl(self):
+        d=full.Driver.__new__(full.Driver)
+        d.cfg={'display_base':2026}
+        d.s={'year':5}
+        frame=object()
+        verify=d.known
+        for caption,hub,played,ok in (
+                ('2031SEASONPROBOWL',True,False,True),
+                ('2030SEASONPROBOWL',True,False,False),
+                ('2031SEASONSUPERBOWL',True,False,False),
+                ('2031SEASONPROBOWL',False,False,False),
+                ('2031SEASONPROBOWL',True,True,False)):
+            d.known=mock.Mock(side_effect=lambda f,name: hub if name=='pro-bowl' else played)
+            d.ocr_text=mock.Mock(return_value=caption)
+            self.assertEqual(verify(frame,'same-year-pro-bowl'),ok)
+
+    def test_super_bowl_resume_does_not_replay_input_from_the_pro_bowl(self):
+        d=full.Driver.__new__(full.Driver)
+        d.s={'cursor':'super-bowl','step':'waiting','armed':'super-bowl','year':0,
+             'expected':['super-bowl-sim-menu']}
+        d.resuming=True
+        d.drain_archive=mock.Mock()
+        d.stable=mock.Mock(return_value=('same-year-pro-bowl',object()))
+        d.persist=mock.Mock()
+        d.click=mock.Mock()
+        d.checkpoint=mock.Mock(side_effect=full.Wait('stop at next route'))
+        with self.assertRaisesRegex(full.Wait,'stop at next route'):
+            d.loop()
+        d.click.assert_not_called()
+        self.assertEqual((d.s['cursor'],d.s['step'],d.s['armed']),('pro-bowl','route',None))
+
+    def test_resume_reopens_the_exact_checkpoint_hub_only_before_save(self):
+        d=full.Driver.__new__(full.Driver)
+        d.cfg={'save_mode':'overwrite-current','slot':'TestRun'}
+        d.s={'save':'Reg','cursor':'regular-hub','step':'save-form','year':0,
+             'working_sha':'old','armed':None}
+        d.resuming=True
+        d.save_dir=Path('KnownSaves')
+        d.persist=mock.Mock()
+        d.stable=mock.Mock(return_value=('file-ready:regular-hub',None))
+        d.open_save_form=mock.Mock(side_effect=full.Wait('stop before any save input'))
+        d.click=mock.Mock()
+        with mock.patch('full_simulator.slot_fingerprint',return_value=([1,10,'old'],b'old')):
+            with self.assertRaisesRegex(full.Wait,'stop before any save input'):
+                d.save()
+        d.stable.assert_called_once_with(('file-screen','file-ready:regular-hub'))
+        d.open_save_form.assert_called_once()
+        self.assertEqual(d.s['step'],'save-entry')
+        d.click.assert_not_called()
 
     def test_pending_overwrite_never_repeats_yes(self):
         d=full.Driver.__new__(full.Driver)
@@ -411,7 +861,7 @@ class RouteTest(TestCase):
                     frame.paste((150,150,150),box)
                     self.assertFalse(ref.matches(frame))
 
-    def test_pause_screenshots_are_replaced_not_accumulated(self):
+    def test_pause_screenshots_keep_bounded_evidence_with_matching_hashes(self):
         import tempfile
         with tempfile.TemporaryDirectory(dir=full.REFS) as td:
             d=full.Driver.__new__(full.Driver)
@@ -421,9 +871,18 @@ class RouteTest(TestCase):
             d.pause('one')
             d.last=Image.new('RGB',(30,30),'blue')
             d.pause('two')
-            images=list(d.run.glob('*.png'))
-            self.assertEqual([x.name for x in images],['Last Pause.png'])
-            with Image.open(images[0]) as result:
+            for record in d.run.glob('pause-*.json'):
+                item=full.sim.jsonread(record)
+                p=d.run/item['screenshot']
+                self.assertEqual(full.sim.sha(p.read_bytes()),item['screenshot_sha256'])
+                with Image.open(p) as frame:
+                    self.assertEqual(frame.getpixel((0,0)),
+                                     (255,0,0) if item['reason']=='one' else (0,0,255))
+            with mock.patch.object(full,'PAUSE_IMAGE_LIMIT',2):
+                d.pause('three')
+                d.pause('four')
+            self.assertEqual(len(list(d.run.glob('Pause-*.png'))),2)
+            with Image.open(d.run/'Last Pause.png') as result:
                 self.assertEqual(result.getpixel((0,0)),(0,0,255))
 
     def test_completed_pro_bowl_is_not_the_unplayed_hub_or_owner_modal(self):
@@ -451,6 +910,35 @@ class RouteTest(TestCase):
             d.click((1788,1084),bool,'post-ready')
         send.assert_called_once()
         d.w.send.assert_not_called()
+
+    def test_simulate_hubs_use_real_pointer_not_posted_click(self):
+        d=full.Driver.__new__(full.Driver)
+        d.owner=(1,2,(0,0,2048,1152))
+        d.s={'armed':None}
+        d.w=mock.Mock()
+        d.w.integrity.return_value=0x2000
+        d.persist=mock.Mock()
+        d.frame=mock.Mock(return_value=True)
+        for label in full.SIMULATE_HUBS:
+            with mock.patch('full_simulator.send_pointer_click') as send:
+                d.click((649,166),bool,label)
+                send.assert_called_once()
+        d.w.send.assert_not_called()
+
+    def test_dim_playoff_tab_requires_both_round_labels_and_a_live_control(self):
+        d=full.Driver.__new__(full.Driver)
+        d.refs=full.rules()
+        d.ocr_text=mock.Mock(return_value='SIMULATE')
+        for name,menu in full.PLAYOFF_HUBS.items():
+            ref=d.refs[name]
+            frame=ref.image.copy().convert('RGB')
+            box=full.SIMULATE_TAB
+            frame.paste(frame.crop(box).point(lambda n:n//2),box[:2])
+            self.assertFalse(ref.matches(frame))
+            self.assertTrue(d.known(frame,name))
+            self.assertFalse(d.known(d.refs[menu].image,name))
+            frame.paste((50,50,50),(575,151,725,182))
+            self.assertFalse(d.known(frame,name))
 
     def test_owner_welcome_is_an_optional_first_year_step(self):
         first=full.timeline(True,False,True)
@@ -568,6 +1056,50 @@ class RouteTest(TestCase):
         self.assertEqual(pressed,[((1024,782),'Owner Mode OK'),
                                   ((1024,647),'Owner Mode OK')])
 
+    def test_season_roster_cpu_sign_once_per_warning_and_week(self):
+        d=full.Driver.__new__(full.Driver)
+        d.s={'cursor':'simulate-entire-preseason','step':'waiting','armed':'simulate-entire-preseason'}
+        frame=Image.new('RGB',full.probe.SIZE)
+        frame.paste((49,0,0),(590,380,1457,418))
+        d.ocr=mock.Mock()
+        labels=['Warning','Coach J.MINTER','Your Ravens have too few','Guards',
+                'Please check roster breakdown.','USER SIGN','CPU SIGN']
+        week='2027 Preseason - Week 1'
+        d.ocr.read.side_effect=lambda f,b:[{'text':t} for t in
+            (labels if b==full.ROSTER_WARNING else [week])]
+        self.assertIsNotNone(d.roster_warning(frame))
+        d.frame=mock.Mock(return_value=frame)
+        def press(xy,predicate,label):
+            self.assertEqual(xy,full.ROSTER_CPU_SIGN)
+            self.assertTrue(predicate(frame))
+            d.s['armed']=label
+        d.click=mock.Mock(side_effect=press)
+        d.persist=mock.Mock()
+        self.assertTrue(d.handle_roster_warning(frame))
+        self.assertEqual(d.s['armed'],'simulate-entire-preseason')
+        self.assertFalse(d.handle_roster_warning(frame))
+        week='2027 Season - Week 9'
+        self.assertTrue(d.handle_roster_warning(frame))
+        labels[-1]='USER SIGN'
+        self.assertFalse(d.handle_roster_warning(frame))
+        self.assertEqual(d.click.call_count,2)
+
+    def test_simulate_tab_hover_is_not_a_hub_mismatch(self):
+        d=full.Driver.__new__(full.Driver)
+        d.refs=full.rules()
+        d.ocr=mock.Mock()
+        for name,caption in (('preseason-hub','PRESEASON'),('regular-hub','SEASON')):
+            ref=d.refs[name]
+            frame=ref.image.copy().convert('RGB')
+            box=full.SIMULATE_TAB
+            frame.paste(frame.crop(box).point(lambda x:min(x+58,255)),box[:2])
+            self.assertFalse(ref.matches(frame))
+            d.ocr.read.side_effect=lambda f,b:[{
+                'text':'SIMULATE' if b==box else f'2046 {caption} WEEK 1'}]
+            self.assertTrue(d.known(frame,name))
+            other='regular-hub' if name=='preseason-hub' else 'preseason-hub'
+            self.assertFalse(d.known(frame,other))
+
     def test_regular_week_one_ignores_year_but_keeps_stage_and_controls(self):
         refs=full.rules()
         d=full.Driver.__new__(full.Driver)
@@ -628,3 +1160,35 @@ class RouteTest(TestCase):
             self.assertTrue(d.known(frame,'post-ready'))
             d.file_tab=mock.Mock(return_value=False)
             self.assertTrue(d.known(frame,'post-ready'))
+
+class ProgressionLedgerTest(TestCase):
+    def test_seed_hash_version_and_checksum(self):
+        native=b'game-save-at-checkpoint'
+        header=bytearray(808)
+        header[:8]=b'NPRT002\0'
+        expected=full._progression_save_hash(native)
+        header[8:16]=expected.to_bytes(8,'little')
+        ledger=bytes(header)+full._progression_hash(header).to_bytes(8,'little')
+        self.assertTrue(full._valid_progression_ledger(ledger,expected,b'NPRT002\0'))
+        self.assertFalse(full._valid_progression_ledger(ledger,expected,b'NPRT001\0'))
+        self.assertFalse(full._valid_progression_ledger(ledger,expected+1))
+        corrupt=bytearray(ledger);corrupt[25]^=1
+        self.assertFalse(full._valid_progression_ledger(corrupt,expected))
+        self.assertFalse(full._valid_progression_ledger(ledger[:-1],expected))
+    def test_progression_paths(self):
+        root=Path("Saves")
+        self.assertEqual(full.progression_path(root/"Saved"/"Test.fra"),
+                         root/"Progression"/"Test.fra.progression")
+        run=root/"FranchiseSim"/"Run-test"
+        self.assertEqual(full.progression_path(run/"Reg2026.fra"),
+                         run/"Progression"/"Reg2026.fra.progression")
+    def test_missing_companion_is_retried_and_fails_closed(self):
+        source=Path('Saves/Saved/Test.fra')
+        companion=mock.Mock()
+        companion.exists.return_value=True
+        native=b'game-save'
+        with mock.patch.object(full,'progression_path',return_value=companion), \
+             mock.patch.object(full.sim,'stable_read',side_effect=ValueError('Missing or linked file')), \
+             mock.patch.object(full.time,'monotonic',side_effect=[0,11]):
+            with self.assertRaisesRegex(full.Wait,'replacement module is ACTIVE'):
+                full.read_progression_ledger(source,native,required=True)

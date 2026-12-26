@@ -1,0 +1,8 @@
+{
+  "d8faa24525bb57c8dd558059bfceefd418a8fcdea06442b64b9e5ec85a526752": {
+    "version": "NPRT003",
+    "receipt_sha256": "66b414f697410fa90fb8b52b5be832656e360f9edace78806277e2f5b1d51e77",
+    "manifest_sha256": "ada25352ef608726f781101da6cf49b3823a783a2db8906f26d850871661797e",
+    "status": "isolated compiled writer only; native lifecycle pending"
+  }
+}

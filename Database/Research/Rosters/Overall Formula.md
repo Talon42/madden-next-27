@@ -2,7 +2,7 @@
 
 December 19, 2026. This reference describes the **project's offline Overall estimator**, not a verified decompilation of Madden 05's native calculation. Retain the native game formula, rate underlying traits on credible evidence, and initialize stored Overall consistently when importing edited ratings.
 
-**Native calculation research update:** [Progression native analysis](../Progression/Native.md#ovr-editor-and-draft-entry) separately reconstructs the stock `70A750` formula, normalization, x87 truncation and actual PORC weight fetch. The following estimator documentation remains the reference for the existing converter. [Importance and durability](Durability/README.md) recovers the independent native `70AE00` PIMP calculator, using final stored POVR, position-group and club means, with no depth rank input. PSTA, PINJ and PTGH have gameplay mechanics beyond the base Overall calculation. The new conversion proposal is unimplemented pending review.
+**Native calculation research update:** [Progression native analysis](../../../Franchise/Player%20Progression/Native%20Research/Native.md#ovr-editor-and-draft-entry) separately reconstructs the stock `70A750` formula, normalization, x87 truncation and actual PORC weight fetch. The following estimator documentation remains the reference for the existing converter. [Importance and durability](Durability/README.md) recovers the independent native `70AE00` PIMP calculator, using final stored POVR, position-group and club means, with no depth rank input. PSTA, PINJ and PTGH have gameplay mechanics beyond the base Overall calculation. The new conversion proposal is unimplemented pending review.
 
 ## Calculation used by our roster tools
 

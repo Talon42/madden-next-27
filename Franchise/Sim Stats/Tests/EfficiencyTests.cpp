@@ -27,7 +27,12 @@ int main(){
     assert(site+5+rel==target);
     for(unsigned i=5;i<RushPatchSize;++i)assert(r[RushOffset+i]==0x90);
     for(int t=-32;t<=288;++t)assert(PressureChance(t+6)<=PressureChance(t));
-    assert(std::abs(PressureChance(217)-PressureChance(223)-6.0/256)<1e-12);
+    assert(std::abs(PressureChance(PocketBase)-PressureChance(PocketTrial)-(PocketTrial-PocketBase)/256.0)<1e-12);
+#ifdef MADDEN_SIM_POSITION_BALANCE_TRIAL
+    assert(PocketTrial==223);
+#else
+    assert(PocketTrial==223);
+#endif
     for(int initial=-20;initial<=100;++initial)
         for(int additional=-20;additional<=100;++additional)
             for(unsigned draw=0;draw<256;++draw){

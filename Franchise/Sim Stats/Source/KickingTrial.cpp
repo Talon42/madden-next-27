@@ -21,12 +21,17 @@ Gameplay::ModuleResult Tick(const Gameplay::ModuleContext& ctx){
     if(active)return {S::Active};
     if(!ctx.startup)return {S::Failed,L"Sim kicking trial requires startup"};
     using namespace SimKicking;
-    constexpr auto f=FieldGoalCandidate();constexpr auto p=PuntCandidate();
+    constexpr auto f=FieldGoalCandidate();constexpr auto p=PuntCandidate();constexpr auto x=XpCandidate();
     constexpr auto pocket=SimEfficiency::PocketCandidate();
-    auto* image=ctx.image;auto* fg=image+FieldGoalRva;auto* pt=image+PuntRva;
+    auto* image=ctx.image;auto* fg=image+FieldGoalRva;auto* pt=image+PuntRva;auto* xp=image+XpRva;
+    // XP is on the same committed 4 KiB page as the existing FG transaction; fail closed otherwise.
+    SYSTEM_INFO si{};GetSystemInfo(&si);
+    if(si.dwPageSize!=4096 || (reinterpret_cast<std::uintptr_t>(fg)&~std::uintptr_t(4095))!=(reinterpret_cast<std::uintptr_t>(xp+XpOffset)&~std::uintptr_t(4095)))
+        return {S::Failed,L"Unexpected XP protection page"};
     if(!Match(image,image+SimEfficiency::PocketRva,pocket.data(),pocket.size())||
        !Match(image,fg,FieldGoalStock.data(),FieldGoalStock.size())||
-       !Match(image,pt,PuntStock.data(),PuntStock.size()))
+       !Match(image,pt,PuntStock.data(),PuntStock.size())||
+       !Match(image,xp,XpStock.data(),XpStock.size()))
         return {S::Pending,L"Waiting for exact kicking signatures and efficiency trial"};
     DWORD oldF=0,oldP=0,tmp=0;
     if(!VirtualProtect(fg,f.size(),PAGE_EXECUTE_READWRITE,&oldF))
@@ -34,18 +39,20 @@ Gameplay::ModuleResult Tick(const Gameplay::ModuleContext& ctx){
     if(!VirtualProtect(pt,p.size(),PAGE_EXECUTE_READWRITE,&oldP)){
         VirtualProtect(fg,f.size(),oldF,&tmp);return {S::Failed,L"Cannot protect punt page"};
     }
-    std::memcpy(fg,f.data(),f.size());std::memcpy(pt,p.data(),p.size());
+    std::memcpy(fg,f.data(),f.size());std::memcpy(pt,p.data(),p.size());xp[XpOffset]=XpThreshold;
     bool okay=!std::memcmp(fg,f.data(),f.size())&&!std::memcmp(pt,p.data(),p.size())&&
-        FlushInstructionCache(GetCurrentProcess(),fg,f.size())&&FlushInstructionCache(GetCurrentProcess(),pt,p.size());
+        !std::memcmp(xp,x.data(),x.size())&&
+        FlushInstructionCache(GetCurrentProcess(),fg,f.size())&&FlushInstructionCache(GetCurrentProcess(),pt,p.size())&&FlushInstructionCache(GetCurrentProcess(),xp+XpOffset,1);
     if(!okay){
-        std::memcpy(fg,FieldGoalStock.data(),f.size());std::memcpy(pt,PuntStock.data(),p.size());
-        FlushInstructionCache(GetCurrentProcess(),fg,f.size());FlushInstructionCache(GetCurrentProcess(),pt,p.size());
+        std::memcpy(fg,FieldGoalStock.data(),f.size());std::memcpy(pt,PuntStock.data(),p.size());xp[XpOffset]=XpStock[XpOffset];
+        FlushInstructionCache(GetCurrentProcess(),fg,f.size());FlushInstructionCache(GetCurrentProcess(),pt,p.size());FlushInstructionCache(GetCurrentProcess(),xp+XpOffset,1);
     }
     bool restoredF=VirtualProtect(fg,f.size(),oldF,&tmp)!=FALSE;
     bool restoredP=VirtualProtect(pt,p.size(),oldP,&tmp)!=FALSE;
     if(!restoredF||!restoredP){
         if(VirtualProtect(fg,f.size(),PAGE_EXECUTE_READWRITE,&tmp)){
-            std::memcpy(fg,FieldGoalStock.data(),f.size());FlushInstructionCache(GetCurrentProcess(),fg,f.size());
+            std::memcpy(fg,FieldGoalStock.data(),f.size());xp[XpOffset]=XpStock[XpOffset];
+            FlushInstructionCache(GetCurrentProcess(),fg,f.size());FlushInstructionCache(GetCurrentProcess(),xp+XpOffset,1);
             VirtualProtect(fg,f.size(),oldF,&tmp);
         }
         if(VirtualProtect(pt,p.size(),PAGE_EXECUTE_READWRITE,&tmp)){
@@ -55,6 +62,6 @@ Gameplay::ModuleResult Tick(const Gameplay::ModuleContext& ctx){
         return {S::Failed,L"Kicking protection restore failed"};
     }
     if(!okay)return {S::Failed,L"Kicking patch readback failed"};
-    active=true;return {S::Active,L"Modern field-goal distance curve; punt base +4 yards (test only)"};
+    active=true;return {S::Active,L"Comprehensive: 40+ FG slope3 offset-118, short/punt/range unchanged; XP threshold 96 (test only)"};
 }
 }

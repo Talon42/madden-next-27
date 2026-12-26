@@ -104,6 +104,11 @@ __pycache__/
 # Generated franchise/roster files and compiler output (even outside Local).
 *.fra
 *.ros
+*.progression
+*.display
+*.db
+*.db-wal
+*.db-shm
 *.bdelta
 *.pyd
 *.obj
@@ -135,8 +140,8 @@ __pycache__/
 /Database/Build Data/
 /Franchise/Schedule/Build Output/
 
-# Database research captures, replay libraries and generated exports
-/Database/Research/Progression/Evidence Data/
+# Research captures, replay libraries and generated exports
+/Franchise/Player Progression/Native Research/Evidence Data/
 /Database/Research/Draft Class/Research Outputs/
 /Rosters/Working Data/
 /Rosters/Research Inputs/
@@ -145,3 +150,22 @@ __pycache__/
 /Controller Config/Build Inputs/
 /Controller Config/Build Output/
 /Controller Config/Retained Evidence/
+/Franchise/Player Progression/Replacement Engine/Evidence Data/
+/Franchise/Player Progression/Replacement Engine/*.csv
+/Franchise/Player Progression/Build Output/
+/Franchise/Sim Stats/Build Output/
+
+# Reproducible archived veteran-contract diagnostic exports
+/Franchise/Salary and Cap Model/Model Outputs/
+
+# Local portrait source snapshots and generated database candidates
+/Rosters/Portraits/Research Inputs/
+/Rosters/Portraits/Build Output/
+/Rosters/Portraits/Replacement Runtime Compatibility.json
+
+# Local-only NFL portrait images and generated player-ID lookup workbook.
+/Artwork/Roster/Portraits/Replacements/
+/Artwork/Roster/Portraits/Portrait IDs.xlsx
+
+# Isolated native playbook test builds and local fixture artifacts
+/Playbooks/Test Builds/

@@ -21,12 +21,12 @@ TARGET="data0/UIS_LIB_NEWSPAPERIMAGES.dat"
 @unittest.skipUnless(art.stock_dir(ROOT,"franchise-newspaper-art").exists(),"Stock art inputs are local")
 class NewspaperWorkflow(unittest.TestCase):
     def test_preview_stage_stale_apply_and_revert(self):
-        with tempfile.TemporaryDirectory(prefix="Madden-Art-fixture-") as temp:
+        with tempfile.TemporaryDirectory(prefix="Madden-Art-fixture-",dir=ROOT/art.BUILD_DATA) as temp:
             work=Path(temp)
             art_root=work/"Artwork"
             pack=art_root/REL
             shutil.copytree(ROOT/REL,pack,ignore=shutil.ignore_patterns("_Research"))
-            shutil.copy2(ROOT/art.INDEX,art_root/art.INDEX)
+            (art_root/art.INDEX).write_bytes(art.dump({"schema":1,"packs":{"franchise-newspaper-art":art.artwork_index(ROOT)["packs"]["franchise-newspaper-art"]}}))
             shutil.copytree(art.stock_dir(ROOT,"franchise-newspaper-art"),art.stock_dir(art_root,"franchise-newspaper-art"))
             game=work/"ArchiveCopies"
             (game/"data0").mkdir(parents=True)
@@ -73,6 +73,25 @@ class NewspaperWorkflow(unittest.TestCase):
                 art.catalog_packages(art_root)
             with contextlib.redirect_stdout(io.StringIO()):
                 art.stage(art_root,True)
+                state_folder,state_receipt=art.committed.locate(art_root,art)
+                delta=state_folder/state_receipt["packs"]["franchise-newspaper-art"]["archives"][TARGET]["asset"]
+                good=delta.read_bytes()
+                delta.write_bytes(good[:-1]+bytes([good[-1]^1]))
+                with self.assertRaisesRegex(ValueError,"payload changed"):
+                    art.catalog_packages(art_root)
+                delta.write_bytes(good)
+                marker=art_root/art.BUILD_DATA/art.committed.MARKER
+                pin=marker.read_bytes();marker.unlink()
+                with self.assertRaisesRegex(ValueError,"marker missing"):
+                    art.stage(art_root,True)
+                marker.write_bytes(pin)
+                lock=marker.parent/"Commit In Progress.lock";lock.write_text("foreign test lock")
+                with self.assertRaisesRegex(ValueError,"already active"):
+                    art.stage(art_root,True)
+                with self.assertRaisesRegex(ValueError,"already active"):
+                    art.committed.rollback(art_root,art)
+                self.assertEqual(marker.read_bytes(),pin);self.assertEqual(delta.read_bytes(),good)
+                self.assertEqual(lock.read_text(),"foreign test lock");lock.unlink()
                 manifest=art.catalog_packages(art_root)["franchise-newspaper-art"][1]
                 self.assertEqual([(o["type"],o["target"]) for o in manifest["operations"]],[("binaryDelta",TARGET)])
                 with patch.object(art,"closed"),patch.object(art,"game_valid"):
@@ -87,8 +106,18 @@ class NewspaperWorkflow(unittest.TestCase):
                     self.assertEqual(target.read_bytes(),broken)
                     target.write_bytes(made[TARGET])
                     path.unlink()
-                    with self.assertRaisesRegex(ValueError,"stale"):
-                        art.catalog_packages(art_root)
+                    self.assertEqual(art.catalog_packages(art_root)["franchise-newspaper-art"][1],manifest)
+                    recovered=art.export_committed(art_root,"franchise-newspaper-art","032-Chicago.png",work/"Recovered")
+                    self.assertEqual(Image.open(recovered).convert("RGBA").getpixel((3,3)),(255,0,0,255))
+                    saved_recovery=recovered.read_bytes()
+                    with self.assertRaisesRegex(ValueError,"new export folder"):
+                        art.export_committed(art_root,"franchise-newspaper-art","032-Chicago.png",work/"Recovered")
+                    self.assertEqual(recovered.read_bytes(),saved_recovery)
+                    art.stage(art_root,True)  # omission is not deletion
+                    art.test_import(art_root,game,True)
+                    self.assertEqual(target.read_bytes(),made[TARGET])
+                    art.stage(art_root,True,reset="franchise-newspaper-art")
+                    self.assertNotIn("franchise-newspaper-art",art.catalog_packages(art_root))
                     art.test_import(art_root,game,True)
                     self.assertEqual(target.read_bytes(),original)
             image.resize((1,1)).save(path)
@@ -100,12 +129,16 @@ class NewspaperWorkflow(unittest.TestCase):
                      "Requires Windows export launcher and local references")
 class PortableExport(unittest.TestCase):
     def test_copied_launcher_and_outside_replacements(self):
-        with tempfile.TemporaryDirectory(prefix="Madden Portable Art ") as tmp:
+        with tempfile.TemporaryDirectory(prefix="Madden Portable Art ",dir=ROOT/art.BUILD_DATA) as tmp:
             home=Path(tmp)
             root=home/"Repo Copy"/"Artwork"
             root.mkdir(parents=True)
             shutil.copy2(ROOT/art.INDEX,root/art.INDEX)
+            for ref in art.read_json(ROOT/art.INDEX)["packs"].values():
+                index=root/ref["index"];index.parent.mkdir(parents=True,exist_ok=True)
+                shutil.copy2(ROOT/ref["index"],index)
             shutil.copytree(ROOT/"_Tools",root/"_Tools")
+            (root/art.INDEX).write_bytes(art.dump({"schema":2,"packs":{"franchise-newspaper-art":{"index":"Franchise/Newspaper/TextureIndex.json"}}}))
             shutil.copytree(art.stock_dir(ROOT,"franchise-newspaper-art"),
                             art.stock_dir(root,"franchise-newspaper-art"))
             command_name="Export Originals.cmd"
@@ -151,12 +184,63 @@ class PortableExport(unittest.TestCase):
                 art.stage(root,True)
             self.assertEqual(set(art.catalog_packages(root)),{"franchise-newspaper-art"})
 
+    def test_local_shortcuts_and_interactive_root_menu(self):
+        with tempfile.TemporaryDirectory(prefix="Madden Export Shortcuts ",dir=ROOT/art.BUILD_DATA) as tmp:
+            home=Path(tmp)
+            root=home/"Repo With Spaces"/"Artwork";root.mkdir(parents=True)
+            shutil.copytree(ROOT/"_Tools",root/"_Tools")
+            data=art.read_json(ROOT/art.INDEX)
+            mids=["controller-artwork","franchise-newspaper-art"]
+            data["packs"]={mid:data["packs"][mid] for mid in mids}
+            (root/art.INDEX).write_bytes(art.dump(data))
+            for mid in mids:
+                index=root/data["packs"][mid]["index"]
+                index.parent.mkdir(parents=True,exist_ok=True)
+                shutil.copy2(ROOT/data["packs"][mid]["index"],index)
+                shutil.copytree(art.stock_dir(ROOT,mid),art.stock_dir(root,mid))
+            shutil.copy2(ROOT/"Export Originals.cmd",root/"Export Originals.cmd")
+            env={k:v for k,v in os.environ.items() if k.upper()!="MADDEN_ARTWORK_ROOT"}
+            def run(path,*args,stdin=""):
+                result=subprocess.run(["cmd.exe","/d","/c","call",str(path),*args],cwd=home,env=env,
+                                      input=stdin,capture_output=True,text=True,timeout=30)
+                self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+                return result.stdout
+            xbox=root/"Controller/Xbox/_Export Xbox Originals.cmd"
+            newspaper=root/"Franchise/Newspaper/_Export Newspaper Originals.cmd"
+            for path in (xbox,newspaper):
+                shutil.copy2(ROOT/path.relative_to(root),path)
+            before={mid:(root/data["packs"][mid]["index"]).read_bytes() for mid in mids}
+            run(xbox,"Receiver-A.png")
+            self.assertTrue((xbox.parent/"Original/Receiver-A.png").is_file())
+            run(xbox,stdin='\n')
+            self.assertEqual(len(list((xbox.parent/"Original (2)").rglob("*.png"))),
+                             len(art.artwork_index(root)["packs"][mids[0]]["textures"]))
+            run(newspaper,"032-Chicago.png")
+            self.assertTrue((newspaper.parent/"Original/Mastheads/032-Chicago.png").is_file())
+            out=run(root/"Export Originals.cmd",stdin='1\nReceiver-B.png\n')
+            self.assertIn("Xbox Controller Artwork",out)
+            self.assertTrue((root/"ExportOriginals/Receiver-B.png").is_file())
+            run(root/"Export Originals.cmd","franchise-newspaper-art")
+            self.assertEqual(len(list((root/"ExportOriginals/franchise-newspaper-art").rglob("*.png"))),129)
+            outside=home/"External Workspace";outside.mkdir()
+            env["MADDEN_ARTWORK_ROOT"]=str(root)
+            for path,filename in ((xbox,"Receiver-A.png"),(newspaper,"032-Chicago.png")):
+                copy=outside/path.name;shutil.copy2(path,copy)
+                run(copy,filename)
+            self.assertTrue((outside/"Original/Receiver-A.png").exists())
+            self.assertTrue((outside/"Original (2)/Mastheads/032-Chicago.png").exists())
+            self.assertEqual({mid:(root/data["packs"][mid]["index"]).read_bytes() for mid in mids},before)
+            print("Root interactive and arguments; local/copy Xbox and newspaper shortcuts passed with spaces and stable indexes.")
+
 
 class CentralIndex(unittest.TestCase):
     def test_export_merges_without_losing_unrelated_entries(self):
-        with tempfile.TemporaryDirectory(prefix="Madden-Art-Index-") as tmp:
+        with tempfile.TemporaryDirectory(prefix="Madden-Art-Index-",dir=ROOT/art.BUILD_DATA) as tmp:
             root=Path(tmp)
             shutil.copy2(ROOT/art.INDEX,root/art.INDEX)
+            for ref in art.read_json(ROOT/art.INDEX)["packs"].values():
+                index=root/ref["index"];index.parent.mkdir(parents=True,exist_ok=True)
+                shutil.copy2(ROOT/ref["index"],index)
             data=art.artwork_index(root)
             mid="franchise-newspaper-art"
             pack=data["packs"][mid]

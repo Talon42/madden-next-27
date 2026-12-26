@@ -4,9 +4,15 @@
 #include <cstdio>
 int main(){
     using namespace SimPassing;
-    auto a=CompletionCandidate();auto b=InterceptionCandidate();
+    auto a=CompletionCandidate();auto b=InterceptionCandidate();auto cpatch=DeflectionCandidate();
     for(std::size_t i=0;i<a.size();++i)assert(a[i]==(i==CompletionOffset?CompletionTrial:CompletionStock[i]));
     for(std::size_t i=0;i<b.size();++i)assert(b[i]==(i==InterceptionOffset?InterceptionTrial:InterceptionStock[i]));
+    for(std::size_t i=0;i<cpatch.size();++i)assert(cpatch[i]==(i==DeflectionOffset?DeflectionTrial:DeflectionGate[i]));
+#ifdef MADDEN_SIM_POSITION_BALANCE_TRIAL
+    assert(InterceptionTrial==2&&DeflectionTrial==96&&RedZonePenalty==4);
+#else
+    assert(DeflectionTrial==100&&RedZonePenalty==8);
+#endif
     constexpr auto late=RedirectSpan(CompletionGate,LateGateOffset,LateGateSpan,0x409b15,0x10010000);
     constexpr auto gain=RedirectSpan(EarlyGainStock,EarlyGainOffset,EarlyGainSpan,0x406150,0x10011000);
     for(unsigned i=0;i<late.size();++i)if(i<LateGateOffset||i>=LateGateOffset+LateGateSpan)assert(late[i]==CompletionGate[i]);
@@ -22,7 +28,11 @@ int main(){
     }
     for(int d=0;d<=5;++d)for(int x=-50;x<=50;++x){
         for(int t=-20;t<=120;++t){
-            assert(FieldCompletion(t,d,x)==ContextCompletion(t,d)+(x<=-30?-8:(d<=1?4:0)));
+            assert(FieldCompletion(t,d,x)==ContextCompletion(t,d)+(x<=-30?-RedZonePenalty:(d<=1?4:0)));
+            const auto mature=FieldCompletionWithPenalty(t,d,x,MatureRedZonePenalty);
+            const auto old=FieldCompletionWithPenalty(t,d,x,OriginalRedZonePenalty);
+            assert(mature-old==(x<=-30?4:0));
+            assert(Gate(mature,100)>=Gate(old,100));
             assert(LateFieldCompletion(t,d,x)==FieldCompletion(t,d,x)-(d==2?3:d==3?12:0));
         }
         for(int y=-20;y<=100;++y){
@@ -35,7 +45,7 @@ int main(){
         const int mid=MidLongGain(y,d,x);
         assert(mid>=lg&&mid<=fg);
         if(x<=-30||fg<=15)assert(mid==fg);
-        else assert(mid==fg-(fg-11)/8);
+        else assert(mid==fg-(fg-9)/12);
         assert(lg<=fg);
         if(x<=-30||fg<=15)assert(lg==fg);
         else assert(lg==fg-(fg-13)/5&&lg>=15);
@@ -48,8 +58,15 @@ int main(){
         assert(Gate(c+9,100)>=Gate(c,100));
         assert(InterceptionProbability(c+9,j-8)<=InterceptionProbability(c,j)+1e-12);
         assert(InterceptionProbability(c+9,j-8)>=0);
+        // Independent deflection operand compensates the inherited INT
+        // threshold, including clipping; no extra draws or fabricated credits.
+        const int prior=j+InterceptionLong,next=j+InterceptionMature;
+        const double ip=InterceptionProbability(c,next),dp=DeflectionProbability(c,next,DeflectionMature);
+        assert(ip+1e-12>=InterceptionProbability(c,prior));
+        assert(dp<=DeflectionProbability(c,prior,DeflectionBase)+1e-12);
+        assert(dp>=0&&ip+dp<=1-Gate(c,100)+1e-12);
         ++cases;
     }
     assert(std::abs(InterceptionProbability(65,17)-0.0232421875)<1e-12);
-    std::printf("Verified %u clipped probability pairs and exactly two operands.\n",cases);
+    std::printf("Verified %u clipped probability pairs and three guarded probability operands.\n",cases);
 }

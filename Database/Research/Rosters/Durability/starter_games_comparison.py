@@ -83,4 +83,54 @@ def main():
         w=csv.DictWriter(f,list(data[0]));w.writeheader();w.writerows(data)
     for r in data:
         if r['source']=='NFL_2022-24' or r['source'].startswith('Run-'):print(r)
-if __name__=='__main__':main()
+def compare_endpoints(opening, endings):
+    """Read-only matched healthy starter endpoint audit, no generated files."""
+    import sys
+    sys.path.insert(0,str(ROOT/'Franchise'/'Player Progression'/'Tools'))
+    from check_calendar import load, database
+    def read(path):
+        return load(database(Path(path).read_bytes()),'PLAY','DCHT','INJY','PSNG','SEAI','SCHD')
+    a=read(opening); season=a['SEAI'][0]['SEYR']
+    assert a['SEAI'][0]['SEWT']==25, "Opening save must be regular season"
+    identity=('PGID','POID','PFNA','PLNA','TGID','PPOS','PAGE','PYRP')
+    def key(r):return tuple(r[k] for k in identity)
+    def clubplayer(r):return r['TGID'],r['PGID']
+    injured={clubplayer(r) for r in a['INJY']}
+    starters={(r['TGID'],r['PGID'],r['PPOS']) for r in a['DCHT'] if r['ddep']==0}
+    cohort={r['PGID']:r for r in a['PLAY'] if r['TGID']<32 and
+            (r['TGID'],r['PGID'],r['PPOS']) in starters and clubplayer(r) not in injured}
+    schedule={(r['SEWN'],r['GHTG'],r['GATG']) for r in a['SCHD'] if r['SEWT']==25}
+    print("Opening healthy depth-zero cohort:",len(cohort),"injury rows:",len(a['INJY']))
+    print("NFL 2022-24 starter proxy (Starter Availability.md): 14.66 GP, 45.1% all 17, 1.87 supported injury absences.")
+    for path in endings:
+        b=read(path)
+        assert b['SEAI'][0]['SEYR']==season and b['SEAI'][0]['SEWT']==50, "Expected same-season Wild Card entry"
+        fixtures={(r['SEWN'],r['GHTG'],r['GATG']) for r in b['SCHD'] if r['SEWT']==25 and r['GSTA'] in (2,3,4)}
+        assert fixtures==schedule and len(fixtures)==272
+        gp=C.defaultdict(list)
+        for r in b['PSNG']:
+            if r['SEYR']==season:gp[r['PGID']].append(r['sgmp'])
+        final={r['PGID']:r for r in b['PLAY']}; endinj={clubplayer(r) for r in b['INJY']}
+        vals=C.defaultdict(list); current=[]; moved=0
+        depth={(r['TGID'],r['PGID'],r['PPOS']) for r in b['DCHT'] if r['ddep']==0}
+        for pid,r in cohort.items():
+            if pid not in final or key(r)!=key(final[pid]) or len(gp[pid])!=1:continue
+            v=gp[pid][0];assert 0<=v<=17
+            for k in ('ALL',group(P[r['PPOS']])):vals[k].append(v)
+            if clubplayer(r) in endinj:current.append(v)
+            if (r['TGID'],pid,r['PPOS']) not in depth:moved+=1
+        print(Path(path).name,"matched",len(vals['ALL']),"depth-zero role changes",moved)
+        for pos,values in sorted(vals.items()):
+            print(pos,rec("Madden",pos,values,[]))
+        print("Closing injury rows",len(b['INJY']),"terminal codes",sum(r['INJL']>=254 for r in b['INJY']),"IR",sum(bool(r['INIR']) for r in b['INJY']),"matched starters still injured",len(current),"their GP",avg(current))
+        print("Endpoint injury counts are prevalence, not incidence; GP misses are all-cause.")
+
+if __name__=='__main__':
+    import argparse
+    cli=argparse.ArgumentParser(description=__doc__)
+    cli.add_argument('--opening',type=Path,help='Week 1 regular-season save')
+    cli.add_argument('--end',type=Path,nargs='+',help='Matching completed regular-season save(s) at Wild Card entry')
+    args=cli.parse_args()
+    if bool(args.opening)!=bool(args.end):cli.error('--opening and --end must be supplied together')
+    if args.opening:compare_endpoints(args.opening,args.end)
+    else:main()

@@ -1,6 +1,7 @@
 """One-shot Madden camp menu test. It never starts a simulation or writes a game save."""
 import argparse
 import ctypes as C
+import configparser
 from ctypes import wintypes as W
 import os
 from pathlib import Path
@@ -31,10 +32,16 @@ def matches(observed, reference):
     return all(x <= limit for x, limit in zip(scores, MAX_MAE)), scores
 
 
-def normalized(image):
+def normalized(image, native_host=False):
     w, h = image.size
-    sim.need(w >= 1024 and h >= 576 and abs(w / h - 16 / 9) < .012,
-             f"Madden presentation client is {w}×{h}; expected the verified 16:9 layout")
+    # The mod's native presentation host independently scales X and Y
+    # when forwarding clicks to the game. Normalize that entire client;
+    # downstream screen anchors/OCR still have to prove the layout.
+    compatible = h > 0 and (
+        (w >= 800 and h >= 576 and 1.25 <= w / h <= 2.4) if native_host
+        else (w >= 1024 and h >= 576 and abs(w / h - 16 / 9) < .012))
+    sim.need(compatible,
+             f"Madden presentation client is {w}x{h}; unsupported layout or resolution")
     return image.convert("RGB").resize(SIZE, Image.Resampling.BILINEAR)
 
 
@@ -63,6 +70,18 @@ class Window:
         sig(self.u, "WindowFromPoint", [W.POINT], W.HWND)
         sig(self.u, "IsWindowVisible", [W.HWND], W.BOOL)
         sig(self.u, "IsIconic", [W.HWND], W.BOOL)
+        sig(self.u, "IsWindowEnabled", [W.HWND], W.BOOL)
+        sig(self.u, "IsHungAppWindow", [W.HWND], W.BOOL)
+        sig(self.u, "ShowWindowAsync", [W.HWND, C.c_int], W.BOOL)
+        sig(self.u, "SetForegroundWindow", [W.HWND], W.BOOL)
+        sig(self.u, "AttachThreadInput", [W.DWORD, W.DWORD, W.BOOL], W.BOOL)
+        sig(self.u, "MonitorFromWindow", [W.HWND, W.DWORD], W.HANDLE)
+        sig(self.u, "GetMonitorInfoW", [W.HANDLE, W.LPVOID], W.BOOL)
+        sig(self.u, "GetWindowLongPtrW", [W.HWND, C.c_int], C.c_ssize_t)
+        sig(self.u, "SetWindowPos", [W.HWND, W.HWND, C.c_int, C.c_int,
+                                     C.c_int, C.c_int, W.UINT], W.BOOL)
+        sig(self.u, "PeekMessageW", [C.POINTER(W.MSG), W.HWND, W.UINT, W.UINT, W.UINT], W.BOOL)
+        sig(self.k, "GetCurrentThreadId", [], W.DWORD)
         sig(self.u, "PostMessageW", [W.HWND, W.UINT, W.WPARAM, W.LPARAM], W.BOOL)
         sig(self.k, "OpenProcess", [W.DWORD, W.BOOL, W.DWORD], W.HANDLE)
         sig(self.k, "QueryFullProcessImageNameW", [W.HANDLE, W.DWORD, W.LPWSTR,
@@ -74,6 +93,10 @@ class Window:
         sig(self.adv, "GetSidSubAuthorityCount", [W.LPVOID], C.POINTER(W.BYTE))
         sig(self.adv, "GetSidSubAuthority", [W.LPVOID, W.DWORD], C.POINTER(W.DWORD))
         self.expected = (game / "mainapp.exe").resolve()
+        profile = configparser.ConfigParser()
+        profile.read(game / "MaddenDisplay.ini", encoding="utf-8")
+        self.remote_windowed = (profile.get("Display", "Mode", fallback="") == "2"
+                                and profile.get("Display", "ResolutionMode", fallback="").lower() == "fixed")
 
     def integrity(self, pid):
         proc = self.k.OpenProcess(0x1000, False, pid)
@@ -97,13 +120,13 @@ class Window:
                 self.k.CloseHandle(token)
             self.k.CloseHandle(proc)
 
-    def presentation_window(self, owner, owner_pid):
+    def presentation_window(self, owner, owner_pid, include_hidden=False):
         # In Native Host mode the focusable DirectInput owner is not the
         # window that presents Madden. Resolve its visible, owned host only.
         candidates = []
         @self.enum_proc
         def visit(hwnd, _):
-            if self.u.GetWindow(hwnd, 4) == owner and self.u.IsWindowVisible(hwnd):
+            if self.u.GetWindow(hwnd, 4) == owner and (include_hidden or self.u.IsWindowVisible(hwnd)):
                 name = C.create_unicode_buffer(128)
                 self.u.GetClassNameW(hwnd, name, len(name))
                 pid = W.DWORD()
@@ -115,9 +138,13 @@ class Window:
         sim.need(len(candidates) <= 1, "Ambiguous Madden presentation window")
         return candidates[0] if candidates else owner
 
-    def current(self):
-        hwnd = self.u.GetForegroundWindow()
-        if not hwnd or not self.u.IsWindowVisible(hwnd) or self.u.IsIconic(hwnd):
+    def class_name(self, hwnd):
+        name = C.create_unicode_buffer(128)
+        self.u.GetClassNameW(hwnd, name, len(name))
+        return name.value
+
+    def process_id(self, hwnd):
+        if not hwnd:
             return None
         pid = W.DWORD()
         self.u.GetWindowThreadProcessId(hwnd, C.byref(pid))
@@ -133,18 +160,133 @@ class Window:
                 return None
         finally:
             self.k.CloseHandle(proc)
-        hwnd = self.presentation_window(hwnd, pid.value)
+        return pid.value
+
+    def target_for_owner(self, hwnd, pid):
+        hwnd = self.presentation_window(hwnd, pid)
+        if not self.u.IsWindowVisible(hwnd) or self.u.IsIconic(hwnd):
+            return None
         rect, origin = W.RECT(), W.POINT()
         if not (self.u.GetClientRect(hwnd, C.byref(rect))
                 and self.u.ClientToScreen(hwnd, C.byref(origin))):
             return None
-        return hwnd, pid.value, (origin.x, origin.y, origin.x + rect.right, origin.y + rect.bottom)
+        if rect.right <= 0 or rect.bottom <= 0:
+            return None
+        return hwnd, pid, (origin.x, origin.y, origin.x + rect.right, origin.y + rect.bottom)
+
+    def current(self):
+        hwnd = self.u.GetForegroundWindow()
+        if not hwnd or not self.u.IsWindowVisible(hwnd) or self.u.IsIconic(hwnd):
+            return None
+        pid = self.process_id(hwnd)
+        if pid is None:
+            return None
+        return self.target_for_owner(hwnd, pid)
+
+    def owners(self, expected=None):
+        candidates = []
+        @self.enum_proc
+        def visit(hwnd, _):
+            if (self.class_name(hwnd) != "D3D Window" or self.u.GetWindow(hwnd, 4)
+                    or not self.u.IsWindowVisible(hwnd) or not self.u.IsWindowEnabled(hwnd)
+                    or self.u.IsHungAppWindow(hwnd)):
+                return True
+            pid = self.process_id(hwnd)
+            if pid is not None:
+                host = self.presentation_window(hwnd, pid, include_hidden=True)
+                if expected is None or (host, pid) == tuple(expected[:2]):
+                    candidates.append(hwnd)
+            return True
+        sim.need(self.u.EnumWindows(visit, 0), "Could not enumerate game windows")
+        sim.need(len(candidates) <= 1, "More than one eligible Madden window; close the extra instance")
+        return candidates
+
+    def activate(self, hwnd):
+        if self.u.IsIconic(hwnd):
+            self.u.ShowWindowAsync(hwnd, 9)  # SW_RESTORE; no game input.
+        self.u.SetForegroundWindow(hwnd)
+        if self.u.GetForegroundWindow() == hwnd:
+            return
+        # The launcher may have been started by a remote/background process
+        # rather than the foreground console. Try the normal Win32 activation
+        # path with the foreground thread temporarily attached. No synthetic
+        # Alt, click, cursor motion, or desktop/security settings changes.
+        foreground = self.u.GetForegroundWindow()
+        if not foreground or self.u.IsHungAppWindow(foreground):
+            return
+        caller = self.k.GetCurrentThreadId()
+        thread = self.u.GetWindowThreadProcessId(foreground, None)
+        if not thread or caller == thread:
+            return
+        msg = W.MSG()
+        self.u.PeekMessageW(C.byref(msg), None, 0, 0, 0)
+        if self.u.AttachThreadInput(caller, thread, True):
+            try:
+                self.u.SetForegroundWindow(hwnd)
+            finally:
+                self.u.AttachThreadInput(caller, thread, False)
+
+    def acquire(self, expected=None, timeout=25):
+        """Explicit start/resume only. Never steal focus during an active run."""
+        end = time.monotonic() + timeout
+        last_attempt = float("-inf")
+        while time.monotonic() < end:
+            target = self.current()
+            if target is not None and (expected is None or target[:2] == tuple(expected[:2])):
+                return target
+            now = time.monotonic()
+            if now - last_attempt >= 2:
+                owners = self.owners(expected)
+                if owners:
+                    self.activate(owners[0])
+                last_attempt = now
+            time.sleep(.18)
+        raise ValueError("Could not focus the matching Madden window. Keep Windows unlocked and Madden open; no game input sent.")
+
+    def prepare(self, expected=None, timeout=25):
+        """Acquire once and fit the native borderless host to the live monitor."""
+        target = self.acquire(expected, timeout)
+        hwnd, pid, bounds = target
+        if self.class_name(hwnd) != "Madden05NativePresentation":
+            return target
+        style = self.u.GetWindowLongPtrW(hwnd, -16) & 0xffffffff
+        if style & 0x00c00000 or not style & 0x80000000:
+            return target  # Never resize an intentionally framed window.
+        class MonitorInfo(C.Structure):
+            _fields_ = [("cbSize", W.DWORD), ("rcMonitor", W.RECT),
+                        ("rcWork", W.RECT), ("dwFlags", W.DWORD)]
+        info = MonitorInfo()
+        info.cbSize = C.sizeof(info)
+        monitor = self.u.MonitorFromWindow(hwnd, 2)
+        if not monitor or not self.u.GetMonitorInfoW(monitor, C.byref(info)):
+            return target  # Fall back to live client capture, without a blind resize.
+        rect = info.rcMonitor
+        actual = (rect.left, rect.top, rect.right, rect.bottom)
+        if actual == bounds:
+            return target
+        width, height = rect.right - rect.left, rect.bottom - rect.top
+        sim.need(width >= 800 and height >= 576 and 1.25 <= width / height <= 2.4,
+                 f"Current monitor is {width}x{height}; unsupported simulator resolution")
+        sim.need(self.current() == target,
+                 "Madden changed before adjusting its borderless presentation")
+        # No display mode, DPI, config file or other app is changed. The host
+        # already uses the selected monitor rectangle in the native runtime.
+        sim.need(self.u.SetWindowPos(hwnd, None, rect.left, rect.top, width, height, 0x0214),
+                 "Could not fit Madden's borderless presentation to the current monitor")
+        time.sleep(.35)
+        adjusted = self.current()
+        sim.need(adjusted is not None and adjusted[:2] == (hwnd, pid)
+                 and adjusted[2] == actual, "Madden layout changed during monitor fit")
+        return adjusted
 
     def sample(self, target):
         sim.need(self.current() == target, "Madden focus or geometry changed")
         raw = ImageGrab.grab(bbox=target[2], all_screens=True)
         sim.need(self.current() == target, "Madden focus or geometry changed during the screen check")
-        return normalized(raw)
+        name=self.class_name(target[0])
+        scaled=(name=="Madden05NativePresentation" or
+                (name=="D3D Window" and self.remote_windowed))
+        return normalized(raw, native_host=scaled)
 
     def click_target(self, target, button=BUTTON):
         hwnd, _, (l, t, r, b) = target

@@ -14,5 +14,13 @@ int main(){
         if(d>=40&&d<80)assert(FieldGoalThreshold(d+1,a,pw,true)<=prob);
         if(a<255)assert(FieldGoalThreshold(d,a+1,pw,true)>=prob);
     }
+    constexpr auto xp=XpCandidate();
+    for(unsigned i=0;i<xp.size();++i)assert(xp[i]==(i==XpOffset?96:XpStock[i]));
+    unsigned ordinary=0,old=0;
+    for(unsigned draw=0;draw<100;++draw){
+        assert(!XpMade(0,draw,XpThreshold));
+        ordinary+=XpMade(1,draw,XpThreshold); old+=XpMade(1,draw,99);
+    }
+    assert(ordinary==96&&old==99);
     std::puts("Verified field-goal distance curves and exact punt/FG instruction changes.");
 }

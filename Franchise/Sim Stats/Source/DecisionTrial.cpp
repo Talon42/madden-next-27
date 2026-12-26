@@ -124,7 +124,11 @@ Gameplay::ModuleResult Tick(const Gameplay::ModuleContext& ctx){
     }
     if(!okay)return {S::Failed,L"Decision patch verification failed"};
 #ifdef MADDEN_SIM_COACH_AGGRESSION_TRIAL
+    #ifdef MADDEN_SIM_POSITION_BALANCE_TRIAL
+    active=true;return {S::Active,L"Mature discretionary fourth-down intercept 81 (was 85), head-coach COTA still centered 65; FG and punts retained (test only)"};
+#else
     active=true;return {S::Active,L"Discretionary fourth-down threshold responds to head-coach COTA, centered at 65; moderated FG and fallback, punt handling retained (test only)"};
+#endif
 #elif defined(MADDEN_SIM_DRIVE_DECISION_TRIAL)
     active=true;return {S::Active,L"Moderate discretionary fourth-down go, FG threshold and failed-kick fallback; punt handling retained (test only)"};
 #else

@@ -8,13 +8,20 @@ inline constexpr unsigned CompletionRva=0x9a5c;
 inline constexpr unsigned CompletionGateRva=0x9b04;
 inline constexpr unsigned InterceptionRva=0x9dd0;
 inline constexpr unsigned DeflectionGateRva=0x9f1d;
-inline constexpr unsigned CompletionOffset=0x18, InterceptionOffset=0x1e;
+inline constexpr unsigned CompletionOffset=0x18, InterceptionOffset=0x1e, DeflectionOffset=0x18;
 inline constexpr unsigned char CompletionBase=43, CompletionTrial=52;
 inline constexpr unsigned char InterceptionBase=10, InterceptionPrior=2, InterceptionLong=0;
-#ifdef MADDEN_SIM_LONG_PASS_TRIAL
-inline constexpr unsigned char InterceptionTrial=InterceptionLong;
+inline constexpr unsigned char InterceptionMature=2, DeflectionBase=100, DeflectionMature=96;
+inline constexpr int MatureRedZonePenalty=4, OriginalRedZonePenalty=8;
+#ifdef MADDEN_SIM_POSITION_BALANCE_TRIAL
+inline constexpr unsigned char InterceptionTrial=InterceptionMature, DeflectionTrial=DeflectionMature;
+inline constexpr int RedZonePenalty=MatureRedZonePenalty;
+#elif defined(MADDEN_SIM_LONG_PASS_TRIAL)
+inline constexpr unsigned char InterceptionTrial=InterceptionLong, DeflectionTrial=DeflectionBase;
+inline constexpr int RedZonePenalty=OriginalRedZonePenalty;
 #else
-inline constexpr unsigned char InterceptionTrial=InterceptionPrior;
+inline constexpr unsigned char InterceptionTrial=InterceptionPrior, DeflectionTrial=DeflectionBase;
+inline constexpr int RedZonePenalty=OriginalRedZonePenalty;
 #endif
 inline constexpr std::array<unsigned char,39> CompletionStock={
     0xb8,0x4f,0xec,0xc4,0x4e,0xf7,0xe9,0x8b,0x4c,0x24,0x34,0xc1,0xfa,0x04,
@@ -38,7 +45,10 @@ inline constexpr std::array<unsigned char,33> DeflectionGate={
 };
 inline constexpr auto CompletionCandidate() {auto a=CompletionStock;a[CompletionOffset]=CompletionTrial;return a;}
 inline constexpr auto InterceptionCandidate() {auto a=InterceptionStock;a[InterceptionOffset]=InterceptionTrial;return a;}
-static_assert(CompletionStock[CompletionOffset]==CompletionBase && InterceptionStock[InterceptionOffset]==InterceptionBase);
+inline constexpr auto DeflectionCandidate() {auto a=DeflectionGate;a[DeflectionOffset]=DeflectionTrial;return a;}
+static_assert(CompletionStock[CompletionOffset]==CompletionBase &&
+              InterceptionStock[InterceptionOffset]==InterceptionBase &&
+              DeflectionGate[DeflectionOffset]==DeflectionBase);
 inline constexpr unsigned LateGateRva=0x9b15, EarlyGainRva=0x6142;
 inline constexpr unsigned LateGateOffset=17, LateGateSpan=8, EarlyGainOffset=14,EarlyGainSpan=6;
 inline constexpr int LateCompletionPenalty=10, EarlyGainBoost=2;
@@ -54,9 +64,12 @@ template<std::size_t N> constexpr auto RedirectSpan(std::array<unsigned char,N> 
 }
 inline constexpr int ContextCompletion(int threshold,int down){return threshold-(down>=2&&down<=3?LateCompletionPenalty:0);}
 inline constexpr int ContextGain(int yards,int down,int field){return yards+(yards>0&&down>=0&&down<=1&&field>=-30?EarlyGainBoost:0);}
-inline constexpr int FieldCompletion(int threshold,int down,int field){
+inline constexpr int FieldCompletionWithPenalty(int threshold,int down,int field,int penalty){
     int t=ContextCompletion(threshold,down);
-    return t+(field<=-30?-8:(down>=0&&down<=1?4:0));
+    return t+(field<=-30?-penalty:(down>=0&&down<=1?4:0));
+}
+inline constexpr int FieldCompletion(int threshold,int down,int field){
+    return FieldCompletionWithPenalty(threshold,down,field,RedZonePenalty);
 }
 inline constexpr int FieldGain(int yards,int down,int field){
     return yards+(yards>0&&down>=0&&down<=1&&field>-30?(yards<15?2:(yards<30?1:0)):0);
@@ -70,7 +83,7 @@ inline constexpr int LateFieldCompletion(int threshold,int down,int field){
 }
 inline constexpr int MidLongGain(int yards,int down,int field){
     const int g=FieldGain(yards,down,field);
-    return (field>-30&&g>15)?g-(g-11)/8:g;
+    return (field>-30&&g>15)?g-(g-9)/12:g;
 }
 
 
@@ -80,5 +93,11 @@ inline constexpr double Gate(int threshold,int range) {
 }
 inline constexpr double InterceptionProbability(int completionThreshold,int interceptionThreshold) {
     return (1-Gate(completionThreshold,100))*Gate(interceptionThreshold,256);
+}
+// Native second 0..255 draw follows a failed completion AND interception;
+// the signed threshold is the original interception threshold plus its own constant.
+inline constexpr double DeflectionProbability(int completionThreshold,int interceptionThreshold,int deflectionConstant) {
+    return (1-Gate(completionThreshold,100))*(1-Gate(interceptionThreshold,256))*
+           Gate(interceptionThreshold+deflectionConstant,256);
 }
 }

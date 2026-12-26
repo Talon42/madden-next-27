@@ -1,4 +1,5 @@
-param([switch]$FranchiseCandidate,[switch]$DepthChartRelease,[switch]$SkipStartupVideos,[switch]$FranchiseHistory,[switch]$FranchiseSimTrace,[switch]$FinanceCandidate,[switch]$QbCurveTrial,[switch]$VetAllCurveTrial,[switch]$TeamRatingTrial,[switch]$EditPlayerTrial,[switch]$TendencyTrial,[switch]$PlayerAwardsTrial,[switch]$CombinedDisplayTrial,[switch]$SimPaceTrial,[switch]$SimPassTrial,[switch]$SimEfficiencyTrial,[switch]$SimKickingTrial,[switch]$SimDecisionTrial,[switch]$CoachPersonalityTrial,[switch]$SimThirdDownTrial,[switch]$SimDownPassTrial,[switch]$SimFieldPassTrial,[switch]$SimLongPassTrial,[switch]$SimDriveDecisionTrial,[switch]$SimCoachAggressionTrial,[switch]$SimLateDownTrial,[switch]$Release)
+param([switch]$FranchiseCandidate,[switch]$DepthChartRelease,[switch]$SkipStartupVideos,[switch]$FranchiseHistory,[switch]$FranchiseSimTrace,[switch]$FinanceCandidate,[switch]$QbCurveTrial,[switch]$VetAllCurveTrial,[switch]$TeamRatingTrial,[switch]$EditPlayerTrial,[switch]$TendencyTrial,[switch]$PlayerAwardsTrial,[switch]$CombinedDisplayTrial,[switch]$SimPaceTrial,[switch]$SimPassTrial,[switch]$SimEfficiencyTrial,[switch]$SimKickingTrial,[switch]$SimDecisionTrial,[switch]$CoachPersonalityTrial,[switch]$SimThirdDownTrial,[switch]$SimDownPassTrial,[switch]$SimFieldPassTrial,[switch]$SimLongPassTrial,[switch]$SimDriveDecisionTrial,[switch]$SimCoachAggressionTrial,[switch]$SimLateDownTrial,[switch]$SimPlayerAllocationTrial,[switch]$KickoffPersonnelTrial,[switch]$FullbackUiTrial,[switch]$FullbackSimTrial,[switch]$FullbackDraftTrial,[switch]$SpecialistRosterTrial,[switch]$RookieScaleTrial,[switch]$Release,[switch]$MarketPriorityTrial,[switch]$MarketDeadlineTrial,[switch]$ReplacementProgressionTrial,[switch]$SimPositionBalanceTrial)
+if($MarketDeadlineTrial){$MarketPriorityTrial=$true}
 $ErrorActionPreference='Stop'
 if($Release){
     if($FranchiseSimTrace -or $QbCurveTrial -or $VetAllCurveTrial){throw 'Release cannot include diagnostic or experimental salary hooks.'}
@@ -25,6 +26,18 @@ if($Release){
     $SimDriveDecisionTrial=$true
     $SimCoachAggressionTrial=$true
     $SimLateDownTrial=$true
+    $SimPlayerAllocationTrial=$true
+    $SpecialistRosterTrial=$true
+    $RookieScaleTrial=$true
+    # SIM048 exact franchise RC; no unvalidated QB curve or full-sim trace.
+    $SimPositionBalanceTrial=$true
+    $KickoffPersonnelTrial=$true
+    $FullbackUiTrial=$true
+    $FullbackSimTrial=$true
+    $FullbackDraftTrial=$true
+    $MarketPriorityTrial=$true
+    $MarketDeadlineTrial=$true
+    $ReplacementProgressionTrial=$true
 }
 $root=Split-Path -Parent $PSScriptRoot
 $display=Join-Path $root 'Borderless Window\Native Display'
@@ -74,6 +87,8 @@ if($FinanceCandidate){
     $out=Join-Path $PSScriptRoot 'Build Output\FinanceCandidate'
     $franchiseSources+=' /DMADDEN_FINANCE_CANDIDATE /DMADDEN_OWNER_CASH_TRIAL /DMADDEN_OWNER_REVENUE_TRIAL "'+$finance+'\OwnerCashTrial.cpp" "'+$finance+'\OwnerRevenueTrial.cpp"'
     $financeTests='cl /nologo /std:c++17 /W4 /WX /MT "'+$financeTestsRoot+'\OwnerCashTests.cpp" /Fe:OwnerCashTests.exe && OwnerCashTests.exe || exit /b 1'
+    $franchiseSources+=' /DMADDEN_IR_CAP_GUARD "'+$finance+'\InjuryCapGuard.cpp"'
+    $financeTests+=[Environment]::NewLine+'cl /nologo /std:c++17 /W4 /WX /O2 /MT /EHsc /I"'+$detours+'\include" "'+$financeTestsRoot+'\InjuryCapGuardTests.cpp" /Fe:InjuryCapGuardTests.exe && InjuryCapGuardTests.exe || exit /b 1'
 }
 $curveTests=''
 if($QbCurveTrial -and $VetAllCurveTrial){throw "Choose only one curve trial."}
@@ -108,6 +123,14 @@ if($EditPlayerTrial) {
     if(!$TeamRatingTrial){$out=Join-Path $PSScriptRoot 'Build Output\EditPlayerTrial'}
     $franchiseSources+=' /DMADDEN_EDIT_PLAYER_PRODUCTION /I"'+$editLocal+'" "'+$edit+'\Source\MappedEditPreview.cpp" "'+$edit+'\Source\MappedEditTrace.cpp" user32.lib'
     $editTests='cl /nologo /std:c++17 /W4 /WX /MT "'+$edit+'\Tests\MappedEditsTests.cpp" /Fe:MappedEditsTests.exe && MappedEditsTests.exe || exit /b 1'
+    $portrait=Join-Path $root 'Rosters\Portraits'
+    $editTests+=[Environment]::NewLine+'cl /nologo /std:c++17 /W4 /WX /O2 /MT /EHsc "'+$portrait+'\Tests\PortraitBoundTests.cpp" /Fe:PortraitBoundTests.exe && PortraitBoundTests.exe || exit /b 1'
+    if($Release){
+        $portraitArchive=Join-Path $portrait 'Build Output\Face Framing Final Candidate\UIS_LIB_PLAYER_PORT.dat'
+        if($env:MADDEN_PORTRAIT_ARCHIVE){$portraitArchive=$env:MADDEN_PORTRAIT_ARCHIVE}
+        if(!(Test-Path -LiteralPath $portraitArchive -PathType Leaf)){throw 'Verified build-input portrait archive missing; set MADDEN_PORTRAIT_ARCHIVE to the reviewed archive (not the live game).'}
+        $editTests+=[Environment]::NewLine+'cl /nologo /std:c++17 /W4 /WX /O2 /MT /EHsc "'+$portrait+'\Tests\PortraitMaskTests.cpp" advapi32.lib /Fe:PortraitMaskTests.exe && PortraitMaskTests.exe "'+$portraitArchive+'" || exit /b 1'
+    }
 }
 $tendencyTests=''
 if($TendencyTrial) {
@@ -203,6 +226,86 @@ if($SimLateDownTrial) {
     $out=Join-Path $PSScriptRoot 'Build Output\SimLateDownTrial'
     $franchiseSources+=' /DMADDEN_SIM_LATE_DOWN_TRIAL'
 }
+if($SimPlayerAllocationTrial){
+    if(!$SimLateDownTrial){throw 'Player allocation trial requires the complete sim profile.'}
+    $out=Join-Path $PSScriptRoot 'Build Output\SimPlayerAllocationTrial'
+    $franchiseSources+=' /DMADDEN_SIM_PLAYER_ALLOCATION_TRIAL "'+$pace+'\Source\AllocationTrial.cpp"'
+    $paceTests+=[Environment]::NewLine+'cl /nologo /std:c++17 /W4 /WX /O2 /MT "'+$pace+'\Tests\AllocationTests.cpp" /Fe:AllocationTests.exe && AllocationTests.exe || exit /b 1'
+}
+if($SimPositionBalanceTrial){
+    if(!$SimPlayerAllocationTrial){throw 'Position balance requires the complete allocation profile.'}
+    $franchiseSources+=' /DMADDEN_SIM_POSITION_BALANCE_TRIAL'
+    $paceTests=$paceTests.Replace('/O2 /MT "'+$pace+'\Tests\AllocationTests.cpp','/O2 /MT /DMADDEN_SIM_POSITION_BALANCE_TRIAL "'+$pace+'\Tests\AllocationTests.cpp')
+    $paceTests=$paceTests.Replace('/O2 /MT "'+$pace+'\Tests\EfficiencyTests.cpp','/O2 /MT /DMADDEN_SIM_POSITION_BALANCE_TRIAL "'+$pace+'\Tests\EfficiencyTests.cpp')
+    $paceTests=$paceTests.Replace('/O2 /MT "'+$pace+'\Tests\PassingTests.cpp','/O2 /MT /DMADDEN_SIM_POSITION_BALANCE_TRIAL "'+$pace+'\Tests\PassingTests.cpp')
+}
+if($KickoffPersonnelTrial){
+    if(!$Release){throw 'Kickoff personnel requires the complete test profile.'}
+    $out=Join-Path $PSScriptRoot 'Build Output\KickoffPersonnelTrial'
+    $playbooks=Join-Path $root 'Playbooks'
+    $franchiseSources+=' /DMADDEN_KICKOFF_PERSONNEL_TRIAL "'+$playbooks+'\Source\KickoffPersonnelTrial.cpp"'
+}
+if($FullbackUiTrial){
+    if(!$Release -or !$KickoffPersonnelTrial){throw 'Fullback UI trial requires the complete kickoff test profile.'}
+    $out=Join-Path $PSScriptRoot 'Build Output\FullbackUiTrial'
+    $playbooks=Join-Path $root 'Playbooks'
+    $franchiseSources+=' /DMADDEN_FULLBACK_UI_TRIAL "'+$playbooks+'\Source\FullbackUiTrial.cpp"'
+    $paceTests+=[Environment]::NewLine+'python -B "'+$playbooks+'\Tests\fantasy_ui_fixture.py" FantasyDraft.bin RosterBreakdown.bin || exit /b 1'
+    $paceTests+=[Environment]::NewLine+'cl /nologo /std:c++17 /W4 /WX /O2 /MT /EHsc "'+$playbooks+'\Tests\FullbackUiTests.cpp" /Fe:FullbackUiTests.exe && FullbackUiTests.exe FantasyDraft.bin RosterBreakdown.bin || exit /b 1'
+}
+if($FullbackSimTrial){
+    if(!$FullbackUiTrial -or !$SimPlayerAllocationTrial){throw 'Fullback sim trial requires the complete Fullback UI test profile.'}
+    $franchiseSources+=' /DMADDEN_NO_FULLBACK_SIM_TRIAL'
+    $out=Join-Path $PSScriptRoot 'Build Output\FullbackSimTrial'
+}
+if($FullbackDraftTrial){
+    if(!$FullbackSimTrial){throw 'Fullback draft requires the complete FB test profile.'}
+    $fullback=Join-Path $root 'Fullback Removal'
+    $franchiseSources+=' /DMADDEN_NO_FULLBACK_DRAFT_TRIAL "'+$fullback+'\Source\NoFullbackDraft.cpp" "'+$fullback+'\Source\NoFullbackProBowl.cpp"'
+    $franchiseSources+=' /DMADDEN_PROGRESSION_WEEK_RECOVERY "'+$root+'\Franchise\Player Progression\Source\WeekStateRecovery.cpp"'
+    $paceTests+=[Environment]::NewLine+'cl /nologo /std:c++17 /W4 /WX /O2 /MT "'+$fullback+'\Tests\NoFullbackDraftTests.cpp" /Fe:NoFullbackDraftTests.exe && NoFullbackDraftTests.exe || exit /b 1'
+    $out=Join-Path $PSScriptRoot 'Build Output\FullbackDraftTrial'
+}
+if($SpecialistRosterTrial){
+    if(!$Release -or !$DepthChartRelease){throw 'Specialist roster requires the combined runtime profile.'}
+    $franchiseSources+=' /DMADDEN_SPECIALIST_ROSTER_TRIAL'
+    $out=Join-Path $PSScriptRoot $(if($FullbackDraftTrial){'Build Output\SpecialistRosterTrial'}else{'Build Output\SpecialistRosterRelease'})
+}
+if($RookieScaleTrial){
+    if(!$Release -or !$SpecialistRosterTrial){throw 'Rookie scale requires the complete shared runtime profile.'}
+    $out=Join-Path $PSScriptRoot $(if($FullbackDraftTrial){'Build Output\RookieScaleTrial'}else{'Build Output\RookieScaleRelease'})
+    $franchiseSources+=' /DMADDEN_ROOKIE_SCALE_TRIAL "'+$finance+'\RookieScaleTrial.cpp"'
+    $financeTests+=[Environment]::NewLine+'cl /nologo /std:c++17 /W4 /WX /O2 /MT "'+$financeTestsRoot+'\RookieScaleTests.cpp" /Fe:RookieScaleTests.exe && RookieScaleTests.exe || exit /b 1'
+    foreach($test in @('ManualExtensionTests','SceneFixtureTests','ExtensionDimTests','OffseasonReSignTests')){
+        $financeTests+=[Environment]::NewLine+'cl /nologo /std:c++17 /W4 /WX /O2 /MT /EHsc "'+$financeTestsRoot+'\'+$test+'.cpp" /Fe:'+$test+'.exe && '+$test+'.exe || exit /b 1'
+    }
+}
+if($MarketPriorityTrial){
+    if(!$Release -or !$SpecialistRosterTrial){throw 'Market priority trial requires the full roster runtime.'}
+    $out=Join-Path $PSScriptRoot 'Build Output\MarketPriorityTrial'
+    $franchiseSources+=' /DMADDEN_MARKET_PRIORITY_TRIAL'
+    if($MarketDeadlineTrial){
+        $out=Join-Path $PSScriptRoot 'Build Output\MarketDeadlineTrial'
+        $franchiseSources+=' /DMADDEN_MARKET_DEADLINE_TRIAL'
+        $paceTests+=[Environment]::NewLine+'cl /nologo /std:c++17 /W4 /WX /O2 /MT "'+$root+'\Franchise\Depth Chart\Tests\MarketDeadlineTests.cpp" /Fe:MarketDeadlineTests.exe && MarketDeadlineTests.exe || exit /b 1'
+    }
+    $paceTests+=[Environment]::NewLine+'cl /nologo /std:c++17 /W4 /WX /O2 /MT "'+$root+'\Franchise\Depth Chart\Tests\MarketPriorityTests.cpp" /Fe:MarketPriorityTests.exe && MarketPriorityTests.exe || exit /b 1'
+}
+$registryTestFlags=''
+if($ReplacementProgressionTrial){
+    $registryTestFlags='/DMADDEN_PROGRESSION_WEEK_RECOVERY /DMADDEN_REPLACEMENT_PROGRESSION_TRIAL'
+    if(!$Release -or !$FullbackDraftTrial -or !$MarketDeadlineTrial){throw 'Replacement progression requires the full current test profile.'}
+    $progression=Join-Path $root 'Franchise\Player Progression'
+    $out=Join-Path $progression 'Build Output\ReplacementProgressionTrial'
+    $franchiseSources+=' /DMADDEN_REPLACEMENT_PROGRESSION_TRIAL "'+$progression+'\Source\ReplacementProgression.cpp"'
+    $paceTests+=[Environment]::NewLine+'cl /nologo /std:c++17 /W4 /WX /O2 /MT /EHsc "'+$progression+'\Tests\ReplacementModelTests.cpp" /Fe:ReplacementModelTests.exe && ReplacementModelTests.exe || exit /b 1'
+    $paceTests+=[Environment]::NewLine+'cl /nologo /std:c++17 /W4 /WX /O2 /MT /EHsc "'+$progression+'\Tests\CampDisplayTests.cpp" /Fe:CampDisplayTests.exe && CampDisplayTests.exe || exit /b 1'
+    $mergedSource=Join-Path $out 'MergedLedgerTests.cpp'
+    $mergedFixture=Join-Path $out ('ledger-fixture-'+[Guid]::NewGuid().ToString('N').Substring(0,8))
+    $paceTests+=[Environment]::NewLine+'python -B "'+$progression+'\Tests\generate_ledger_tests.py" "'+$mergedSource+'" || exit /b 1'
+    $paceTests+=[Environment]::NewLine+'cl /nologo /std:c++17 /W4 /O2 /MT /EHsc /I"'+$progression+'\Source" "'+$mergedSource+'" /Fe:MergedLedgerTests.exe && MergedLedgerTests.exe "'+$mergedFixture+'" || exit /b 1'
+
+}
 New-Item -Path $out -ItemType Directory -Force | Out-Null
 if($PlayerAwardsTrial) {
     & python -B "$history\Tools\generate_player_awards.py" "$out\PlayerAwardRows.inc"
@@ -248,7 +351,7 @@ PlaycallingHookTests.exe || exit /b 1
 cl /nologo /std:c++17 /W4 /WX /MT /EHsc "$root\Controller Config\Display Runtime\PlayCallCacheTests.cpp" /Fe:PlayCallCacheTests.exe || exit /b 1
 PlayCallCacheTests.exe || exit /b 1
 if not exist fixtures mkdir fixtures
-cl /nologo /std:c++17 /W4 /MT /EHsc "$PSScriptRoot\Runtime\RuntimeTests.cpp" "$PSScriptRoot\Runtime\Configuration.cpp" "$PSScriptRoot\Runtime\Diagnostics.cpp" "$PSScriptRoot\Runtime\GameVersion.cpp" "$PSScriptRoot\Runtime\ModuleRegistry.cpp" advapi32.lib /Fe:fixtures\RuntimeTests.exe || exit /b 1
+cl /nologo /std:c++17 /W4 /MT /EHsc $registryTestFlags "$PSScriptRoot\Runtime\RuntimeTests.cpp" "$PSScriptRoot\Runtime\Configuration.cpp" "$PSScriptRoot\Runtime\Diagnostics.cpp" "$PSScriptRoot\Runtime\GameVersion.cpp" "$PSScriptRoot\Runtime\ModuleRegistry.cpp" advapi32.lib /Fe:fixtures\RuntimeTests.exe || exit /b 1
 fixtures\RuntimeTests.exe || exit /b 1
 cl /nologo /std:c++17 /W4 /WX /O2 /MT /EHsc "$root\Franchise\Depth Chart\Tests\ChartTransactionTests.cpp" /Fe:ChartTransactionTests.exe || exit /b 1
 ChartTransactionTests.exe || exit /b 1

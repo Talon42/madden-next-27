@@ -1,5 +1,5 @@
-// Test-only, display-side team overall recalibration.
-// The original SQL result remains untouched except for three verified UI callbacks.
+// Display-side team overall recalibration.
+// Only verified UI callback query outputs are adjusted; native TEAM records remain untouched.
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <cstdint>
@@ -97,7 +97,7 @@ void Adjust(unsigned route,unsigned team,unsigned field,unsigned* output,int rc)
         e.result=rating;e.when=now;e.checked=true;
     }
     if(e.valid)*output=e.result;
-    const LONG flag=1L<<(route+(e.valid?0:3));
+    const LONG flag=1L<<(route+(e.valid?0:8));
     if(!(InterlockedOr(&reports,flag)&flag)) {
         wchar_t msg[160]{};
         swprintf_s(msg,L"team-rating: UI path %u %ls (TGID %u, rating %u)",route,
@@ -123,6 +123,29 @@ int __cdecl TextQuery(void* ctx,const char* sql,const Cursor* row,unsigned field
     const int rc=query(ctx,sql,row,field,output);
     Adjust(2,team,field,output,rc);return rc;
 }
+// The four additional calls are reached exclusively through the UI scripting
+// dispatcher installed at VA 575DE0 -> 67F7E0. Their SQL returns several
+// display fields; pass the native query every argument in original order, then
+// replace only its Overall output. The SQL literals are pinned at activation.
+constexpr char teamVectorSql[]="select 'DIGT' into \x82 and 'VORT' into \x82 and 'FORT' into \x82 and 'EDRT' into \x82 and 'BQRT' into \x82 and 'RRWT' into \x82 and 'BRRT' into \x82 from 'MAET' where 'DIGT' = \x85\n";
+constexpr char unitRbWrSql[]="select 'VORT' into \x82 and 'FORT' into \x82 and 'EDRT' into \x82 and 'BQRT' into \x82 and 'BRRT' into \x82 and 'RRWT' into \x82 from 'MAET' where 'DIGT' = \x82\n";
+constexpr char unitWrRbSql[]="select 'VORT' into \x82 and 'FORT' into \x82 and 'EDRT' into \x82 and 'BQRT' into \x82 and 'RRWT' into \x82 and 'BRRT' into \x82 from 'MAET' where 'DIGT' = \x82\n";
+template<unsigned Route>
+int __cdecl TeamVectorQuery(void* ctx,const char* sql,unsigned* id,unsigned* overall,unsigned* offense,
+    unsigned* defense,unsigned* qb,unsigned* wr,unsigned* rb,unsigned team) {
+    const int rc=query(ctx,sql,id,overall,offense,defense,qb,wr,rb,team);
+    if(!ctx && sql==reinterpret_cast<const char*>(image+0x434020) && !rc && id && *id==team)
+        Adjust(Route,team,OverallTag,overall,rc);
+    return rc;
+}
+template<unsigned Route,unsigned SqlRva>
+int __cdecl UnitVectorQuery(void* ctx,const char* sql,unsigned* overall,unsigned* offense,
+    unsigned* defense,unsigned* qb,unsigned* slot4,unsigned* slot5,unsigned team) {
+    const int rc=query(ctx,sql,overall,offense,defense,qb,slot4,slot5,team);
+    if(!ctx && sql==reinterpret_cast<const char*>(image+SqlRva))
+        Adjust(Route,team,OverallTag,overall,rc);
+    return rc;
+}
 struct Patch { unsigned rva; unsigned char before[5]; const void* target; DWORD protect; };
 }
 Gameplay::ModuleResult Tick(const Gameplay::ModuleContext& context) {
@@ -138,6 +161,18 @@ Gameplay::ModuleResult Tick(const Gameplay::ModuleContext& context) {
     constexpr unsigned char a[]={0x37,0x51,0x52,0x68,0xf4,0xf5,0x81,0x00,0x6a,0x00,0xe8,0xb5,0x15,0x15,0x00,0x83,0xc6,0x04,0x83,0xc4,0x14};
     constexpr unsigned char b[]={0x00,0x6a,0x00,0x66,0x89,0x0d,0x64,0x0e,0x8b,0x00,0xe8,0x41,0xe1,0x12,0x00,0x8b,0x44,0x24,0x14,0x83,0xc4,0x14};
     constexpr unsigned char c[]={0x81,0x00,0x52,0x66,0x89,0x35,0x7c,0x54,0x8c,0x00,0xe8,0x32,0xa7,0x08,0x00,0x8b,0x54,0x24,0x68,0x52,0x8d,0x44,0x24,0x28};
+    constexpr unsigned char vector1[]={0x8b,0x54,0x24,0x04,0x52,0x8d,0x46,0x18,0x50,0x8d,0x4e,0x14,0x51,0x8d,0x56,0x10,0x52,0x8d,0x46,0x0c,0x50,0x8d,0x4e,0x08,0x51,0x8d,0x56,0x04,0x52,0x56,0x68,0x20,0x40,0x83,0x00,0x6a,0x00,0xe8,0x41,0x4c,0x08,0x00,0x8b,0x44,0x24,0x40};
+    constexpr unsigned char vector2[]={0x52,0x8d,0x46,0x18,0x50,0x8d,0x4e,0x14,0x51,0x8d,0x56,0x10,0x52,0x8d,0x46,0x0c,0x50,0x8d,0x4e,0x08,0x51,0x8d,0x56,0x04,0x52,0x56,0x68,0x20,0x40,0x83,0x00,0x6a,0x00,0xe8,0xcb,0x4b,0x08,0x00,0x8b,0x44,0x24,0x34};
+    constexpr unsigned char vector3[]={0x51,0x8d,0x44,0x90,0x04,0x8d,0x50,0x14,0x52,0x8d,0x48,0x10,0x51,0x8d,0x50,0x0c,0x52,0x8d,0x48,0x08,0x51,0x8d,0x50,0x04,0x52,0x50,0x68,0x58,0xa0,0x83,0x00,0x6a,0x00,0xe8,0xe0,0xc1,0x06,0x00,0x83,0xc4,0x24,0xb0,0x01,0xc3};
+    constexpr unsigned char vector4[]={0x50,0x8d,0x46,0x14,0x50,0x8d,0x4e,0x10,0x51,0x8d,0x56,0x0c,0x52,0x8d,0x46,0x08,0x50,0x8d,0x4e,0x04,0x51,0x56,0x68,0xa8,0x6c,0x84,0x00,0x6a,0x00,0xe8,0x3a,0x76,0x03,0x00,0x83,0xc4,0x24,0x5e,0xc3};
+    const auto sqlMatch=[&](unsigned rva,const char* value,size_t length) {
+        return Match(image+rva,reinterpret_cast<const unsigned char*>(value),length);
+    };
+    if(!Match(image+0x231245,vector1,sizeof vector1)||!Match(image+0x2312bf,vector2,sizeof vector2)||
+       !Match(image+0x249caa,vector3,sizeof vector3)||!Match(image+0x27e854,vector4,sizeof vector4)||
+       !sqlMatch(0x434020,teamVectorSql,sizeof teamVectorSql)||!sqlMatch(0x43a058,unitRbWrSql,sizeof unitRbWrSql)||
+       !sqlMatch(0x446ca8,unitWrRbSql,sizeof unitWrRbSql))
+        return {context.startup?S::Pending:S::Failed,L"Team-rating multi-field UI signatures did not match"};
     if(!Match(image+0x2b5eb0,queryBytes,sizeof queryBytes)||!Match(image+0x2b3750,closeBytes,sizeof closeBytes)||
        !Match(image+0x1648f6-10,a,sizeof a)||!Match(image+0x187d6a-10,b,sizeof b)||
        !Match(image+0x22b779-10,c,sizeof c))
@@ -147,7 +182,11 @@ Gameplay::ModuleResult Tick(const Gameplay::ModuleContext& context) {
     Patch patches[]={
         {0x1648f6,{0xe8,0xb5,0x15,0x15,0x00},reinterpret_cast<const void*>(&MatchupQuery),0},
         {0x187d6a,{0xe8,0x41,0xe1,0x12,0x00},reinterpret_cast<const void*>(&RowQuery),0},
-        {0x22b779,{0xe8,0x32,0xa7,0x08,0x00},reinterpret_cast<const void*>(&TextQuery),0}
+        {0x22b779,{0xe8,0x32,0xa7,0x08,0x00},reinterpret_cast<const void*>(&TextQuery),0},
+        {0x23126a,{0xe8,0x41,0x4c,0x08,0x00},reinterpret_cast<const void*>(&TeamVectorQuery<3>),0},
+        {0x2312e0,{0xe8,0xcb,0x4b,0x08,0x00},reinterpret_cast<const void*>(&TeamVectorQuery<4>),0},
+        {0x249ccb,{0xe8,0xe0,0xc1,0x06,0x00},reinterpret_cast<const void*>(&UnitVectorQuery<5,0x43a058>),0},
+        {0x27e871,{0xe8,0x3a,0x76,0x03,0x00},reinterpret_cast<const void*>(&UnitVectorQuery<6,0x446ca8>),0}
     };
     unsigned ready=0;
     for(auto& p:patches) {

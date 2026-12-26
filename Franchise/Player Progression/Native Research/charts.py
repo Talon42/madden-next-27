@@ -59,7 +59,7 @@ for j,run in enumerate(['base','wide']):
 end('rookies',540)
 start('Club ratings at regular season opening  /  share in each band','Stored POVR • target from approved active integer distribution • columns run 2026–2055 • darker blue = higher share • cells show rounded percent')
 t=Counter()
-for r in read('../Rosters/Distribution/ratings'):
+for r in read('../../../Database/Research/Rosters/Distribution/ratings'):
  if (r['population'],r['kind'],r['position'])==('active','integer','ALL'):t[int(r['Overall'])//5]+=int(r['target'])
 for j,run in enumerate(['base','wide']):
  y=115+j*405;label(25,y,run);label(115,y,'Goal')

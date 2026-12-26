@@ -5,7 +5,12 @@
 namespace SimEfficiency {
 inline constexpr unsigned PocketRva=0x949e, RushRva=0x9231;
 inline constexpr unsigned PocketOffset=26, RushOffset=16;
-inline constexpr unsigned char PocketBase=217, PocketTrial=223;
+inline constexpr unsigned char PocketBase=217;
+#ifdef MADDEN_SIM_POSITION_BALANCE_TRIAL
+inline constexpr unsigned char PocketTrial=223;
+#else
+inline constexpr unsigned char PocketTrial=223;
+#endif
 inline constexpr std::array<unsigned char,63> PocketStock={
   0xb8,0xab,0xaa,0xaa,0x2a,0xf7,0xef,0x8b,0x86,0x88,0x4a,0x00,0x00,0xd1,0xfa,
   0x8b,0xca,0xc1,0xe9,0x1f,0x83,0xf8,0x0c,0x8d,0xbc,0x0a,0xd9,0x00,0x00,

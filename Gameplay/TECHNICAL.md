@@ -1,6 +1,6 @@
 # Gameplay runtime - technical guide
 
-The launcher checks the installed module and starts Madden with the receipt-owned MaddenMods.dll. The DLL uses the verified game factory call and shared Present/Reset paths. Runtime/Gameplay.cpp verifies the game version and settings; ModuleRegistry.cpp dispatches installed rules, InstalledFeatures.h reads the composed MaddenMods.NEXT feature flags, and Diagnostics.cpp writes MaddenMods.log. Changes are guarded in-memory patches, not a rewrite of mainapp.exe on disk. Without MaddenMods.ini, a display-only load leaves gameplay inactive.
+The launcher checks the installed module and starts Madden with the receipt-owned MaddenMods.dll. The DLL uses the verified game factory call and shared Present/Reset paths. Runtime/Gameplay.cpp verifies the game version and settings; ModuleRegistry.cpp dispatches installed rules, InstalledFeatures.h reads the composed MaddenMods.NEXT feature flags, and Diagnostics.cpp writes MaddenMods.log. Changes are guarded in-memory patches, not a rewrite of mainapp.exe on disk. Compiled gameplay settings no longer require MaddenMods.ini; the installer retains feature selection and the separate display configuration.
 
 ## Rebuild and verify
 
@@ -15,6 +15,6 @@ This uses the pinned x86 Detours v4.0.1 source/static library in Borderless Wind
 
 ## Worked source edit
 
-This is a hypothetical change, not the released behavior. To make a missing kickoff key default to the modern tee while keeping explicit 30, open Gameplay/Kickoff/KickoffTee.cpp. In both the initial and live-reload branches of Kickoff::Tick, change the ternary from `IsValue(..., L"35") ? 35u : 30u` to `IsValue(..., L"30") ? 30u : 35u`. Keep ApplyTee signature checks and placement constants untouched. Run the complete command above. In an authorized closed test build, compare a missing key versus explicit 30: normal tee should be 35 versus 30, and a safety kickoff must remain stock. Read MaddenMods.log. Restore the prior DLL or revert the two lines and rebuild. Normal tee customization requires no source edit; set the INI key instead.
+Edit Runtime/Configuration.cpp for a controlled source-only setting change, then rebuild the complete runtime. For example, change the compiled normal kickoff tee from 35 to 30, verify ordinary and safety kickoffs separately, and restore the approved value. No INI is read. The settings-only release was linked from the exact previously staged profile, with only Configuration and Gameplay initialization rebuilt; the original reconstruction matched all executable and data sections apart from the export timestamp. Keep experimental modules out of release builds.
 
 See [display mechanics](../Borderless%20Window/TECHNICAL.md), [franchise finances](../Franchise/Budgets/Technical%20Guide.md) and the individual feature guides for their native behavior.

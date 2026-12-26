@@ -4,8 +4,13 @@
 #include <cstring>
 #include "PassingPatch.h"
 #include "PacePatch.h"
+#ifdef MADDEN_SIM_PLAYER_ALLOCATION_TRIAL
+#include "AllocationPatch.h"
+#endif
 #include "../../../Gameplay/Runtime/ModuleRegistry.h"
 
+#include "QBObservation.inl"
+extern "C" { volatile LONG Trial76RzApplicable=0; volatile LONG Trial76RzExtraDraw=0; volatile LONG Trial76PassLongEligible=0; volatile LONG Trial76PassLongRecovered=0; }
 namespace SimPassingTrial {
 namespace {
 bool Match(unsigned char* image,const void* address,const void* expected,std::size_t size) {
@@ -25,36 +30,42 @@ Gameplay::ModuleResult Tick(const Gameplay::ModuleContext& ctx) {
     constexpr auto pace=SimPace::Candidate();
     auto* image=ctx.image;
     using namespace SimPassing;
-    auto* completion=image+CompletionRva; auto* interception=image+InterceptionRva;
+    auto* completion=image+CompletionRva; auto* interception=image+InterceptionRva; auto* deflection=image+DeflectionGateRva;
     if(!Match(image,image+SimPace::ClockRva,pace.data(),pace.size())||
        !Match(image,completion,CompletionStock.data(),CompletionStock.size())||
        !Match(image,interception,InterceptionStock.data(),InterceptionStock.size())||
        !Match(image,image+CompletionGateRva,CompletionGate.data(),CompletionGate.size())||
        !Match(image,image+DeflectionGateRva,DeflectionGate.data(),DeflectionGate.size()))
         return {S::Pending,L"Waiting for exact native passing gates and pace trial"};
-    const auto span=static_cast<std::size_t>(interception-completion)+InterceptionStock.size();
+    // All three guarded operands are within the original 409000 page.
+    const auto span=static_cast<std::size_t>(deflection-completion)+DeflectionGate.size();
     DWORD old=0;
     if(!VirtualProtect(completion,span,PAGE_EXECUTE_READWRITE,&old))
         return {S::Failed,L"Passing probability page was not writable"};
     completion[CompletionOffset]=CompletionTrial;
     interception[InterceptionOffset]=InterceptionTrial;
-    constexpr auto cc=CompletionCandidate(); constexpr auto ic=InterceptionCandidate();
+    deflection[DeflectionOffset]=DeflectionTrial;
+    constexpr auto cc=CompletionCandidate(); constexpr auto ic=InterceptionCandidate(); constexpr auto dc=DeflectionCandidate();
     bool ok=!std::memcmp(completion,cc.data(),cc.size()) && !std::memcmp(interception,ic.data(),ic.size()) &&
-        FlushInstructionCache(GetCurrentProcess(),completion,span);
+        !std::memcmp(deflection,dc.data(),dc.size()) && FlushInstructionCache(GetCurrentProcess(),completion,span);
     if(!ok) {
         completion[CompletionOffset]=CompletionBase;interception[InterceptionOffset]=InterceptionBase;
+        deflection[DeflectionOffset]=DeflectionBase;
         FlushInstructionCache(GetCurrentProcess(),completion,span);
     }
     DWORD ignored=0;
     if(!VirtualProtect(completion,span,old,&ignored)){
         completion[CompletionOffset]=CompletionBase;interception[InterceptionOffset]=InterceptionBase;
+        deflection[DeflectionOffset]=DeflectionBase;
         FlushInstructionCache(GetCurrentProcess(),completion,span);
         VirtualProtect(completion,span,old,&ignored);
         return {S::Failed,L"Passing probability page protection restore failed"};
     }
     if(!ok)return {S::Failed,L"Passing probability readback failed"};
     active=true;
-#ifdef MADDEN_SIM_LONG_PASS_TRIAL
+#ifdef MADDEN_SIM_POSITION_BALANCE_TRIAL
+    return {S::Active,L"Mature passing trial: completion +9, conditional interception -8 vs stock, deflection constant 96 vs 100 (test only)"};
+#elif defined(MADDEN_SIM_LONG_PASS_TRIAL)
     return {S::Active,L"Completion threshold +9; conditional interception threshold -10 (test only)"};
 #else
     return {S::Active,L"Completion threshold +9; conditional interception threshold -8 (test only)"};
@@ -92,7 +103,19 @@ __declspec(naked) void LateCompletion(){
     field_zone:
         cmp dword ptr [esi+4a84h],-30
         jg native_compare
+#ifdef MADDEN_SIM_POSITION_BALANCE_TRIAL
+        lock inc dword ptr [Trial76RzApplicable]
+        sub edi,4
+        // Original threshold was EDI-1; this actual draw is newly completed iff EAX+1==EDI.
+        inc eax
+        cmp eax,edi
+        jne trial76_rz_not_new
+        lock inc dword ptr [Trial76RzExtraDraw]
+    trial76_rz_not_new:
+        dec eax
+#else
         sub edi,8
+#endif
 #else
         cmp dword ptr [esi+4a6ch],2
         jb native_compare
@@ -109,6 +132,7 @@ __declspec(naked) void LateCompletion(){
     }
 }
 __declspec(naked) void EarlyGain(){
+    QB_OBS_SAVE(6)
     __asm {
 #ifdef MADDEN_SIM_LONG_PASS_TRIAL
         add esi,edi
@@ -127,22 +151,51 @@ __declspec(naked) void EarlyGain(){
         inc esi
     compress_gain:
         cmp esi,15
-        jle resume
+        jle position_gain
         push ecx
         push edx
 #ifdef MADDEN_SIM_DRIVE_DECISION_TRIAL
-        lea eax,[esi-11]
+        lea eax,[esi-9]
         xor edx,edx
-        mov ecx,8
+        mov ecx,12
+        div ecx
+        // Both EDX and ECX are saved by the existing hook. The old cut was
+        // floor((g-11)/8) for g>15. Count mechanical yards recovered, pre-clip.
+        mov edx,esi
+        sub edx,11
+        shr edx,3
+        sub edx,eax
+        lock inc dword ptr [Trial76PassLongEligible]
+        lock add dword ptr [Trial76PassLongRecovered],edx
 #else
         lea eax,[esi-13]
         xor edx,edx
         mov ecx,5
-#endif
         div ecx
+#endif
         sub esi,eax
         pop edx
         pop ecx
+    position_gain:
+#ifdef MADDEN_SIM_PLAYER_ALLOCATION_TRIAL
+        cmp dword ptr [ebx+4],4
+        je te_gain
+        cmp dword ptr [ebx+4],1
+        jne resume
+        cmp esi,3
+        jl resume
+        dec esi
+        jmp resume
+    te_gain:
+        cmp esi,10
+        jl te_one_yard
+        inc esi
+#ifdef MADDEN_SIM_POSITION_BALANCE_TRIAL
+        inc esi
+#endif
+    te_one_yard:
+        inc esi
+#endif
 #else
         add esi,edi
         // EBP is the game context; positive yards only, early down, outside opponent 20.
@@ -167,6 +220,9 @@ __declspec(naked) void EarlyGain(){
 #endif
 #endif
     resume:
+    }
+    QB_OBS_SAVE(7)
+    __asm {
         push ebx
         push esi
         mov eax,ebp
@@ -192,6 +248,11 @@ Gameplay::ModuleResult Tick(const Gameplay::ModuleContext& ctx){
         return {S::Pending,L"Waiting for exact completion and gain context"};
     constexpr auto completion=CompletionCandidate();
     if(!Match(image,image+CompletionRva,completion.data(),completion.size()))return {S::Pending,L"Waiting for current passing trial"};
+#ifdef MADDEN_SIM_PLAYER_ALLOCATION_TRIAL
+    if(!Match(image,image+SimAllocation::PositionCacheRva,SimAllocation::PositionCacheStock.data(),SimAllocation::PositionCacheStock.size())||
+       !Match(image,image+SimAllocation::PassPositionRva,SimAllocation::PassPositionStock.data(),SimAllocation::PassPositionStock.size()))
+        return {S::Pending,L"Waiting for exact receiver package position context"};
+#endif
     auto* cs=c+LateGateOffset;auto* gs=g+EarlyGainOffset;
     const auto cp=RedirectSpan(CompletionGate,LateGateOffset,LateGateSpan,
         static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(cs)),
@@ -226,7 +287,12 @@ Gameplay::ModuleResult Tick(const Gameplay::ModuleContext& ctx){
     if(!ok)return {S::Failed,L"Down-specific passing readback failed"};
 #ifdef MADDEN_SIM_LONG_PASS_TRIAL
 #ifdef MADDEN_SIM_LATE_DOWN_TRIAL
+#ifdef MADDEN_SIM_POSITION_BALANCE_TRIAL
+    if(!QBObservation::Install(image))return {S::Failed,L"QB observation signature or rollback failure; do not run"};
+    active=true;return {S::Active,L"Comprehensive: red zone -4; third -13, fourth -22; outside20 excess-15 compression 1/12 (test only)"};
+#else
     active=true;return {S::Active,L"Third completion -13, fourth -22; other field completion and one-eighth long gain retained (test only)"};
+#endif
 #elif defined(MADDEN_SIM_DRIVE_DECISION_TRIAL)
     active=true;return {S::Active,L"Field completion retained; outside opponent 20, compress completed gains above 15 by one eighth of excess (test only)"};
 #else
@@ -240,3 +306,4 @@ Gameplay::ModuleResult Tick(const Gameplay::ModuleContext& ctx){
 }
 }
 #endif
+

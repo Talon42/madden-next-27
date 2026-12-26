@@ -8,9 +8,11 @@ Modernizes Madden 2005's franchise economy for the 2026 NFL.
 - Annual salary cap and salary demand growth: 6%.
 - Minimum salary: $885,000 for rookies, increasing with experience.
 - Veteran salary and signing bonus demands based on position and overall.
+- Draft picks receive fixed four-year contracts by pick number. New offers scale with the current cap.
 - Maximum annual contract offer: $90 million in the first season.
 - Modernized restricted free agency tenders and selected Owner Mode prices.
 - Expanded financial limits and billion-dollar displays.
+- Prevents invalid injured-reserve cap credits for players who no longer belong to a team.
 
 Salary cap room and owner cash are separate. Unused cap room cannot be spent on stadium upgrades.
 
@@ -35,6 +37,8 @@ Source
 - OwnerRevenueTrial.cpp: shared league revenue overflow fix.
 - OwnerCashMath.h: the corrected arithmetic and billion-dollar formatting.
 - FinanceNewsBillions.inl: billion-dollar formatting in news and finance text.
+- InjuryCapGuard.cpp: verifies current club membership before injury cap relief.
+- RookieScale.h and RookieScaleTrial.cpp: draft-slot pay, four-year terms and locked signing controls.
 
 Tools
 - audit_budget.py: inspect the cap, payroll, penalties and future contract commitments in a franchise save. It can also read the annual growth table.
@@ -43,6 +47,7 @@ Tools
 - Tools/README.md contains the commands for these optional tools. They do not modify the game or saves.
 
 Tests
+- InjuryCapGuardTests.cpp: native x86 selection and commit regression checks.
 - OwnerCashTests.cpp: automated checks for large cash amounts, negative balances, unit conversions and billion-dollar formatting. It is used when building the game code, not during gameplay.
 
 Research
@@ -101,7 +106,7 @@ To restore 6%, change both columns back to 6 and repeat steps 3-5.
 - Existing signed contracts retain their salary schedules.
 - The game blends adjacent salary tiers; changing one band does not guarantee an exact signed contract.
 - Owner prices were adjusted once for inflation from 2005 to 2026. They do not all grow by 6% annually.
-- Modern draft-slot rookie contracts are not yet implemented.
+- Draft-slot pay applies only on Sign Draft Picks. Free agency and extensions use the normal rules.
 
 ## More information
 

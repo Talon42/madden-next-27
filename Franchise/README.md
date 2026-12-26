@@ -1,7 +1,9 @@
 Franchise
 =========
 
-Paths are relative to the Madden Mods repository. Use each feature's README for settings and examples: Franchise/Schedule, Franchise/Depth Chart, Franchise/Edit Player, Franchise/History, Franchise/Owner Mode, Franchise/Budgets, Franchise/Player Progression, Franchise/Sim Stats and Franchise/Simulator. The Simulator is standalone; features that change runtime code use MaddenMods.dll, not separate installed DLLs. Player Progression currently uses the stock native rules while its calibration is being established.
+Paths are relative to the Madden Mods repository. Use each feature's README for settings and examples: Franchise/Schedule, Franchise/Depth Chart, Franchise/Edit Player, Franchise/History, Franchise/Owner Mode, Franchise/Budgets, Franchise/Player Progression, Franchise/Sim Stats and Franchise/Simulator. The Simulator is standalone; features that change runtime code use MaddenMods.dll, not separate installed DLLs. The desktop test build uses the replacement progression engine (Trial53). Its tuning guide and technical reference are under Franchise/Player Progression; native rules are historical research. Test installation is separate from installer staging.
+
+Start with Franchise/Franchise Audit Checklist.md before judging or tuning an outcome. It owns the versioned acceptance targets. Franchise/Franchise Audit Technical Guide.md explains how to measure them. Report each run against its checklist version and keep results with that run.
 
 Shared build and controlled verification
 ----------------------------------------

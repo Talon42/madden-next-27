@@ -5,7 +5,11 @@
 #include "EfficiencyPatch.h"
 #include "PassingPatch.h"
 #include "PacePatch.h"
+#ifdef MADDEN_SIM_PLAYER_ALLOCATION_TRIAL
+#include "AllocationPatch.h"
+#endif
 #include "../../../Gameplay/Runtime/ModuleRegistry.h"
+extern "C" { volatile LONG Trial76RushEligible=0; volatile LONG Trial76RushExtraDraw=0; }
 namespace SimEfficiencyTrial {
 namespace {
 // The stock terminal tackle comparison uses the 0..255 draw at [ESP+24h].
@@ -24,11 +28,41 @@ __declspec(naked) void RushHalfYard(){
         cmp dword ptr [edi+4a6ch],3
         jbe no_boost
     normal_boost:
+        // Trial: only true HB context, zero-based downs 0 and 1.
+        // Original >3 context keeps old odd-only behavior as well.
+        cmp dword ptr [edi+4a6ch],1
+        ja original_half_yard
+        cmp dword ptr [ebp+4],1
+        jne original_half_yard
+        lock inc dword ptr [Trial76RushEligible]
+        mov edi,[esp+24h]
+        and edi,7
+        test edi,edi
+        jz rush_trial_counted
+        test edi,1
+        jnz rush_trial_counted
+        lock inc dword ptr [Trial76RushExtraDraw]
+    rush_trial_counted:
+        neg edi
+        adc eax,0
+        jmp no_boost
+    original_half_yard:
 #endif
         bt dword ptr [esp+24h],0
         adc eax,0
 #ifdef MADDEN_SIM_LATE_DOWN_TRIAL
     no_boost:
+#endif
+#ifdef MADDEN_SIM_PLAYER_ALLOCATION_TRIAL
+        cmp dword ptr [ebp+4],0
+        jne unchanged_gain
+        test eax,eax
+        jle unchanged_gain
+        lea edi,[eax*8]
+        sub edi,eax
+        lea eax,[edi+4]
+        shr eax,3
+    unchanged_gain:
 #endif
         mov [esp+18h],eax
         mov edi,eax
@@ -65,6 +99,11 @@ Gameplay::ModuleResult Tick(const Gameplay::ModuleContext& ctx){
        !Match(image,image+TerminalDrawRva,TerminalDrawStock.data(),TerminalDrawStock.size())||
        !Match(image,image+TerminalGateRva,TerminalGateStock.data(),TerminalGateStock.size()))
         return {S::Pending,L"Waiting for exact pocket and run signatures and preceding trials"};
+#ifdef MADDEN_SIM_PLAYER_ALLOCATION_TRIAL
+    if(!Match(image,image+SimAllocation::PositionCacheRva,SimAllocation::PositionCacheStock.data(),SimAllocation::PositionCacheStock.size())||
+       !Match(image,image+SimAllocation::RushPlayerRva,SimAllocation::RushPlayerStock.data(),SimAllocation::RushPlayerStock.size()))
+        return {S::Pending,L"Waiting for exact rusher package position context"};
+#endif
     DWORD oldp=0,oldr=0,ignored=0;
     if(!VirtualProtect(pp,pocket.size(),PAGE_EXECUTE_READWRITE,&oldp))
         return {S::Failed,L"Could not protect pocket page"};
@@ -98,8 +137,14 @@ Gameplay::ModuleResult Tick(const Gameplay::ModuleContext& ctx){
     }
     if(!okay)return {S::Failed,L"Sim efficiency readback failed"};
     active=true;
-#ifdef MADDEN_SIM_LATE_DOWN_TRIAL
+#ifdef MADDEN_SIM_PLAYER_ALLOCATION_TRIAL
+    return {S::Active,L"Comprehensive: early-down HB normal draw gate 7/8 vs half; pocket223; QB gains unchanged (test only)"};
+#elif defined(MADDEN_SIM_LATE_DOWN_TRIAL)
+#ifdef MADDEN_SIM_POSITION_BALANCE_TRIAL
+    return {S::Active,L"Clean-pocket threshold +8; other rush/pressure branches unchanged (test only)"};
+#else
     return {S::Active,L"Clean-pocket threshold +6; half-yard rush gain bonus omitted on third/fourth downs only (test only)"};
+#endif
 #else
     return {S::Active,L"Clean-pocket threshold +6; non-stuffed rush gain +1 for odd terminal draw (~0.5 yard) (test only)"};
 #endif

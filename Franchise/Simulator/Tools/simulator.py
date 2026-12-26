@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import re
+import subprocess
 import sys
 import tempfile
 import time
@@ -125,19 +126,46 @@ def record(path, obj):
 def jsonread(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
-def build_pins(game):
+def file_pins(game, names):
     out = {}
-    for name in ("mainapp.exe", "Gameplay.dll", "DB_TEMPLATES.dat",
-                 "DB_TEAMS.dat", "StreamedData.db", "Gameplay.ini", "d3d9.dll", "MaddenMods.NEXT", "Franchise2026.enabled"):
+    for name in names:
         hits = [p for p in game.glob("*/" + name) if p.is_file()]
         if (game / name).is_file():
             hits.append(game / name)
         need(len(hits) <= 1, "Ambiguous build input: " + name)
         if hits:
             out[hits[0].relative_to(game).as_posix()] = sha(stable_read(hits[0]))
+    return out
+
+
+def build_pins(game):
+    out = file_pins(game, ("mainapp.exe", "Gameplay.dll", "DB_TEMPLATES.dat",
+                         "DB_TEAMS.dat", "StreamedData.db", "Gameplay.ini", "d3d9.dll",
+                         "MaddenMods.NEXT", "Franchise2026.enabled"))
     need(any(k.endswith("DB_TEMPLATES.dat") for k in out) and "mainapp.exe" in out,
          "Could not locate exe and template in test installation")
     return out
+
+def runtime_pins(game):
+    # Kept separate so older journals retain exactly their original pin set.
+    return file_pins(game, ("MaddenMods.dll", "MaddenMods.ini", "MaddenNext27.exe",
+                           "MaddenDisplay.ini", "madden05-build.json", "version.json"))
+
+
+def source_revision(repo):
+    def git(*args):
+        return subprocess.run(
+            ["git", "--no-optional-locks", "-C", str(repo), *args],
+            check=True, capture_output=True, encoding="utf-8", errors="replace", timeout=3
+        ).stdout
+    try:
+        commit = git("rev-parse", "--verify", "HEAD").strip()
+        changes = git("status", "--porcelain=v1", "--untracked-files=normal").splitlines()
+    except (OSError, subprocess.SubprocessError):
+        # Source metadata is useful context, not a substitute for installed pins.
+        return {"commit": None, "changes": None}
+    return {"commit": commit, "changes": changes}
+
 
 def archive_directory(run, cfg, create=False):
     if not cfg.get("franchise_sim_storage"):
@@ -147,7 +175,19 @@ def archive_directory(run, cfg, create=False):
     need(saves.is_dir() and saves.resolve() == saves, "Invalid or redirected game Saves folder")
     need(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,47}", run.name) is not None,
          "Use a simple unique run folder name (letters, numbers, underscores, or dashes)")
-    root = saves / "FranchiseSim"
+    external = game.parent / "FranchiseSim"
+    legacy = saves / "FranchiseSim"
+    if "archive_root" in cfg:
+        root = Path(cfg["archive_root"])
+        need(root == external, "Pinned FranchiseSim archive root changed")
+    elif create:
+        root = external
+    else:
+        # Old manifests did not pin the root. Permit the original archive
+        # or a manually moved archive, but never silently choose duplicates.
+        matches = [p for p in (legacy, external) if (p / run.name).is_dir()]
+        need(len(matches) == 1, "Missing or ambiguous legacy FranchiseSim run folder")
+        root = matches[0]
     need(root.resolve() == root, "FranchiseSim archive folder was redirected")
     output = root / run.name
     need(output.resolve() == output, "FranchiseSim run folder was redirected")
@@ -214,6 +254,7 @@ def start(args):
            "layout": s["layout"], "pins": build_pins(game), "seed_sha256": sha(data)}
     if getattr(args, "franchise_sim_storage", False):
         cfg["franchise_sim_storage"] = True
+        cfg["archive_root"] = str(game.parent / "FranchiseSim")
         archive_directory(run, cfg, create=True)
     run.mkdir(parents=True, exist_ok=False)
     record(run / "run.json", cfg)

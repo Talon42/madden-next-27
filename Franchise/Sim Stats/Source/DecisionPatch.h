@@ -4,6 +4,12 @@
 #include <cstdint>
 namespace SimDecision {
 inline constexpr unsigned GoRva=0x79c7;
+inline constexpr unsigned char PriorDriveGoIntercept=85, MatureDriveGoIntercept=81;
+#ifdef MADDEN_SIM_POSITION_BALANCE_TRIAL
+inline constexpr unsigned char DriveGoIntercept=MatureDriveGoIntercept;
+#else
+inline constexpr unsigned char DriveGoIntercept=PriorDriveGoIntercept;
+#endif
 inline constexpr std::array<unsigned char,63> GoStock={
   0x83,0xbe,0x84,0x4a,0x00,0x00,0x05,0x7d,0x36,0x39,0xae,0x88,0x4a,0x00,0x00,0x7d,
   0x2e,0xa1,0x10,0x6a,0x8e,0x00,0x6a,0x64,0x50,0xe8,0x3b,0x0c,0x29,0x00,0x8b,0x8e,
@@ -52,7 +58,7 @@ inline constexpr auto GoCandidate(std::uint32_t site,std::uint32_t target){
     a[GoGateOffset+5]=0x90;
     a[15]=0x7f;
 #ifdef MADDEN_SIM_DRIVE_DECISION_TRIAL
-    a[38]=13;a[40]=85;
+    a[38]=13;a[40]=DriveGoIntercept;
 #else
     a[38]=18;a[40]=110;
 #endif
@@ -96,7 +102,8 @@ inline constexpr auto AggressionGoCandidate(std::array<unsigned char,63> a,std::
 inline constexpr int AggressionDelta(int scaled){
     const int v=scaled-166;return v>=0?v/4:-((-v+3)/4);
 }
-inline constexpr int DriveGoThreshold(int toGo){return std::clamp(85-13*toGo,0,100);}
+inline constexpr int DriveGoThresholdWithIntercept(int toGo,int intercept){return std::clamp(intercept-13*toGo,0,100);}
+inline constexpr int DriveGoThreshold(int toGo){return DriveGoThresholdWithIntercept(toGo,DriveGoIntercept);}
 inline constexpr int DriveRangeThreshold(int fieldPosition,int power){return std::clamp(power-34*fieldPosition-460,0,256);}
 inline constexpr int ReturnThreshold(int trait){return std::clamp(trait/8+110,0,256);}
 }

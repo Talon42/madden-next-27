@@ -80,3 +80,48 @@ The live-test roster is not a source or backup for the released installer.
 - Study-specific scripts and small evidence are documented from
   Database/Research/Rosters/Research Notes.md by topic. They do not run at
   game startup or during packaging.
+
+## Recreate optional research dependencies
+
+The local MaddenAmp clone and generated Python caches are not release inputs.
+Recreate the exact schema-audit reference only when needed:
+
+  git clone https://github.com/keylimesoda/MaddenAmp "Rosters/Working Data/amp"
+  git -C "Rosters/Working Data/amp" checkout f10982720d17b934ec8cd7d3a4dee5e01f6f1acb
+
+For the optional salary research script, recreate the local DuckDB wheel from
+the pinned public version (2.0.1, Windows x64 cp312-abi3):
+https://pypi.org/project/duckdb/2.0.1/
+Use the project-local temporary directory and disable the user pip cache:
+
+  $env:TEMP = "F:\Madden 05\Madden Mods\Rosters\Working Data\SalaryResearch\Temp"
+  $env:TMP = $env:TEMP
+  New-Item -ItemType Directory -Force -Path $env:TEMP
+  py -3 -m pip install --no-cache-dir --target "Rosters/Working Data/SalaryResearch" "duckdb==2.0.1"
+
+The contracts dataset and its pinned source receipt are separate from the
+recreatable package files. Keep exact raw roster and historical research
+inputs where a later source refresh might return different data.
+
+## Regenerate the 60-season trait player rows
+
+The generated TraitOutcomeStudy/player_seasons.csv (33751108 bytes) was removed
+after all 120 exact source Reg/Post save hashes and manifest order verified.
+The retained checkpoints.csv SHA-256 is 15fce2de5c7b8ae6a493b73c673e6b308305308edd56a4f0613349b208b9f0f0.
+The removed player_seasons.csv SHA-256 was a2cb7529de73f886e92f934eb02f13afbac12980f891a0220cc63cb7370b67a7.
+Association and checkpoint evidence remain.
+
+With pandas and NumPy available, from Madden Mods run:
+
+  py -B "Database/Research/Rosters/analyze_career_traits.py" --checkpoint-manifest "Rosters/Working Data/TraitOutcomeStudy/checkpoints.csv" --verify-checkpoints
+  py -B "Database/Research/Rosters/analyze_career_traits.py" --checkpoint-manifest "Rosters/Working Data/TraitOutcomeStudy/checkpoints.csv" --write --replace-generated
+
+The manifest restricts the analysis to the same ordered original 60 seasons
+even when additional career runs are present. The full numerical analysis
+was not rerun as part of the storage cleanup.
+
+Retired FA400 and pre-college/payroll snapshot duplicates were removed only
+when an exact byte-identical retained counterpart existed. See Working Data/
+Exact Duplicate Cleanup.json for original path, retained path and SHA-256.
+The retained files can be copied back if a historical tool needs its old
+path; no current release or roster source was changed.

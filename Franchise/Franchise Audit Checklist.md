@@ -1,20 +1,20 @@
 # Franchise Audit Checklist
 
-Madden NEXT 27 - PC Edition | Standard v2.5.0
+Madden NEXT 27 - PC Edition | Standard v2.8.3
 
 Acceptance standard: Use the metric IDs and targets here. A miss calls for diagnosis, not a new target. A test result or conversation does not replace the standard. Record the explicit decision and reason, then update the version, before changing a target. See Franchise/Franchise Audit Technical Guide.md for measurement and reporting. Use Franchise/Franchise Experiment History.md to log changes and their effects without changing this standard.
 
 | Tuning | Final validation |
 | --- | --- |
-| 15-year simulation | 30-year simulation + manual checks |
+| 15- and 30-year offline audits, then live 15-year stability run | Live 30-year simulation + manual checks |
 
 | Category | What it means | Checks |
 | --- | --- | --- |
 | HARD | Must pass when applicable | 26 |
-| TARGET | Current range; revisit after more runs | 37 |
-| MONITOR | Track; not a pass/fail limit | 15 |
+| TARGET | Current range; revisit after more runs | 38 |
+| MONITOR | Track; not a pass/fail limit | 16 |
 | PENDING | Range not yet set | 13 |
-| Total | Standard coverage, not a run score | 91 |
+| Total | Standard coverage, not a run score | 93 |
 
 | Period | What to look for |
 | --- | --- |
@@ -24,6 +24,10 @@ Acceptance standard: Use the metric IDs and targets here. A miss calls for diagn
 | Years 11-15 | Generated players take over |
 | Years 16-25 | Long-term stability |
 | Years 26-30 | Late-career stability |
+
+v2.8.2 reporting decision (2026-12-23): Jacob requested a whole-run average and explicit drift alongside the existing period averages. For recurring seasonal measures, report the equal-season mean over the complete 15-year or 30-year run, including Year 1, alongside the original audit range, period means, annual min/max and trend. Apply existing population normalization before averaging. For a period-specific rule (e.g., CAP-05 rolling three-year or PRG-04 five-year), preserve that rule and show the full-run mean as supplementary context. A single annual target miss is a review flag, not by itself a reason to retune; confirmed hard failures and documented severe exceptions remain unchanged. A full-run pass must not hide sustained out-of-band periods or drift toward/outside the boundary. No numerical target changed.
+
+v2.8.3 offline validation decision (2026-12-23): Before the next live 15-year progression tuning run, screen each candidate with matched 15-year and 30-year offline audits. Report both whole-run and mature-period results, five-year drift and uncertainty across credible draft/market scenarios. The 30-year offline result must clear the applicable modeled progression targets without unresolved sustained drift or important pool/slot failures; an isolated annual outlier is not a failure. Diagnose and refine a weak candidate before installing it. Forecasts are conditional estimates, not proof of native salaries, on-field stats, roster decisions, UI or 30-year release stability. Those require live checks; the 15-year live stability run follows an accepted offline screen, and final release validation remains a live 30-year run and manual checks. No numerical target changed.
 
 ## 01 Simulation integrity and scheduling
 
@@ -134,16 +138,33 @@ NFL reference: 2022-25 regular seasons. Displayed ranges are rounded; use the or
 
 ## 05 Player ratings and attributes
 
-Two reference populations: 1,759 club players in the design target, and 1,760 in the measured 2026 opener. Both include injured club players and exclude free agents and prospects. Scale the elite count gates to the design population; use the opener for band drift.
+Two reference populations: 1,759 club players in the design target, and 1,760 in the measured 2026 opener. Both include injured club players and exclude free agents and prospects. For RAT-02/03/04, separate natural position players (PPOS 0-18; 1,695 design players), kickers (PPOS 19; 32 design players) and punters (PPOS 20; 32 design players). Scale each group to its own design population; use the measured opener for band drift. The acceptance gates apply only to position players. K/P ranges are independent descriptive review references, not positional acceptance gates or automatic tuning instructions. Combined league figures remain historical context.
 
 ### Approved targets
 
 | ID | Metric | Target | Acceptable range |
 | --- | --- | --- | --- |
-| RAT-02 | Players rated 90+ | 116 | 96-136, scaled |
-| RAT-03 | Players rated 95+ | 33 | 29-37, scaled |
-| RAT-04 | Players rated 99 | 3 | 1-5, scaled |
+| RAT-02 | Position players 90+ | 106 (K 6; P 4, monitor only) | 86-126 scaled to 1,695; K 4-8 and P 2-6 review only |
+| RAT-03 | Position players 95+ | 30 (K 2; P 1, monitor only) | 26-34 scaled to 1,695; K 1-3 and P 0-2 review only |
+| RAT-04 | Position players 99 OVR | Prefer 3-5 (K 0; P 0, monitor only) | 3-7 scaled to 1,695; K/P 0-1 each review only |
 | RAT-05 | Quarterbacks rated 90+ | 5 | 4-7, not scaled |
+
+v2.6.0 decision (2026-12-22): Jacob requested independent position-player and specialist distribution checks. Existing design centers in Database/Research/Rosters/Distribution/ratings.csv sum to 106/30/3 position players, 6/2/0 K, 4/1/0 P. Position-player tolerances retain the former combined +/-20, +/-4 and +/-2 around the position-only centers; K/P use the existing position-specific CSV minimum/maximum. No quota by team. Combined totals retain historical reference values so earlier runs stay interpretable. For PRG-03 the position-only 2026 pro-year 4-7 cohort is 539 players; 264/142/60/14 meet the four thresholds. Carry forward the prior percentage-point tolerances. K/P mature sample sizes are small (7/10); report separately and use their position-specific distributions rather than prescribing new cohort quotas.
+
+v2.6.1 clarification (2026-12-22): Jacob confirmed the elite distribution acceptance gates are for position players only. K/P distributions remain independent monitoring references. Do not call their distributions wrong based on counts alone or tune them if specialist performance, career and availability are realistic.
+
+v2.7.1 decision (2026-12-22): Jacob requested more rare 99 OVR position players. RAT-04 changes from 1-5 to 3-7 per season at the 1,695-player reference scale, preferably 3-5; 6-7 is acceptable variation, not an instruction to produce extra elites. The historical design count of 3 remains a reference. Apply the existing period-based audit method and inspect annual exceptions; no per-team quota, no change to 90+/95+ or K/P targets.
+
+v2.8.0 decision (2026-12-22): For positional talent distribution and progression tuning, treat LT/RT (OT), LG/RG (OG), LE/RE (DE) and LOLB/ROLB (OLB) as combined position groups. Sum their existing rating-distribution reference counts and minimum/maximum envelopes; normalize each combined group to the sum of its two reference populations. Group the full OVR bands, 90+/95+/99 and mature development comparisons when judging talent balance; retain the natural-side breakdown as a diagnostic, not a separate pass/fail requirement. The 90+ review references are:
+
+| Paired position group | Combined reference population | 90+ center | 90+ range |
+| --- | ---: | ---: | ---: |
+| OT (LT/RT) | 128 | 10 | 6-14 |
+| OG (LG/RG) | 130 | 8 | 4-12 |
+| DE (LE/RE) | 157 | 12 | 8-16 |
+| OLB (LOLB/ROLB) | 130 | 8 | 4-12 |
+
+Use equal draft generation weights, entry recipes, progression gain/loss, skill allocations and aging controls for both sides of each pair. Do not tune one side independently merely to balance random talent counts. Investigate sustained left/right differences via the full pre-pick pool (DRF-03), selection/retention, depth and opportunities, comparable entry ratings, age and progression at like experience and OVR. If only post-draft evidence exists, label it as selected/observed rookies, not the full class. The global RAT-02/03/04 and QB RAT-05 gates, position-player/specialist separation, natural-position roster minimums, legitimate position/role usage, and age targets are unchanged.
 
 ### Mandatory
 
@@ -177,7 +198,7 @@ Two reference populations: 1,759 club players in the design target, and 1,760 in
 | 95-98 | 25 | 1.42% | 30 |
 | 99 | 5 | 0.28% | 3 |
 
-Compare each 50-89 band to the measured opener. Review a shift larger than 2 percentage points or 15% of opening share, whichever is larger. For a nonzero opening band below 5% of the roster, also review growth of at least 50% and 10 equivalent players in two consecutive comparable periods. Keep under-50 counts visible even when the opener has zero. These are review triggers; RAT-02 through RAT-05 keep their existing gates. Report every band by position and role; keep club players, free agents and prospects separate.
+Compare each 50-89 band to the measured opener. Review a shift larger than 2 percentage points or 15% of opening share, whichever is larger. For a nonzero opening band below 5% of the roster, also review growth of at least 50% and 10 equivalent players in two consecutive comparable periods. Keep under-50 counts visible even when the opener has zero. These are review triggers. Report every band by position and role; always display position players, K and P separately with their own denominators and reference distributions. Keep club players, free agents and prospects separate. A passing combined count cannot mask a failing position-player gate. K/P count anomalies are investigated with specialist performance, career longevity and roster availability; a high-rated specialist alone is not evidence of a problem. Never reduce position-player talent to offset specialists.
 
 ## 06 Team ratings and competitive balance
 
@@ -232,8 +253,40 @@ Compare each 50-89 band to the measured opener. Review a shift larger than 2 per
 | ID | Type | Metric | Initial range or rule |
 | --- | --- | --- | --- |
 | PRG-02 | PENDING | Annual attribute change, peak age and decline | Define by position and career stage |
-| PRG-03 | TARGET | Mature generated players rated 80+ / 85+ / 90+ / 95+ | Combined population, per 100 rostered players in pro years 4-7: 44.6-54.6 / 22.0-32.0 / 8.2-14.2 / 0.7-4.7. Pool at least three classes. Compare each position with its own reference distribution, not these league-wide ranges. |
+| PRG-03 | TARGET | Mature generated players rated 80+ / 85+ / 90+ / 95+ | Position players only, per 100 rostered players in pro years 4-7: 44.0-54.0 / 21.4-31.4 / 8.1-14.1 / 0.6-4.6 (display rounded; exact baseline +/- 5/5/3/2 points). Pool at least three classes. Report K and P separately against their positional reference distributions; do not use specialist inflation to compensate for position-player shortages. Historical combined references 44.6-54.6 / 22.0-32.0 / 8.2-14.2 / 0.7-4.7 remain comparison context only. |
 | PRG-03b | PENDING | Career length, retirement and share of original entrants who reach each tier | Follow everyone from entry; don't count still-active careers as retirement |
+
+### PRG-04 | League and positional participant age (Target)
+
+NFL 2021-25 regular-season snap participants, age on September 1, equal weight per season. Use the same role groups and one observation per player-season in Madden (regular-season games played >0, age at Week 1). Audit each complete five-season period; for shorter windows report the annual means and mark the target Not tested. Single-season misses are review flags, not automatic failures. K and P have wider tolerances for small rooms and are assessed separately. No individual age limit or forced retirement.
+
+| Position group | NFL mean age | Observed NFL annual range | Audit goal (years) |
+| --- | ---: | ---: | ---: |
+| All position players | 25.98 | 25.82-26.17 | 25.48-26.48 (+/-0.5) |
+| QB | 27.92 | 27.76-28.24 | 27.32-28.52 (+/-0.6) |
+| HB | 25.13 | 25.08-25.21 | 24.63-25.63 (+/-0.5) |
+| WR | 25.57 | 25.32-25.77 | 25.07-26.07 (+/-0.5) |
+| TE | 26.10 | 25.86-26.37 | 25.60-26.60 (+/-0.5) |
+| OT (LT/RT) | 26.40 | 26.18-26.56 | 25.90-26.90 (+/-0.5) |
+| OG (LG/RG) | 26.10 | 25.99-26.30 | 25.60-26.60 (+/-0.5) |
+| C | 26.71 | 26.44-27.03 | 26.11-27.31 (+/-0.6) |
+| DE (LE/RE) | 26.32 | 25.89-26.74 | 25.62-27.02 (+/-0.7) |
+| DT | 26.42 | 26.04-26.79 | 25.82-27.02 (+/-0.6) |
+| LB (LOLB/MLB/ROLB) | 25.79 | 25.64-26.08 | 25.29-26.29 (+/-0.5) |
+| CB | 25.40 | 25.27-25.70 | 24.90-25.90 (+/-0.5) |
+| S (FS/SS) | 25.93 | 25.85-26.02 | 25.43-26.43 (+/-0.5) |
+| K | 28.46 | 27.74-28.97 | 27.46-29.46 (+/-1.0) |
+| P | 28.23 | 27.54-29.17 | 27.03-29.43 (+/-1.2) |
+
+v2.7.0 decision (2026-12-22): Jacob requested real-NFL age tolerances to diagnose excessive veteran longevity and poor prime-age retention. The range is the NFL five-season mean rounded to two decimals, plus/minus the larger of 0.5 years (1.0 for K/P) or the maximum annual deviation rounded up to 0.1 years plus 0.2. Report each natural position within merged groups diagnostically, as well as age 30+/33+, 8+ pro-year share, first-renewal survival and career exits. Those measures remain diagnostic under PRG-03b; no forced retirement or quota. A passing league average cannot mask a failing positional group. See Franchise/Franchise Audit Technical Guide.md for cohort and position mapping.
+
+### PRG-05 | Age of elite and top-rated players by position (Monitor)
+
+For every position, track Week 1 age independently for all club-rostered players, the 90+ OVR band, the 95+ OVR subset and the top 10 by OVR. Show counts, mean/median age, under-25, under-28, 30+ and 33+ shares, and age/service at first reaching 90+. Compare against the opening roster and comparable NFL elite-performance cohorts over at least five seasons; use position-specific benchmarks, not the all-participant age target. Use RAT-05 pooled left/right groups, show natural positions diagnostically, and keep K/P separate. Review persistent imbalance even if PRG-04 and RAT-05 pass. Do not establish new hard age limits or forced retirement.
+
+For QB performance, also track the top 10 qualified regular-season passer-rating leaders (14 attempts per scheduled game). NFL 2021-25 reference: average age 28.46, 4.8 under 28 and 6.8 under 30 per season (annual ranges 3-7 and 5-9 respectively). For other positions establish comparable role-appropriate performance or honors cohorts; do not equate NFL stat rank or honors with Madden OVR. Until evidence supports positional elite-age tolerances, record the reference and trend as monitoring, not pass/fail.
+
+v2.8.1 decision (2026-12-23): Jacob requested elite-age monitoring at every position rather than only aggregate age. Existing participant-age and rating-count targets are unchanged. See Franchise/Franchise Audit Technical Guide.md for measurement.
 
 ## 10 Salary cap
 
@@ -323,4 +376,4 @@ v2.5.0 decision: Add a provisional cap-usage benchmark to catch sustained oversp
 
 ## How to report
 
-Default to a brief chat summary. If a saved report is requested, record the checklist standard version and build identifier in its header. Show the original target by period, then list findings with IDs, trends, first affected periods and evidence. Keep draft entry, pro years 4-7 and the mature league separate. Missing evidence is Not tested, not Pass.
+Default to a brief chat summary. If a saved report is requested, record the checklist standard version and build identifier in its header. Show each original target, whole-run mean, existing period means and trend; include five-season blocks, annual range and meaningful drift for progression and other recurring measures. Then list findings with IDs, first affected period and evidence. Keep draft entry, pro years 4-7 and the mature league separate. Missing evidence is Not tested, not Pass.

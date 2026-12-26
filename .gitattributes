@@ -1,2 +1,15 @@
 # The release catalog pins the raw Windows INI bytes.
 Gameplay/Runtime/Gameplay.release.ini text eol=crlf
+
+# Exact portrait registry and candidate receipt bytes are hash-pinned.
+"Rosters/Portraits/Complete Portrait Matches Historical Safe.csv" text eol=crlf
+"Installer_Source/Release Candidate Pins.json" text eol=crlf
+
+# Hash-pinned adopted source files that use LF or mixed line endings.
+"Franchise/Budgets/Source/ExtensionDim.h" -text
+"Franchise/Budgets/Tests/ExtensionDimTests.cpp" -text
+"Franchise/Budgets/Tests/OffseasonReSignTests.cpp" -text
+"Franchise/Player Progression/Tests/ReplacementModelTests.cpp" -text
+"Franchise/Player Progression/Tests/generate_ledger_tests.py" -text
+"Gameplay/Build-Test.ps1" -text
+"Rosters/Portraits/Tests/PortraitMaskTests.cpp" -text

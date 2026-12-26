@@ -17,16 +17,18 @@ REL=Path("Controller/Xbox")
 @unittest.skipUnless(art.stock_dir(art.ART,"controller-artwork").exists(),"Approved controller inputs are local")
 class ControllerArtTest(unittest.TestCase):
     def test_atlas_and_receivers_without_changing_other_art(self):
-        with tempfile.TemporaryDirectory(prefix="Madden-Controller-Art-") as tmp:
+        with tempfile.TemporaryDirectory(prefix="Madden-Controller-Art-",dir=art.ART/art.BUILD_DATA) as tmp:
             root=Path(tmp)
             home=root/"Artwork"
             pack=home/REL
             shutil.copytree(art.ART/REL,pack,ignore=shutil.ignore_patterns("_Research","Glyphs","Xbox-Glyphs-1.0"))
-            shutil.copy2(art.ART/art.INDEX,home/art.INDEX)
+            (home/art.INDEX).write_bytes(art.dump({"schema":1,"packs":{"controller-artwork":art.artwork_index(art.ART)["packs"]["controller-artwork"]}}))
             shutil.copytree(art.stock_dir(art.ART,"controller-artwork"),art.stock_dir(home,"controller-artwork"))
             self.assertEqual(art.assemble(home)["controller-artwork"]["archives"],{})
             atlas=pack/"Replacements/PlayCall-Badges.png"
             face=pack/"Replacements/Receiver-A.png"
+            from export_originals import export
+            export(home,"controller-artwork")
             for src,target,xy,rgba in ((atlas,atlas,(130,326),(255,35,80,255)),
                                        (pack/"Original/Receiver-A.png",face,(1,1),(40,200,255,255))):
                 with Image.open(src) as im:
@@ -72,6 +74,34 @@ class ControllerArtTest(unittest.TestCase):
                     art.test_import(home,game,True)
                 self.assertEqual((game/ctrl.ATLAS).read_bytes(),atlas.read_bytes())
                 self.assertEqual((game/ctrl.RECEIVERS).read_bytes(),new)
+
+                # Clear the previous incoming art: committed atlas/A remain.
+                atlas.unlink(); face.unlink()
+                prior=art.catalog_packages(home)["controller-artwork"]
+                art.stage(home,True)
+                self.assertEqual(art.catalog_packages(home)["controller-artwork"],prior)
+                with Image.open(pack/"Original/Receiver-B.png") as src:
+                    b=src.convert("RGBA")
+                b.putpixel((2,2),(255,80,20,255))
+                b.save(pack/"Replacements/Receiver-B.png")
+                with self.assertRaisesRegex(ValueError,"stale"):
+                    art.catalog_packages(home)
+                art.stage(home,True)
+                second=art.assemble(home)["controller-artwork"]["archives"]
+                self.assertEqual(second[ctrl.ATLAS],result["archives"][ctrl.ATLAS])
+                _,oldbank,olds,oldpals=ctrl.receiver_bank(new,art,pinned=False)
+                _,newbank,news,newpals=ctrl.receiver_bank(second[ctrl.RECEIVERS],art,pinned=False)
+                for j in range(len(olds)):
+                    if j!=1:
+                        for pa,pb in zip(oldpals,newpals):
+                            self.assertEqual(ctrl.sprite(oldbank,olds[j],pa).tobytes(),ctrl.sprite(newbank,news[j],pb).tobytes())
+                (pack/"Replacements/Receiver-B.png").unlink()
+                before=art.catalog_packages(home)["controller-artwork"]
+                art.stage(home,True)
+                self.assertEqual(art.catalog_packages(home)["controller-artwork"],before)
+                art.committed.rollback(home,art)
+                self.assertEqual(art.catalog_packages(home)["controller-artwork"],prior)
+
 
 if __name__=="__main__":
     unittest.main()

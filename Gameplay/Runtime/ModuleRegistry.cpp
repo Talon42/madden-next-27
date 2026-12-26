@@ -1,6 +1,44 @@
 #include "ModuleRegistry.h"
 #include "Diagnostics.h"
+#ifdef MADDEN_IR_CAP_GUARD
+namespace InjuryCapGuard { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&); }
+#endif
 
+#ifdef MADDEN_ROOKIE_SCALE_TRIAL
+namespace RookieScaleTrial { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&); }
+#endif
+#ifdef MADDEN_PROGRESSION_WEEK_RECOVERY
+namespace ProgressionWeekRecovery { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&); }
+#endif
+#ifdef MADDEN_REPLACEMENT_PROGRESSION_TRIAL
+#ifndef MADDEN_PROGRESSION_WEEK_RECOVERY
+#error Replacement progression requires the progression week recovery hook.
+#endif
+namespace ReplacementProgression { Gameplay::ModuleResult Install(const Gameplay::ModuleContext&); }
+namespace {
+Gameplay::ModuleResult ReplacementTick(const Gameplay::ModuleContext& ctx) {
+    // Week checkpoint interception must be active before suppressing native writers.
+    const auto week=ProgressionWeekRecovery::Tick(ctx);
+    if(week.status!=Gameplay::ModuleStatus::Active)
+        return {week.status,L"Waiting for verified progression week checkpoint hooks"};
+    return ReplacementProgression::Install(ctx);
+}
+}
+#endif
+#ifdef MADDEN_NO_FULLBACK_DRAFT_TRIAL
+Gameplay::ModuleResult FullbackRemovalDraftTick(const Gameplay::ModuleContext&);
+Gameplay::ModuleResult FullbackRemovalProBowlTick(const Gameplay::ModuleContext&);
+#endif
+
+#ifdef MADDEN_FULLBACK_UI_TRIAL
+namespace FullbackUiTrial { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&); }
+#endif
+#ifdef MADDEN_KICKOFF_PERSONNEL_TRIAL
+namespace KickoffPersonnelTrial { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&); }
+#endif
+#ifdef MADDEN_SIM_PLAYER_ALLOCATION_TRIAL
+namespace SimAllocationTrial { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&); }
+#endif
 #ifdef MADDEN_SIM_DOWN_PASS_TRIAL
 namespace SimDownPassTrial { Gameplay::ModuleResult Tick(const Gameplay::ModuleContext&); }
 #endif
@@ -86,6 +124,13 @@ Gameplay::ModuleSummary Gameplay::TickModules(ModuleEntry* modules,std::size_t c
 Gameplay::ModuleSummary Gameplay::TickRegisteredModules(const ModuleContext& context) {
     // Explicit registration avoids static constructors and makes order visible.
     static ModuleEntry modules[]={
+    #ifdef MADDEN_IR_CAP_GUARD
+        {L"injury-cap-guard",InjuryCapGuard::Tick},
+    #endif
+
+#ifdef MADDEN_ROOKIE_SCALE_TRIAL
+        {L"franchise-rookie-scale-test",RookieScaleTrial::Tick},
+#endif
 #ifdef MADDEN_SIM_PACE_TRIAL
         {L"franchise-sim-pace-trial",SimPaceTrial::Tick},
 #endif
@@ -109,6 +154,25 @@ Gameplay::ModuleSummary Gameplay::TickRegisteredModules(const ModuleContext& con
 #endif
 #ifdef MADDEN_SIM_DOWN_PASS_TRIAL
         {L"franchise-sim-down-pass-trial",SimDownPassTrial::Tick},
+#endif
+#ifdef MADDEN_FULLBACK_UI_TRIAL
+        {L"fullback-ui-test",FullbackUiTrial::Tick},
+#endif
+#ifdef MADDEN_NO_FULLBACK_DRAFT_TRIAL
+        {L"fullback-draft-test",FullbackRemovalDraftTick},
+        {L"fullback-pro-bowl-test",FullbackRemovalProBowlTick},
+#endif
+#ifdef MADDEN_PROGRESSION_WEEK_RECOVERY
+        {L"progression-week-recovery-test",ProgressionWeekRecovery::Tick},
+#endif
+#ifdef MADDEN_REPLACEMENT_PROGRESSION_TRIAL
+        {L"replacement-progression",ReplacementTick},
+#endif
+#ifdef MADDEN_KICKOFF_PERSONNEL_TRIAL
+        {L"kickoff-personnel-test",KickoffPersonnelTrial::Tick},
+#endif
+#ifdef MADDEN_SIM_PLAYER_ALLOCATION_TRIAL
+        {L"franchise-sim-player-allocation-trial",SimAllocationTrial::Tick},
 #endif
 #ifdef MADDEN_EDIT_PLAYER_PRODUCTION
         {L"franchise-edit-player",LabelTraceTick},

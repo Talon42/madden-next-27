@@ -1,9 +1,9 @@
 {
   "schema": 2,
   "seed": {
-    "data0/DB_TEMPLATES.dat": "82f2cbaac9396840235ade0b3dd6257eac9433f5771ebffd8241478efad99653",
-    "data0/DB_TEAMS.dat": "7e3cef487815023f2291860f3c98da70a5415863c30b659dcfa8d3378f28d1ab",
-    "data0/StreamedData.db": "7f4d8f547df2ff494a1cf0d5cf6c9b422d0acbe5acfdf956759d794dae177c2b"
+    "data0/DB_TEMPLATES.dat": "25a774b0cbafa22391f979e734b150fa2278024a513fa5f5b75c3a3c8caef0e2",
+    "data0/StreamedData.db": "010a76bbdb63eed2641b70808fc4429e5d52200799de481a1ec95fcc151b68ba",
+    "data0/DB_TEAMS.dat": "18ce2f0b161cbea4ff21885f7a13e6549271a59a92d4729e17db14720160f901"
   },
   "team_labels": {
     "0": "CHI",
@@ -638,6 +638,19 @@
     "TEAMS.TEN.PSOL.csv": "TEAMS.PSOL.29.csv",
     "TEAMS.MIN.PSOL.csv": "TEAMS.PSOL.30.csv",
     "TEAMS.HOU.PSOL.csv": "TEAMS.PSOL.31.csv",
-    "TEAMS.FA.PSOL.csv": "TEAMS.PSOL.228.csv"
+    "TEAMS.FA.PSOL.csv": "TEAMS.PSOL.228.csv",
+    "TEMPLATES.MOPT.3.csv": "TEMPLATES.MOPT.3.csv",
+    "TEMPLATES.MOPT.6.csv": "TEMPLATES.MOPT.6.csv",
+    "TEMPLATES.PLPS.9.csv": "TEMPLATES.PLPS.9.csv",
+    "TEMPLATES.DRPS.9.csv": "TEMPLATES.DRPS.9.csv",
+    "STREAM.PYRA.csv": "STREAM.PYRA.csv",
+    "STREAM.PWRA.csv": "STREAM.PWRA.csv",
+    "STREAM.SPAD.csv": "STREAM.SPAD.csv",
+    "STREAM.PTDT.csv": "STREAM.PTDT.csv",
+    "STREAM.PTCB.csv": "STREAM.PTCB.csv",
+    "STREAM.PTDE.csv": "STREAM.PTDE.csv",
+    "STREAM.PTFS.csv": "STREAM.PTFS.csv",
+    "STREAM.PTSS.csv": "STREAM.PTSS.csv",
+    "STREAM.PLLO.csv": "STREAM.PLLO.csv"
   }
 }

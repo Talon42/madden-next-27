@@ -77,6 +77,12 @@ using DropTable=int(__cdecl*)(unsigned,unsigned);
 using Rebuild=int(__cdecl*)(unsigned,unsigned,unsigned,unsigned);
 using CloseCursor=int(__cdecl*)(Cursor*);
 constexpr unsigned LiveChart=0x54484344, Players=0x59414c50;
+#ifdef MADDEN_SPECIALIST_ROSTER_TRIAL
+#include "SpecialistRosterTrial.inl"
+#endif
+#ifdef MADDEN_MARKET_PRIORITY_TRIAL
+#include "MarketPriority.inl"
+#endif
 bool ReadChart(unsigned table,unsigned team,Chart* chart) {
     constexpr char open[]="declare \x8a cursor for select * from \x8c where ('DIGT' = \x85)\n";
     constexpr char fetch[]="fetch from \x8a 'SOPP' into \x85 and 'pedd' into \x85 and 'DIGP' into \x85\n";
@@ -428,6 +434,10 @@ int __cdecl Observe(unsigned week,unsigned slot,unsigned mode,unsigned extra,uns
         }
     }
 #endif
+#ifdef MADDEN_SPECIALIST_ROSTER_TRIAL
+    if(mode==0&&(site==0x25fb42||site==0x26329a||site==0x3454fe))
+        SpecialistTrial::Sweep("matchup fallback",false);
+#endif
     BeforeMatch(site,week,slot,mode,extra);
     return advance(week,slot,mode,extra,result);
 }
@@ -468,12 +478,21 @@ void TryInstall() {
         else DetourTransactionAbort();
     }
     installed=rc==NO_ERROR;
+#ifdef MADDEN_SPECIALIST_ROSTER_TRIAL
+    if(installed) Gameplay::LogComponent(L"specialists-trial",SpecialistTrial::Install()?L"CPU specialist maintenance and cut priority armed.":L"Signature or attachment failed; stock specialist policy retained.");
+#endif
+#ifdef MADDEN_MARKET_PRIORITY_TRIAL
+    if(installed) Gameplay::LogComponent(L"market-priority",MarketPriority::Install()?L"Automated UFA resolution guard armed.":L"Signature or attachment failed. Stock UFA retained.");
+#endif
     if(auto* f=Open()) {
         std::fprintf(f,"=== Pregame CPU depth-chart development canary: hook %s (%ld); target RVA 3450C0; candidates precede native matchup prep ===\n",rc==NO_ERROR?"armed":"failed",rc);
         std::fclose(f);
     }
 }
 }
+#ifdef MADDEN_SPECIALIST_ROSTER_TRIAL
+void BeforeFranchiseRosterWeek() {SpecialistTrial::Sweep("start-of-week",true);}
+#endif
 #ifdef MADDEN_DEPTH_CHART_RELEASE
 Gameplay::ModuleResult FranchiseDepthChartTick(const Gameplay::ModuleContext& ctx) {
     using Gameplay::ModuleStatus;

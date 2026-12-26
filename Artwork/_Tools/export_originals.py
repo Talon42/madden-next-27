@@ -60,6 +60,15 @@ def export(root,mid,match=None,game=None,destination=None,export_next_to=None):
             art.need(art.digest(member)==row["nativeMemberSha256"],
                      f"Wrong reference texture: {row['file']}")
             image=art.native_pixels(member)
+        elif props["adapter"]=="native-portrait":
+            import portrait_stage as portraits
+            from portrait_archive import pixels
+            if archive not in sources:
+                data=art.read(portraits.rp.REFERENCE)
+                art.need(art.digest(data)==portraits.rp.REFERENCE_SHA,"Wrong approved portrait archive")
+                sources[archive]=portraits.rp.parse(data)
+            _,native=sources[archive]
+            image=pixels(native[row["member"]].decoded())
         elif archive==ctrl.ATLAS:
             data=art.read(art.safe(stock,"ApprovedPlayCall.png"))
             art.need(art.digest(data)==ctrl.CATALOG_BASELINE[archive][2],"Wrong controller sheet")
@@ -101,7 +110,7 @@ def export(root,mid,match=None,game=None,destination=None,export_next_to=None):
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("pack_or_file",help="Pack ID or a unique indexed PNG filename")
+    parser.add_argument("pack_or_file",nargs="?",help="Pack ID or a unique indexed PNG filename")
     parser.add_argument("filename",nargs="?",help="Optional PNG filename within the chosen pack")
     parser.add_argument("--game",type=Path,help="Read and validate newspaper source archives from this game")
     parser.add_argument("--destination",type=Path,help="Write a fresh Original folder here and register external Replacements")
@@ -111,6 +120,22 @@ if __name__=="__main__":
         packs=art.registered(art.ART)
         mid=a.pack_or_file
         filename=a.filename
+        if mid is None:
+            choices=list(packs)
+            print("Export original artwork")
+            for n,key in enumerate(choices,1):
+                print(f"  {n}. {packs[key][1]['name']} ({len(packs[key][1]['textures'])} textures)")
+            print("  0. Cancel")
+            choice=input("Choose a pack: ").strip()
+            if choice=="0":raise SystemExit(0)
+            art.need(choice.isdecimal() and 1<=int(choice)<=len(choices),"Invalid pack choice")
+            mid=choices[int(choice)-1]
+            print("Press Enter to export all, type an indexed PNG filename for one, or LIST for filenames.")
+            while True:
+                filename=input("Filename (optional): ").strip()
+                if filename.casefold()!="list":break
+                for row in packs[mid][1]["textures"]:print(Path(row["file"]).name)
+            filename=filename or None
         if mid not in packs and filename is None and mid.casefold().endswith(".png"):
             filename=mid
             matches=[key for key,(_,p) in packs.items()
@@ -119,5 +144,5 @@ if __name__=="__main__":
             art.need(len(matches)==1,f"{filename} appears in multiple packs. Specify a pack ID: {', '.join(matches)}")
             mid=matches[0]
         export(art.ART,mid,filename,a.game,a.destination,a.export_next_to)
-    except (OSError,ValueError) as e:
+    except (OSError,ValueError,EOFError) as e:
         parser.exit(1,f"Artwork export stopped: {e}\n")

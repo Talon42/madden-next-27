@@ -4,7 +4,7 @@ Controls how franchise players improve or decline over their careers. The goal i
 
 ## What is in the game now?
 
-The original Madden scoring and development system is active. The NEXT calendar correction is configured in the editable database and applies to new franchises. It awards after preseason Week 3, regular Weeks 5/11/18, and the aligned playoff boundaries; scoring and development tuning are separate.
+The desktop research build uses Trial71 of the replacement engine. The offline forecast pins its exact compiled bridge and installed runtime receipt. See Replacement Tuning Guide.md for the tuning structure and Franchise Experiment History.md for the Trial71 changes and native results. The replacement engine bypasses native automatic PP awards and annual physical regression. Development uses individual learning, experience, workload, performance and age. The corrected annual technical aging and seasonal KPW writeback have passed live save-level parity against the compiled model. Installer staging is a separate state.
 
 - Performance points come from game statistics, position and opponent/team context.
 - At scheduled progression checkpoints, the game compares those points with thresholds and applies a fixed attribute gain or loss package.
@@ -12,9 +12,21 @@ The original Madden scoring and development system is active. The NEXT calendar 
 - Training Camp has its own manual development rules.
 - Rookie entry quality is controlled by the draft generator, not the veteran progression rules.
 
-These systems interact but can be tuned separately using native database tables. There is no independent Player Progression DLL or installed file.
+These historical native controls can be studied separately. The current replacement engine instead uses compiled controls and the native OVR calculation. There is no separate Player Progression DLL; its runtime is MaddenMods.dll.
 
-## Where the controls live
+## Saved progression and display state
+
+The staged NPRT003 successor retains the 808-byte mechanical header and
+216-byte per-player model state, adding a separate checksum-bound
+NPDISP02 season-opening display section. The new live companion is
+Saves/Progression/<slot>.progression. Legacy NPRT001/002 archives remain
+readable under their old .fra.progression names. The display-only tape does
+not enter the offline progression model or alter development/aging. The
+shared strict reader is Franchise/Simulator/Tools/progression_wire.py.
+Compiled storage and archived mechanical parity have passed; native complete
+save/load lifecycle testing remains pending.
+
+## Where the native controls live (historical reference)
 
 - PTQB and other PT position scoring tables in StreamedData.db: turn game stats into development points.
 - PLLO in StreamedData.db: point thresholds for an award.
@@ -23,7 +35,7 @@ These systems interact but can be tuned separately using native database tables.
 - PRCP and SCWE in DB_TEMPLATES.dat: career stages and scheduled award checkpoints. SCWE is editable in Database/TEMPLATES.SCWE.csv.
 - SPAD in StreamedData.db: draft entry ratings. See Database/Research/Draft Class/TECHNICAL.md.
 
-The first joint draft/progression test candidate is installed in the desktop test build only. It changes SPAD bounds, PLLO positive thresholds and PWRA positive awareness gains using Tools/calibrate_candidate.py. The first 30-season test is complete. Rookie entry quality and offensive-line ratings improved, but QB and other positional development are not ready for release. Native quick-sim statistical output is a confounding input to progression; see the research audit before further calibration. The installer stage still contains the verified calendar correction and stock scoring/development data.
+Historical native draft/progression trials and their outcomes are recorded in Franchise/Player Progression/Native Research/README.md and Franchise/Franchise Experiment History.md. The replacement engine bypasses the original automatic progression awards and annual physical decline in its active test profile. Its draft data remains separate.
 
 The central scoring, threshold and package grids are not yet exposed as editable project CSVs. The research CSVs are inspection copies, not build inputs. Do not change these copies expecting a game change.
 
@@ -37,8 +49,50 @@ Changing the threshold affects how often players earn a package; changing the pa
 
 - Technical Guide.md: formula/units, calendar verification and controlled validation.
 - Tools/README.md: inspect progression flags and compare saved checkpoints without changing game data.
-- Database/Research/Progression/README.md: evidence from two historical 30-season runs.
-- Database/Research/Progression/Native.md: verified native equations and table mapping.
-- Database/Research/Progression/native_levers.csv: indexed control fields and limits.
+- Franchise/Player Progression/Native Research/README.md: evidence from two historical 30-season runs.
+- Franchise/Player Progression/Native Research/Native.md: verified native equations and table mapping.
+- Franchise/Player Progression/Native Research/native_levers.csv: indexed control fields and limits.
 
 Keep the established overall formulas and salary tables separate from progression tuning.
+
+## Replacement development engine (test candidate)
+
+Replacement Tuning Guide.md lists the active values, formulas, positional
+scales, regression slopes and exactly where to tune them. It is a reference
+to the compiled source, not an independently editable game configuration.
+
+The replacement engine is maintained in this feature folder.
+Native Research contains historical native tables, formulas, scripts and the
+ignored supporting evidence. Replacement Engine contains the alternative
+architecture, offline models, decision notes and integration dry run; its
+Evidence Data and generated CSVs are excluded from Git. Source contains the
+runtime and regression formulas; Tests contains model invariants. Tools/export_replacement_fit.py
+reproduces the pinned fit used by Source/ReplacementFit.inc.
+
+Test-only build: Gameplay/Build-Test.ps1 -Release -KickoffPersonnelTrial
+-FullbackUiTrial -FullbackSimTrial -FullbackDraftTrial -MarketDeadlineTrial
+-ReplacementProgressionTrial. Output: Franchise/Player Progression/Build Output/ReplacementProgressionTrial.
+It replaces the existing shared DLL only and uses one generated progression
+companion per fresh franchise in MaddenNext27/Saves/Progression. A native
+`TestSim.fra` in Saves/Saved is paired with `TestSim.progression`; the existing
+companion also contains the cumulative Training Camp display baseline. There
+is no additional display sidecar. Renames, overwrites, Save As and recovery
+preserve the whole verified pair; directory reconciliation removes only owned
+orphan files and leaves predecessor long-name companions alone. See
+[Embedded Ledger Format.md](Embedded%20Ledger%20Format.md) for the wire format,
+validation and filename rules. Keep the predecessor DLL and receipt for rollback.
+Start with a fresh replacement-enabled franchise. Native legacy franchises are not compatible with this test build. Save/load, checkpoint archiving and rename/overwrite behavior have been tested; Trial65 (SIM-034) completed 15 seasons with all 30 archived save/ledger pairs and 971,698 trait cells verified. It remains a provisional comparison parent, not release-approved. Consult the experiment history before promoting any test build.
+
+Offline injury model: the feedback model samples observed in-season PINJ loss
+with the corresponding archived workload. This improves modeled durability
+without changing Madden's injury settings. See Replacement Engine/Technical
+Reference.md and the franchise experiment history for backtest evidence.
+
+Controlled prospective research: see Replacement Engine/Prospective Validation.md
+for the candidate and historical protocols. For the current Trial71 offline
+forecast, use Tools/forecast.py as described in Tools/README.md. It uses
+QB room workload draws by default and exposes Complete as a paired comparator.
+See Replacement Engine/Technical Reference.md
+for career-flow and leverage entrypoints. See Franchise Audit Technical Guide
+for how to select and test a candidate.
+

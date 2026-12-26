@@ -8,12 +8,24 @@ int main(){
     for(unsigned i=0;i<k.size();++i)if(i!=6&&i!=130&&i!=131&&i!=156)assert(k[i]==RangeStock[i]);
     for(unsigned i=0;i<r.size();++i)if(i!=74)assert(r[i]==ReturnStock[i]);
 #ifdef MADDEN_SIM_DRIVE_DECISION_TRIAL
-    assert(g[38]==13&&g[40]==85&&k[130]==0xcc&&k[131]==1&&k[156]==25);
+    assert(g[38]==13&&g[40]==DriveGoIntercept&&k[130]==0xcc&&k[131]==1&&k[156]==25);
 #else
     assert(g[38]==18&&g[40]==110&&k[130]==0x98&&k[131]==1&&k[156]==50);
 #endif
     assert(g[15]==0x7f&&g[6]==15&&k[6]==0xfb&&r[74]==110);
-    assert(DriveGoThreshold(1)==72&&DriveGoThreshold(2)==59&&DriveGoThreshold(3)==46&&DriveGoThreshold(4)==33&&DriveGoThreshold(5)==20&&DriveGoThreshold(6)==7);
+    #ifdef MADDEN_SIM_POSITION_BALANCE_TRIAL
+    assert(DriveGoIntercept==81);
+#else
+    assert(DriveGoIntercept==85);
+#endif
+    for(int y=1;y<=6;++y){
+        assert(DriveGoThreshold(y)==std::clamp(int(DriveGoIntercept)-13*y,0,100));
+        for(int aggr=0;aggr<=255;++aggr){
+            const int old=std::clamp(int(PriorDriveGoIntercept)-13*y+AggressionDelta(aggr),0,100);
+            const int next=std::clamp(int(MatureDriveGoIntercept)-13*y+AggressionDelta(aggr),0,100);
+            assert(old-next>=0&&old-next<=4);
+        }
+    }
     assert(RangeStock[156]==50);
     constexpr auto ag=AggressionGoCandidate(g,0x4079f3,0x10012000);
     assert(ag[AggressionGateOffset]==0xe9&&AggressionDelta(166)==0&&AggressionDelta(0)==-42&&AggressionDelta(255)==22);

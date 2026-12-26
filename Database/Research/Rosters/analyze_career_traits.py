@@ -1,6 +1,5 @@
-import sys,collections,hashlib,time
+import sys,collections,hashlib,time,csv,argparse
 from pathlib import Path
-import pandas as pd,numpy as np
 
 from pathlib import Path as _HelperPath
 sys.path.insert(0, str(_HelperPath(__file__).resolve().parent))
@@ -10,6 +9,32 @@ from ratings import BASE
 from derived import POSITIONS
 from db_reader import directory,read_table
 root=a['ROOT']/'FranchiseSim'
+parser=argparse.ArgumentParser(description='Analyze regular-season player outcomes from franchise saves')
+parser.add_argument('--checkpoint-manifest',type=Path,help='Limit to exact run/reg/post files and verify source SHA-256')
+parser.add_argument('--verify-checkpoints',action='store_true',help='Validate manifest source bytes/order without analyzing')
+parser.add_argument('--write',action='store_true')
+parser.add_argument('--replace-generated',action='store_true')
+args=parser.parse_args()
+pinned=None
+if args.checkpoint_manifest:
+ with args.checkpoint_manifest.open(encoding='utf-8-sig',newline='') as stream:
+  pinned=list(csv.DictReader(stream))
+ if not pinned or pinned!=sorted(pinned,key=lambda r:(r['run'],r['reg'])):
+  raise ValueError('Checkpoint manifest must preserve prior run/register order')
+ if len({(r['run'],r['reg']) for r in pinned})!=len(pinned):
+  raise ValueError('Duplicate pinned checkpoint')
+ for r in pinned:
+  for k in ('reg','post'):
+   f=(root/r['run']/r[k]).resolve()
+   if not f.is_relative_to(root.resolve()) or not f.is_file() or hashlib.sha256(f.read_bytes()).hexdigest()!=r[k+'_sha256']:
+    raise ValueError('Pinned checkpoint mismatch: '+str(f))
+ if args.verify_checkpoints:
+  print(f'Verified {len(pinned)} ordered season pairs ({2*len(pinned)} source files)')
+  raise SystemExit(0)
+elif args.verify_checkpoints:
+ parser.error('--verify-checkpoints requires --checkpoint-manifest')
+pinned_runs={r['run'] for r in pinned} if pinned is not None else None
+import pandas as pd,numpy as np
 rows=[];audits=[]
 fields=['PGID','POID','PFNA','PLNA','TGID','PPOS','PAGE','PYRP','POVR','PHGT','PWGT','PTEN',*BASE]
 stats={
@@ -27,15 +52,21 @@ def reader(b):
   return list(tab.records(b,tab.fields if cols is None else cols))
  return fetch
 for d in sorted(root.glob('Run-*')):
- if not d.is_dir():continue
+ if not d.is_dir() or (pinned_runs is not None and d.name not in pinned_runs):continue
+ pinned_regs={r['reg']:r for r in pinned if r['run']==d.name} if pinned is not None else None
  posts={}
  for f in sorted(d.glob('Post????.fra')):
+  if pinned_regs is not None and f.name not in {r['post'] for r in pinned_regs.values()}:continue
   bp=f.read_bytes(); er=reader(bp)('SEAI',['SEYR'])[0]['SEYR']
   if er not in posts:posts[er]=f
  for f in sorted(d.glob('Reg????.fra')):
+  if pinned_regs is not None and f.name not in pinned_regs:continue
   b=f.read_bytes(); reg=reader(b); s=reg('SEAI')[0]; y=s['SEYR']
   if y not in posts:continue
-  g=posts[y];p=g.read_bytes();post=reader(p); end=post('SEAI')[0]
+  g=posts[y]
+  if pinned_regs is not None and g.name!=pinned_regs[f.name]['post']:
+   raise ValueError('Pinned post file differs: '+str(g))
+  p=g.read_bytes();post=reader(p); end=post('SEAI')[0]
   start_games={(z['SEWN'],z['GHTG'],z['GATG']) for z in reg('SCHD') if z['SEWT']==25 and z['GSTA']==1}
   end_games={(z['SEWN'],z['GHTG'],z['GATG']) for z in post('SCHD') if z['SEWT']==25 and z['GSTA'] in (2,3,4)}
   if not (len(start_games)==272 and start_games==end_games and s['SEWN']==0 and s['SEWT']==25 and end['SEYR']==y):
@@ -73,6 +104,8 @@ for d in sorted(root.glob('Run-*')):
    cnt+=1
   audits.append(dict(run=d.name,year=y+2026,reg=f.name,post=g.name,reg_sha256=hashlib.sha256(b).hexdigest(),post_sha256=hashlib.sha256(p).hexdigest(),starting_roster=len(pre),matched_roster=cnt,regular_games=len(end_games)))
   print(d.name,y+2026,cnt,flush=True)
+if pinned is not None and [(r['run'],r['reg'],r['post'],r['reg_sha256'],r['post_sha256']) for r in audits]!=[(r['run'],r['reg'],r['post'],r['reg_sha256'],r['post_sha256']) for r in pinned]:
+ raise ValueError('Analyzed season selection differs from pinned manifest')
 df=pd.DataFrame(rows); audit=pd.DataFrame(audits)
 print('TOTAL',len(df),len(audit),'event',sum(df.event_games>0),flush=True)
 # Functions for season outcomes and associations; all data from regular season only.

@@ -4,6 +4,11 @@
 #include <cstring>
 #include "CoachPersonalityPatch.h"
 #include "../../../Gameplay/Runtime/ModuleRegistry.h"
+#ifdef MADDEN_NO_FULLBACK_DRAFT_TRIAL
+#include "../../../Gameplay/Runtime/Diagnostics.h"
+#include "CoachHiringTraceTrial.inl"
+#endif
+
 namespace CoachPersonalityTrial {
 namespace {
 std::uintptr_t gSql=0;
@@ -12,8 +17,20 @@ int __cdecl ComputePass(std::uint32_t id,const char* name) { return CoachPersona
 int __cdecl ComputeAggression(std::uint32_t id,const char* name) { return CoachPersonality::Aggression(id,name); }
 #endif
 
+int __cdecl ComputeCarry(std::uint32_t id,const char* name) { return CoachPersonality::CarryShare(id,name); }
+// Args point to the original SQL entry ESP, where +0 is the return address.
+// The native SQL implementation is cdecl (original caller adds 60h).
+// The helper calls it with the same original values plus exactly one CRBT.
+std::uint32_t __cdecl CreateWithCarry(const std::uint32_t* a) {
+    using SqlFn=std::uint32_t(__cdecl*)(std::uint32_t,const char*,...);
+    return reinterpret_cast<SqlFn>(gSql)(a[1],CoachPersonality::CreatedQueryCarry,
+        a[3],a[4],a[5],a[6],a[7],a[8],a[9],a[10],a[11],a[12],a[13],
+        a[14],a[15],a[16],a[17],a[18],a[19],a[20],a[21],a[22],a[23],a[24],
+        CoachPersonality::CarryShare(a[3],nullptr));
+}
+
 // Caller stack at SQL entry: ret, DB handle, SQL, SQL arguments.
-// Retired player: CLNA +0c, CCID +10, COTR +9c. pushfd/pushad add 24h.
+// Retired player: CLNA +0c, CCID +10, COTR +9c, CRBT +a8. pushfd/pushad add 24h.
 __declspec(naked) void Retired() {
     __asm {
         pushfd
@@ -34,6 +51,13 @@ __declspec(naked) void Retired() {
         add esp,8
         mov [esp+0bch],eax
 #endif
+        mov eax,[esp+30h]
+        mov ecx,[esp+34h]
+        push eax
+        push ecx
+        call ComputeCarry
+        add esp,8
+        mov [esp+0cch],eax
         popad
         popfd
         jmp dword ptr [gSql]
@@ -59,9 +83,14 @@ __declspec(naked) void Created() {
         add esp,8
         mov [esp+74h],eax
 #endif
+        lea eax,[esp+24h]
+        push eax
+        call CreateWithCarry
+        add esp,4
+        mov [esp+1ch],eax
         popad
         popfd
-        jmp dword ptr [gSql]
+        ret
     }
 }
 bool Match(unsigned char* image,const void* addr,const void* expected,std::size_t size) {
@@ -86,6 +115,10 @@ Gameplay::ModuleResult Tick(const Gameplay::ModuleContext& ctx) {
     constexpr unsigned char cq[]={0x68,0x08,0x4b,0x86,0x00,0x57};
     if(!Match(image,retired-7,rq,sizeof rq)||!Match(image,created-6,cq,sizeof cq))
         return {S::Failed,L"Coach insert argument layout mismatch"};
+    constexpr unsigned char cleanup[]={0x83,0xc4,0x60};
+    if(!Match(image,image+0x464b08,CreatedQueryStock,sizeof CreatedQueryStock)||
+       !Match(image,created+5,cleanup,sizeof cleanup))
+        return {S::Failed,L"Fictional coach query or cdecl cleanup differs"};
     const auto a=Redirect(static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(retired)),
         static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(&Retired)));
     const auto b=Redirect(static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(created)),
@@ -108,11 +141,14 @@ Gameplay::ModuleResult Tick(const Gameplay::ModuleContext& ctx) {
         return {S::Failed,L"Coach hook page protection restore failed"};
     }
     if(!ok)return {S::Failed,L"Coach hook verification failed"};
+#ifdef MADDEN_NO_FULLBACK_DRAFT_TRIAL
+    Gameplay::LogComponent(L"coach-hiring",CoachHiringTrace::Install(image) ? L"Coach vacancy fallback active; standard hiring still runs first." : L"Coach vacancy fallback not installed: native signature mismatch.");
+#endif
     active=true;
 #ifdef MADDEN_SIM_COACH_AGGRESSION_TRIAL
-    return {S::Active,L"New coaches receive individual pass (48-65) and offensive aggression (45-90) philosophies (test only)"};
+    return {S::Active,L"New coaches receive individual pass (48-65), offensive aggression (45-90), and RB1 (55-100) philosophies (test only)"};
 #else
-    return {S::Active,L"New fictional and retired-player coaches receive individual 48-65 percent pass philosophy (test only)"};
+    return {S::Active,L"New fictional and retired-player coaches receive individual pass and RB1 philosophies (test only)"};
 #endif
 }
 }

@@ -312,14 +312,14 @@ def stage(root, yes, policy=None):
         from finance_template import compose, protected_tables_digest, PROTECTED_SHA256
         pair = json_read(active_finance)
         key = PATHS["TEMPLATES"]
-        if pair.get("schemaVersion") in (2, 3):
+        if pair.get("schemaVersion") in (2, 3, 4):
             # The unified release runtime is deliberately separate from transient
             # build outputs. Restaging an unrelated CSV doesn't discard modules.
             need(set(pair)=={"schemaVersion","gameplaySha256","protectedFinanceTablesSha256"},
                  "Invalid unified finance release pin")
-            runtime_name="MaddenMods.dll" if pair["schemaVersion"] == 3 else "Gameplay.dll"
+            runtime_name="MaddenMods.dll" if pair["schemaVersion"] in (3, 4) else "Gameplay.dll"
             runtime=read(root/"Build Data"/"ReleaseRuntime"/runtime_name)
-            if pair["schemaVersion"] == 3:
+            if pair["schemaVersion"] in (3, 4):
                 need(b"MaddenModsLaunchV1\0" in runtime, "Combined runtime export missing")
             need(digest(runtime)==pair["gameplaySha256"],"Unified runtime changed; reverify and re-pin")
             need(pair["protectedFinanceTablesSha256"]==PROTECTED_SHA256==
@@ -334,14 +334,35 @@ def stage(root, yes, policy=None):
                  "Unified runtime is missing verified career grid and player awards support")
             need("Owner annual cash arithmetic and shared finance display use wide dollars and billions".encode("utf-16le") in runtime,
                  "Unified runtime is missing the verified billions display")
-            if pair["schemaVersion"] == 3:
+            if pair["schemaVersion"] in (3, 4):
                 sim_modules=("franchise-sim-pace-trial","franchise-sim-pass-trial",
                              "franchise-sim-efficiency-trial","franchise-sim-kicking-trial",
                              "franchise-sim-decision-trial","franchise-coach-personality-trial",
                              "franchise-sim-third-down-trial","franchise-sim-down-pass-trial",
-                             "Third completion -13, fourth -22")
+                             "franchise-sim-player-allocation-trial","RB1 (55-100) philosophies")
+                if pair["schemaVersion"] == 3:
+                    sim_modules += ("Third completion -13, fourth -22",
+                                    "HB2/HB3/TE2 receiving rotation",
+                                    "positive QB gains scaled to 7/8")
+                else:
+                    # Schema 4 preserves the functional legacy checks and
+                    # substitutes explicit verified SIM048 profile markers.
+                    sim_modules += (
+                        "Comprehensive: red zone -4; third -13, fourth -22; outside20 excess-15 compression 1/12",
+                        "Comprehensive: early-down HB normal draw gate 7/8 vs half; pocket223; QB gains unchanged",
+                        "Comprehensive: 40+ FG slope3 offset-118, short/punt/range unchanged; XP threshold 96",
+                        "SIM045 Opportunity: ordinary run threshold -4, WR1/2 -1 each, TE/HB +1 each; HB1 role remap and injury unchanged",
+                        "Quick-sim injury severity Trial44 follow-up: cached HB role promotion +10pp",
+                        "install_ok sites=2 ordinary run threshold -4; WR1/WR2 -1 each, TE/HB +1 each",
+                        "replacement-progression","progression-week-recovery-test",
+                        "fullback-ui-test","fullback-draft-test","fullback-pro-bowl-test",
+                        "kickoff-personnel-test","market-deadline","CPU specialist maintenance and cut priority armed.")
+                    need(b"policy=temporary_active_qb" in runtime,
+                         "Unified release runtime lacks the verified temporary active QB policy")
                 need(all(s.encode("utf-16le") in runtime for s in sim_modules),
                      "Unified release runtime is missing the approved quick-sim/coach profile")
+                need("franchise-rookie-scale-test".encode("utf-16le") in runtime,
+                     "Unified release runtime is missing fixed draft-slot rookie contracts")
                 need("franchise-sim-trace".encode("utf-16le") not in runtime,
                      "Diagnostic simulation tracing cannot enter the release runtime")
             finance={"templateSha256":digest(result[key]),"gameplaySha256":digest(runtime)}

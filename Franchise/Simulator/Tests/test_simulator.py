@@ -8,6 +8,7 @@ from pathlib import Path
 from struct import pack_into
 import tempfile
 import unittest
+from unittest import mock
 import simulator as sim
 from db_reader import crc, directory, read_table
 from replay_gate import Frame, Gate
@@ -73,6 +74,52 @@ FIXTURE = synthetic_opening()
 REJECT = edit(FIXTURE, "MOIN", "MCSA", 9)
 
 class CheckpointTests(unittest.TestCase):
+    def test_external_archive_root_and_legacy_resume(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            parent = Path(tmp).resolve()
+            game = parent / "MaddenNext27"
+            (game / "Saves").mkdir(parents=True)
+            run = parent / "Run Data" / "Run-test"
+            cfg = {"game": str(game), "franchise_sim_storage": True,
+                   "archive_root": str(parent / "FranchiseSim")}
+            out = sim.archive_directory(run, cfg, create=True)
+            self.assertEqual(out, parent / "FranchiseSim" / run.name)
+            self.assertEqual(sim.archive_directory(run, cfg), out)
+            legacy_cfg = {"game": str(game), "franchise_sim_storage": True}
+            self.assertEqual(sim.archive_directory(run, legacy_cfg), out)
+            old_run = parent / "Run Data" / "Run-old"
+            old_out = game / "Saves" / "FranchiseSim" / old_run.name
+            old_out.mkdir(parents=True)
+            self.assertEqual(sim.archive_directory(old_run, legacy_cfg), old_out)
+            (game / "Saves" / "FranchiseSim" / run.name).mkdir()
+            with self.assertRaisesRegex(ValueError, "ambiguous"):
+                sim.archive_directory(run, legacy_cfg)
+            with self.assertRaisesRegex(ValueError, "root changed"):
+                sim.archive_directory(run, dict(cfg, archive_root=str(parent / "Other")))
+            self.assertEqual(sim.archive_directory(run, cfg), out)
+
+    def test_experiment_pins_keep_legacy_build_pins_compatible(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            game = Path(tmp)
+            for name in ("mainapp.exe", "DB_TEMPLATES.dat", "MaddenMods.dll", "MaddenMods.ini"):
+                (game / name).write_bytes(name.encode())
+            legacy = sim.build_pins(game)
+            runtime = sim.runtime_pins(game)
+            self.assertEqual(set(legacy), {"mainapp.exe", "DB_TEMPLATES.dat"})
+            self.assertEqual(set(runtime), {"MaddenMods.dll", "MaddenMods.ini"})
+            (game / "MaddenMods.dll").write_bytes(b"new build")
+            self.assertNotEqual(runtime, sim.runtime_pins(game))
+            self.assertEqual(legacy, sim.build_pins(game))
+
+    def test_source_revision_records_dirty_state_but_tolerates_missing_git(self):
+        with mock.patch.object(sim.subprocess, "run", side_effect=[
+            mock.Mock(stdout="123abc\n"), mock.Mock(stdout=" M file.py\n?? added.py\n")
+        ]):
+            self.assertEqual(sim.source_revision(Path(".")),
+                             {"commit": "123abc", "changes": [" M file.py", "?? added.py"]})
+        with mock.patch.object(sim.subprocess, "run", side_effect=FileNotFoundError):
+            self.assertEqual(sim.source_revision(Path(".")), {"commit": None, "changes": None})
+
     def test_bad_phase_partial_truncation_and_year(self):
         y = sim.inspect(FIXTURE)["year"]
         with self.assertRaisesRegex(ValueError, "Expected raw year"):

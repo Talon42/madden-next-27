@@ -1,0 +1,86 @@
+{
+  "folder": "Controller/Xbox",
+  "name": "Xbox Controller Artwork",
+  "adapter": "controller-atlas",
+  "textures": [
+    {
+      "file": "PlayCall-Badges.png",
+      "archive": "ControllerArtwork/PlayCall-Badges.png",
+      "width": 512,
+      "height": 512,
+      "description": "Xbox button sheet used in Play Call and Coin Toss"
+    },
+    {
+      "file": "Receiver-A.png",
+      "archive": "data1/STADATA.dat",
+      "member": 153,
+      "sprite": 0,
+      "width": 64,
+      "height": 64,
+      "description": "A button icon displayed over eligible receivers"
+    },
+    {
+      "file": "Receiver-B.png",
+      "archive": "data1/STADATA.dat",
+      "member": 153,
+      "sprite": 1,
+      "width": 64,
+      "height": 64,
+      "description": "B button icon displayed over eligible receivers"
+    },
+    {
+      "file": "Receiver-X.png",
+      "archive": "data1/STADATA.dat",
+      "member": 153,
+      "sprite": 2,
+      "width": 64,
+      "height": 64,
+      "description": "X button icon displayed over eligible receivers"
+    },
+    {
+      "file": "Receiver-Y.png",
+      "archive": "data1/STADATA.dat",
+      "member": 153,
+      "sprite": 3,
+      "width": 64,
+      "height": 64,
+      "description": "Y button icon displayed over eligible receivers"
+    },
+    {
+      "file": "Receiver-LB.png",
+      "archive": "data1/STADATA.dat",
+      "member": 153,
+      "sprite": 4,
+      "width": 64,
+      "height": 64,
+      "description": "LB button icon displayed over eligible receivers"
+    },
+    {
+      "file": "Receiver-RB.png",
+      "archive": "data1/STADATA.dat",
+      "member": 153,
+      "sprite": 5,
+      "width": 64,
+      "height": 64,
+      "description": "RB button icon displayed over eligible receivers"
+    },
+    {
+      "file": "Receiver-View.png",
+      "archive": "data1/STADATA.dat",
+      "member": 153,
+      "sprite": 6,
+      "width": 64,
+      "height": 64,
+      "description": "View button icon displayed over eligible receivers"
+    },
+    {
+      "file": "Receiver-Menu.png",
+      "archive": "data1/STADATA.dat",
+      "member": 153,
+      "sprite": 7,
+      "width": 64,
+      "height": 64,
+      "description": "Menu button icon displayed over eligible receivers"
+    }
+  ]
+}

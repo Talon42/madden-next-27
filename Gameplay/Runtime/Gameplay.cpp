@@ -24,21 +24,8 @@ BOOL CALLBACK Initialize(PINIT_ONCE,PVOID,PVOID*) {
         return TRUE;
     }
     Gameplay::Log(L"Executable hash / game build: PASS - US Patch 6");
-#ifdef MADDEN_COMBINED_RUNTIME
-    constexpr const wchar_t* configMissing=L"Configuration: FAIL - MaddenMods.ini missing or unavailable";
-    constexpr const wchar_t* configFound=L"Configuration: PASS - MaddenMods.ini found";
-#else
-    constexpr const wchar_t* configMissing=L"Configuration: FAIL - Gameplay.ini missing or unavailable";
-    constexpr const wchar_t* configFound=L"Configuration: PASS - Gameplay.ini found";
-#endif
-    if (!config.OpenBeside(executable)) {
-        Gameplay::Log(configMissing);
-        Gameplay::Log(L"Initialization stopped; no gameplay rules were applied.");
-        return TRUE;
-    }
-    Gameplay::Log(configFound);
-    live=config.LiveReload();
-    Gameplay::Log(live?L"Live reload: ENABLED":L"Live reload: DISABLED");
+    Gameplay::Log(L"Compiled gameplay rules; no INI required");
+    live=false;
     started=GetTickCount64();
     enabled=true;
     return TRUE;

@@ -8,6 +8,7 @@ profile, year, phase, denominator and benchmark vintage.
 
 Acceptance and drift calculations
 ---------------------------------
+- v2.8.3 offline validation decision (2026-12-23): Before the next live 15-year progression tuning run, screen each candidate with matched 15-year and 30-year offline audits. Report both whole-run and mature-period results, five-year drift and uncertainty across credible draft/market scenarios. The 30-year offline result must clear the applicable modeled progression targets without unresolved sustained drift or important pool/slot failures; an isolated annual outlier is not a failure. Diagnose and refine a weak candidate before installing it. Forecasts are conditional estimates, not proof of native salaries, on-field stats, roster decisions, UI or 30-year release stability. Those require live checks; the 15-year live stability run follows an accepted offline screen, and final release validation remains a live 30-year run and manual checks. No numerical target changed.
 - For an approved target use the original reference and unrounded limit.
   Relative tolerance: reference times (1 +/- tolerance/100). A tolerance
   in percentage points adds/subtracts that many points, not percent of
@@ -16,6 +17,8 @@ Acceptance and drift calculations
   11-15, 16-25, 26-30. Use enough evidence for the requested period;
   record generated-player share. A passing mean cannot override a failing
   mature period. A hard violation fails immediately when confirmed.
+- Whole-run summary: for every recurring seasonal measure with sufficient evidence, report the equal-weight arithmetic mean of all available complete comparable seasons (15 or 30 expected, including Year 1), with the actual season count, min/max and years outside the existing range. Normalize each annual count/rate first using its documented denominator; do not average the unequal-length period means. For a rate with a specifically mandated pooled denominator or rolling window retain that method; a full-run mean is supplementary. Mark partial runs as incomplete, not full-run passes.
+- Drift: additionally use equal non-overlapping five-season blocks (Y1-5, Y6-10, Y11-15, then Y16-20, Y21-25, Y26-30); report earliest and latest complete block, change, and least-squares trend per five years using all annual observations for recurring rating counts, age, roster bands, cap usage and stats. Show whether the trend is rising/falling and toward/away from the target center. Flag sustained movement when three consecutive complete blocks move in the same direction and their first-to-last change is at least half the distance from the target center to the boundary approached; also flag repeated out-of-band comparable periods under the existing rule. Where a metric has no numeric center, show movement without imposing a new pass/fail cutoff. Treat this as a diagnostic, not a new tolerance or causal proof. Keep one-year outliers visible but do not retune solely for them unless a documented severe condition or hard violation applies.
 - Flag drift when two consecutive comparable periods are outside the
   same approved band. Also flag three consecutive periods on the same
   side moving away from the target when the first-to-last distance
@@ -41,6 +44,63 @@ Acceptance and drift calculations
   rows of Database/Research/Rosters/Distribution/ratings.csv. Scale
   review envelopes to the population, not raw counts across years.
 
+Controlled prospective tuning workflow
+--------------------------------------
+Adopted after independent Sol review of SIM-034 (2026-12-23). This is an
+experimental decision protocol, not a change to audit v2.8.3's acceptance
+ranges. Trial65 is the provisional comparison parent, not release-approved.
+
+1. Account for career flows by position group and age/service: rookie entry,
+   club/FA status, rating-band crossings, time to first 90+, residence at
+   90+/95+, downward transitions, market exits and right-censoring. Use the
+   unchanged-position identity-matched annual transition denominator.
+   Distinguish observed Week 1 rookies from unobserved pre-pick classes.
+   Audit RAT-02 through RAT-08, PRG-02 through PRG-05, ROS-02. First test
+   sensitivity of the exact compiled calculation on common actual inputs;
+   measure final OVR/attribute and transition effects, not multiplier size.
+2. Assess a candidate on 12 paired exploratory prospective paths. Same
+   independent random draw within each parent/challenger pair; distinct
+   draws across paths. Hold unseen archives out of fitting; realized-supply
+   replay is explanatory, not prospective validation. Compare the existing
+   model with the simpler age/OVR transition benchmark using equally
+   weighted franchise/position outcomes, tolerance-normalized MAE, signed
+   bias, predictive interval coverage/score and career flows where measured.
+   Prefer the simpler model if >=10% lower validation error, or within 10%
+   with comparable uncertainty, materially less complexity and no critical
+   degradation. Limited current-regime data makes this provisional.
+3. Finalists receive a fresh fixed bank of 32 prospective paths, expanded
+   to 64 when sampling uncertainty can resolve a borderline decision.
+   Report pooled full-run and mature-period results at 15 and 30 years,
+   individual paths, equal five-year trends and sustained failures. As
+   research screening criteria, seek >=75% individual-path clearance of
+   each applicable core rating gate (RAT-02..05) at both horizons including
+   the final five-year block, and >=50% joint clearance across all four
+   core gates at both horizons. Report intervals for frequencies; inspect
+   position misses, forced retention/trim, shortage and capacity events
+   individually. Strong/weak stress cases are not random frequency samples.
+   More model draws reduce sampling error; only unseen live tests and
+   alternative model assumptions can reduce structural uncertainty.
+4. Short-live experiment eligibility: predeclare falsifiable mechanism,
+   primary transition metric and meaningful effect size; require meaningful
+   direct compiled leverage, >=9/12 paired exploratory paths in the
+   intended direction and no substantial unrelated guardrail deterioration.
+   Conduct same-build A/A comparisons from identical verified checkpoints
+   first. If native RNG cannot be synchronized, treat saves as experimental
+   blocks, randomize branch order, repeat across independent states and
+   estimate A/A noise. Do not claim same-seed causality. Six two-season
+   pairs are a starting budget, adjusted to measured uncertainty. Pin
+   game, database, receipt, save and companion hashes; archive immutable
+   checkpoints, no user-save overwrite or artificial match correction.
+5. Preserve draft recipes and FA768 during controlled progression tests.
+   Collect full pre-pick classes when available and distinguish native
+   generator versus observed selection/signing/camp outcomes. Investigate
+   CAP-01/03/05, MKT-01/03/04, ROS-01/02 and INJ-02 separately: cohort
+   headcount, matched veteran renewal/contract vintage and current-year
+   hit, salary/cap growth, bonus/backload and concrete required-injury-fill
+   affordability. Do not change bands or add reserve logic on descriptive
+   evidence alone. Only advance to a new live 15-year trial after a
+   candidate meets the existing audit criteria and research screening;
+   live 30-year and manual acceptance remain unchanged (REL-01/02).
 v2.2 starting tolerance notes
 -----------------------------
 These are living standards. Evaluate first, then change a limit only
@@ -51,8 +111,10 @@ Ratings and team strength (RAT-07, TEAM-01)
   SHA256 fc27de23906431970f6f39de8440ac33f91ee0c9a0806bebe9a889f5615c371a.
   It contains 1,760 rostered clubs' players; include injuries and exclude
   signable free agents and prospects. It is distinct from the 1,759-player
-  historical design shape. Keep existing approved 90+/95+/99 targets tied
-  to that design denominator. Use the measured opener for the band drift
+  historical design shape. v2.6.0 splits position players (design 1695),
+  kickers (32) and punters (32) into separate views; v2.6.1 makes the RAT-02/03/04 gates position-player-only, with K/P counts monitored independently.
+  Normalize each group to its own design denominator; the combined 1759
+  population remains a historical comparison only. Use the measured opener for the band drift
   screen and don't substitute the latest mature year's population as the
   reference just because it has more data.
 - Week 1, same phase. Count all supported rating bins by position and
@@ -60,6 +122,15 @@ Ratings and team strength (RAT-07, TEAM-01)
   max(2 points, 15% of opening share). Pool comparably; anchor strong
   and weak positions separately and investigate when the league mean
   hides a shortage. No automatic rating penalty for fringe players.
+- v2.8.0: pool LT/RT, LG/RG, LE/RE and LOLB/ROLB for positional
+  OVR/distribution reviews and use one common tuning profile per pair.
+  Sum the existing reference count/min/max envelopes and both reference
+  population sizes; each annual combined normalized count equals
+  (actual paired count / actual paired room size) times the combined
+  reference room size. Average annual normalized counts within each
+  period. Show both natural-side counts/shares, age, skills and depth
+  separately for diagnosis, not individual talent pass/fail. Keep
+  actual positions for roster eligibility and all non-rating rules.
 - For TEAM-01 use the stored overall after normal in-game refresh on
   all 32 clubs (TEAM.TROV). Baseline: 80/85/88 min/median/max and
   population SD 2.301; initial spread band is 75%-135% of opening SD.
@@ -70,6 +141,14 @@ Draft supply and maturation (DRF-02, PRG-02, PRG-03)
 - Treat entry recipes as pending; the mature target cannot tell us alone
   how strong a class should be on draft day. Track identities from the
   full pre-pick pool through signings, release and retirement.
+- DRF-03 paired-position parity: compare DRPB.PPER and PDRP recipes
+  first. For at least three full pre-pick classes, count on both sides
+  before selections; compare entry OVR and attributes, rounds,
+  signings, depth, cumulative opportunities and progression for like
+  entry rating/experience. If only Week1 saves exist, count observed
+  drafted entrants (PYRP=0, PDRO1-7, including signable FA) and label
+  that selected/retained cohort, not a full pre-pick generator audit.
+  Do not force identical realized counts or tune one side in isolation.
 - Compare generated rostered players in PYRP 4-7 to opening rostered
   players at the same experience. Reg2026 baseline has 556; at least
   80/85/90/95 OVR are 276/150/62/15. For the survivor-quality check,
@@ -83,11 +162,82 @@ Draft supply and maturation (DRF-02, PRG-02, PRG-03)
   maturity verdict. Report both pooled player-season counts and number
   of distinct people. Check by position; for small rooms merge more
   cohorts and qualify the evidence rather than imposing exact quotas.
-  The PRG-03 ranges apply to the combined mature population. Compare
-  each position to its own reference distribution; do not apply the
-  league thresholds uniformly. Report original-entrant survival and attrition separately so good
+  PRG-03 applies to position players only (539 in the measured opener;
+  264/142/60/14 at 80/85/90/95+, exact rates 264/539, 142/539,
+  60/539, 14/539 times 100 with +/-5/5/3/2 percentage points).
+  K (7: 6/6/1/1) and P (10: 6/2/1/0) are separate diagnostic cohorts;
+  do not impose the position-player range on them. Historical combined
+  rates are comparators only. Compare each natural position to its own
+  reference distribution; do not apply league thresholds uniformly. Report original-entrant survival and attrition separately so good
   survivor quality can't hide too few surviving starters. If full-pool
   IDs are unavailable, don't claim a full original-class survival rate.
+
+Participant age (PRG-04)
+  - Use annual regular-season participants, not all rostered players:
+    NFLverse PFR ID joined to players_nflverse.csv birth_date; count one
+    player with positive total offense/defense/special-teams snaps in
+    REG games in snap_counts_2021.csv through snap_counts_2025.csv.
+    Age is integer age on September 1 of that season. Use each player's
+    dominant position in that season (sum maximum offense/defense/ST
+    snaps per game by position; ties retain first encountered label).
+    T/OT -> OT; G/OG -> OG; HB/RB -> HB; DE -> DE; DT/NT -> DT;
+    FS/SS/S -> S. Generic OL, DL and DB labels use the player metadata
+    only if it resolves a specific OT/OG/C, DE/DT/NT, or CB/S group.
+    Exclude unresolved groups, FB and LS from the comparative sample.
+    Source: Rosters/Working Data/CareerStats (NFLverse snap counts
+    and player metadata); 10,303 mapped position-player seasons,
+    214 K seasons, 188 P seasons. Use equal annual mean weight, not
+    playing-time-weighted age or the age of all active/injured players.
+  - Madden: use the Post checkpoint PSNG.sgmp >0 for the matching
+    SEYR (zero-based franchise season index, e.g. 2036 = 10), matched
+    on PGID to a unique player (exclude Pro Bowl duplicates). Prefer
+    Week 1 PAGE for matched players; for a midseason entrant use same
+    season age if verified (no offseason rollover). Group natural
+    position as in the checklist; separately report LT/RT, LG/RG,
+    LE/RE, all three LB slots and FS/SS so differences are visible.
+    Include participants even if they ended the year injured, released
+    or inactive; never count a missing identity as retirement. Note
+    unmatched records and any age or role mapping ambiguity.
+  - Use equal weight for the five annual means in each complete period;
+    for ten-year periods evaluate each five-year subwindow separately.
+    Show each group's sample/count and its own goal, pass/fail, trend
+    and annual outliers; no averaging away a failing group. For short
+    periods use Not tested and report available annual diagnostics.
+    Keep age 30+/33+, service 8+, first-renewal retention, career exit
+    proxies, all-club-player age and starters separate as diagnostics.
+    Retirement requires native evidence; disappearance is not proof.
+    Age targets are population outcomes, not individual retirement
+    triggers or targets for altering ratings irrespective of performance.
+
+Elite and top-rated age (PRG-05)
+  - Use distinct active club-rostered PLAY records at Reg Week 1;
+    retain injured club players, exclude free agents and inactive IDs.
+    Use PAGE and POVR from the same checkpoint; report 90+ and 95+
+    separately, plus top 10 by OVR even when fewer than 10 are elite.
+    At a top-10 cutoff tie use fractional weights for the remaining
+    places; when fewer than 10 players exist use the available count.
+  - Use RAT-05 pooled OT/OG/DE/OLB and separate other positions, with
+    natural-side diagnostics; keep K/P independent. Show N, mean,
+    median and age-band shares each season. Average nonempty annual
+    cohorts equally by period; show empty cohorts explicitly, never
+    treat their age as zero. Flag small samples and incomplete periods.
+  - First crossing: match player identity across checkpoints, account
+    for reused PGID, and report age/service at first observed 90+;
+    exclude already-elite opener players from entry-to-elite analysis.
+    Separate generated entrants and opening-roster survivors.
+  - Compare OVR cohorts to the same 2026 base-roster cohorts. NFL
+    performance cohorts must have comparable eligibility, roles and
+    age-date definitions; use the 2021-25 reference where available.
+    For QB, select top 10 qualified by season passer rating (14 attempts
+    per scheduled game), regular-season BOFF (SEWT 25), joined to
+    Week 1 PAGE or verified same-season age for midseason entrants.
+    NFL reference from CareerStats/stats_player_reg_2021 through 2025
+    and players_nflverse.csv, using age on September 1. Calculate
+    passer rating from attempts, completions, yards, TD and INT with
+    standard clipped formula, using fractional ties at the cutoff.
+    For other roles use validated comparable performance/honors
+    measures; label unsupported references Not tested. No numeric
+    elite-age pass/fail range until targets are separately approved.
 
 Free-agent supply (MKT-02)
 - A position means a single natural game position, not every 80+ player
@@ -102,6 +252,10 @@ Free-agent supply (MKT-02)
   players signed or just became ineligible. One elite QB unsigned is
   still worth investigating. Check league cap space, roster demand,
   AI usage, injuries and recent cuts before changing prices.
+
+Punting rate measurement (SIM-09b/c)
+------------------------------------
+- Divide summed regular-season BKIC.gpya (gross) and gpny (net) by BTES.tspu. Decode gpny as signed 12-bit: 4095 = -1, 4089 = -7, 4054 = -42. Unsigned interpretation of negative punts can inflate net average. Trial48 verified against actual saved negative values; older unsigned results should not be taken as exact net rates.
 
 Individual production and health (PLY-01 to 03, INJ-01)
 - Pool at least five comparable full regular seasons. For player
@@ -221,7 +375,7 @@ in two consecutive comparable periods. Example: 25 in the opener
 needs at least 37.5 equivalent players. A zero baseline has no ratio;
 report persistent appearances separately. This is a review trigger
 in addition to the existing general tolerance, not a hard failure.
-The 1,759 design denominator still applies to the scaled elite gates.
+For RAT-02/03/04, scale the position-player group to 1,695 and each of K and P to 32. Retain the combined 1,759 figures as historical context.
 
 Keep three separate ratings views: the full generated pre-pick
 class at entry, rostered generated players in pro years 4-7 with
@@ -331,9 +485,18 @@ and denominators; do not blindly average season percentages.
     prime cohorts, and movement across bands. Verify stored OVR against
     native refresh; distinguish genuine attribute changes from recalc.
 Read the full-range OVR reference grid in checklist row RAT-07.
-Use RAT-02 through RAT-05 for acceptance. Compare exact counts as rates
-at the reference and actual headcounts. Equivalent single-season scaled
-bounds: reference limits times actual/reference headcount, rounded inward.
+Use RAT-02 through RAT-05 for position-player acceptance. Compare each group separately:
+position players, K, P. Show combined counts only for context. Equivalent
+single-season scaled bounds: reference limits times that group's actual/
+reference headcount, rounded inward. Independent roster legality and
+specialist extra-player checks remain separate. K/P OVR counts are monitor-only; require production, age/retention or availability evidence before tuning specialists. Do not use excess K/P to
+hide position-player deficits or tune unrelated player groups.
+v2.7.1 RAT-04: normalized 99 OVR position-player acceptance range is
+  3-7 per season (preferred 3-5). Apply the existing period rate and
+  report annual fluctuations; 6-7 is allowed, not a separate target.
+  Historical design center 3 and prior 1-5 range are retained as history,
+  not current acceptance criteria. Do not expand other elite thresholds or
+  compensate with specialists.
 For a period, use the total qualified player-seasons and total counts;
 for RAT-05 use the period mean of the annual absolute QB counts. Pin the
 post-reassignment 2026 baseline. Historical FB counts are not targets in
@@ -386,7 +549,7 @@ no-FB builds. See Database/Research/Rosters/Distribution/Study.md.
     Check older productive players can remain effective, and rule out
     scouting, game stats or draft input as the cause before retuning.
     See Franchise/Player Progression/Technical Guide.md and
-    Database/Research/Progression/Native.md.
+    Franchise/Player Progression/Native Research/Native.md.
 
 6. Contracts, cap and owner finances
 ------------------------------------
@@ -485,6 +648,23 @@ Additional diagnostic definitions
   observed failure. Do not infer lost trips, injuries or hires from
   missing log entries after a restart.
 
+Native IR adjustment (CAP-03/CAP-05, measurement clarification)
+-----------------------------------------------------------------
+The native payroll calculation 700CE0 excludes players with INJY.INIR
+set who are still members of the same club (753390) and includes TCP0
+once. Audit both gross roster charges and the effective native charges:
+effective = sum(club PCSA) - sum(verified same-club IR PCSA) + TCP0.
+Use effective payroll for native cap compliance and CAP-05; record the
+gross and IR exemption separately for realism review. Do not silently
+exclude ordinary injured players or an injury reference whose current
+PLAY.TGID differs. Flag the unmatched reference and any residual as
+a separate transaction anomaly. This is a verified native measurement
+clarification, not a new cap-usage tolerance or a policy approval.
+For an injury retirement follow the retiring player's current team,
+contract slot and injury row, and compare the signed roster with the
+before/after cached TMSA. See SIM-020 CAP-03 follow-up in Franchise
+Experiment History.md for the native path and known stale-row case.
+
 8. Run report format
 --------------------
 Default to a brief chat verdict: what passed, what drifted, and the
@@ -497,12 +677,12 @@ and build identifier, plus seed, season range, retained checkpoints,
 control settings, sources, limitations and actual evidence coverage.
 
 Period comparison:
-    ID | Original target | Y1 | Y2-5 | Y6-10 | Y11-15 | Y16-25 | Y26-30
-    RAT-05 | 4-7 elite QBs | 5 | 5 | 6 | 7 | 8 | Not tested
+    ID | Original target | Full run | Y1 | Y2-5 | Y6-10 | Y11-15 | Y16-25 | Y26-30 | Trend
+    RAT-05 | 4-7 elite QBs | 6.0 | 5 | 5 | 6 | 7 | Not tested | Not tested | Rising
 
 Findings:
     ID | Verdict | Trend | First period or year | Evidence | Next check
-    RAT-05 | Fail | Away | Y16-25 | Week 1 saves | Break out draft cohorts
+    RAT-05 | Review | Rising toward upper boundary | Y11-15 | Week 1 saves | Break out draft cohorts
 
 This is an illustrative row, not a run result. Use actual measured
 values and sample sizes; state per-season vs pooled values, normalized

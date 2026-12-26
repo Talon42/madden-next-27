@@ -149,6 +149,21 @@ def compose_controller_art(mods, package):
     mods["controller-config"]=(folder,manifest,copies)
 
 
+def configure_gameplay_ini(gameplay, copies, runtime, combined):
+    """Keep legacy INI only for runtimes that actually require it."""
+    config, = [o for o in gameplay["operations"] if o["target"].casefold() == "gameplay.ini"]
+    if "Compiled gameplay rules; no INI required".encode("utf-16le") in runtime:
+        asset, = [a for a in gameplay["assets"] if a["id"] == config["asset"]]
+        need(not any(o is not config and o.get("asset") == asset["id"] for o in gameplay["operations"]),
+             "Gameplay settings asset unexpectedly shared")
+        gameplay["operations"].remove(config)
+        gameplay["assets"].remove(asset)
+        del copies[asset["path"]]
+        gameplay["version"] = "1.8.2" if combined else "1.7.7"
+    elif combined:
+        config["target"] = "MaddenMods.ini"
+
+
 def resolve(catalog, stage, csv_root, dest, artwork_root=None):
     receipt = read(under(stage, "receipt.json"))
     need(receipt["schemaVersion"] == 1 and set(receipt["archives"]) == set(STOCK), "Invalid Database installer receipt")
@@ -279,12 +294,11 @@ def resolve(catalog, stage, csv_root, dest, artwork_root=None):
             gameplay["operations"].remove(target)
             gameplay["assets"].remove(asset)
             del gameplay_copies[asset["path"]]
-            config, = [o for o in gameplay["operations"] if o["target"].casefold() == "gameplay.ini"]
-            config["target"] = "MaddenMods.ini"
             gameplay["version"] = "1.8.1" if unified_log else "1.8.0"
         else:
             asset["sha256"] = target["resultSha256"] = finance["gameplaySha256"]
             gameplay_copies[asset["path"]] = runtime
+        configure_gameplay_ini(gameplay, gameplay_copies, runtime, combined)
         for _, manifest, _ in mods.values():
             for dependency in manifest.get("dependencies", []):
                 if dependency["id"] == "gameplay-kickoff" and dependency["version"] == f"={old}":
@@ -294,7 +308,25 @@ def resolve(catalog, stage, csv_root, dest, artwork_root=None):
     if resolver.is_file():
         sys.path.insert(0, str(resolver.parent))
         from artwork_pipeline import catalog_packages
-        incoming = catalog_packages(artwork)
+        # Derive dependency evidence only from the final resolved catalog operations,
+        # never from loose live files or an earlier runtime manifest. The install
+        # receipt is reserved/generated after applying the verified final plan.
+        required={"data0/db_templates.dat","data0/db_teams.dat","maddenmods.dll"}
+        resolved={};owners={}
+        for mid,(_,manifest,_) in mods.items():
+            for op in manifest["operations"]:
+                for write_op in op.get("targets",[]) if op["type"]=="script" else [op]:
+                    key=write_op["target"].replace("\\","/").casefold()
+                    if key in required:
+                        need(key not in resolved,f"Ambiguous portrait prerequisite: {key}")
+                        resolved[key]=write_op.get("resultSha256")
+                        owners[mid]=manifest["version"]
+        prerequisites={
+            "database":{"data0/DB_TEMPLATES.dat":resolved.get("data0/db_templates.dat"),
+                        "data0/DB_TEAMS.dat":resolved.get("data0/db_teams.dat")},
+            "runtimeSha256":resolved.get("maddenmods.dll"),
+            "owners":owners}
+        incoming = catalog_packages(artwork,prerequisites)
         claimed = {}
         for mid, (_, manifest, _) in mods.items():
             for op in manifest["operations"]:

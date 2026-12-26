@@ -1,5 +1,6 @@
 """Run the standalone Madden franchise finance audit in the verified 16:9 layout."""
 import argparse
+from collections import Counter, OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from copy import copy
 import base64
@@ -19,6 +20,7 @@ import time
 import uuid
 from dataclasses import replace
 
+import progression_wire as wire
 from PIL import Image, ImageChops, ImageOps
 import annual_finance
 import camp_probe as probe
@@ -43,6 +45,23 @@ SOURCE = REFS / 'CampToCamp01'
 FILE_BOX = (1675,32,1818,73)
 FILE_BUTTON = (1770,53)
 POLL = .08
+# Reuse a stable observation only within the current live route handoff.
+# These states still need the full wait (and popup handling) before input.
+ROUTE_HANDOFF_MAX_AGE = .5
+OCR_CACHE_LIMIT = 24
+PAUSE_IMAGE_LIMIT = 8
+SEASON_HUBS = ('preseason-hub','regular-hub')
+PLAYOFF_HUBS = {'wild-card':'playoff-sim-menu','super-bowl':'super-bowl-sim-menu',
+                'pro-bowl':'pro-bowl-sim-menu'}
+SIMULATE_HUBS = {'preseason-hub':'simulate-menu','regular-hub':'regular-sim-menu',
+                 **PLAYOFF_HUBS}
+SEASON_ACTIONS = {*SEASON_HUBS, 'simulate-menu','regular-sim-menu',
+                  'simulate-entire-preseason','simulate-entire-regular',
+                  'trade-deadline','advance-to-regular'}
+RECHECK_ROUTE = {*SEASON_ACTIONS, 'owner-hub', 'training-staff', 'post-ready'}
+ROSTER_WARNING = (587,360,1458,791)
+ROSTER_CPU_SIGN = (1024,733)
+SIMULATE_TAB = (587,151,714,181)
 FIELD = (813,218,1397,245)
 SAVE_BUTTON = (1470,1081)
 DONE_BUTTON = (413,1080)
@@ -56,6 +75,7 @@ DETAIL_PHASES = {
 }
 CHECKPOINTS = {
     'Camp': 'training_camp', 'Pre': 'opening', 'Reg': 'regular', 'Post': 'year_end',
+    'BeforeMarket': 'before_market',
     **{name: spec[0] for name,spec in DETAIL_PHASES.items()},
 }
 
@@ -89,13 +109,20 @@ class OCR:
         self.p = subprocess.Popen(
             [str(Path(os.environ['SystemRoot'])/'System32/WindowsPowerShell/v1.0/powershell.exe'),
              '-NoProfile','-NonInteractive','-Command',(HERE/'checkpoint_ocr.ps1').read_text(encoding='ascii')],
-            stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,encoding='ascii',
+            stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,encoding='utf-8',
             creationflags=subprocess.CREATE_NO_WINDOW)
         self.results=queue.Queue()
+        self.crop_cache=OrderedDict()
+        self.metrics=Counter()
+        self.filename_ocr={}
         def listen():
-            for line in self.p.stdout:
-                self.results.put(line)
-            self.results.put(None)
+            try:
+                for line in self.p.stdout:
+                    self.results.put(line)
+            except (UnicodeError, OSError) as exc:
+                self.results.put(exc)
+            finally:
+                self.results.put(None)
         self.reader=threading.Thread(target=listen,daemon=True)
         self.reader.start()
     def __enter__(self):
@@ -109,21 +136,39 @@ class OCR:
             self.p.wait()
         self.reader.join(timeout=2)
         self.p.stdout.close()
-    def read(self,frame,box,scale=2,flip=False):
-        im = frame.crop(box).convert('L')
+    def read(self,frame,box,scale=2,flip=False,mask=False):
+        crop=frame.crop(box)
+        im=(route.Reference.white_mask(crop) if mask else crop).convert('L')
+        # Still capture and validate each frame. Identical input to the OCR
+        # engine need not cross the PowerShell pipe again. Different pixels
+        # (including a cursor or changed name) always get a fresh read.
+        key=(im.size,scale,flip,hashlib.sha256(im.tobytes()).digest())
+        if key in self.crop_cache:
+            self.metrics['ocr_cache_hits']+=1
+            self.crop_cache.move_to_end(key)
+            return self.crop_cache[key]
         if flip:
             im = ImageOps.invert(im)
         im = ImageOps.autocontrast(im)
         im = im.resize((im.width*scale,im.height*scale),Image.Resampling.BICUBIC).convert('RGB')
+        started=time.monotonic()
+        self.metrics['ocr_requests']+=1
         self.p.stdin.write(base64.b64encode(png(im)).decode('ascii')+'\n')
         self.p.stdin.flush()
         try:
             response=self.results.get(timeout=12)
         except queue.Empty as exc:
             raise Wait('Windows OCR did not respond in 12 seconds') from exc
+        self.metrics['ocr_worker_s']+=time.monotonic()-started
+        if isinstance(response, Exception):
+            raise Wait(f'Windows OCR response could not be read: {response}') from response
         sim.need(bool(response),'Windows OCR did not return a result')
         rows = json.loads(response)
         sim.need(isinstance(rows,list),f'Windows OCR failed: {rows}')
+        if any(row['text'].strip() for row in rows):
+            self.crop_cache[key]=rows
+            if len(self.crop_cache)>OCR_CACHE_LIMIT:
+                self.crop_cache.popitem(last=False)
         return rows
     def has(self,frame,box,phrase):
         return compact(phrase) in compact(' '.join(r['text'] for r in self.read(frame,box)))
@@ -131,14 +176,16 @@ class OCR:
         # Read only the tightly cropped filename. Whitespace inserted by OCR
         # between letters is harmless; punctuation and substituted letters
         # still fail. Never accept a fuzzy match.
-        for box,scale,flip in (((812,218,1080,245),2,False),
-                               ((812,218,1080,245),3,False),
-                               (FIELD,2,False)):
+        for box,scale,masked in (((812,218,1080,245),2,False),
+                                 ((812,218,1080,245),3,True),
+                                 (FIELD,2,False),
+                                 ((800,205,1410,253),3,False)):
             try:
-                text=''.join(c for row in self.read(frame,box,scale,flip)
+                text=''.join(c for row in self.read(frame,box,scale,mask=masked)
                              for c in row['text'] if not c.isspace()).upper()
             except json.JSONDecodeError:
                 continue
+            getattr(self,'filename_ocr',{})[f'filename-{scale}-{int(masked)}']=text[:80]
             if text==name:
                 return True
         return False
@@ -148,19 +195,29 @@ class OCR:
         rendered=normalize_name(' '.join(r['text'] for r in rows))
         return rendered in (expected,expected+'?')
 
-    def current_name(self,frame):
-        # Limit OCR to the Current File line. Remove the game's animated
-        # backdrop on the second read; do not use the selected list item.
+    def current_names(self,frame):
+        # Only the Current File line, never the selected list entry.
+        # A mistyped but readable first result must not suppress the mask.
         box=(809,272,1397,305)
-        for image,scale in ((frame,2),(route.Reference.white_mask(frame),3)):
-            name=' '.join(r['text'] for r in self.read(image,box,scale)).strip()
-            if re.fullmatch(r'[A-Za-z0-9 _-]{1,30}',name) and compact(name):
-                return name
-        return ''
+        seen=set()
+        for masked,scale in ((False,2),(True,3),(False,3)):
+            name=' '.join(r['text'] for r in self.read(frame,box,scale,mask=masked)).strip()
+            getattr(self,'filename_ocr',{})[f'current-{scale}-{int(masked)}']=name[:80]
+            if (re.fullmatch(r'[A-Za-z0-9 _-]{1,30}',name)
+                    and compact(name) and compact(name) not in seen):
+                seen.add(compact(name))
+                yield name
+
+    def current_name(self,frame):
+        return next(self.current_names(frame),'')
 
     def unsaved(self,frame):
-        return any('UNSAVED' in compact(r['text'])
-                   for r in self.read(frame,(935,479,1500,950),1))
+        # Native 800x600 may blur the small row labels. Use independent
+        # narrower crops at the default OCR scale if the broad read misses.
+        return (any('UNSAVED' in compact(r['text'])
+                    for r in self.read(frame,(935,479,1500,950),1)) or
+                any('UNSAVED' in compact(r['text'])
+                    for r in self.read(frame,(935,479,1500,530),3)))
     def save_item(self,frame):
         # Only a standalone Save / Save As menu entry qualifies. Never
         # match the in-game table, the menu masthead, Load or Delete.
@@ -207,20 +264,27 @@ class InputEvent(C.Structure):
 
 
 def send_footer_click(window,target,checked,button,predicate):
-    """The bottom-right footer sometimes ignores window-posted mouse input."""
-    sim.need(window.click_target(target,button)==checked,'Madden footer moved before the click')
+    return send_pointer_click(window,target,checked,button,predicate)
+
+
+def send_pointer_click(window,target,checked,button,predicate):
+    """Use real pointer input for controls that can ignore posted presses."""
+    if window.click_target(target,button)!=checked:
+        raise probe.BeforePress('Madden control moved before the click')
     _,x,y=checked
     left,top,_,_=target[2]
     move=window.u.SetCursorPos
     move.argtypes=(C.c_int,C.c_int)
     move.restype=W.BOOL
     if not move(left+x,top+y):
-        raise probe.BeforePress('Could not position the pointer over Advance to Off-Season')
-    time.sleep(.15)
+        raise probe.BeforePress('Could not position the pointer over the Madden control')
+    time.sleep(.18)
     if window.current()!=target or not predicate(window.sample(target)):
-        raise probe.BeforePress('The completed Pro Bowl screen changed while hovering')
-    if window.click_target(target,button)!=checked:
-        raise probe.BeforePress('The bottom-right footer is no longer under the pointer')
+        raise probe.BeforePress('The Madden screen changed while hovering')
+    pos=W.POINT()
+    if (not window.u.GetCursorPos(C.byref(pos)) or (pos.x,pos.y)!=(left+x,top+y)
+            or window.click_target(target,button)!=checked):
+        raise probe.BeforePress('The verified Madden control is no longer under the pointer')
     send=window.u.SendInput
     send.argtypes=(W.UINT,C.POINTER(InputEvent),C.c_int)
     send.restype=W.UINT
@@ -231,7 +295,7 @@ def send_footer_click(window,target,checked,button,predicate):
     if sent==1:
         send(1,C.byref(events[1]),C.sizeof(InputEvent))
     if sent!=2:
-        raise OSError('Windows did not confirm the Advance to Off-Season click')
+        raise OSError('Windows did not confirm the click')
 
 
 def type_filename(window,target,name):
@@ -403,6 +467,13 @@ def rules():
     refs['post-no']=replace(owner,anchors=owner.anchors+(((924,641,1124,682),10),),button=(1024,660))
     for name,indices in POPUP_BUTTON_ANCHORS.items():
         refs[name]=popup_reference(refs[name],indices)
+    # The club watermark behind the TV icon varies by team and theme.
+    # Compare white title/icon and invariant message glyphs, plus the
+    # existing exact Continue label. Do not relax unrelated modal checks.
+    tv=refs['tv-contract']
+    tv.body=replace(tv.body,glyphs=True,anchors=(
+        ((873,371,1181,412),30),((982,451,1067,513),30),
+        ((770,576,1282,610),45)))
     return refs
 
 
@@ -486,6 +557,59 @@ AT = {'camp':'Camp','preseason-hub':'Pre','regular-hub':'Reg','post-ready':'Post
       'schedule-fa-complete':'AfterFA'}
 
 
+def _progression_hash(raw):
+    h=1469598103934665603
+    for byte in raw:
+        h=((h^byte)*1099511628211)&0xffffffffffffffff
+    return h
+
+def _progression_save_hash(raw):
+    expected=(_progression_hash(raw)^len(raw))
+    expected=(expected+0x9e3779b97f4a7c15)&0xffffffffffffffff
+    expected=((expected^(expected>>30))*0xbf58476d1ce4e5b9)&0xffffffffffffffff
+    expected=((expected^(expected>>27))*0x94d049bb133111eb)&0xffffffffffffffff
+    return expected^(expected>>31)
+
+def _valid_progression_ledger(ledger, expected, version=None):
+    return wire.valid(ledger,expected,version,hash_fn=_progression_hash)
+
+
+def progression_path(source,version=None,*,write=False):
+    short,long,legacy=wire.companion_names(source)
+    if isinstance(version,str):version=version.encode('ascii')+b'\0'
+    if write:
+        return short if version==wire.V3 else long
+    if source.parent.name.casefold()=='saved':
+        if version==wire.V3:return short
+        if version in (wire.V1,wire.V2):
+            return long if long.exists() or not legacy.exists() else legacy
+    entries=[p for p in (short,long,legacy) if p.is_file()]
+    if entries:
+        return wire.archive_companion(source,version=version)
+    return short if version==wire.V3 else long
+
+
+def read_progression_ledger(source,data,required=False,version=None):
+    paths=wire.companion_names(source)
+    if source.parent.name.casefold()=='saved' and version==wire.V3:paths=paths[:1]
+    elif source.parent.name.casefold()=='saved' and version in (wire.V1,wire.V2):paths=paths[1:]
+    elif source.parent.name.casefold()=='saved' and paths[0].exists():paths=paths[:1];version=wire.V3
+    if not required and not any(p.exists() for p in paths):return None
+    expected=_progression_save_hash(data)
+    deadline=time.monotonic()+10
+    while True:
+        try:
+            entries=[p for p in paths if p.exists()]
+            raws=[sim.stable_read(p) for p in entries]
+            if raws and all(x==raws[0] for x in raws) and _valid_progression_ledger(raws[0],expected,version):
+                return raws[0]
+        except (OSError, ValueError):
+            pass
+        if time.monotonic()>=deadline:
+            raise Wait('Replacement progression companion missing, stale, ambiguous or incompatible. Verify the replacement module is ACTIVE in MaddenMods.log and save again; do not resume from an unmatched checkpoint')
+        time.sleep(.1)
+
+
 class Driver:
     def __init__(self,game,run,cfg,state,ocr):
         self.game,self.run,self.cfg,self.s,self.ocr=game,run,cfg,state,ocr
@@ -499,6 +623,31 @@ class Driver:
         sim.need(self.save_dir.resolve()==self.save_dir,'Madden save folder is redirected')
         self.last=None
         self.owner=None
+        self.performance=Counter()
+        self.session_start=time.monotonic()
+        self.last_action_check={}
+        self.last_screen_check={}
+        self.last_dispatched_action=None
+
+    def write_performance(self):
+        if not hasattr(self,'performance'):
+            return
+        # Observability cannot block a save or change a resume receipt.
+        path=self.run/'Performance.json'
+        tmp=self.run/('.metrics-'+uuid.uuid4().hex+'.tmp')
+        try:
+            sim.need(path.resolve()==path,'Performance path was redirected')
+            counts=dict(self.performance)
+            counts.update(self.ocr.metrics)
+            counts['session_elapsed_s']=time.monotonic()-self.session_start
+            sim.record(tmp,{'year_index':self.s['year'],'cursor':self.s['cursor'],
+                            'step':self.s['step'],
+                            'latest_session':{k:round(v,3) for k,v in counts.items()}})
+            os.replace(tmp,path)
+        except (OSError,ValueError) as exc:
+            print(f'Simulator metrics not written: {exc}',flush=True)
+        finally:
+            tmp.unlink(missing_ok=True)
 
     def persist(self):
         # An armed operation is persisted before input. A crash after arming
@@ -519,8 +668,15 @@ class Driver:
         return self.cfg['detail']=='all' or (self.cfg['detail']=='selected' and
             (self.active()+1 in finance.BOUNDARY_YEARS or self.s.get('flagged',False)))
     def checkpoint(self, screen):
+        if screen=='offseason-hub' and self.cfg.get('paired_before_market'):
+            return 'BeforeMarket'
         label=AT.get(screen)
-        if self.cfg['detail']=='lean' and label not in ('Camp','Reg','Post'):
+        detail=self.cfg['detail']
+        if label=='Camp' and self.cfg.get('fresh_trial71_gate') and self.s['year']==1:
+            return 'Camp'
+        if detail=='reg-post' and label not in ('Reg','Post'):
+            return None
+        if detail=='lean' and label not in ('Camp','Reg','Post'):
             return None
         return label
     def terminal(self):
@@ -529,43 +685,292 @@ class Driver:
         welcome=self.s['year']==0 and not self.s.get('welcome_seen') and 'owner-welcome' in self.refs
         return timeline(self.detailed(),self.terminal(),welcome)
 
+    def owner_notice(self,frame):
+        native=route.owner_notice(frame,self.refs['owner-relocation'].image)
+        if native or not self.remote_lowres():
+            return native
+        # This specific one-button coach departure notice is informational.
+        # Never dismiss a staffing decision or accept a mixed-button modal.
+        r,g,b=frame.getpixel((110,104))
+        if not (60<r<125 and r>g+30 and frame.getpixel((740,778))==(0,0,0)):
+            return None
+        message=self.ocr_text(frame,(450,625,1600,670))
+        if (self.ocr_text(frame,(90,99,865,145))=='OWNERMENUOWNERSBOX'
+                and self.ocr_text(frame,(477,429,704,474))=='HEADCOACH'
+                and self.ocr_text(frame,(1135,371,1471,411))=='SEASONRECORD'
+                and re.fullmatch(r'[A-Z0-9]+COACH[A-Z0-9]+HAS(?:RESIGNED|RETIRED|BEENFIRED)',message)
+                and self.ocr_text(frame,(960,760,1090,802)) in ('OK','0K')):
+            return (1024,780),sim.sha(message.encode('ascii'))
+        return None
+
     def file_tab(self,frame):
-        return any(self.refs[k].matches(frame) for k in ('file-tab','file-tab-gray','file-tab-dark') if k in self.refs)
+        if any(self.refs[k].matches(frame) for k in ('file-tab','file-tab-gray','file-tab-dark') if k in self.refs):
+            return True
+        # Fixed-windowed capture after leaving File Management may retain a
+        # gray hover/focus tint in the File tab. Confirm its exact caption
+        # and an undimmed neighbouring Settings tab; the caller must also
+        # verify the underlying hub before permitting a click.
+        if self.remote_lowres():
+            r,g,b=frame.getpixel((1650,39))
+            a,c,e=frame.getpixel((1680,34))
+            return (r>120 and r>g+40 and
+                    (a>110 and (a>c+30 or max(a,c,e)-min(a,c,e)<12)) and
+                    compact(' '.join(row['text'] for row in self.ocr.read(frame,(1737,32,1813,73),3)))=='FILE')
+        return False
+
+    def remote_lowres(self):
+        owner=getattr(self,'owner',None)
+        return bool(owner and getattr(getattr(self,'w',None),'remote_windowed',False)
+                    and owner[2][2]-owner[2][0]==800 and owner[2][3]-owner[2][1]==600)
+
+    def matches_ref(self,frame,name):
+        ref=self.refs[name]
+        if ref.matches(frame):
+            return True
+        if not self.remote_lowres() or frame.size!=probe.SIZE:
+            return False
+        # Windowed 800x600 uses a different font raster. Never relax a
+        # non-text image anchor, action location, or schedule checkmark.
+        # A small pixel disagreement can pass only with exact matching
+        # OCR from the pinned reference and live frame in that same box.
+        if isinstance(ref,ScheduleReference):
+            if None in ref.progress or tuple(ref.mark(frame,box) for box in ref.marks)!=ref.progress:
+                return False
+        body=ref.body if isinstance(ref,FormReference) else ref
+        for err,(box,tol) in zip(body.errors(frame),body.anchors):
+            if err<=tol:
+                continue
+            if err>tol+(15 if body.glyphs else 12):
+                return False
+            expected=self.ocr_text(body.image,box)
+            if len(expected)<4 or self.ocr_text(frame,box)!=expected:
+                return False
+        if isinstance(ref,FormReference):
+            for box,expected_mask in ref.labels:
+                observed=dark_label_mask(frame.crop(box))
+                union=ImageChops.lighter(observed,expected_mask).histogram()[255]
+                diff=ImageChops.difference(observed,expected_mask).histogram()[255]
+                if not union or diff>union*.50:
+                    return False
+                if diff>union*.23:
+                    # Wider crop remains inside the verified button and
+                    # prevents small glyphs touching an OCR crop boundary.
+                    x1,y1,x2,y2=box
+                    crop=(max(0,x1-30),max(0,y1-8),min(probe.SIZE[0],x2+30),min(probe.SIZE[1],y2+8))
+                    def labels(image):
+                        return {compact(' '.join(r['text'] for r in self.ocr.read(image,crop,scale)))
+                                for scale in (2,3)}
+                    if not any(len(t)>=2 for t in labels(ref.image)&labels(frame)):
+                        return False
+        return True
 
     def known(self,frame,name):
+        if name=='camp' and self.remote_lowres():
+            ref=self.refs[name]
+            if self.matches_ref(frame,name):
+                return True
+            # The native 800x600 raster changes italic header antialiasing.
+            # Require the two unaffected image anchors AND both exact labels.
+            return (replace(ref,anchors=ref.anchors[1:]).matches(frame) and
+                    self.ocr_text(frame,(92,102,674,140))=='SELECTDRILLPLAYER' and
+                    self.ocr_text(frame,(1470,657,1877,687))=='SKIPTRAININGCAMP')
+        if name=='file-screen' and self.remote_lowres():
+            ref=self.refs[name]
+            if self.matches_ref(frame,name):
+                return True
+            return (replace(ref.body,anchors=ref.body.anchors[1:]).matches(frame) and
+                    self.ocr_text(frame,(92,102,674,140))=='FILEMANAGEMENT' and
+                    self.ocr_text(frame,(632,215,806,246))=='SAVEFILEAS' and
+                    self.ocr_text(frame,(590,265,806,309))=='CURRENTFILE' and
+                    self.ocr_text(frame,(1350,1054,1580,1102))=='SAVE' and
+                    self.ocr_text(frame,(310,1054,525,1102))=='DONE' and
+                    self.ocr_text(frame,(1670,1054,1900,1102))=='DELETE')
+        if name=='file-done' and self.remote_lowres():
+            # Match the full form and exact Done control, not a tooltip or modal.
+            return self.known(frame,'file-screen') and self.ocr_text(frame,(310,1054,525,1102))=='DONE'
+        if name=='ufa-player-hub' and self.remote_lowres():
+            if self.matches_ref(frame,name):
+                return True
+            # The 800x600 text is wider and left-shifted in the 30-day badge.
+            # Only the exact entry screen, not a later day or modal, qualifies.
+            labels=(((95,100,710,145),'FREEAGENTSIGNING'),
+                    ((243,1055,610,1104),'OFFSEASONSCHEDULE'),
+                    ((418,149,627,188),'ADVANCEDAY'),
+                    ((627,149,818,188),'SIGNPLAYER'),
+                    ((1190,145,1620,192),'30DAYSREMAINING'))
+            red=lambda pt: frame.getpixel(pt)[0]>125 and frame.getpixel(pt)[0]>frame.getpixel(pt)[1]+40
+            return (red((110,104)) and red((440,157)) and red((1200,159)) and
+                    all(any(compact(' '.join(r['text'] for r in self.ocr.read(frame,box,scale)))==label
+                            for scale in (2,3)) for box,label in labels))
+        if name=='same-year-pro-bowl':
+            year=self.cfg['display_base']+self.s['year']
+            return (self.known(frame,'pro-bowl') and not self.known(frame,'post-ready') and
+                    self.ocr_text(frame,(1440,411,1930,450))==f'{year}SEASONPROBOWL')
+        if name=='same-year-regular-week-one':
+            year=self.cfg['display_base']+self.s['year']
+            return (self.known(frame,'regular-hub') and
+                    self.ocr_text(frame,(1440,411,1930,450))==f'{year}SEASONWEEK1')
         if name.startswith('file-ready:'):
             hub=name.split(':',1)[1]
             return self.file_tab(frame) and self.known(frame,hub)
-        if name=='preseason-hub' and self.refs['tv-contract'].matches(frame):
-            # A verified foreground dialog blocks the hub behind it, even
-            # while its header and controls remain visible through the dimmer.
-            return False
-        if name=='regular-hub':
+        if name in SEASON_HUBS:
+            modal='simulate-menu' if name=='preseason-hub' else 'regular-sim-menu'
+            if (self.roster_warning_shape(frame) or self.matches_ref(frame,modal)
+                    or (name=='preseason-hub' and self.matches_ref(frame,'tv-contract'))):
+                return False
             ref=self.refs[name]
-            if ref.matches(frame):
+            if self.matches_ref(frame,name):
                 return True
-            # The old template includes a particular season year. Keep the
-            # Play Week header and Simulate button checks, then read the stage
-            # as text so changed year digits do not veto a genuine Week 1 hub.
-            if not replace(ref,anchors=ref.anchors[:2]).matches(frame):
+            if self.remote_lowres():
+                stage='PRESEASON' if name=='preseason-hub' else 'SEASON'
+                phase=self.ocr_text(frame,(1440,411,1930,450))
+                red=lambda xy:frame.getpixel(xy)[0]>125 and frame.getpixel(xy)[0]>frame.getpixel(xy)[1]+40
+                if (self.ocr_text(frame,(96,104,387,140))=='PLAYWEEK'
+                        and (self.ocr_text(frame,(575,145,725,187))=='SIMULATE'
+                             or compact(' '.join(r['text'] for r in self.ocr.read(frame,(575,145,725,187),3)))=='SIMULATE')
+                        and self.ocr_text(frame,(1467,202,1930,245))=='GAMEOFTHEWEEK'
+                        and re.fullmatch(r'[0-9]{4}'+stage+r'WEEK1',phase)
+                        and red((110,104)) and red((583,157))):
+                    return True
+            # Simulate changes fill on hover. Keep the exact Play Week
+            # header and season/week checks, but verify the caption rather
+            # than comparing the button's fill to one reference image.
+            if not replace(ref,anchors=ref.anchors[:1]).matches(frame):
                 return False
-            if self.refs['regular-sim-menu'].matches(frame):
+            if not replace(ref,anchors=ref.anchors[1:2]).matches(frame):
+                if self.ocr_text(frame,SIMULATE_TAB)!='SIMULATE':
+                    return False
+                # A disabled gray tab is not an actionable hub.
+                if not any(r>g+12 and r>b+12 for r,g,b in
+                           (frame.getpixel(xy) for xy in ((583,157),(720,177),(590,155)))):
+                    return False
+            stage='PRESEASON' if name=='preseason-hub' else 'SEASON'
+            return re.fullmatch(r'[0-9]{4}'+stage+r'WEEK1',
+                                self.ocr_text(frame,(1440,411,1930,450))) is not None
+        if name in ('super-bowl-sim-menu','pro-bowl-sim-menu'):
+            ref=self.refs[name]
+            if self.matches_ref(frame,name):
+                return True
+            # The dim overlay can shade the underlying round text differently.
+            # Retain the modal title geometry and require both exact round
+            # labels plus the two expected button captions.
+            if not replace(ref.body,anchors=ref.body.anchors[:1]).matches(frame):
+                if not self.remote_lowres():
+                    return False
+                # At 800x600 the native modal title raster differs from the
+                # reviewed reference. Keep strict geometry, title and all
+                # four round/button OCR checks before authorizing input.
+                def red(xy):
+                    r,g,b=frame.getpixel(xy)
+                    return r>40 and r>g+30 and r>b+30
+                if not (red((720,420)) and red((1320,420))
+                        and all(max(frame.getpixel(xy))<15 for xy in
+                                ((750,468),(1300,468),(750,670),(1024,480)))
+                        and self.ocr_text(frame,(910,397,1140,435))=='SIMULATE'):
+                    return False
+            year=self.cfg['display_base']+self.s['year']
+            round_name='SUPERBOWL' if name=='super-bowl-sim-menu' else 'PROBOWL'
+            return (self.ocr_text(frame,(350,208,565,248))==round_name and
+                    self.ocr_text(frame,(1440,411,1930,450))==f'{year}SEASON{round_name}' and
+                    self.ocr_text(frame,(916,539,1130,572))=='SIMULATEGAME' and
+                    self.ocr_text(frame,(906,621,1146,664))=='CANCEL')
+        if name in PLAYOFF_HUBS:
+            modal=PLAYOFF_HUBS[name]
+            if (self.roster_warning_shape(frame) or self.known(frame,modal)
+                    or (name=='pro-bowl' and self.matches_ref(frame,'post-no'))):
                 return False
-            heading=compact(' '.join(row['text'] for row in
-                                    self.ocr.read(frame,(1440,411,1930,450))))
-            return re.fullmatch(r'[0-9]{4}SEASONWEEK1',heading) is not None
+            ref=self.refs[name]
+            if self.matches_ref(frame,name):
+                return True
+            if self.remote_lowres():
+                round_name={'wild-card':'WILDCARD','super-bowl':'SUPERBOWL','pro-bowl':'PROBOWL'}[name]
+                year=self.cfg['display_base']+self.s['year']
+                red=lambda xy:frame.getpixel(xy)[0]>125 and frame.getpixel(xy)[0]>frame.getpixel(xy)[1]+40
+                if (self.ocr_text(frame,(96,104,387,140))=='PLAYWEEK'
+                        and (self.ocr_text(frame,(575,145,725,187))=='SIMULATE'
+                             or compact(' '.join(r['text'] for r in self.ocr.read(frame,(575,145,725,187),3)))=='SIMULATE')
+                        and self.ocr_text(frame,(345,202,565,250))==round_name
+                        and self.ocr_text(frame,(1440,411,1930,450))==f'{year}SEASON{round_name}'
+                        and self.ocr_text(frame,(1467,202,1930,245))=='GAMEOFTHEWEEK'
+                        and red((110,104)) and red((583,157))):
+                    return True
+            # Both round labels must still agree; only the tab fill may vary.
+            if not replace(ref,anchors=ref.anchors[1:]).matches(frame):
+                return False
+            return (self.ocr_text(frame,SIMULATE_TAB)=='SIMULATE' and
+                    any(r>g+12 and r>b+12 for r,g,b in
+                        (frame.convert('RGB').getpixel(xy) for xy in ((583,157),(720,177),(590,155)))))
+        if name=='schedule-select' and self.remote_lowres():
+            if self.matches_ref(frame,name):
+                return True
+            r,g,b=frame.getpixel((110,104))
+            return (r>125 and r>g+40
+                    and self.ocr_text(frame,(90,102,908,146))=='PRESEASONSCHEDULESELECT'
+                    and self.ocr_text(frame,(760,333,1290,378))=='CHOOSE4MOREOPPONENTS'
+                    and self.ocr_text(frame,(1500,1060,1790,1107))=='PLAYWEEK'
+                    and self.ocr_text(frame,(492,413,965,462)) in ('AFCNORTH','NFCNORTH')
+                    and self.ocr_text(frame,(1090,413,1565,462)) in ('AFCEAST','NFCEAST'))
+        if name=='owner-welcome' and self.remote_lowres():
+            if self.matches_ref(frame,name):
+                return True
+            return (self.ocr_text(frame,(700,271,1390,322))=='WELCOMETOOWNERSBOX'
+                    and self.ocr_text(frame,(440,349,1490,445))=='THISFEATUREINFRANCHISEMODELETSYOUBECOMETHEOWNEROFYOURFAVORITETEAM'
+                    and self.ocr_text(frame,(605,640,1455,707))=='RENOVATEYOURSTADIUMORWORKWITHYOURCITYTOBUILDANEWONE'
+                    and self.ocr_text(frame,(970,797,1080,841)) in ('OK','0K'))
+        if name=='owner-hub':
+            ref=self.refs[name]
+            if self.matches_ref(frame,name):
+                return True
+            if self.remote_lowres():
+                r,g,b=frame.getpixel((110,104))
+                if (r>125 and r>g+40
+                        and self.ocr_text(frame,(90,99,865,145))=='OWNERMENUOWNERSBOX'
+                        and self.ocr_text(frame,(660,351,850,389))=='FANSUPPORT'
+                        and self.ocr_text(frame,(975,212,1225,254))=='SEASONRECORD'
+                        and self.ocr_text(frame,(1450,1060,1777,1105))=='OFFSEASONSCHEDULE'):
+                    return True
+            # Footer lettering can vary with focus or its highlight. Keep the
+            # two undimmed Owner Box anchors and verify the exact action.
+            return (replace(ref,anchors=ref.anchors[:2]).matches(frame) and
+                    self.ocr_text(frame,(1443,1067,1802,1101))=='OFFSEASONSCHEDULE')
         if name=='post-ready':
             # The year and score vary. Do not mistake the dimmed modal or
             # the unplayed Pro Bowl hub for the completed-game hub.
             ref=self.refs.get(name)
-            if ref is None or self.refs['post-no'].matches(frame):
+            if ref is None or self.matches_ref(frame,'post-no'):
                 return False
-            if ref.matches(frame):
+            if self.matches_ref(frame,name):
                 return True
+            if self.remote_lowres():
+                year=self.cfg['display_base']+self.s['year']
+                r,g,b=frame.getpixel((110,104))
+                if (r>125 and r>g+40
+                        and self.ocr_text(frame,(96,104,387,140))=='PLAYWEEK'
+                        and self.ocr_text(frame,(345,202,565,250))=='PROBOWL'
+                        and self.ocr_text(frame,(1440,411,1930,450))==f'{year}SEASONPROBOWL'
+                        and self.ocr_text(frame,(1467,202,1930,245))=='GAMEOFTHEWEEK'
+                        and self.ocr_text(frame,(1390,1055,1800,1104))=='ADVANCETOOFFSEASON'):
+                    return True
             core=replace(ref,anchors=ref.anchors[:3])
             return core.matches(frame) and self.ocr.has(frame,(1406,1069,1773,1097),
                                                          'ADVANCE TO OFF-SEASON')
-        return self.refs[name].matches(frame)
+        return self.matches_ref(frame,name)
+
+    def acquire_start(self):
+        # Only called after explicit launch/resume, never in the active loop.
+        previous=self.s.get('target')
+        target=self.w.prepare(previous)
+        if previous is not None:
+            sim.need(target[:2]==tuple(previous[:2]),
+                     'Resume requires the same Madden window and process')
+        self.last=self.w.sample(target)  # Validate capture + actual dimensions first.
+        self.owner=target
+        current=route.absolute_target(target)
+        if previous is not None and previous!=current:
+            print(f'Madden window layout changed from {previous[2]} to {current[2]}; rechecking the saved screen.',flush=True)
+            self.s['target']=current
+            self.persist()
+        return target
 
     def frame(self,timeout=25):
         start=time.monotonic()
@@ -579,13 +984,73 @@ class Driver:
                     self.owner=target
                 if self.owner==target:
                     try:
+                        started=time.monotonic()
                         self.last=self.w.sample(target)
+                        if hasattr(self,'performance'):
+                            self.performance['captures']+=1
+                            self.performance['capture_s']+=time.monotonic()-started
                         return self.last
                     except ValueError:
                         if self.w.current()==target:
                             raise
             time.sleep(.18)
         raise Wait('Madden did not regain focus')
+
+    def ocr_text(self,frame,box):
+        return compact(' '.join(row['text'] for row in self.ocr.read(frame,box)))
+
+    @staticmethod
+    def roster_warning_shape(frame):
+        if frame.size!=probe.SIZE:
+            return False
+        # The two-button roster warning has a red title strip and opaque
+        # black body. This cheap filter avoids OCR during ordinary sim frames.
+        rgb=frame if frame.mode=='RGB' else frame.convert('RGB')
+        def red(x,y):
+            r,g,b=rgb.getpixel((x,y))
+            return r>=45 and r>=g+30 and r>=b+30
+        return (all(red(x,403) for x in (620,820,1180,1420))
+                and all(max(rgb.getpixel((x,y)))<=22 for x,y in
+                        ((620,560),(1420,560),(850,665),(1195,733))))
+
+    def roster_warning(self,frame):
+        if not self.roster_warning_shape(frame):
+            return None
+        rows=[compact(row['text']) for row in self.ocr.read(frame,ROSTER_WARNING)]
+        if (not rows or rows[0]!='WARNING' or not any('HAVETOOFEW' in r for r in rows)
+                or 'PLEASECHECKROSTERBREAKDOWN' not in rows
+                or rows[-2:]!=['USERSIGN','CPUSIGN']):
+            return None
+        # Key the warning by both the text and the background fixture;
+        # a new week can legitimately require the same position again.
+        stage=self.ocr_text(frame,(1440,411,1960,451))
+        match=re.search(r'[0-9]{4}(?:PRESEASON|SEASON)WEEK[0-9]{1,2}',stage)
+        return ((match[0] if match else 'unknown-week'), '|'.join(rows))
+
+    def handle_roster_warning(self,frame):
+        warning=self.roster_warning(frame)
+        if not warning:
+            return False
+        key=':'.join(warning)
+        history=self.s.setdefault('roster_signatures',[])
+        if key in history:
+            return False
+        if self.roster_warning(self.frame(30))!=warning:
+            return False
+        sim.need(len(history)<64,'Too many roster warnings during this season')
+        prior=self.s.get('armed')
+        history.append(key)
+        try:
+            self.click(ROSTER_CPU_SIGN,lambda f:self.roster_warning(f)==warning,'roster CPU Sign')
+        except Wait:
+            # click() only raises Wait if no press was delivered.
+            history.remove(key)
+            self.s['armed']=prior
+            self.persist()
+            raise
+        self.s['armed']=prior
+        self.persist()
+        return True
 
     def staff_signature(self,frame):
         if not self.known(frame,'training-staff'):
@@ -615,7 +1080,18 @@ class Driver:
                 expiry+=time.monotonic()-focus_lost
                 focus_lost=None
                 match,n=None,0
+            if (self.s['cursor'] in SEASON_ACTIONS
+                    and self.s.get('step') in ('route','waiting')
+                    and self.handle_roster_warning(frame)):
+                expiry=time.monotonic()+timeout
+                match,n=None,0
+                continue
+            started=time.monotonic()
             hits=[name for name in names if self.known(frame,name)]
+            if hasattr(self,'performance'):
+                self.performance['screen_checks']+=1
+                self.performance['screen_check_s']+=time.monotonic()-started
+                self.last_screen_check={'expected':list(names),'matched':hits}
             sim.need(len(hits)<=1,f'Ambiguous screen: {hits}')
             if hits:
                 n=n+1 if hits[0]==match else 1
@@ -635,15 +1111,14 @@ class Driver:
                 if (entering_owner or settling_owner) and not self.known(frame,current):
                     # Only inspect centered, single-OK notices in Owner's Box.
                     # Don't retry the known prompt just clicked.
-                    notice=route.owner_notice(frame,self.refs['owner-relocation'].image)
+                    notice=self.owner_notice(frame)
                     if notice:
                         xy,digest=notice
                         history=self.s.setdefault('owner_notices',[])
-                        if digest not in history and route.owner_notice(
-                                self.frame(30),self.refs['owner-relocation'].image)==notice:
+                        if digest not in history and self.owner_notice(self.frame(30))==notice:
                             sim.need(len(history)<24,'Too many consecutive Owner Mode notices')
                             history.append(digest)
-                            self.click(xy,lambda f:route.owner_notice(f,self.refs['owner-relocation'].image)==notice,
+                            self.click(xy,lambda f:self.owner_notice(f)==notice,
                                        'Owner Mode OK')
                             self.s['armed']=None
                             self.persist()
@@ -671,9 +1146,13 @@ class Driver:
         # A hub can flicker or temporarily disable its controls between
         # recognition and the press. A possible dispatched press is never
         # retried: only a failed precheck or an explicit BeforePress qualifies.
+        failures=[]
         for attempt in range(3):
+            self.last_action_check={'action':label,'attempt':attempt+1,'check':'focus/capture'}
             fresh=self.frame(30)
+            self.last_action_check['check']='screen/control check'
             if predicate(fresh):
+                self.last_action_check['check']='window integrity / mouse target'
                 level=self.w.integrity(self.owner[1])
                 sim.need(level==self.w.integrity(os.getpid()) and level<0x3000,
                          'Run Madden and the script without administrator rights')
@@ -688,20 +1167,24 @@ class Driver:
                     try:
                         if label=='post-ready':
                             send_footer_click(self.w,self.owner,target,xy,predicate)
+                        elif label in SIMULATE_HUBS or label=='tv-contract':
+                            send_pointer_click(self.w,self.owner,target,xy,predicate)
                         else:
                             self.w.send(self.owner,target,xy)
                     except probe.BeforePress:
+                        self.last_action_check['check']='pre-press focus, geometry, or control changed'
                         self.s['armed']=None
                         self.persist()
                     else:
+                        self.last_dispatched_action=label
+                        if hasattr(self,'performance'):
+                            self.performance['input_dispatches']+=1
                         return
+            failures.append(self.last_action_check['check'])
             if attempt<2:
                 time.sleep(.20)
-        if label in ('write scratch save','request current save overwrite'):
-            raise Wait('Save As filename could not be verified; no Save click was sent')
-        if label=='confirm current save overwrite':
-            raise Wait('Overwrite prompt did not verify the exact current save; Yes was not clicked')
-        raise Wait(f'Screen did not settle before {label} after three checks; no click was sent')
+        checks=', '.join(dict.fromkeys(failures))
+        raise Wait(f'{label}: {checks} did not verify; no click was sent')
 
     def menu_item(self,frame):
         if not self.file_tab(frame):
@@ -746,6 +1229,8 @@ class Driver:
             self.s['step']='save-form' if kind=='form' else 'save-menu'
             self.s['armed']=None
             self.persist()
+            if kind=='form':
+                return frame
         if self.s['step']=='save-menu':
             if self.s.get('armed')!='select Save':
                 (kind,xy),frame=self.wait_file_destination()
@@ -763,6 +1248,27 @@ class Driver:
         # are never approved. The authoritative copy is the archived .fra.
         ident=hashlib.sha256(f'{self.run.name}/{self.s["year"]}/{self.s["save"]}'.encode()).digest()
         return 'FS'+''.join('ABCDEFGHJKLMNPRTUVWXY'[x%20] for x in ident[:7])
+
+    def current_default_names(self,name):
+        # Native default franchiseNN zero/O OCR confusion is only permitted
+        # when the actual pinned slot is the unique matching on-disk file.
+        # Scratch slots and arbitrary names never get an alias.
+        expected=normalize_name(name)
+        if not re.fullmatch(r'FRANCHISE[0-9]{2}',expected):
+            return (expected,)
+        # Uppercase native overwrite form also reads digit 1 as L or I at 800x600.
+        # Permit only observed native suffix substitutions after checking the
+        # pinned on-disk identity is unique.
+        aliases=tuple(dict.fromkeys((expected,expected[:-2]+expected[-2:].replace('0','O'),
+             expected[:-2]+expected[-2:].replace('1','L'),
+             expected[:-2]+expected[-2:].replace('0','O').replace('1','L'),
+             expected[:-2]+expected[-2:].replace('1','I'),
+             expected[:-2]+expected[-2:].replace('0','O').replace('1','I'))))
+        matches=[p for p in self.save_dir.glob('*.fra')
+                 if normalize_name(p.stem) in aliases]
+        if len(matches)!=1 or normalize_name(matches[0].stem)!=expected:
+            return (expected,)
+        return aliases
 
     def verify_filename(self,frame,name,timeout=2.5):
         # The blinking text cursor can touch the final letter. A fresh frame
@@ -812,6 +1318,17 @@ class Driver:
         facts['checkpoint']=label
         facts['visible_screen']=self.s['cursor']
         copies=[(dest,data)]
+        # Every replacement-engine checkpoint must have a complete matching
+        # pair, including the first one, and must stay on the seed's version.
+        version=self.cfg.get('progression_ledger_version')
+        pin=version.encode('ascii')+b'\0' if version else None
+        ledger=read_progression_ledger(source,data,required=bool(version),version=pin)
+        if ledger is not None:
+            companion=progression_path(dest,ledger[:8],write=True)
+            companion.parent.mkdir(exist_ok=True)
+            sim.need(companion.parent.resolve()==companion.parent,'Progression archive folder was redirected')
+            copies.append((companion,ledger))
+
         if not (self.cfg.get('checkpoint_only') or self.cfg.get('annual_report')):
             copies.append((doc,(json.dumps(facts,sort_keys=True,indent=2)+'\n').encode()))
         else:
@@ -861,7 +1378,11 @@ class Driver:
             return
         if not job.done():
             print('Waiting for the previous checkpoint copy before proceeding.',flush=True)
+        started=time.perf_counter()
         digest,flagged,hashes=job.result()
+        if hasattr(self,'performance'):
+            self.performance['checkpoint_copies']+=1
+            self.performance['archive_blocking_s']+=time.perf_counter()-started
         prior_year=self.s['pending_archive']['year']
         self.s.update(working_sha=digest,save_sha=digest)
         if hashes:
@@ -871,38 +1392,68 @@ class Driver:
         del self.s['pending_archive']
         self.archive_future=None
         self.persist()
+        self.write_performance()
 
     def save_overwrite(self):
         label=self.s['save']
         name=self.cfg['slot']
         slot=self.save_dir/(name+'.fra')
+        form_opened=False
         if self.s['step'] in ('save-entry','save-menu'):
             self.open_save_form()
+            form_opened=True
         if self.s['step']=='save-form' and self.s.get('armed')!='request current save overwrite':
             self.drain_archive(wait=True)
-            _,frame=self.stable(('file-screen',))
             prior,_=slot_fingerprint(slot)
             sim.need(prior[2]==self.s['working_sha'],
                      'The current save changed outside this run; no overwrite was sent')
+            ready='file-ready:'+self.s['cursor']
+            # An unopened or dismissed save form can recover from the exact
+            # checkpoint hub only when no Save request is armed.
+            if not form_opened and getattr(self,'resuming',False):
+                match,_=self.stable(('file-screen',ready))
+                if match==ready:
+                    self.s.update(step='save-entry',armed=None)
+                    self.persist()
+                    self.open_save_form()
+            elif not form_opened:
+                self.stable(('file-screen',))
             def requested(f):
-                return (self.known(f,'file-screen') and
-                    normalize_name(self.ocr.current_name(f))==normalize_name(name) and
-                    self.ocr.exact_name(f,normalize_name(name)))
+                self.last_action_check['check']='File Management screen'
+                if not self.known(f,'file-screen'):
+                    return False
+                self.last_action_check['check']='Current File name'
+                seen,_=current_seed_on_frame(self.save_dir,self.ocr,f)
+                if seen!=slot or normalize_name(seen.stem)!=normalize_name(name):
+                    return False
+                self.last_action_check['check']='prefilled Save As filename'
+                if not any(self.ocr.exact_name(f,v) for v in self.current_default_names(name)):
+                    return False
+                self.last_action_check['check']='existing save fingerprint'
+                return slot_fingerprint(slot)[0]==prior
             self.s['overwrite_prior']=prior
             self.click(SAVE_BUTTON,requested,'request current save overwrite')
+        observed_confirmation=False
         if self.s['step']=='save-form':
             # A pending Save click is only a request; only the matching
             # explicit modal permits the subsequent overwrite confirmation.
             self.stable(('overwrite-confirm',))
             self.s.update(step='save-confirm-overwrite',armed=None)
             self.persist()
+            observed_confirmation=True
         if self.s['step']=='save-confirm-overwrite':
             if self.s.get('armed')!='confirm current save overwrite':
-                self.stable(('overwrite-confirm',))
+                if not observed_confirmation:
+                    self.stable(('overwrite-confirm',))
                 def authorized(f):
-                    return (self.known(f,'overwrite-confirm')
-                        and self.ocr.overwrite_name(f,name)
-                        and slot_fingerprint(slot)[0]==self.s['overwrite_prior'])
+                    self.last_action_check['check']='overwrite confirmation screen'
+                    if not self.known(f,'overwrite-confirm'):
+                        return False
+                    self.last_action_check['check']='overwrite confirmation filename'
+                    if not any(self.ocr.overwrite_name(f,v) for v in self.current_default_names(name)):
+                        return False
+                    self.last_action_check['check']='existing save fingerprint'
+                    return slot_fingerprint(slot)[0]==self.s['overwrite_prior']
                 self.click(OVERWRITE_YES,authorized,'confirm current save overwrite')
             self.s['step']='save-written'
             self.persist()
@@ -994,9 +1545,67 @@ class Driver:
             self.s.update(step='route',armed=None,saved=self.s['cursor'],save=None,scratch=scratch)
             self.persist()
 
+    def paired_parity_gate(self):
+        """A prospective branch advances only after its exact saved checkpoint passes."""
+        gate=getattr(self,'cfg',{}).get('paired_parity')
+        if not gate:
+            return
+        from paired_experiment import hash_file
+        sim.need(gate['calibration'] in (70,71) and hash_file(Path(gate['bridge']))==gate['offline_sha256'],
+                 'Pinned prospective parity bridge changed')
+        checked=self.s.setdefault('verified_paired_parity',{})
+        base=self.cfg['display_base']
+        first=self.cfg['first_year']
+        script=HERE.parents[1]/'Player Progression'/'Replacement Engine'/'live_progression_parity.py'
+        # The normal archive is immutable and the journal is committed before this check.
+        for key,digest in self.s.get('checkpoint_hashes',{}).items():
+            match=re.fullmatch(r'(Reg|Post|Camp)([0-9]{4})',key)
+            if not match or (gate.get('keys') and key not in gate['keys']):
+                continue
+            phase,display=match.groups(); year=int(display)-base
+            if key in checked:
+                sim.need(checked[key]==digest,'Previously verified checkpoint changed')
+                continue
+            dest=self.output/(key+'.fra')
+            comp=progression_path(dest)
+            sim.need(hash_file(dest)==digest,'Parity checkpoint hash disagrees with journal')
+            if phase=='Camp':
+                previous=self.output/(f'Post{int(display)-1}.fra')
+                args=['--annual',str(previous),str(progression_path(previous)),str(dest),str(year-1)]
+            else:
+                previous=(Path(gate['seed_path']) if phase=='Reg' and year==first else
+                    self.output/(('Camp' if phase=='Reg' else 'Reg')+display+'.fra'))
+                prior_ledger=(Path(gate['ledger_path']) if phase=='Reg' and year==first else progression_path(previous))
+                args=['--season',str(dest),str(comp),str(year),'--before-season',str(previous),str(prior_ledger)]
+            folder=self.run/'Parity'
+            folder.mkdir(exist_ok=True)
+            sim.need(folder.resolve()==folder,'Parity output redirected')
+            report=folder/(key+'.json')
+            sim.need(not report.exists(),'Previous paired parity attempt retained; do not overwrite or bypass it')
+            proc=subprocess.run([sys.executable,'-B',str(script),*args,'--cal',str(gate['calibration']),'--output',str(report),
+                                 '--require-sync'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,
+                                text=True,encoding='utf-8',errors='replace',timeout=120,
+                                creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+            sim.record(folder/(key+'-result.json'),{'checkpoint':key,'save_sha256':digest,
+                        'bridge_sha256':gate['offline_sha256'],'exit_code':proc.returncode,
+                        'report':str(report),'output':proc.stdout})
+            sim.need(proc.returncode==0 and report.is_file(),f'Paired Trial{gate["calibration"]} parity failed at {key}; no further input')
+            checked[key]=digest
+            self.persist()
+            print(f'Paired Trial{gate["calibration"]} parity passed: {key}',flush=True)
+
     def loop(self):
+        handoff=None
         while True:
-            self.drain_archive()
+            gate=getattr(self,'cfg',{}).get('paired_parity')
+            if gate and (not gate.get('keys') or not set(gate['keys']).issubset(self.s.get('verified_paired_parity',{}))):
+                self.drain_archive(wait=True)
+                self.paired_parity_gate()
+            elif getattr(self,'cfg',{}).get('paired_before_market'):
+                self.drain_archive(wait=True)
+            else:
+                self.drain_archive()
+            recent,handoff=handoff,None
             if self.s['step'].startswith('save-'):
                 self.save()
                 continue
@@ -1016,7 +1625,43 @@ class Driver:
                 # observed expected successor can clear the armed receipt.
                 if current in ('confirm-owner-entry','owner-relocation') and 'owner-welcome' in self.graph()[current]:
                     expected=self.graph()[current]
-                if (current=='post-ready' and getattr(self,'resuming',False)
+                retry_key=f'{self.s["year"]}:{current}'
+                if (getattr(self,'resuming',False) and current=='simulate-entire-preseason'
+                        and self.s.get('armed')==current and expected==('advance-to-regular',)):
+                    # Back from an intervening screen can land on the normal
+                    # handoff or already at Week 1. Accept only the exact
+                    # expected year/week and do not resend preseason input.
+                    match,frame=self.stable((*expected,'same-year-regular-week-one'),
+                                            timeout=WAITS[current])
+                    if match=='same-year-regular-week-one':
+                        match='regular-hub'
+                elif (getattr(self,'resuming',False) and current=='super-bowl'
+                        and self.s.get('armed')==current and expected==('super-bowl-sim-menu',)):
+                    # The game may already have advanced while the driver was
+                    # waiting for the menu. Accept an observed same-year
+                    # successor; never reissue a Super Bowl input from it.
+                    match,frame=self.stable((*expected,'same-year-pro-bowl',current),timeout=20)
+                    if match=='same-year-pro-bowl':
+                        match='pro-bowl'
+                    elif match==current:
+                        sim.need(self.s.get('simulate_resume_key')!=retry_key,
+                                 'The Super Bowl menu already had one recovery attempt')
+                        self.s['simulate_resume_key']=retry_key
+                        self.click(self.refs[current].button,lambda f:self.known(f,current),current)
+                        match,frame=self.stable((*expected,'same-year-pro-bowl'),WAITS.get(current,32))
+                        if match=='same-year-pro-bowl':
+                            match='pro-bowl'
+                elif (getattr(self,'resuming',False) and current in SIMULATE_HUBS
+                        and self.s.get('armed')==current and expected==(SIMULATE_HUBS[current],)
+                        and self.s.get('simulate_resume_key')!=retry_key):
+                    match,frame=self.stable((*expected,current),timeout=20)
+                    if match==current:
+                        # The unchanged hub proves the reversible menu did not open.
+                        # Never run or retry the simulation itself from this branch.
+                        self.s['simulate_resume_key']=retry_key
+                        self.click(self.refs[current].button,lambda f:self.known(f,current),current)
+                        match,frame=self.stable(expected,WAITS.get(current,32))
+                elif (current=='post-ready' and getattr(self,'resuming',False)
                         and self.s.get('saved')=='post-ready'
                         and self.s.get('footer_resume_year')!=self.s['year']):
                     self.resuming=False
@@ -1039,9 +1684,11 @@ class Driver:
                 if match=='owner-welcome':
                     self.s['welcome_seen']=True
                 if match=='camp' and current in ('confirm-start-season','confirm-new-season-after-fa'):
-                    self.s.update(year=self.s['year']+1,flagged=False,owner_notices=[],staff_signatures=[])
+                    self.s.update(year=self.s['year']+1,flagged=False,owner_notices=[],staff_signatures=[],roster_signatures=[])
+                observed_at=time.monotonic()
                 self.s.update(cursor=match,step='route',armed=None,saved=None)
                 self.persist()
+                handoff=(match,observed_at)
                 continue
             stage=self.checkpoint(current)
             if stage and self.s.get('saved')!=current:
@@ -1054,7 +1701,20 @@ class Driver:
                 break
             wanted=self.graph()[current]
             sim.need(bool(wanted),f'No transition was authorized after {current}')
-            ready=self.stable((current,))
+            # The preceding stable() already checked this screen three
+            # times. Do not wait for another identical streak immediately.
+            # click() still validates a fresh frame and window before input.
+            continuous=(recent is not None and recent[0]==current
+                        and current not in RECHECK_ROUTE
+                        and time.monotonic()-recent[1]<=ROUTE_HANDOFF_MAX_AGE)
+            # The preseason hub may settle before the queued contract appears.
+            # Keep the exact TV form eligible until we actually open Simulate.
+            screens=('tv-contract',current) if current=='preseason-hub' else (current,)
+            ready=None if continuous else self.stable(screens)
+            if current=='preseason-hub' and ready[0]=='tv-contract':
+                self.s.update(cursor='tv-contract',step='route',armed=None,saved=None)
+                self.persist()
+                continue
             staff_signature=None
             if current=='training-staff':
                 staff_signature=self.staff_signature(ready[1])
@@ -1078,6 +1738,10 @@ class Driver:
                         self.s['staff_signatures'].remove(staff_signature)
                     self.s.update(step='route')
                     self.persist()
+                    # If the queued dialog appeared after the stable hub check,
+                    # the failed pre-press sent nothing. Re-route only if verified.
+                    if current=='preseason-hub' and self.last is not None and self.known(self.last,'tv-contract'):
+                        continue
                 raise
             except (OSError,ValueError):
                 if not self.s.get('armed'):
@@ -1085,6 +1749,7 @@ class Driver:
                     self.persist()
                 raise
         self.drain_archive(wait=True)
+        self.paired_parity_gate()
         self.s.update(step='complete',armed=None)
         self.persist()
         previous=self.s.get('scratch')
@@ -1096,6 +1761,7 @@ class Driver:
                         final.unlink()
                 except OSError as exc:
                     print(f'Nonblocking: final scratch cleanup deferred ({exc}).',flush=True)
+        self.write_performance()
         print(f'Complete. Checkpoints: {self.output}',flush=True)
 
     def pause(self,error):
@@ -1103,18 +1769,41 @@ class Driver:
         frame_info={}
         if self.last is not None:
             target=self.run/'Last Pause.png'
+            evidence=self.run/f'Pause-{serial}.png'
             sim.need(target.resolve()==target,'Pause screenshot path was redirected')
             temporary=self.run/(f'.pause-{serial}.tmp')
             data=png(self.last)
             try:
+                sim.publish(evidence,data)
                 sim.publish(temporary,data)
                 os.replace(temporary,target)
             finally:
                 temporary.unlink(missing_ok=True)
-            frame_info={'screenshot':target.name,'screenshot_sha256':sim.sha(data)}
+            frame_info={'screenshot':evidence.name,'screenshot_sha256':sim.sha(data)}
+            images=[p for p in self.run.glob('Pause-*.png')
+                    if re.fullmatch(r'Pause-[0-9a-f]{8}\.png',p.name)
+                    and p.is_file() and p.resolve()==p and p!=evidence]
+            for old in sorted(images,key=lambda p:p.stat().st_mtime_ns,
+                              reverse=True)[PAUSE_IMAGE_LIMIT-1:]:
+                try:
+                    old.unlink()
+                except OSError as exc:
+                    print(f'Simulator pause cleanup deferred: {exc}',flush=True)
+        if hasattr(self,'performance'):
+            self.performance['pauses']+=1
+        self.write_performance()
         sim.record(self.run/(f'pause-{serial}.json'),
-                   {'reason':str(error),'state':self.s,**frame_info})
+                   {'reason':str(error),'state':self.s,
+                    'last_dispatched_input':getattr(self,'last_dispatched_action',None),
+                    'action_check':getattr(self,'last_action_check',{}),
+                    'screen_check':getattr(self,'last_screen_check',{}),
+                    'filename_ocr':getattr(getattr(self,'ocr',None),'filename_ocr',{}),
+                    **frame_info})
         print(f'Paused: {error}',flush=True)
+
+
+class UnmatchedCurrentFile(ValueError):
+    """The OCR text has no exact disk counterpart; try another rendering."""
 
 
 def resolve_seed(save_dir, shown_name, requested=None):
@@ -1132,7 +1821,9 @@ def resolve_seed(save_dir, shown_name, requested=None):
         possible.add('FRANCHISE'+default[1].replace('0','O'))
     matches=[p for p in save_dir.glob('*.fra')
              if re.fullmatch(r'[A-Za-z0-9 _-]{1,30}',p.stem) and compact(p.stem) in possible]
-    sim.need(len(matches)==1,'Current File does not match exactly one saved franchise. Save at Training Camp and try again.')
+    if not matches:
+        raise UnmatchedCurrentFile(f'Current File read as {shown_name!r}, which does not match a saved franchise.')
+    sim.need(len(matches)==1,'Current File matches more than one saved franchise. Use Save As with a distinct name.')
     slot=matches[0]
     sim.need(slot.resolve()==slot and slot.is_file(),'Invalid or redirected franchise file')
     sim.need(requested is None or requested.casefold()==slot.stem.casefold(),
@@ -1153,6 +1844,18 @@ class SeedDiscovery(Driver):
         pass
 
 
+def current_seed_on_frame(save_dir,ocr,frame):
+    matches=set()
+    problem=None
+    for name in ocr.current_names(frame):
+        try:
+            matches.add(resolve_seed(save_dir,name))
+        except UnmatchedCurrentFile as exc:
+            problem=exc
+    sim.need(len(matches)<=1,'Current File OCR matched two different saves; no Save click was sent')
+    return next(iter(matches),None),problem
+
+
 def verify_current_seed(save_dir,requested,ocr,frame,fresh):
     # An unreadable frame can settle without changing the selected file.
     # Require two reads of the same unique disk file, never guess by mtime.
@@ -1161,11 +1864,12 @@ def verify_current_seed(save_dir,requested,ocr,frame,fresh):
     for attempt in range(5):
         if attempt:
             frame=fresh()
-        try:
-            seen=resolve_seed(save_dir,ocr.current_name(frame),requested)
-        except ValueError as exc:
-            problem=exc
+        seen,frame_problem=current_seed_on_frame(save_dir,ocr,frame)
+        if seen is None:
+            problem=frame_problem or problem
             continue
+        sim.need(requested is None or requested.casefold()==seen.stem.casefold(),
+                 'The open franchise does not match the optional --slot override')
         if confirmed is not None:
             sim.need(seen==confirmed,'Current File changed during detection')
             return seen
@@ -1177,9 +1881,12 @@ def verify_current_seed(save_dir,requested,ocr,frame,fresh):
 def initial(game,run,args,ocr):
     refs=rules()
     pins=sim.build_pins(game)
+    runtime=sim.runtime_pins(game)
+    source=sim.source_revision(HERE.parents[2])
     ref_pin=reference_pin()
-    print('Focus Madden within 25 seconds, with the saved franchise open at Training Camp.',flush=True)
+    print('Looking for the open Madden franchise at Training Camp (25 seconds).',flush=True)
     discovery=SeedDiscovery(game,ocr,refs)
+    discovery.acquire_start()
     form=discovery.open_save_form()
     sim.need(not ocr.unsaved(form),'This franchise is unsaved. Save it at Training Camp, then try again.')
     save_dir=game/'Saves'/'Saved'
@@ -1192,13 +1899,67 @@ def initial(game,run,args,ocr):
     sim.need(1<=seasons<=30-first_year,'Requested seasons exceed Madden\'s 30-year limit')
     sim.need('overwrite-confirm' in refs,'The reviewed overwrite dialog is missing')
     cfg={'game':str(game),'slot':slot.stem,'seed_sha256':sim.sha(data),'pins':pins,
+         'runtime_pins':runtime,'source_revision':source,
          'save_mode':'overwrite-current','checkpoint_only':True,'overwrite_pin':sim.sha(sim.stable_read(OVERWRITE)),
          'display_base':args.base_year,'first_year':first_year,'options':facts['options_raw'],
          'reference_pin':ref_pin,'detail':args.detail,'seasons':seasons,
-         'finish_offseason':not args.stop_before_final_offseason,'franchise_sim_storage':True}
+         'finish_offseason':not args.stop_before_final_offseason,'franchise_sim_storage':True,
+         'archive_root':str(game.parent/'FranchiseSim')}
+    # Pin the companion at the initial manually saved Training Camp. A
+    # replacement DLL must never start a run with an absent companion.
+    replacement=(game/'MaddenMods.dll').is_file() and 'replacement-progression'.encode('utf-16le') in (game/'MaddenMods.dll').read_bytes()
+    version=getattr(args,'progression_ledger_version',None)
+    if getattr(args,'_paired_context',None):
+        planned=args._paired_context[0]['seed']['ledger_version']
+        sim.need(version is None or version==planned,'Explicit ledger version disagrees with paired seed')
+        version=planned
+    version=wire.live_runtime_version(game,version)
+    ledger=read_progression_ledger(slot,data,required=replacement,version=version)
+    if ledger is not None:
+        cfg['progression_ledger_version']=ledger[:7].decode('ascii')
+    # Paired experiments bind the exact live seed, runtime and route.
+    # Ordinary launches retain existing behavior.
+    if getattr(args,'_paired_context',None):
+        from paired_experiment import guard_cfg
+        plan,path,arm=args._paired_context
+        if plan.get('before_market'):
+            cfg['paired_before_market']=True
+        cfg['paired_experiment']=guard_cfg(cfg,plan,path,arm)
+        branch=plan['arms'][arm]
+        if arm=='challenger' and plan['mode']=='parent/challenger' and branch['calibration'] in (70,71):
+            cfg['paired_parity']={k:branch[k] for k in ('calibration','bridge','offline_sha256')}
+            cfg['paired_parity'].update(seed_path=str(path.parent/arm/'Saved'/(branch['slot']+'.fra')),
+                                        ledger_path=str(path.parent/arm/'Progression'/(branch['slot']+('.progression' if plan['seed']['ledger_version']=='NPRT003' else '.fra.progression'))))
+        sim.need(ledger is not None and sim.sha(ledger)==plan['seed']['ledger_sha256'],
+                 'The paired seed companion changed during discovery')
+    if getattr(args,'fresh_trial71_gate',None):
+        folder=args.fresh_trial71_gate.resolve()
+        sim.need(folder.is_relative_to(PROJECT) and not folder.is_relative_to(game),'Fresh diagnostic folder must be outside install')
+        install=sim.jsonread(folder/'Installation.json')
+        opening=sim.jsonread(folder/'OpeningSeed.json')
+        from paired_experiment import hash_file
+        bridge=folder.parent/'OfflineModel.dll'
+        sim.need(install['calibration']==71 and install['run']==run.name and
+                 args.slot.casefold()==opening['slot'].casefold() and
+                 (first_year,seasons,args.base_year,args.detail,args.stop_before_final_offseason)==(0,15,2026,'reg-post',True),
+                 'Fresh Trial71 diagnostic route mismatch')
+        sim.need(all(hash_file(game/rel)==digest for rel,digest in (install['installed']|install['unchanged_database']).items()),
+                 'Fresh Trial71 runtime pin mismatch')
+        seed=folder/'OpeningCamp.fra'
+        comp=folder/'OpeningCamp.fra.progression'
+        sim.need(opening['management_cpu_six'] and ledger is not None and
+                 hash_file(seed)==opening['seed_sha256']==sim.sha(data) and
+                 hash_file(comp)==opening['ledger_sha256']==sim.sha(ledger) and
+                 hash_file(bridge)==install['offline'],
+                 'Fresh Trial71 opening pair or bridge pin mismatch')
+        cfg['fresh_trial71_gate']=True
+        cfg['paired_parity']={'calibration':71,'bridge':str(bridge),'offline_sha256':install['offline'],
+                              'seed_path':str(seed),'ledger_path':str(comp),'keys':['Reg2026','Post2026','Camp2027']}
     run.mkdir()
+
     output=sim.archive_directory(run,cfg,create=True)
     sim.record(run/'run.json',cfg)
+    # Close the seed discovery form without saving or archiving the opening Camp.
     return cfg,{'cursor':'camp','step':'save-done','save':'Camp','year':first_year,
                 'armed':None,'working_sha':sim.sha(data),'seed_archived':True,
                 'target': route.absolute_target(discovery.owner)}
@@ -1210,12 +1971,17 @@ def main():
     p.add_argument('--slot',help='Optional: require this exact seed name after auto-detection')
     p.add_argument('--seasons',type=int,help='By default, run the remaining career seasons')
     p.add_argument('--base-year',type=int,default=2026)
-    p.add_argument('--detail',choices=['all','selected','off','lean'],default='selected',
-                   help='lean: save Camp, Reg and Post only; simulate the offseason normally')
+    p.add_argument('--detail',choices=['all','selected','off','lean','reg-post'],default='selected',
+                   help='lean: save Camp, Reg and Post; reg-post: save Reg and Post only')
     p.add_argument('--stop-before-final-offseason',action='store_true')
     p.add_argument('--run',type=Path)
     p.add_argument('--resume',action='store_true')
+    p.add_argument('--paired-plan',type=Path,help='Optional verified matched-state experiment manifest')
+    p.add_argument('--paired-arm',choices=['parent','challenger'])
+    p.add_argument('--fresh-trial71-gate',type=Path,help='Pinned fresh Trial71 diagnostic (first Reg/Post and annual rollover)')
+    p.add_argument('--progression-ledger-version',choices=['NPRT001','NPRT002','NPRT003'],help='Exact live writer wire version; normally resolved from approved runtime pin')
     p.add_argument('--check-refs',action='store_true')
+    p.add_argument('--focus-check',action='store_true',help='Focus and capture Madden without sending game input')
     p.add_argument('--summarize',action='store_true',help='Generate Finance.csv from a saved run; no game input')
     args=p.parse_args()
     d=None
@@ -1230,16 +1996,46 @@ def main():
         game=args.game.resolve()
         sim.need(game.is_relative_to(PROJECT) and game.is_dir() and not HERE.is_relative_to(game),
                  'Use the Madden test install inside the project.')
+        if args.paired_plan or args.paired_arm:
+            sim.need(args.paired_plan and args.paired_arm and args.run and
+                     not (args.focus_check or args.summarize or args.check_refs),
+                     'Paired runs require an exact plan, arm and run path')
+            import paired_experiment as paired
+            plan,path=paired.guard_live(args.paired_plan,args.paired_arm,fresh=not args.resume)
+            branch=plan['arms'][args.paired_arm]
+            sim.need(game==Path(plan['game']) and args.run.resolve()==paired.RUNS/branch['run'],
+                     'Unexpected paired game or run path')
+            if not args.resume:
+                sim.need((args.slot,args.seasons,args.detail,args.base_year,args.stop_before_final_offseason)==
+                         (branch['slot'],2,plan['detail'],plan['display_base'],True),
+                         'Paired launch options do not match the plan')
+            args._paired_context=(plan,path,args.paired_arm)
+        if args.focus_check:
+            window=probe.Window(game)
+            target=window.prepare()
+            frame=window.sample(target)
+            with OCR() as ocr:
+                d=SeedDiscovery(game,ocr,rules())
+                d.w=window;d.owner=target
+                hits=[name for name in ('camp','file-screen') if d.known(frame,name)]
+                hits.extend(name for name in ('preseason-hub','regular-hub','wild-card',
+                            'super-bowl','pro-bowl','owner-hub') if d.refs[name].matches(frame))
+            print(f'Madden focus and client geometry: {target[2]}, normalized {frame.size}. '
+                  f'Verified franchise screen: {hits if hits else "none (rendering/route not verified)"}; no game input sent.',flush=True)
+            return 0
         root=REFS/'Runs'
         sim.need(root.resolve()==root,'Runs directory is redirected')
         root.mkdir(exist_ok=True)
         if args.summarize:
-            archive_root=game/'Saves'/'FranchiseSim'
-            sim.need(archive_root.is_dir() and archive_root.resolve()==archive_root,'No FranchiseSim output folder found')
-            choices=[p for p in sorted(archive_root.glob('Run-*'),reverse=True)
-                     if p.resolve()==p and p.is_dir() and any(p.glob('*.fra'))]
+            archive_roots=[p for p in (game.parent/'FranchiseSim',game/'Saves'/'FranchiseSim')
+                           if p.is_dir() and p.resolve()==p]
+            sim.need(bool(archive_roots),'No FranchiseSim output folder found')
+            choices=sorted([p for archive_root in archive_roots for p in archive_root.glob('Run-*')
+                            if p.resolve()==p and p.is_dir() and any(p.glob('*.fra'))],
+                           key=lambda p:(p.name,p.parent==game.parent/'FranchiseSim'),reverse=True)
             folder=(args.run.resolve() if args.run else (choices[0] if choices else None))
-            sim.need(folder is not None and folder.parent==archive_root,'Select a saved FranchiseSim run')
+            sim.need(folder is not None and folder.parent in archive_roots and folder.is_dir(),
+                     'Select a saved FranchiseSim run')
             run_config=root/folder.name/'run.json'
             base=sim.jsonread(run_config)['display_base'] if run_config.is_file() else args.base_year
             report,seasons,count=annual_finance.write_report(folder,base,audit)
@@ -1258,6 +2054,8 @@ def main():
         if args.resume:
             cfg=sim.jsonread(run/'run.json')
             state=sim.jsonread(run/'state.json')
+            sim.need(not cfg.get('paired_experiment') or getattr(args,'_paired_context',None),
+                     'Paired resume requires its original plan and arm')
             sim.need(state['step']!='complete','This run is already complete')
             sim.need(cfg['game']==str(game),'Resume must use the original install')
             seed=game/'Saves'/'Saved'/(cfg['slot']+'.fra')
@@ -1273,6 +2071,8 @@ def main():
             else:
                 sim.need(sim.sha(sim.stable_read(seed))==cfg['seed_sha256'],'Original seed changed')
             sim.need(sim.build_pins(game)==cfg['pins'],'Game build changed')
+            if 'runtime_pins' in cfg:
+                sim.need(sim.runtime_pins(game)==cfg['runtime_pins'],'Madden runtime or configuration changed')
             sim.need(reference_pin()==cfg['reference_pin'],'Screen references changed since this run began')
         # Windows drops this lock when the launcher closes or the process dies.
         # This prohibits a separate Resume command from racing the existing run.
@@ -1289,9 +2089,12 @@ def main():
                 d=Driver(game,run,cfg,state,ocr)
                 d.resuming=args.resume
                 if not args.resume:
+                    paired_args = (' --paired-plan "'+str(args._paired_context[1])+
+                                   '" --paired-arm "'+args._paired_context[2]+'"'
+                                   if getattr(args,'_paired_context',None) else '')
                     sim.publish(run/'Resume This Run.cmd',(
                         '@echo off\r\n"' + sys.executable + '" -B "' + str(HERE/'full_simulator.py')
-                        + '" --game "' + str(game) + '" --run "%~dp0." --resume\r\npause\r\n'
+                        + '" --game "' + str(game) + '" --run "%~dp0." --resume' + paired_args + '\r\npause\r\n'
                     ).encode('ascii'))
                 d.persist()
                 if state['step']=='report':
@@ -1302,7 +2105,13 @@ def main():
                     print(f'Complete. Checkpoints: {d.output}',flush=True)
                 else:
                     print(f'Detected Training Camp save: {cfg["slot"]}.' if not args.resume
-                          else 'Focus the same Madden window without changing screens.',flush=True)
+                          else 'Refocusing the same Madden window without changing screens.',flush=True)
+                    if args.resume:
+                        d.acquire_start()
+                    else:
+                        # SeedDiscovery already acquired it; refuse a different
+                        # game or changed viewport before the first route action.
+                        d.frame(25)
                     d.loop()
     except (OSError,ValueError,Wait,KeyError,TimeoutError) as exc:
         status=2

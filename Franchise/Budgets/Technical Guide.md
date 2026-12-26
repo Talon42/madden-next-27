@@ -141,3 +141,41 @@ Further reference:
 - Database/Research/Budgets/Long Franchise Audit.md (storage and limits)
 - Research/README.md
 - Tools/README.md
+
+## Draft pick contracts (test profile)
+
+Sign Draft Picks uses four-year contracts for both manual and CPU signings. Total and bonus are priced by overall pick, not player ratings or position. The 2026 cap-share benchmarks scale with the signing-year cap, so the first franchise draft uses the 2027 cap. Native base salary floors and contract schedules remain in force. The signing controls cannot edit salary, bonus or term. Free agents, undrafted rookies, veteran salaries and extensions are outside the trial.
+
+The next-installer profile builds with Gameplay/Build-Test.ps1 -Release and produces Gameplay/Build Output/RookieScaleRelease/MaddenMods.dll. The fullback test profile adds -KickoffPersonnelTrial -FullbackUiTrial -FullbackSimTrial -FullbackDraftTrial and produces Gameplay/Build Output/RookieScaleTrial/MaddenMods.dll. For local testing, match the target install's profile and follow the paired receipt procedure above. To adjust the slot curve, edit the APY or bonus anchors in Franchise/Budgets/Source/RookieScale.h, rebuild, and compare a manual quote and CPU signings from the same untouched Sign Draft Picks save. Restore the exact previous DLL and paired receipt to undo.
+
+Example: pick 28 in the 2027 test shows $19.44M over four years, including $9.16M in signing bonus. The rookie signing audit matched all 224 saved four-year schedules to their totals and bonuses and found the veteran SADP table unchanged. Recheck CAP-03 and CAP-05 in the next long franchise run; one draft does not establish league-wide cap usage.
+
+Native injury cap guard
+-----------------------
+InjuryCapGuard.cpp protects IR cap relief from stale injury rows after
+career-ending retirement or other team changes. At Patch 6 VA 6EA34D
+the guard checks PLAY.TGID against the requesting club before the
+native planner appends an INJY candidate. On mismatch or failed read,
+it returns to the next cursor iteration without adding the candidate.
+The guard at 7531A0 independently rejects an invalid IR commitment.
+Both native sites are signature checked and installed in one Detours
+transaction. No direct database mutation or change to legitimate IR
+rules, debt, salary curve or general quote helper 702340.
+
+Tests/InjuryCapGuardTests.cpp runs the real x86 append hook against a
+synthetic native stack and checks current membership, stale retired/FA
+players, read failure, invalid IDs/teams, register/flag preservation,
+and native commit behavior. Build via Gameplay/Build-Test.ps1 -Release;
+for the full test profile add -KickoffPersonnelTrial -FullbackUiTrial
+-FullbackSimTrial -FullbackDraftTrial -MarketDeadlineTrial
+-ReplacementProgressionTrial. Never stage a replacement-progression
+trial just to ship this guard. The installer stage uses the approved
+release runtime, not the installed experimental game DLL.
+
+Live validation: replay a copy of Post2034 from Run-20261222-141641-710
+through retirement and signing, checking the injury-cap-guard log,
+PLAY.TGID, effective payroll and TEAM.TMSA for Atlanta. Compare before
+and after. Verify real IR relief, team minimums and no spurious credits.
+The guard is automatic; no additional loose installed file or setting.
+See Franchise Experiment History.md for the evidence and exact staged
+build.

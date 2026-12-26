@@ -17,7 +17,7 @@ CATALOG_BASELINE={
 BANK="939da473cd4d8b6646a8f81cf1c3a057ac90106e0a4d44c2f8ceebb94fb7ce80"
 
 
-def receiver_bank(data,api):
+def receiver_bank(data,api,pinned=True):
     chunks={};p=0
     while p+8<=len(data):
         tag,n=struct.unpack_from("<4sI",data,p)
@@ -30,7 +30,7 @@ def receiver_bank(data,api):
     at=chunks[b"DATA"]+off
     api.need(codec==0 and n==expanded==57004 and at+n<=len(data),"Unapproved receiver bank")
     raw=data[at:at+n]
-    api.need(api.digest(raw)==BANK,"Unexpected approved PASSICON bank")
+    api.need(not pinned or api.digest(raw)==BANK,"Unexpected approved PASSICON bank")
     pages,pals,labels=struct.unpack_from("<III",raw,24)
     pixels=[]
     for j in range(13):
@@ -52,8 +52,8 @@ def sprite(raw,slot,palette):
     return img.convert("RGBA")
 
 
-def rebuild_receivers(approved,edits,api):
-    at,raw,slots,palettes=receiver_bank(approved,api)
+def rebuild_receivers(approved,edits,api,pinned=True):
+    at,raw,slots,palettes=receiver_bank(approved,api,pinned)
     used={0}
     for i,off in enumerate(slots):
         if i not in edits:
@@ -107,9 +107,11 @@ def validate_sheet(im,api):
                          f"Play Call artwork outside the ten native badge cells: {x},{y}")
 
 
-def prepare(folder,props,fingerprints,rows,observed,root,api):
+def prepare(folder,props,fingerprints,rows,observed,root,api,prior_folder=None,prior_receipt=None,reset=False):
+    import committed_art
     storage=api.stock_dir(root,"controller-artwork")
-    if not storage.exists() and not observed:
+    prior_receipt=prior_receipt or {'schema':2,'packs':{}}
+    if not storage.exists() and not observed and 'controller-artwork' not in prior_receipt['packs']:
         return None
     approved={
         ATLAS:api.read(api.safe(storage,"ApprovedPlayCall.png")),
@@ -119,19 +121,26 @@ def prepare(folder,props,fingerprints,rows,observed,root,api):
     for target,(_,before,approved_hash) in CATALOG_BASELINE.items():
         api.need(api.digest(approved[target])==approved_hash,f"Controller baseline changed: {target}")
         api.need(stock[target] is None or api.digest(stock[target])==before,f"Patch 6 baseline changed: {target}")
-    _,bank,slots,palettes=receiver_bank(approved[RECEIVERS],api)
-    archives={}; notes=[]; edits={}; labels={}
+    before,ledger,old=committed_art.previous_pack('controller-artwork',stock,props,rows,prior_folder,prior_receipt,api)
+    if reset:before,ledger,observed={},{},{}
+    current={**approved,**before}
+    at0,raw0,slots0,palettes0=receiver_bank(approved[RECEIVERS],api)
+    at,bank,slots,palettes=receiver_bank(current[RECEIVERS],api,pinned=False)
+    api.need((at,slots,palettes)==(at0,slots0,palettes0) and current[RECEIVERS][:at]==approved[RECEIVERS][:at] and current[RECEIVERS][at+len(bank):]==approved[RECEIVERS][at+len(bank):], 'Committed controller archive structure changed')
+    archives=dict(before); notes=[]; edits={}; labels={}
     for name,src in sorted(observed.items()):
         row=rows[name]
         target=row["archive"]
         rel=api.input_label(root,src)
-        png=api.read(src);fingerprints[rel]=api.digest(png)
+        png=api.read(src);h=api.digest(png)
+        if ledger.get(name,{}).get('sha256')==h:continue
+        ledger[name]={'sha256':h,'source':rel}
         with Image.open(BytesIO(png)) as im:
             api.need(im.format=="PNG" and im.size==(row["width"],row["height"]) and not getattr(im,"is_animated",False),
                      f"Wrong dimensions or format: {rel}")
             im=im.convert("RGBA")
         if target==ATLAS:
-            with Image.open(BytesIO(approved[target])) as baseline:
+            with Image.open(BytesIO(current[target])) as baseline:
                 if api.canonical(im)==api.canonical(baseline.convert("RGBA")):
                     continue
             validate_sheet(im,api)
@@ -144,7 +153,8 @@ def prepare(folder,props,fingerprints,rows,observed,root,api):
             if api.canonical(im)!=api.canonical(sprite(bank,slots[i],palettes[0])):
                 edits[i]=im;labels[i]=rel
     if edits:
-        archives[RECEIVERS],reduced=rebuild_receivers(approved[RECEIVERS],edits,api)
+        archives[RECEIVERS],reduced=rebuild_receivers(current[RECEIVERS],edits,api,pinned=False)
         notes.extend((RECEIVERS,f"153/PASSICON{i}",rel,reduced) for i,rel in labels.items())
+    archives={a:data for a,data in archives.items() if data!=approved[a]}
     return {"name":props["name"],"inputs":fingerprints,"stock":stock,"install_stock":approved,
-            "archives":archives,"notes":notes}
+            "archives":archives,"notes":notes,"textures":ledger,"old":old,"prior_folder":prior_folder}

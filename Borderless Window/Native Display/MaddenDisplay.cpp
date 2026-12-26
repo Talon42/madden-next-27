@@ -143,6 +143,7 @@ IDirect3DDevice9* presentDevice=nullptr;
 IDirect3DSwapChain9* presentChain=nullptr;
 HWND ownerWindow=nullptr,hostWindow=nullptr;
 constexpr UINT_PTR placementTimer=0x4D3035;
+constexpr UINT_PTR cursorFocusTimer=0x4D3036;
 constexpr wchar_t hostClass[]=L"Madden05NativePresentation";
 constexpr UINT togglePresentation=WM_APP+0x305;
 constexpr DWORD framedStyle=WS_OVERLAPPED|WS_CAPTION|WS_SYSMENU|WS_THICKFRAME;
@@ -188,9 +189,49 @@ LONG presents=0,warps=0;
 UINT menuInputWidth=0,menuInputHeight=0;
 decltype(&SetCursorPos) realSetCursor=SetCursorPos;
 decltype(&SetPhysicalCursorPos) realPhysicalCursor=SetPhysicalCursorPos;
+decltype(&ClipCursor) realClipCursor=ClipCursor;
+SRWLOCK cursorClipLock=SRWLOCK_INIT;
+RECT maddenClip={};
+bool maddenClipValid=false;
+
+void ReleaseMaddenClipLocked(){
+    // Another foreground program may have set its own clip after the
+    // focus switch. Clear only the matching rectangle this process set.
+    RECT now={};
+    if(maddenClipValid && GetClipCursor(&now) && EqualRect(&now,&maddenClip)){
+        if(realClipCursor(nullptr))Log("released Madden cursor confinement");
+        else return;
+    }
+    maddenClipValid=false;
+}
+
+void ReleaseMaddenClip(){
+    AcquireSRWLockExclusive(&cursorClipLock);
+    ReleaseMaddenClipLocked();
+    ReleaseSRWLockExclusive(&cursorClipLock);
+}
+
+BOOL WINAPI FocusClipCursor(const RECT* rect){
+    AcquireSRWLockExclusive(&cursorClipLock);
+    BOOL result=TRUE;
+    if(hostWindow && !SameProcessWindow(GetForegroundWindow())){
+        ReleaseMaddenClipLocked();
+    }else{
+        result=realClipCursor(rect);
+        if(result)maddenClipValid=rect && GetClipCursor(&maddenClip);
+    }
+    ReleaseSRWLockExclusive(&cursorClipLock);
+    return result;
+}
 bool KeepHostCursor(int x,int y){
-    if(!hostWindow || !ownerWindow || GetForegroundWindow()!=ownerWindow)return false;
-    if(GetWindowThreadProcessId(ownerWindow,nullptr)!=GetCurrentThreadId())return false;
+    if(!hostWindow || !ownerWindow)return false;
+    const HWND focused=GetForegroundWindow();
+    // An unfocused game must never reposition the desktop pointer.
+    // When Madden owns focus, preserve the existing owner-thread behavior
+    // and let native dialogs handle their own mouse coordinates.
+    if(SameProcessWindow(focused) &&
+       (focused!=ownerWindow || GetWindowThreadProcessId(ownerWindow,nullptr)!=GetCurrentThreadId()))
+        return false;
     const LONG n=InterlockedIncrement(&warps);
     if(n<=8 || n%300==0)Log("kept host pointer instead of game warp to (%d,%d), count=%ld",x,y,n);
     return true;
@@ -425,6 +466,7 @@ bool InstallPresentation(IDirect3DDevice9* d){
             DetourAttach(&(PVOID&)realChain,ChainToHost)==NO_ERROR &&
             DetourAttach(&(PVOID&)realSetCursor,NoHostWarp)==NO_ERROR &&
             DetourAttach(&(PVOID&)realPhysicalCursor,NoPhysicalHostWarp)==NO_ERROR &&
+            DetourAttach(&(PVOID&)realClipCursor,FocusClipCursor)==NO_ERROR &&
             DetourAttach(&(PVOID&)realReset,TraceReset)==NO_ERROR &&
             DetourAttach(&(PVOID&)realTarget,TraceTarget)==NO_ERROR &&
             DetourAttach(&(PVOID&)realViewport,TraceViewport)==NO_ERROR &&
@@ -447,6 +489,10 @@ bool IsMouseMessage(UINT msg){
 }
 LRESULT CALLBACK HostProc(HWND h,UINT msg,WPARAM w,LPARAM l){
     if(msg==WM_ERASEBKGND)return 1;
+    if(msg==WM_TIMER && w==cursorFocusTimer && h==hostWindow){
+        if(!SameProcessWindow(GetForegroundWindow()))ReleaseMaddenClip();
+        return 0;
+    }
     if(msg==WM_MOUSEACTIVATE){
         if(ownerWindow && GetForegroundWindow()!=ownerWindow)SetForegroundWindow(ownerWindow);
         return MA_NOACTIVATE;
@@ -457,10 +503,13 @@ LRESULT CALLBACK HostProc(HWND h,UINT msg,WPARAM w,LPARAM l){
         PostMessageW(ownerWindow,WM_CLOSE,0,0);return 0;
     }
     if(msg==WM_NCDESTROY && h==hostWindow){
+        KillTimer(h,cursorFocusTimer);
+        ReleaseMaddenClip();
         hostWindow=nullptr;movableWindow=altReturnHeld=false;
         if(ownerMessages){UnhookWindowsHookEx(ownerMessages);ownerMessages=nullptr;ownerHookThread=0;}
     }
     if(IsMouseMessage(msg) && SameProcessWindow(ownerWindow)){
+        if(GetForegroundWindow()!=ownerWindow)return 0;
         RECT target={},source={};
         if(GetClientRect(h,&target)&&GetClientRect(ownerWindow,&source)&&target.right>0&&target.bottom>0){
             POINT p={GET_X_LPARAM(l),GET_Y_LPARAM(l)};
@@ -572,6 +621,8 @@ void CALLBACK PlaceLater(HWND source,UINT,UINT_PTR id,DWORD){
         hostWindow=CreateWindowExW(WS_EX_TOOLWINDOW|WS_EX_NOACTIVATE,hostClass,L"Madden NFL 2005",WS_POPUP,
             mi.rcMonitor.left,mi.rcMonitor.top,mi.rcMonitor.right-mi.rcMonitor.left,
             mi.rcMonitor.bottom-mi.rcMonitor.top,ownerWindow,nullptr,wc.hInstance,nullptr);
+        if(hostWindow && !SetTimer(hostWindow,cursorFocusTimer,100,nullptr))
+            Log("unable to monitor inactive cursor confinement, error=%lu",GetLastError());
     }
     if(hostWindow && SetWindowPos(hostWindow,HWND_TOP,mi.rcMonitor.left,mi.rcMonitor.top,
         mi.rcMonitor.right-mi.rcMonitor.left,mi.rcMonitor.bottom-mi.rcMonitor.top,SWP_NOACTIVATE|SWP_SHOWWINDOW)){
