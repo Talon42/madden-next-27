@@ -10,6 +10,8 @@ MaddenNext27 is a Windows PC mod for the original Madden NFL 2005. The portable 
 - Windows and a writable location for the new game folder.
 - `MaddenNext27_Installer.exe`, the setup program. Patch 6 is included; you don't need a separate patch download.
 
+Before running the installer, you can compare its SHA-256 checksum with the published value in [Installer checksums](CHECKSUMS.md). The same checksum is listed in the corresponding release notes.
+
 ## Install
 
 1. Open **`MaddenNext27_Installer.exe`**.
