@@ -57,3 +57,7 @@ All saves and game settings are in the game folder under **`Saves`**.
 - [Mod manifest specification](MOD-MANIFEST.md) and [contributor workflow](AGENTS.md)
 
 Keep disc images, patch binaries, saves, playable installs, and build outputs out of Git.
+
+## License and attribution
+
+Madden NEXT 27 is an unofficial, free, non-commercial fan project. Original project work is provided for private, personal use only. Unauthorized redistribution, rebranding, repackaging, and commercial use are prohibited. See the [project license](LICENSE) for permitted uses and written permission requirements. Third-party materials retain their own licenses and rights; the original game must be lawfully obtained.
