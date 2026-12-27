@@ -15,7 +15,11 @@
 #include <cstdio>
 #include <cctype>
 #include <utility>
+#include <intrin.h>
+#include <exception>
 #include "ReplacementModel.h"
+#include "RetirementLongevity.h"
+#include "ProductionCDF.h"
 #include "ReplacementSavePair.h"
 #include "CampDisplay.h"
 #include "../../../Gameplay/Runtime/ModuleRegistry.h"
@@ -29,9 +33,16 @@ using Overall=int(__cdecl*)(int,const int*,int);
 using Tendency=int(__cdecl*)(int,int,const int*);
 using Save=int(__cdecl*)(unsigned,const char*,unsigned,unsigned);
 using Annual=int(__cdecl*)(unsigned);
+using Retirement=int(__cdecl*)();
 using Callback=void(__cdecl*)(void*,void*,unsigned char*);
 Query query{};Close closeCursor{};Overall overall{};Tendency tendency{};
 Save nativeSave{},nativeLoad{};Annual nativeAnnual{};Callback oldGame{};
+Retirement nativeRetirement{};
+std::uintptr_t retirementContinue{},retirementSkip{};
+std::map<int,Player> retirementPlayers;
+std::set<int> retirementInjured;
+DWORD retirementThread{};
+unsigned retirementDeferrals{};
 unsigned char* image{};std::uintptr_t originalAge{},afterAge{};
 std::filesystem::path saveDir,activeSlot;
 std::recursive_mutex storageLock;
@@ -190,6 +201,64 @@ bool Collect(int year,int phase,int lo,int hi,const std::map<int,Player>& player
     Gameplay::LogFormat(L"replacement-progression","Evidence games=%u stat rows=%u phase=%d week=%d-%d",static_cast<unsigned>(games.size()),static_cast<unsigned>(seen.size()),phase,lo,hi);
     return true;
 }
+// Regular-season cumulative production is independent of credited depth/grade.
+bool ReadProductionQuality(int year,int stage,const std::map<int,Player>& players,std::map<int,double>& quality){
+    if(stage==0){for(const auto& p:players)quality.emplace(p.first,-1.);return true;}
+    constexpr std::array<const char*,8> of={"DIGP","ayas","dtas","ayus","dtus","accs","aycs","dtcs"};
+    constexpr std::array<const char*,8> df={"DIGP","atds","asls","ksls","ltds","dpds","niss","ffls"};
+    std::vector<std::array<int,8>> o,d;
+    if(!ReadRows("FOSP",of,o,"where ('RYES' = \x85)",year)||o.empty()||
+       !ReadRows("EDSP",df,d,"where ('RYES' = \x85)",year)||d.empty())return false;
+    std::map<int,std::array<int,8>> om,dm;
+    for(const auto& r:o)if(r[0]<0||r[0]>=32768||!om.emplace(r[0],r).second)return false;
+    for(const auto& r:d)if(r[0]<0||r[0]>=32768||!dm.emplace(r[0],r).second)return false;
+    for(const auto& p:players){
+        const int id=p.first,pos=p.second.pos;
+        std::array<int,5> v{};const auto a=om.find(id);const auto b=dm.find(id);
+        if(a!=om.end()){
+            const auto& x=a->second;
+            const int py=ProductionCDF::SignedYards(x[1],15),ry=ProductionCDF::SignedYards(x[3],14),cy=ProductionCDF::SignedYards(x[6],14);
+            if(pos==0)v={py,x[2]};else if(pos==1)v={ry+cy,x[4]+x[7]};else if(pos==3||pos==4)v={x[5],cy,x[7]};
+        }
+        if(b!=dm.end()){
+            const auto& x=b->second;const int tackles=x[1]+x[2];
+            if(pos>=10&&pos<=12)v={x[3],x[4],tackles};
+            else if(pos>=13&&pos<=15)v={tackles,x[4],x[3],x[5],x[6]};
+            else if(pos>=16&&pos<=18)v={tackles,x[5],x[6],x[7]};
+        }
+        quality.emplace(id,ProductionCDF::Quality(pos,v));
+    }
+    return true;
+}
+// Recompute actual regular usage from the save's existing cumulative statistics.
+// Current window grade/credit remains separate. Regular box stats are retained
+// through the playoff checkpoint; only regular box-stat load is used. The
+// year-scoped PSNG field uses the same native cumulative counts as archived replay.
+bool ReadObservedUse(int year,int stage,int phase,int high,const std::map<int,Player>& players,
+                     const std::map<int,Evidence>& current,std::map<int,double>& observed) {
+    if(stage==0){for(const auto& p:players)observed.emplace(p.first,0.);return true;}
+    if(stage<1||stage>4||(stage<4&&(phase!=25||high!=(stage==1?4:stage==2?10:17))))return false;
+    std::map<int,Evidence> cumulative;
+    const auto* source=&current;
+    if(stage>=2){
+        if(!Collect(year,25,0,stage==4?17:high,players,cumulative))return false;
+        source=&cumulative;
+    }
+    constexpr std::array<const char*,2> df={"DIGP","pdgs"};
+    std::vector<std::array<int,2>> downs;
+    if(!ReadRows("GNSP",df,downs,"where ('RYES' = \x85)",year)||downs.empty())return false;
+    std::map<int,int> counts;
+    for(const auto& x:downs){
+        if(x[0]<0||x[0]>=32768||x[1]<0||x[1]>511||!counts.emplace(x[0],x[1]).second)return false;
+    }
+    for(const auto& p:players){
+        auto c=counts.find(p.first); auto e=source->find(p.first);
+        if(e==source->end())return false;
+        const double u=ObservedPracticeUse(c==counts.end()?0:c->second,e->second.load);
+        if(u<0.||!observed.emplace(p.first,u).second)return false;
+    }
+    return observed.size()==players.size();
+}
 // Every attribute that BookGrade can change is stored and independently
 // verified. Native gameplay injury changes are not overwritten.
 constexpr std::array<int,11> DevelopmentWriteFields={4,5,6,8,9,10,11,12,13,14,17};
@@ -263,6 +332,10 @@ bool Commit(int yr,int stage,int phase,int low,int high) {
     if(stage!=4&&stage!=globalStage+1){Err(L"missed checkpoint");return false;}
     std::map<int,Evidence> ev;
     if(stage>0&&!Collect(yr,phase,low,high,p,ev)){Err(L"stat extraction");return false;}
+    std::map<int,double> observed;
+    if(!ReadObservedUse(yr,stage,phase,high,p,ev,observed)){Err(L"cumulative positional usage extraction");return false;}
+    std::map<int,double> production;
+    if(!ReadProductionQuality(yr,stage,p,production)){Err(L"cumulative production extraction");return false;}
     auto pending=states;
     std::vector<std::pair<Player,Player>> edits;
     for(auto& pair:p) {
@@ -275,7 +348,7 @@ bool Commit(int yr,int stage,int phase,int low,int high) {
             }else i=pending.emplace(key,Start(next,yr,seed)).first;
         }
         if(i->second.pos!=next.pos){if(stage==4)continue;auto s=Start(next,yr,seed);next.traits=old.traits;s.base=old.traits;s.stage=stage-1;s.work=0;i->second=s;}
-        if(!Book(next,i->second,stage,ev[pair.first],seed,TrialCalibration)){Err(L"development ledger");return false;}
+        if(!Book(next,i->second,stage,ev[pair.first],seed,TrialCalibration,observed.at(pair.first),production.at(pair.first))){Err(L"development ledger");return false;}
         if(next.traits!=old.traits){
             for(int j=0;j<19;++j)if(next.traits[j]!=old.traits[j]&&
                 std::find(DevelopmentWriteFields.begin(),DevelopmentWriteFields.end(),j)==DevelopmentWriteFields.end()){
@@ -516,6 +589,84 @@ int __cdecl AnnualHook(unsigned arg){
     if(!technicalOK){poison=true;Err(L"annual technical aging failed; reload the last saved checkpoint");return Failure;}
     lastAged=yearState;Gameplay::LogFormat(L"replacement-progression","ANNUAL completed year=%d",yearState);return 0;
 }
+// Retirement is the later native MCSA14 function, not the annual rating callback.
+int __cdecl RetirementHook(){
+    // Exact sole direct caller; all private query cursors close before native opens its own.
+    if(_ReturnAddress()!=image+0x3794b8)return nativeRetirement();
+    std::lock_guard<std::recursive_mutex> lock(storageLock);
+    if(retirementThread){
+        const DWORD prior=retirementThread;retirementThread=0;
+        int rc=nativeRetirement();retirementThread=prior;return rc;
+    }
+    if(!enabled||poison||!seed||lastAged!=yearState||globalStage<3){
+        Gameplay::LogFormat(L"retirement-longevity","Stock fallback: progression checkpoint ready=%d aged=%d year=%d stage=%d",enabled&&!poison&&seed?1:0,lastAged,yearState,globalStage);
+        return nativeRetirement();
+    }
+    Calendar c{};int stage=-1;
+    if(!CalendarRead(c)||c.mode!=2||c.year!=yearState||query(nullptr,"select 'ASCM' into \x85 from 'NIOM'\n",&stage)||stage!=14){
+        Gameplay::LogFormat(L"retirement-longevity","Stock fallback: calendar year=%d expected=%d mode=%d stage=%d",c.year,yearState,c.mode,stage);
+        return nativeRetirement();
+    }
+    retirementPlayers.clear();retirementInjured.clear();
+    bool ok=false;
+    try {
+        if(ReadPlayers(retirementPlayers,true)){
+            constexpr std::array<const char*,1> inf={"DIGP"};
+            std::vector<std::array<int,1>> inj;
+            if(ReadRows("YJNI",inf,inj,"")){
+                ok=true;
+                for(const auto& a:inj){
+                    if(a[0]<0||a[0]>=32768){ok=false;break;}
+                    retirementInjured.insert(a[0]);
+                }
+            }
+        }
+    } catch (const std::exception&) { ok=false; }
+    if(!ok){
+        retirementPlayers.clear();retirementInjured.clear();
+        Gameplay::LogComponent(L"retirement-longevity",L"Stock fallback: native player or injury census unavailable.");
+        return nativeRetirement();
+    }
+    retirementThread=GetCurrentThreadId();retirementDeferrals=0;
+    const int rc=nativeRetirement();
+    retirementThread=0;retirementPlayers.clear();retirementInjured.clear();
+    Gameplay::LogFormat(L"retirement-longevity","Native ordinary retirement year=%d deferred=%u result=%d",yearState,retirementDeferrals,rc);
+    return rc;
+}
+extern "C" int __cdecl AdjustNativeRetirement(const void* frame,int score){
+    if(!frame||score>45||score<0||!retirementThread||retirementThread!=GetCurrentThreadId())return score;
+    const auto* f=static_cast<const unsigned char*>(frame);
+    const auto read=[&](unsigned off){int v{};std::memcpy(&v,f+off,sizeof v);return v;};
+    const int id=read(0x14),team=read(0x18),ovr=read(0x20),phase=read(0x24),eff=read(0x2c),pos=read(0x30),age=read(0x34),plpl=read(0x3c);
+    const auto it=retirementPlayers.find(id);
+    if(it==retirementPlayers.end()||retirementInjured.count(id))return score;
+    const Player& p=it->second;
+    if(p.team!=team||p.ovr!=ovr||p.pos!=pos||p.age!=age||p.pos<0||p.pos>20)return score;
+    // Native PLRP packed PAGE/RERA tables are the exact source just used by native.
+    const auto* rules=image+0xa50904+2*p.pos;
+    const int adjusted=Longevity::AdjustScore(p,yearState,seed,score,eff,phase,plpl,true,rules[0],rules[1]);
+    if(adjusted!=score)++retirementDeferrals;
+    return adjusted;
+}
+__declspec(naked) void RetirementBridge(){
+    __asm {
+        pushfd
+        pushad
+        lea eax,[esp+36]
+        push edx
+        push eax
+        call AdjustNativeRetirement
+        add esp,8
+        mov [esp+20],eax
+        popad
+        popfd
+        cmp edx,45
+        jg deferred
+        jmp dword ptr [retirementContinue]
+    deferred:
+        jmp dword ptr [retirementSkip]
+    }
+}
 template<std::size_t N> bool Match(unsigned rva,const unsigned char(&sig)[N]) {
     MEMORY_BASIC_INFORMATION m{};auto* p=image+rva;
     return VirtualQuery(p,&m,sizeof m)&&m.AllocationBase==image&&m.State==MEM_COMMIT&&!(m.Protect&(PAGE_NOACCESS|PAGE_GUARD))&&
@@ -579,8 +730,11 @@ Gameplay::ModuleResult Install(const Gameplay::ModuleContext& ctx) {
     constexpr unsigned char saveSig[]={0x81,0xec,0x84,0x01,0x00,0x00,0x56,0x57,0x6a,0x40,0x68,0x47,0xaa,0x80,0x00};
     constexpr unsigned char loadSig[]={0x81,0xec,0x84,0x01,0x00,0x00,0x53,0x56,0x57,0x6a,0x40,0x68,0x47,0xaa,0x80,0x00};
     constexpr unsigned char annualSig[]={0x83,0xec,0x08,0x8d,0x44,0x24,0x04,0x50};
+    constexpr unsigned char retirementSig[]={0x83,0xec,0x5c,0x53,0x55,0x8d,0x44,0x24,0x24};
+    constexpr unsigned char retirementCallerSig[]={0xe8,0x88,0xd5,0x08,0x00,0x8b,0xf0};
+    constexpr unsigned char retirementScoreSig[]={0x83,0xfa,0x2d,0x0f,0x8f,0x5e,0x01,0x00,0x00};
     constexpr unsigned char querySig[]={0xa1,0x00,0xa6,0xe1,0x00,0x8b,0x15,0x04,0xa6,0xe1,0x00};
-    if(!Match(0x36c9c7,regSig)||!Match(0x36be70,ageSig)||!Match(0x1e6f80,saveSig)||!Match(0x1e7090,loadSig)||!Match(0x36c6a0,annualSig)||!Match(0x2b5eb0,querySig))
+    if(reinterpret_cast<std::uintptr_t>(image)!=0x400000||!Match(0x36c9c7,regSig)||!Match(0x36be70,ageSig)||!Match(0x1e6f80,saveSig)||!Match(0x1e7090,loadSig)||!Match(0x36c6a0,annualSig)||!Match(0x2b5eb0,querySig)||!Match(0x406a40,retirementSig)||!Match(0x3794b3,retirementCallerSig)||!Match(0x406ddb,retirementScoreSig))
         return {ctx.startup?S::Pending:S::Failed,L"Replacement progression signature mismatch"};
     query=reinterpret_cast<Query>(image+0x2b5eb0);closeCursor=reinterpret_cast<Close>(image+0x2b3750);
     overall=reinterpret_cast<Overall>(image+0x30a750);tendency=reinterpret_cast<Tendency>(image+0x305c90);
@@ -591,16 +745,22 @@ Gameplay::ModuleResult Install(const Gameplay::ModuleContext& ctx) {
     if(!EnsureStorage(saveDir))return {S::Failed,L"Cannot create or validate Saves/Progression"};
     Reconcile(true);
     nativeSave=reinterpret_cast<Save>(image+0x1e6f80);nativeLoad=reinterpret_cast<Save>(image+0x1e7090);nativeAnnual=reinterpret_cast<Annual>(image+0x36c6a0);
+    nativeRetirement=reinterpret_cast<Retirement>(image+0x406a40);
+    retirementContinue=reinterpret_cast<std::uintptr_t>(image+0x406de4);retirementSkip=reinterpret_cast<std::uintptr_t>(image+0x406f42);
     if(DetourTransactionBegin()!=NO_ERROR)return {S::Failed};
     if(DetourUpdateThread(GetCurrentThread())!=NO_ERROR||DetourAttach(reinterpret_cast<PVOID*>(&nativeSave),SaveHook)!=NO_ERROR||
        DetourAttach(reinterpret_cast<PVOID*>(&nativeLoad),LoadHook)!=NO_ERROR||
-       DetourAttach(reinterpret_cast<PVOID*>(&nativeAnnual),AnnualHook)!=NO_ERROR){DetourTransactionAbort();return {S::Failed};}
+       DetourAttach(reinterpret_cast<PVOID*>(&nativeAnnual),AnnualHook)!=NO_ERROR||
+       DetourAttach(reinterpret_cast<PVOID*>(&nativeRetirement),RetirementHook)!=NO_ERROR){DetourTransactionAbort();return {S::Failed};}
     unsigned char j[6]={0xe9,0,0,0,0,0x90};auto off=static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(&AgeBridge)-reinterpret_cast<std::uintptr_t>(image+0x36be75));
     std::memcpy(j+1,&off,4);auto cb=reinterpret_cast<std::uint32_t>(&GameCallback);
-    if(!Patch(image+0x36be70,j,6)||!Patch(image+0x36c9c8,&cb,4)){
-        Patch(image+0x36be70,ageSig,6);Patch(image+0x36c9c8,regSig+1,4);DetourTransactionAbort();return {S::Failed};}
-    if(DetourTransactionCommit()!=NO_ERROR){Patch(image+0x36be70,ageSig,6);Patch(image+0x36c9c8,regSig+1,4);return {S::Failed};}
+    unsigned char rj[9]={0xe9,0,0,0,0,0x90,0x90,0x90,0x90};
+    auto roff=static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(&RetirementBridge)-reinterpret_cast<std::uintptr_t>(image+0x406de0));std::memcpy(rj+1,&roff,4);
+    if(!Patch(image+0x36be70,j,6)||!Patch(image+0x36c9c8,&cb,4)||!Patch(image+0x406ddb,rj,9)){
+        Patch(image+0x36be70,ageSig,6);Patch(image+0x36c9c8,regSig+1,4);Patch(image+0x406ddb,retirementScoreSig,9);DetourTransactionAbort();return {S::Failed};}
+    if(DetourTransactionCommit()!=NO_ERROR){Patch(image+0x36be70,ageSig,6);Patch(image+0x36c9c8,regSig+1,4);Patch(image+0x406ddb,retirementScoreSig,9);return {S::Failed};}
     installed=true;
+    Gameplay::LogComponent(L"retirement-longevity",L"Native ordinary retirement and rare durable QB aging exploratory hooks armed.");
     displayHooksReady=ctx.startup&&InstallDisplayHooks();
     Gameplay::LogFormat(L"camp-display","optional cumulative display hooks=%u",displayHooksReady?1u:0u);
     HMODULE held=nullptr;

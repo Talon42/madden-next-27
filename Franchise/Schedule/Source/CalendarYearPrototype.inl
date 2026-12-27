@@ -62,6 +62,65 @@ static int __cdecl ActiveFranchiseYearText(char* dst,const char* fmt,unsigned le
 
 
 
+// Player Information -> History has two native consumers. Their calendar
+// inputs are signed acquisition offsets (start season minus PLAY.PYWT), which
+// can be earlier than the 2004 season anchor. Never change SEAI or native
+// transactions. Unsupported or unverified acquisition methods use native N/A.
+static constexpr unsigned AcquisitionHistoryYear(unsigned legacy, bool modern) {
+    return modern && legacy>=1973u && legacy<=2034u ? legacy+22u : legacy;
+}
+static_assert(AcquisitionHistoryYear(2003,true)==2025);
+static_assert(AcquisitionHistoryYear(1998,true)==2020);
+static_assert(AcquisitionHistoryYear(2004,true)==2026);
+static_assert(AcquisitionHistoryYear(2033,true)==2055);
+static_assert(AcquisitionHistoryYear(2003,false)==2003);
+
+using AcquireBoundedFormat=int(__cdecl*)(char*,unsigned,const char*,...);
+static int __cdecl PlayerAcquisitionCardYearImpl(char* dst,unsigned size,const char* fmt,unsigned legacy,unsigned source) {
+    auto format=reinterpret_cast<AcquireBoundedFormat>(engine+0x28f3d0);
+    constexpr unsigned kAcquiredFormat=0x41c6b8;
+    if(fmt!=reinterpret_cast<const char*>(engine+kAcquiredFormat) || !HasPresentedCalendar())
+        return format(dst,size,fmt,legacy);
+    if(source==1023u && dst && size) {
+        dst[0]='\0'; // Existing native N/A method line is retained.
+        return 0;
+    }
+    return format(dst,size,fmt,AcquisitionHistoryYear(legacy,true));
+}
+
+__declspec(naked) static int PlayerAcquisitionCardYear() {
+    __asm {
+        // The call site 0x157a1b has four pushed arguments. Relative to
+        // entry ESP, the already queried PPTI is at 0x38. The hook does
+        // not query again, change the frame, or edit any player fields.
+        mov eax,[esp+38h]
+        push eax
+        push dword ptr [esp+14h]
+        push dword ptr [esp+14h]
+        push dword ptr [esp+14h]
+        push dword ptr [esp+14h]
+        call PlayerAcquisitionCardYearImpl
+        add esp,20
+        ret
+    }
+}
+
+static int __cdecl PlayerAcquisitionTableYear(char* dst,const char* fmt,unsigned legacy) {
+    using Format=int(__cdecl*)(char*,const char*,...);
+    auto format=reinterpret_cast<Format>(engine+0x3fe1a4);
+    if(fmt!=reinterpret_cast<const char*>(engine+0x40ab44) || !HasPresentedCalendar())
+        return format(dst,fmt,legacy);
+    // The VM method's own next statement reads this same selected player
+    // word and queries PPTI. Check only the unknown method, never a save.
+    unsigned short player=0;
+    std::memcpy(&player,engine+0x4c6bd8,sizeof player);
+    constexpr char get[]="select 'ITPP' into \x82 from 'YALP' where ('DIGP' = \x85)\n";
+    unsigned source=0;
+    if(!runQuery(nullptr,get,&source,static_cast<unsigned>(player)) && source==1023u)
+        return format(dst,"%s","N/A");
+    return format(dst,fmt,AcquisitionHistoryYear(legacy,true));
+}
+
 // The Play Week UI command at 2600a3 returns the featured matchup's year
 // index, phase, and two team IDs. Rebase only the outgoing UI year.
 static std::uintptr_t gotwUiResume=0;
@@ -170,7 +229,25 @@ static bool InstallCalendarYearPrototype(const unsigned char* base) {
        std::memcmp(base+0x24ee8a,careerGrid,sizeof careerGrid)) {
         PrototypeLog("player career grid signature mismatch",0x24ee8a);return false;
     }
+    const unsigned char acquisitionCard[]={
+        0x8b,0x54,0x24,0x1c,0x2b,0x54,0x24,0x20,0x81,0xc2,0xd4,0x07,0,0,
+        0x52,0x68,0xb8,0xc6,0x81,0,0x56,0x57,0xe8,0xb0,0x79,0x13,0,
+        0x83,0xc4,0x10,0x8b,0x4c,0x24,0x24};
+    const unsigned char acquisitionTable[]={
+        0x2b,0xf1,0x81,0xc6,0xd4,0x07,0,0,0x56,0x68,0x44,0xab,0x80,0,
+        0x52,0xe8,0x25,0,0x1b,0,0x83,0xc4,0x0c,0x5e,0x5b,0xeb,0x0a};
+    constexpr char acquiredFormat[]="Acquired in: %d";
+    if(!Readable(base+0x157a05,sizeof acquisitionCard,base) ||
+       std::memcmp(base+0x157a05,acquisitionCard,sizeof acquisitionCard) ||
+       !Readable(base+0x24e16b,sizeof acquisitionTable,base) ||
+       std::memcmp(base+0x24e16b,acquisitionTable,sizeof acquisitionTable) ||
+       !Readable(base+0x41c6b8,sizeof acquiredFormat,base) ||
+       std::memcmp(base+0x41c6b8,acquiredFormat,sizeof acquiredFormat) ||
+       !Readable(base+0x4c6bd8,2,base)) {
+        PrototypeLog("player acquisition year signature mismatch",0x157a1b);return false;
+    }
     const Site sites[]={
+        {0x157a1b,0x28f3d0,reinterpret_cast<void*>(PlayerAcquisitionCardYear)},
         {0x24ee8a,0x24e600,reinterpret_cast<void*>(PlayerCareerGridBaseYear)},
         {0x15bdd3,0x28f3d0,reinterpret_cast<void*>(PlayerStatsYearText)},        {0x25dc5e,0x1360,reinterpret_cast<void*>(ScheduleRegularAnchor)},
         {0x25dc72,0x1380,reinterpret_cast<void*>(SchedulePreseasonAnchor)},
@@ -189,7 +266,7 @@ static bool InstallCalendarYearPrototype(const unsigned char* base) {
         {0x2726ae,0x3fe1a4,reinterpret_cast<void*>(ActiveFranchiseYearText<0x2726ae>)},
         {0x24ecaa,0x3fe1a4,reinterpret_cast<void*>(ActiveFranchiseYearText<0x24ecaa>)},
         {0x25c2a5,0x3fe1a4,reinterpret_cast<void*>(ActiveFranchiseYearText<0x25c2a5>)},
-        {0x24e17a,0x3fe1a4,reinterpret_cast<void*>(ActiveFranchiseYearText<0x24e17a>)}
+        {0x24e17a,0x3fe1a4,reinterpret_cast<void*>(PlayerAcquisitionTableYear)}
     };
     for(const auto& s:sites) {
         const auto* call=base+s.offset;

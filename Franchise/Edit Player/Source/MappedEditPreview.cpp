@@ -42,10 +42,19 @@ Gameplay::ModuleResult CommitGuardTick(const Gameplay::ModuleContext& ctx) {
 #include <initializer_list>
 #include "../../../Rosters/Portraits/Source/PortraitBound.h"
 #include "../../../Rosters/Portraits/Source/PortraitArchiveGuard.h"
+#include "../../../Rosters/Portraits/Source/CoachTeamInfoLayout.h"
 #include <tlhelp32.h>
+#include "StableFeelingsNative.h"
 namespace ManualExtension { bool ConsumeExtensionScene(unsigned,unsigned,unsigned*); bool FinishExtensionScene(const unsigned char*); void ObserveContractScene(unsigned,unsigned,const unsigned char*); }
+#ifdef MADDEN_ROOKIE_SCALE_TRIAL
+#include "../../../Franchise/Budgets/Source/RookieAutoSignScene.h"
+#include "../../../Franchise/Budgets/Source/RookieCoachManagementScene.h"
+#include "../../../Franchise/Budgets/Source/RookieSkipScene.h"
+namespace RookieScaleTrial { bool RookieSceneEligible(); void RookieSceneActivated(unsigned char* clone); bool RookieCoachManagementReady(); bool RookieSkipSceneEligible(); void RookieSkipSceneActivated(unsigned char* clone); }
+#endif
 #ifdef MADDEN_FULLBACK_UI_TRIAL
 #include "../../../Playbooks/Source/FullbackFantasyScene.h"
+#include "BreakdownBacking.h"
 namespace FullbackUiTrial { bool SceneEnabled(); }
 #endif
 
@@ -187,6 +196,8 @@ void MaybeApplyPortraitBound(const Gameplay::ModuleContext& ctx){
 }
 
 #include "Flow.inc"
+#include "TeamManagementBacking.h"
+#include "TeamManagementCap.h"
 #ifdef MADDEN_EDIT_PLAYER_PRODUCTION
 #include "ReadOnlyNames.inc"
 #endif
@@ -194,6 +205,79 @@ void* __cdecl OpenStockOrPreview(unsigned group,unsigned scene) {
     auto* stock=static_cast<unsigned char*>(fetchStock(group,scene));
     group &= 65535;
     scene &= 65535;
+    // Exact stock Team Information scene: shift the coach sprite only.
+    if(CoachTeamInfoLayout::Scope(group,scene) && stock) {
+        MEMORY_BASIC_INFORMATION mem{};
+        if(!VirtualQuery(stock,&mem,sizeof mem)||mem.State!=MEM_COMMIT||
+           (mem.Protect&(PAGE_GUARD|PAGE_NOACCESS))) return stock;
+        const auto offset=reinterpret_cast<std::uintptr_t>(stock)-reinterpret_cast<std::uintptr_t>(mem.BaseAddress);
+        if(offset>mem.RegionSize || CoachTeamInfoLayout::Size>mem.RegionSize-offset ||
+           !HasHash(stock,static_cast<DWORD>(CoachTeamInfoLayout::Size),CoachTeamInfoLayout::Hash)) return stock;
+        auto* dst=static_cast<unsigned char*>(HeapAlloc(GetProcessHeap(),0,CoachTeamInfoLayout::Size));
+        if(!dst) return stock;
+        std::memcpy(dst,stock,CoachTeamInfoLayout::Size);
+        if(!CoachTeamInfoLayout::Patch(group,scene,dst,CoachTeamInfoLayout::Size)) {
+            HeapFree(GetProcessHeap(),0,dst);
+            return stock;
+        }
+        return dst;
+    }
+#ifdef MADDEN_ROOKIE_SCALE_TRIAL
+    // Two exact stock routes share the Coach Management child graph.
+    if(RookieCoachManagementScene::Route(group,scene) && RookieScaleTrial::RookieCoachManagementReady() && stock) {
+        MEMORY_BASIC_INFORMATION mem{};
+        if(!VirtualQuery(stock,&mem,sizeof mem) || mem.State!=MEM_COMMIT ||
+           (mem.Protect&(PAGE_GUARD|PAGE_NOACCESS))) return stock;
+        const auto offset=reinterpret_cast<std::uintptr_t>(stock)-reinterpret_cast<std::uintptr_t>(mem.BaseAddress);
+        if(offset>mem.RegionSize || RookieCoachManagementScene::Size>mem.RegionSize-offset ||
+           !HasHash(stock,static_cast<DWORD>(RookieCoachManagementScene::Size),RookieCoachManagementScene::Hash)) return stock;
+        auto* dst=static_cast<unsigned char*>(HeapAlloc(GetProcessHeap(),0,RookieCoachManagementScene::Size));
+        if(!dst) return stock;
+        std::memcpy(dst,stock,RookieCoachManagementScene::Size);
+        if(!RookieCoachManagementScene::Patch(dst,RookieCoachManagementScene::Size)) {
+            HeapFree(GetProcessHeap(),0,dst);
+            return stock;
+        }
+        return dst;
+    }
+    // Exact offseason schedule scene; only the confirmed Skip All route.
+    if(group==16 && scene==8 && RookieScaleTrial::RookieSkipSceneEligible() && stock) {
+        MEMORY_BASIC_INFORMATION mem{};
+        if(!VirtualQuery(stock,&mem,sizeof mem) || mem.State!=MEM_COMMIT ||
+           (mem.Protect&(PAGE_GUARD|PAGE_NOACCESS))) return stock;
+        const auto offset=reinterpret_cast<std::uintptr_t>(stock)-reinterpret_cast<std::uintptr_t>(mem.BaseAddress);
+        if(offset>mem.RegionSize || RookieSkipScene::Size>mem.RegionSize-offset ||
+           !HasHash(stock,static_cast<DWORD>(RookieSkipScene::Size),RookieSkipScene::Hash)) return stock;
+        auto* dst=static_cast<unsigned char*>(HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,RookieSkipScene::PatchedSize));
+        if(!dst) return stock;
+        std::memcpy(dst,stock,RookieSkipScene::Size);
+        if(!RookieSkipScene::Patch(dst,RookieSkipScene::PatchedSize)) {
+            HeapFree(GetProcessHeap(),0,dst);
+            return stock;
+        }
+        RookieScaleTrial::RookieSkipSceneActivated(dst);
+        return dst;
+    }
+    // The off-season Sign Draft Picks scene is the only automatic rookie
+    // signing UI route. Native stock and all other scenes remain unchanged.
+    if(group==16 && scene==14 && RookieScaleTrial::RookieSceneEligible() && stock) {
+        MEMORY_BASIC_INFORMATION mem{};
+        if(!VirtualQuery(stock,&mem,sizeof mem) || mem.State!=MEM_COMMIT ||
+           (mem.Protect&(PAGE_GUARD|PAGE_NOACCESS))) return stock;
+        const auto offset=reinterpret_cast<std::uintptr_t>(stock)-reinterpret_cast<std::uintptr_t>(mem.BaseAddress);
+        if(offset>mem.RegionSize || RookieAutoSignScene::Size>mem.RegionSize-offset ||
+           !HasHash(stock,static_cast<DWORD>(RookieAutoSignScene::Size),RookieAutoSignScene::Hash)) return stock;
+        auto* dst=static_cast<unsigned char*>(HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,RookieAutoSignScene::PatchedSize));
+        if(!dst) return stock;
+        std::memcpy(dst,stock,RookieAutoSignScene::Size);
+        if(!RookieAutoSignScene::Patch(dst,RookieAutoSignScene::PatchedSize)) {
+            HeapFree(GetProcessHeap(),0,dst);
+            return stock;
+        }
+        RookieScaleTrial::RookieSceneActivated(dst);
+        return dst;
+    }
+#endif
     ManualExtension::ObserveContractScene(group,scene,stock);
     // Observation only. No replacement data, no new allocation, no
     // relocation or descriptor edits, no release callback detour.
@@ -219,6 +303,7 @@ void* __cdecl OpenStockOrPreview(unsigned group,unsigned scene) {
             HeapFree(GetProcessHeap(),0,dst);
             return stock;
         }
+        Gameplay::LogComponent(L"fullback-ui-test",BreakdownBacking::Patch(dst,FullbackUi::BreakdownSize)?L"Roster Breakdown: removed orphan FB fill only":L"Roster Breakdown: orphan fill signature mismatch, stock retained");
         Gameplay::LogComponent(L"fullback-ui-test",L"Roster Breakdown: bypassed only FB presentation row.");
         return dst;
     }
@@ -292,6 +377,9 @@ void* __cdecl OpenStockOrPreview(unsigned group,unsigned scene) {
         // Scene pointers can survive a menu transition. Keep each supplied buffer alive for the process.
         std::memcpy(dst,stock,stockSize);
         ApplyTop(dst);
+        const bool backingReady=TeamManagementBacking::Patch(dst,topSize);
+        Gameplay::Log(backingReady?L"Team Management: full-width tab backing applied before native relocation":L"Team Management: tab backing stock fallback (clone signature mismatch)");
+        if(backingReady) Gameplay::Log(TeamManagementCap::Patch(dst,topSize)?L"Team Management: legacy red tab end cap hidden":L"Team Management: legacy cap guard mismatch, stock retained");
 
         Gameplay::Log(L"Franchise Edit Player: loaded Team Management actions");
         return dst;
@@ -328,6 +416,7 @@ Gameplay::ModuleResult LabelTraceTick(const Gameplay::ModuleContext& ctx) {
         hooked=true;
     }
     enabled=true;
+    Gameplay::Log(StableFeelings::Install(ctx.image)?L"Player Feelings: stable phrase selection; native RNG continuity":L"Player Feelings: stock fallback (native signature or install guard)");
 #ifdef MADDEN_EDIT_MAP_DIAGNOSTIC
     CaptureEditorMap(ctx);
 #endif

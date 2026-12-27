@@ -227,15 +227,21 @@ def prepare_standard(mid,props,fingerprint,lookup,observed,prior_folder,prior_re
             "textures":ledger,"old":old,"prior_folder":prior_folder,"requirements":requirements}
 
 
-def require_release(requirements,dependencies):
+def require_release(requirements,dependencies,root=None):
     """Fail closed until a maintainer-verified native policy and exact catalog pair exist."""
     api.need(rp.POLICY.is_file(),
              "Portrait art committed for staging; installer integration blocked pending native compatibility approval.")
     policy=api.read_json(rp.POLICY)
-    api.need(dependencies is not None and dependencies.get("database")==requirements["database"],
-             "Portrait installer requires exact approved DB_TEMPLATES/DB_TEAMS pair")
+    api.need(dependencies is not None and requirements["database"]==rp.DATABASES,
+             "Portrait installer requires exact approved original identity baseline")
     sha=dependencies.get("runtimeSha256")
-    rp.require_native_policy(policy,sha)
+    successor=api.safe(root,api.BUILD_DATA+"/Portrait Successor Compatibility.json") if root is not None else None
+    if successor and successor.is_file():
+        from portrait_successor import check
+        check(api.read_json(successor),sha,dependencies.get("database"))
+    else:
+        api.need(dependencies.get("database")==requirements["database"],"Portrait installer requires exact approved DB_TEMPLATES/DB_TEAMS pair")
+        rp.require_native_policy(policy,sha)
     api.need(bool(dependencies.get("owners")) and
              requirements["referenceSha256"]==rp.REFERENCE_SHA and
              requirements["registrySha256"]==rp.REGISTRY_SHA and requirements["planSha256"]==rp.PLAN_SHA and

@@ -60,12 +60,11 @@ class Window : Form {
   }
   TextAt("MADDEN NEXT 27    /    PC    /    v"+release+"",29,22,9,blue,true);
   TextAt("Portable setup",51,53,25,navy,true);
-  TextAt("Select the folder with all three US disc images.\nOfficial Patch 6 is included in this installer.",108,47,10,gray);
+  TextAt("Select the folder with all three US disc images.",108,47,10,gray);
   source=Field("Game media folder",163,true);
   parent=Field("Install location",238,true);
   name=Field("New game folder name",313,false);
   preview=TextAt("",367,31,9,gray);
-  TextAt("Setup installs all included mods automatically.",407,33,10,gray);
   status=TextAt("Choose your media folder to begin.",449,37,10,navy);
   bar=new ProgressBar{Maximum=100,Style=ProgressBarStyle.Continuous};
   bar.SetBounds(448,488,434,6);Controls.Add(bar);

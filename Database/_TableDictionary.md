@@ -5,7 +5,7 @@ This guide lists native field codes from every exported CSV. Meanings apply only
 **Unknown** means we have not verified a translation. Do not infer it from a similar code in another table.
 The import helpers `_row` and `_identity` are not Madden fields. Leave them unchanged.
 
-Tables: [CITY](#city) · [COCH](#coch) · [COLL](#coll) · [CTLC](#ctlc) · [CTLG](#ctlg) · [DCHT](#dcht) · [OSUI](#osui) · [OTGO](#otgo) · [OTVI](#otvi) · [OWCI](#owci) · [OWCP](#owcp) · [OWFW](#owfw) · [OWSM](#owsm) · [OWSP](#owsp) · [PLAY](#play) · [SADP](#sadp) · [SAYP](#sayp) · [SAYR](#sayr) · [SCHH](#schh) · [SCWE](#scwe) · [SLRI](#slri) · [SMRC](#smrc) · [STAD](#stad) · [TEAM](#team) · [PCDE](#pcde) · [PCKI](#pcki) · [PCKP](#pckp) · [PCNG](#pcng) · [PCOF](#pcof) · [PCOL](#pcol) · [PSDE](#psde) · [PSKI](#pski) · [PSKP](#pskp) · [PSNG](#psng) · [PSOF](#psof) · [PSOL](#psol) / [DRPS](#drps) / [MOPT](#mopt) / [PLLO](#pllo) / [PLPS](#plps) / [PTCB](#ptcb) / [PTDE](#ptde) / [PTDT](#ptdt) / [PTFS](#ptfs) / [PTSS](#ptss) / [PWRA](#pwra) / [PYRA](#pyra) / [SPAD](#spad)
+Tables: [CITY](#city) · [COCH](#coch) · [COLL](#coll) · [CTLC](#ctlc) · [CTLG](#ctlg) · [DCHT](#dcht) · [OSUI](#osui) · [OTGO](#otgo) · [OTVI](#otvi) · [OWCI](#owci) · [OWCP](#owcp) · [OWFW](#owfw) · [OWSM](#owsm) · [OWSP](#owsp) · [PLAB](#plab) / [PLAY](#play) · [SADP](#sadp) · [SAYP](#sayp) · [SAYR](#sayr) · [SCHH](#schh) · [SCWE](#scwe) · [SLRI](#slri) · [SMRC](#smrc) · [STAD](#stad) · [TEAM](#team) · [PCDE](#pcde) · [PCKI](#pcki) · [PCKP](#pckp) · [PCNG](#pcng) · [PCOF](#pcof) · [PCOL](#pcol) · [PSDE](#psde) · [PSKI](#pski) · [PSKP](#pskp) · [PSNG](#psng) · [PSOF](#psof) · [PSOL](#psol) / [DRPS](#drps) / [MOPT](#mopt) / [PLLO](#pllo) / [PLPS](#plps) / [PTCB](#ptcb) / [PTDE](#ptde) / [PTDT](#ptdt) / [PTFS](#ptfs) / [PTSS](#ptss) / [PWRA](#pwra) / [PYRA](#pyra) / [SPAD](#spad) / [SPNM](#spnm) / [DRYR](#dryr) / [SBHY](#sbhy)
 
 ### Evidence and conflicts
 
@@ -229,6 +229,18 @@ Tables: [CITY](#city) · [COCH](#coch) · [COLL](#coll) · [CTLC](#ctlc) · [CTL
 | `OWGA` | Reference price for this seating category |
 | `OWGT` | Seating category code shared with OTGO (0–5) |
 | `SGID` | Stadium ID (127 has a separate price set) |
+
+## PLAB
+
+| Field | Meaning |
+|---|---|
+| `BGID` | Native playbook ID (unique together with BOFF; read-only) |
+| `BNAM` | Playbook display name, up to 20 ASCII characters plus NUL |
+| `BOFF` | Offensive playbook flag (read-only) |
+| `BORD` | Menu display order (read-only) |
+| `PI34` | Native 3-4 flag (read-only) |
+
+Both member 4 and 9 PLAB tables mirror the 32 named team offensive playbooks. Keep the two copies equal; generic playbooks remain stock.
 
 ## PLAY
 
@@ -1006,3 +1018,57 @@ Native generated-rookie recipes; see Database/Research/Draft Class/TECHNICAL.md 
 | `SPAI` | Native draft attribute slot. |
 | `SPAM` | Inclusive minimum rating for the selected interval. |
 | `SPAP` | Range selection weight; per group/attribute total 10000. |
+
+
+## SPNM
+
+Weighted first-name lookup for generated prospects. Repeated spellings are deliberate weights; preserve each native slot and the verified 11-byte text width. See [Draft Names research](../Franchise/Draft%20Names/Research.md). The reviewed source has 41,537 rows; the generated native draft accessed unsigned slot indices above 32,767.
+
+| Field | Meaning |
+|---|---|
+| `PFNA` | First name (ASCII, maximum 11 bytes) |
+| `SPSL` | Native unsigned 16-bit lookup slot; identity, not a rating or weight |
+
+## DRYR
+
+Weighted surname lookup. Repeated spellings preserve frequency; Jr, II and III suffix variants are included only where the complete surname fits the native 13-byte field. See [Draft Names research](../Franchise/Draft%20Names/Research.md). Reviewed source has 40,156 rows.
+
+| Field | Meaning |
+|---|---|
+| `PLNA` | Last name (ASCII, maximum 13 bytes) |
+| `SPSL` | Native unsigned 16-bit lookup slot; identity, not a rating or weight |
+
+## SBHY
+
+Super Bowl history, with two physical template copies. Preserve identical shared field values and row order in members 3 and 9; member 3 contains CART, absent in member 9. Historical team logos and the event-logo selector are paired runtime/archive inputs; do not independently reassign these IDs. The reviewed history contains 120 rows (two teams per Super Bowl I–LX).
+
+| Field | Meaning |
+|---|---|
+| `tsq1` | Points scored in quarter 1 |
+| `tsq2` | Points scored in quarter 2 |
+| `tsq3` | Points scored in quarter 3 |
+| `tsq4` | Points scored in quarter 4 |
+| `tsq5` | Combined overtime points |
+| `tsq6` | Final score |
+| `TDNA` | Two-digit season and historical team nickname (16 ASCII bytes maximum) |
+| `THOA` | Designated home (1) or away (0) |
+| `TLGL` | Native historical team logo index |
+| `SEYL` | Super Bowl ordinal minus one |
+| `TTYP` | Record type; 0 real historical game |
+| `CART` | Unknown; existing historical rows empty |
+| `tsga` | Giveaways |
+| `tsta` | Takeaways |
+| `ts3c` | Third-down conversions |
+| `ts3d` | Third-down attempts |
+| `ts4c` | Fourth-down conversions |
+| `ts4d` | Fourth-down attempts |
+| `ts1d` | First downs |
+| `tspe` | Penalties |
+| `tsPy` | Penalty yards |
+| `tsop` | Net passing yards |
+| `tsor` | Net rushing yards |
+| `tsoy` | Total net offensive yards |
+| `tskr` | Kickoff return yards |
+| `tspr` | Punt return yards |
+| `tspt` | Possession time in seconds |
+| `tsTy` | Total net offense plus kickoff, punt and interception return yards (official return total convention) |

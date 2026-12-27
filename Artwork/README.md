@@ -1,6 +1,6 @@
 # Artwork
 
-Replace newspaper banners, Xbox controller prompts and player portraits with PNGs. All paths
+Replace newspaper banners, Xbox controller prompts, player and coach portraits, and historical Super Bowl logos with PNGs. All paths
 below are relative to the Madden Mods repository root. No database settings
 or controller bindings are changed by editing a PNG.
 
@@ -28,7 +28,10 @@ Artwork/_Research/Controller/Xbox/README.md for exact inputs, sizes and slots.
   Each co-located index defines filenames, dimensions, archive members and slots.
 - Franchise/Newspaper/Replacements and Controller/Xbox/Replacements:
   redistributable replacement PNGs. Roster/Portraits/Replacements contains
-  local-only portrait PNGs. Keep one edit per indexed target.
+  local-only portrait PNGs. Franchise/Coach Portraits/Replacements and
+  Franchise/Super Bowl History/Replacements contain local-only historical
+  art. Keep one edit per indexed target; use the correct pack folder when
+  numeric filenames overlap.
 - Export Originals.cmd: double-click for a numbered pack menu; press Enter
   for all images, type a filename for a single image, or LIST to see names.
   The existing filename or pack-ID arguments also work. For ambiguous names,
@@ -40,7 +43,9 @@ Artwork/_Research/Controller/Xbox/README.md for exact inputs, sizes and slots.
   a previous Original folder. Set MADDEN_ARTWORK_ROOT to the Artwork root
   (containing both TextureIndex.json and _Tools) if automatic discovery fails.
 - Test Import.cmd: review and apply verified archive edits to a closed test
-  install (portraits use the dedicated ReplacePortraits.cmd). Stage Installer.cmd: prepares all artwork without changing a game
+  install (player portraits use the dedicated ReplacePortraits.cmd; appended
+  coach and Super Bowl archives require the coordinated database/runtime
+  release and are not applied by Test Import). Stage Installer.cmd prepares all artwork without changing a game
   or building an installer. Review and confirm both explicitly.
 - _Tools: Python 3/Pillow implementation and focused fixtures. See
   Artwork/_Tools/README.md for each utility and its inputs and outputs.
@@ -142,3 +147,24 @@ and 274 protected raw members unchanged. The full portrait stock-to-result
 delta was 158,831,443 bytes and 21,714,487 bytes in a ZIP (level 6). One last-good
 committed generation is retained for explicit rollback. No user images were
 automatically deleted or official installer rebuilt.
+
+Appended coach and Super Bowl packs preserve all stock members. Their
+TextureIndex.json files pin the exact stock and approved reference archive
+inputs and stable slot IDs. Keep those referenced files and local compatibility
+policies; they are required even if incoming PNGs are later removed. Do not
+change the existing archive/member count. A new logo or coach picture can be
+staged into an existing indexed slot, but the final paired DB/runtime and
+archive hashes must be revalidated before installer acceptance.
+
+## HD interface and Gameplan
+
+The shared UI index owns COMMON, FRONT_END and PDAIMAGES exactly once.
+Artwork/UI/README.md describes the native archive names, source dimensions,
+verified runtime compatibility and how to change a replacement. The component
+indexes remain beside each source artwork directory. Six optional newspaper
+FRONT_END screen parts are registered in Franchise/Newspaper/Front End
+TextureIndex.json under the shared UI owner; the independent newspaper pack
+continues to own its own newspaper images. Use the HD Interface Artwork
+export choice to recover those six shared parts. New PNGs in the customary
+Newspaper/Replacements folder still route to the correct member by filename.
+No previous newspaper artwork was lost in the empty-index migration.

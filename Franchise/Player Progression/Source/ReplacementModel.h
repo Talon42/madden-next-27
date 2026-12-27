@@ -405,9 +405,9 @@ inline SkillAllocation PairedAllocation(int pos,int calibration=49){
 // A returning free agent may have skipped stages. Advance without granting
 // practice or performance credit for the missed windows. Never replay a stage.
 inline bool BookGrade(Player& p,State& s,int stage,double load,double grade,std::uint64_t seed,
-                      bool positionalOpportunity=false,bool performance=true,bool expandedSkills=true,int calibration=0) {
+                      bool positionalOpportunity=false,bool performance=true,bool expandedSkills=true,int calibration=0,double observedUse=-1.,double productionQuality=-2.) {
     if(stage<=s.stage || stage<0 || stage>4 || p.pos!=s.pos ||
-       !std::isfinite(load)||load<0||!std::isfinite(grade))return false;
+       !std::isfinite(load)||load<0||!std::isfinite(grade)||!std::isfinite(observedUse)||(observedUse<0.&&observedUse!=-1.)||observedUse>1.||!std::isfinite(productionQuality)||productionQuality < -2.||productionQuality>1.)return false;
     double c=std::min(1.,load/4.);
     const bool proxy=p.pos>=5&&p.pos<=18;
     if(proxy){
@@ -425,6 +425,13 @@ inline bool BookGrade(Player& p,State& s,int stage,double load,double grade,std:
     }
     if(stage==0)s.work=.35;
     if(stage>=1&&stage<=3)s.work+=.15+.4*c/3.;
+    constexpr int youngOnset[21]={29,26,27,27,27,28,29,29,29,28,28,28,27,28,28,28,27,28,28,32,32};
+    constexpr double youngThreshold[21]={1.8,2.04,999,1.3899999999999999,2.2599999999999998,0.81000000000000005,1.27,1.28,1.27,0.81000000000000005,1.49,1.49,0.47499999999999998,1.1100000000000001,1.53,1.1100000000000001,1.1100000000000001,1.6699999999999999,1.48,999,999};
+    const auto clip=[](double x){return std::clamp(x,0.,1.);};
+    const auto smooth=[&](double x){x=clip(x);return x*x*(3.-2.*x);};
+    const double currentScore=s.score+((stage>0&&performance)?c*std::clamp(grade,-2.,2.):0.);
+    const double meritGrade=smooth((currentScore/youngThreshold[s.pos]-.5)/.5);
+    const double meritOutput=productionQuality>=0.?smooth((productionQuality-.60)/.25):0.;
     double raw=calibration>=49?PairRaw(s,calibration):RawLearning48(s,calibration);
     // Trial71: modest foundational development rate from existing practice.
     // Uses the same young learnability-factor reference as QB (.45), but only
@@ -439,6 +446,43 @@ inline bool BookGrade(Player& p,State& s,int stage,double load,double grade,std:
         if(s.exp>=3&&s.exp<7&&s.ovr<85&&Learning(seed,s.key,s.year,s.exp)>.5)f+=.035;
         const double rate=24*f*std::exp(-.13*std::max(0,s.age-27))*foundation*Fits[s.pos].learningScale;
         auto coached=s;coached.rate=std::max(s.rate,rate);raw=PairRaw(coached,calibration);
+    }
+    // Bound exceptional accrued practice, not career learnability or earned
+    // performance. Explicit observedUse enables this independently of
+    // historical calibration-83 replay; pre-elite starting OVR fades 80-85.
+    if(calibration==83&&observedUse>=0.&&s.pos>=0&&s.pos<19&&s.pos!=2&&raw>0&&s.work>0){
+        const double expected=.35+.15*std::min(stage,3);
+        if(s.work+1e-6>=expected){
+            const double credited=std::max(0.,s.work-expected);
+            const double u=std::max(std::clamp(credited/(proxy?.2:.4),0.,1.),std::clamp(observedUse/.25,0.,1.));
+            const double fade=u*u*(3.-2.*u);
+            const double accrued=raw*std::min(s.work,expected)/s.work;
+            if(accrued>10.){
+                const double constrained=10.+8.*std::tanh((accrued-10.)/8.);
+                const double preElite=std::clamp((85.-s.ovr)/5.,0.,1.);
+                raw-=(accrued-constrained)*(1.-fade)*preElite*preElite*(3.-2.*preElite);
+                if(productionQuality>=-1.&&observedUse>0.&&s.exp<=2&&s.age<=youngOnset[s.pos]&&accrued>28.&&s.ovr>55){
+                    const double exceptional=std::max(productionQuality>=0.?smooth((productionQuality-.7)/.2):0.,meritGrade*.5);
+                    const double withheld=accrued-(28.+12.*std::tanh((accrued-28.)/12.));
+                    raw-=withheld*fade*(s.exp<=1?1.:.5)*smooth((s.ovr-55)/5.)*preElite*preElite*(3.-2.*preElite)*(1.-.35*exceptional);
+                }
+            }
+        }
+    }
+    // Research-only timing transfer from earlier extraordinary practice
+    // to the existing service-dependent learning curve. Preserve same
+    // per-season positive latent raw, allocations and annual age function.
+    if(calibration==83&&productionQuality>=-1.&&observedUse>0.&&raw>0.&&s.pos>=0&&s.pos<19&&s.pos!=2&&s.exp>=3&&s.exp<=6){
+        constexpr double transfer[21]={0.017737239754431124,0.53668103372520992,0,0.066179203020116123,0.44250123017104326,0.081948722395118523,0.81227544687221509,0.7058907105380634,0.81227544687221509,0.081948722395118523,0.062971993056195164,0.062971993056195164,0.026075720172218625,0.0051327924599283842,4.3368086899420177e-19,0.0051327924599283842,0.39210334073837827,0.02508917699218452,0.15929559545546967,0,0};
+        constexpr double bell[4]={.20,.30,.30,.20};
+        const double tau=.76*(s.pos==1?2.:(s.pos==0||(s.pos>=5&&s.pos<=9))?3.7:2.8);
+        double f=std::exp(-s.exp/tau)-std::exp(-(s.exp+1)/tau);
+        if(s.ovr<85)f+=.035;
+        const double curve=(1.-std::exp(-2./tau))*bell[s.exp-3]/f;
+        const double age=clip((youngOnset[s.pos]+1-s.age)/2.);
+        const double band=clip((s.ovr-70)/5.)*clip((95-s.ovr)/5.);
+        const double merit=age*band*smooth(observedUse/.5)*std::max(meritGrade,meritOutput);
+        raw+=12.*std::tanh(raw*transfer[s.pos]*curve*merit/12.);
     }
     if(raw>0)raw*=1-std::pow(std::clamp((s.ovr+.055*raw-50)/50.,0.,1.),(calibration>=15&&calibration<=18&&s.exp>=3&&s.exp<=8&&s.ovr>=90)?24:14);
     Traits target=s.base;
@@ -472,11 +516,20 @@ inline bool BookGrade(Player& p,State& s,int stage,double load,double grade,std:
         else if(p.pos==1||p.pos==3||p.pos==4||(p.pos>=10&&p.pos<=18))n=s.score>=(proxy?.95:1.9)?1:0;
     }
     // One additional cumulative performance point; no practice or age mutation.
-    constexpr int youngOnset[21]={29,26,27,27,27,28,29,29,29,28,28,28,27,28,28,28,27,28,28,32,32};
-    constexpr double youngThreshold[21]={1.8,2.04,999,1.3899999999999999,2.2599999999999998,0.81000000000000005,1.27,1.28,1.27,0.81000000000000005,1.49,1.49,0.47499999999999998,1.1100000000000001,1.53,1.1100000000000001,1.1100000000000001,1.6699999999999999,1.48,999,999};
     if((calibration==75||calibration==77||calibration==83) && performance && s.pos>=0 && s.pos<19 && s.pos!=2
        && s.age<youngOnset[s.pos] && stage>=3 && s.score>=youngThreshold[s.pos]
        && s.work>=(s.pos>=5?.95:1.10))++n;
+    // Reallocate a bounded part of extraordinary early learning into
+    // independently earned technical achievement. Negative practice remains
+    // in target, and existing positive awards are not counted twice.
+    if(calibration==83&&productionQuality>=-1.&&observedUse>0.&&s.rate<0.&&stage>=3&&performance&&s.pos>=0&&s.pos<19&&s.pos!=2&&s.exp>=2&&s.exp<8){
+        const double service=clip(s.exp/4.)*clip((8-s.exp)/2.);
+        const double age=clip((youngOnset[s.pos]+1-s.age)/2.);
+        const double band=clip((s.ovr-70)/5.)*clip((90-s.ovr)/5.);
+        const double merit=service*age*band*smooth(observedUse/.5)*std::max(meritGrade,meritOutput);
+        const int earned=SR(3.*merit,U(seed,s.key,s.year,40));
+        n+=std::max(0,earned-std::max(0,n));
+    }
     const int skill=(p.pos>=13&&p.pos<=18)?Aw:Tech[p.pos];
     target[skill]+=n;
     // K-only: move one actually earned integer AWR point into ONE technical
@@ -504,8 +557,15 @@ inline bool BookGrade(Player& p,State& s,int stage,double load,double grade,std:
     return true;
 }
 inline constexpr int TrialCalibration=83;
-inline bool Book(Player& p,State& s,int stage,const Evidence& e,std::uint64_t seed,int calibration=0) {
-    return BookGrade(p,s,stage,e.load,e.residual(s,p.depth),seed,false,true,true,calibration);
+// Regular-season positional downs and raw Evidence::load, before the depth proxy.
+// Missing/invalid extraction is handled by the native transaction, never by
+// treating unreadable evidence as lack of playing time.
+inline double ObservedPracticeUse(int downs,double cumulativeLoad) {
+    if(downs<0||downs>511||!std::isfinite(cumulativeLoad)||cumulativeLoad<0.)return -1.;
+    return std::max(std::min(1.,downs/250.),std::min(1.,cumulativeLoad/12.));
+}
+inline bool Book(Player& p,State& s,int stage,const Evidence& e,std::uint64_t seed,int calibration=0,double observedUse=-1.,double productionQuality=-2.) {
+    return BookGrade(p,s,stage,e.load,e.residual(s,p.depth),seed,false,true,true,calibration,observedUse,productionQuality);
 }
 
 // Native annual entry is also called during the preseason exit. Its pinned
@@ -609,7 +669,7 @@ inline void Age(Player& p,int year,std::uint64_t seed,bool nflAge=true,int calib
     const bool trial46=calibration>=46&&nflAge&&Trial46AgingPosition(p.pos);
     const bool trial47=calibration>=47&&nflAge;
     const bool newWear=trial47&&(p.pos==1||p.pos==4||p.pos==12);
-    const double wear=(trial46||newWear)?Trial46Wear(originalWear):originalWear;
+    const double wear=(trial46||newWear||(calibration==83&&nflAge&&p.pos==0&&originalWear<.80))?Trial46Wear(originalWear):originalWear;
     const int onsetSpeed=MobilityOnset(p.pos,nflAge)-(trial47&&Trial47TrenchOrTE(p.pos)?2:0);
     const double normal=MobilitySlope(p.pos,nflAge);
     const double priorMobility=trial46?Trial46Mobility(p.pos,normal):normal;

@@ -1,0 +1,201 @@
+team,TGID,COPS,CCID,role,native_name,opener_name,caller,history,CDTR,CDTA,assignment,box_n,rush_n,box_effective_n,rush_effective_n,mean_box,light_box_pct,heavy_box_pct,five_plus_pct,second_level_blitz_pct,box_light_adjusted_defenders,rush_adjusted_pp
+ARI,7,0,30,HC,M.LaFleur,Mike LaFleur,Nick Rallis,2025/ARI/1-18;2024/ARI/1-18,54,52,staff_context,991,739,812.5,609.5,6.008,74.57,2.83,27.88,26.93,0.2473,2.346
+ARI,7,1,160,OC,N.Hackett,Nathaniel Hackett,Nick Rallis,2025/ARI/1-18;2024/ARI/1-18,54,52,staff_context,991,739,812.5,609.5,6.008,74.57,2.83,27.88,26.93,0.2473,2.346
+ARI,7,2,226,DC,N.Rallis,Nick Rallis,Nick Rallis,2025/ARI/1-18;2024/ARI/1-18,54,52,staff_context,991,739,812.5,609.5,6.008,74.57,2.83,27.88,26.93,0.2473,2.346
+ARI,7,3,227,ST,M.Ghobrial,Michael Ghobrial,Nick Rallis,2025/ARI/1-18;2024/ARI/1-18,54,52,staff_context,991,739,812.5,609.5,6.008,74.57,2.83,27.88,26.93,0.2473,2.346
+ATL,14,0,97,HC,K.Stefanski,Kevin Stefanski,Jeff Ulbrich,2025/ATL/1-18,49,56,staff_context,550,427,550.0,427.0,6.331,64.73,4.55,34.89,35.6,-0.0226,7.144
+ATL,14,1,96,OC,T.Rees,Tommy Rees,Jeff Ulbrich,2025/ATL/1-18,49,56,staff_context,550,427,550.0,427.0,6.331,64.73,4.55,34.89,35.6,-0.0226,7.144
+ATL,14,2,112,DC,J.Ulbrich,Jeff Ulbrich,Jeff Ulbrich,2025/ATL/1-18,49,56,staff_context,550,427,550.0,427.0,6.331,64.73,4.55,34.89,35.6,-0.0226,7.144
+ATL,14,3,95,ST,C.Aukerman,Craig Aukerman,Jeff Ulbrich,2025/ATL/1-18,49,56,staff_context,550,427,550.0,427.0,6.331,64.73,4.55,34.89,35.6,-0.0226,7.144
+BAL,25,0,24,HC,J.Minter,Jesse Minter,Jesse Minter,2025/LAC/1-18;2024/LAC/1-18,53,44,staff_context,936,723,584.4,449.1,6.06,78.95,2.88,21.72,27.11,0.2078,-6.575
+BAL,25,1,126,OC,D.Doyle,Declan Doyle,Jesse Minter,2025/LAC/1-18;2024/LAC/1-18,53,44,staff_context,936,723,584.4,449.1,6.06,78.95,2.88,21.72,27.11,0.2078,-6.575
+BAL,25,2,127,DC,A.Weaver,Anthony Weaver,Jesse Minter,2025/LAC/1-18;2024/LAC/1-18,53,44,staff_context,936,723,584.4,449.1,6.06,78.95,2.88,21.72,27.11,0.2078,-6.575
+BAL,25,3,128,ST,A.Levine,Anthony Levine,Jesse Minter,2025/LAC/1-18;2024/LAC/1-18,53,44,staff_context,936,723,584.4,449.1,6.06,78.95,2.88,21.72,27.11,0.2078,-6.575
+BUF,3,0,138,HC,J.Brady,Joe Brady,Jim Leonhard,,50,50,staff_context,0,0,0.0,0.0,,,,,,,
+BUF,3,1,223,OC,P.Carmichael,Pete Carmichael Jr.,Jim Leonhard,,50,50,staff_context,0,0,0.0,0.0,,,,,,,
+BUF,3,2,61,DC,J.Leonhard,Jim Leonhard,Jim Leonhard,,50,50,staff_context,0,0,0.0,0.0,,,,,,,
+BUF,3,3,125,ST,J.Rodgers,Jeff Rodgers,Jim Leonhard,,50,50,staff_context,0,0,0.0,0.0,,,,,,,
+CAR,21,0,50,HC,D.Canales,Dave Canales,Ejiro Evero,2025/CAR/1-18;2024/CAR/1-18,53,51,staff_context,1065,740,871.1,609.5,6.158,70.23,2.91,28.78,29.46,0.1614,0.994
+CAR,21,1,114,OC,B.Idzik,Brad Idzik,Ejiro Evero,2025/CAR/1-18;2024/CAR/1-18,53,51,staff_context,1065,740,871.1,609.5,6.158,70.23,2.91,28.78,29.46,0.1614,0.994
+CAR,21,2,194,DC,E.Evero,Ejiro Evero,Ejiro Evero,2025/CAR/1-18;2024/CAR/1-18,53,51,staff_context,1065,740,871.1,609.5,6.158,70.23,2.91,28.78,29.46,0.1614,0.994
+CAR,21,3,116,ST,T.Smith,Tracy Smith,Ejiro Evero,2025/CAR/1-18;2024/CAR/1-18,53,51,staff_context,1065,740,871.1,609.5,6.158,70.23,2.91,28.78,29.46,0.1614,0.994
+CHI,1,0,124,HC,B.Johnson,Ben Johnson,Dennis Allen,2025/CHI/1-18;2024/NO/1-8,50,49,staff_context,798,587,666.3,480.4,6.294,65.66,4.39,25.72,27.77,0.0253,-1.216
+CHI,1,1,220,OC,P.Taylor,Press Taylor,Dennis Allen,2025/CHI/1-18;2024/NO/1-8,50,49,staff_context,798,587,666.3,480.4,6.294,65.66,4.39,25.72,27.77,0.0253,-1.216
+CHI,1,2,221,DC,D.Allen,Dennis Allen,Dennis Allen,2025/CHI/1-18;2024/NO/1-8,50,49,staff_context,798,587,666.3,480.4,6.294,65.66,4.39,25.72,27.77,0.0253,-1.216
+CHI,1,3,222,ST,R.Hightower,Richard Hightower,Dennis Allen,2025/CHI/1-18;2024/NO/1-8,50,49,staff_context,798,587,666.3,480.4,6.294,65.66,4.39,25.72,27.77,0.0253,-1.216
+CIN,2,0,130,HC,Z.Taylor,Zac Taylor,Al Golden,2025/CIN/1-18,51,39,staff_context,528,394,528.0,394.0,6.28,69.7,4.73,15.74,21.07,0.0671,-12.671
+CIN,2,1,57,OC,D.Pitcher,Dan Pitcher,Al Golden,2025/CIN/1-18,51,39,staff_context,528,394,528.0,394.0,6.28,69.7,4.73,15.74,21.07,0.0671,-12.671
+CIN,2,2,201,DC,A.Golden,Al Golden,Al Golden,2025/CIN/1-18,51,39,staff_context,528,394,528.0,394.0,6.28,69.7,4.73,15.74,21.07,0.0671,-12.671
+CIN,2,3,173,ST,D.Simmons,Darrin Simmons,Al Golden,2025/CIN/1-18,51,39,staff_context,528,394,528.0,394.0,6.28,69.7,4.73,15.74,21.07,0.0671,-12.671
+CLE,5,0,4,HC,T.Monken,Todd Monken,Mike Rutenberg,,50,50,staff_context,0,0,0.0,0.0,,,,,,,
+CLE,5,1,169,OC,T.Switzer,Travis Switzer,Mike Rutenberg,,50,50,staff_context,0,0,0.0,0.0,,,,,,,
+CLE,5,2,10,DC,M.Rutenberg,Mike Rutenberg,Mike Rutenberg,,50,50,staff_context,0,0,0.0,0.0,,,,,,,
+CLE,5,3,68,ST,B.Storer,Byron Storer,Mike Rutenberg,,50,50,staff_context,0,0,0.0,0.0,,,,,,,
+DAL,11,0,150,HC,B.Schottenheim,Brian Schottenheimer,Christian Parker,,50,50,staff_context,0,0,0.0,0.0,,,,,,,
+DAL,11,1,108,OC,K.Adams,Klayton Adams,Christian Parker,,50,50,staff_context,0,0,0.0,0.0,,,,,,,
+DAL,11,2,85,DC,C.Parker,Christian Parker,Christian Parker,,50,50,staff_context,0,0,0.0,0.0,,,,,,,
+DAL,11,3,98,ST,N.Sorensen,Nick Sorensen,Christian Parker,,50,50,staff_context,0,0,0.0,0.0,,,,,,,
+DEN,4,0,3,HC,S.Payton,Sean Payton,Vance Joseph,2025/DEN/1-18;2024/DEN/1-18,50,59,staff_context,1065,876,887.6,732.9,6.298,64.51,6.38,36.99,32.65,-0.012,9.038
+DEN,4,1,63,OC,D.Webb,Davis Webb,Vance Joseph,2025/DEN/1-18;2024/DEN/1-18,50,59,staff_context,1065,876,887.6,732.9,6.298,64.51,6.38,36.99,32.65,-0.012,9.038
+DEN,4,2,197,DC,V.Joseph,Vance Joseph,Vance Joseph,2025/DEN/1-18;2024/DEN/1-18,50,59,staff_context,1065,876,887.6,732.9,6.298,64.51,6.38,36.99,32.65,-0.012,9.038
+DEN,4,3,224,ST,D.Rizzi,Darren Rizzi,Vance Joseph,2025/DEN/1-18;2024/DEN/1-18,50,59,staff_context,1065,876,887.6,732.9,6.298,64.51,6.38,36.99,32.65,-0.012,9.038
+DET,19,0,14,HC,D.Campbell,Dan Campbell,Kelvin Sheppard,2025/DET/1-18,44,51,staff_context,521,426,521.0,426.0,6.658,39.35,11.71,28.17,30.99,-0.3641,1.13
+DET,19,1,206,OC,D.Petzing,Drew Petzing,Kelvin Sheppard,2025/DET/1-18,44,51,staff_context,521,426,521.0,426.0,6.658,39.35,11.71,28.17,30.99,-0.3641,1.13
+DET,19,2,0,DC,K.Sheppard,Kelvin Sheppard,Kelvin Sheppard,2025/DET/1-18,44,51,staff_context,521,426,521.0,426.0,6.658,39.35,11.71,28.17,30.99,-0.3641,1.13
+DET,19,3,110,ST,D.Fipp,Dave Fipp,Kelvin Sheppard,2025/DET/1-18,44,51,staff_context,521,426,521.0,426.0,6.658,39.35,11.71,28.17,30.99,-0.3641,1.13
+GB,20,0,19,HC,M.LaFleur,Matt LaFleur,Jonathan Gannon,2022/PHI/1-18,50,50,staff_context,476,350,98.0,72.1,6.309,66.18,9.24,22.57,14.0,-0.0678,1.842
+GB,20,1,111,OC,A.Stenavich,Adam Stenavich,Jonathan Gannon,2022/PHI/1-18,50,50,staff_context,476,350,98.0,72.1,6.309,66.18,9.24,22.57,14.0,-0.0678,1.842
+GB,20,2,232,DC,J.Gannon,Jonathan Gannon,Jonathan Gannon,2022/PHI/1-18,50,50,staff_context,476,350,98.0,72.1,6.309,66.18,9.24,22.57,14.0,-0.0678,1.842
+GB,20,3,104,ST,C.Achord,Cameron Achord,Jonathan Gannon,2022/PHI/1-18,50,50,staff_context,476,350,98.0,72.1,6.309,66.18,9.24,22.57,14.0,-0.0678,1.842
+HOU,32,0,31,HC,D.Ryans,DeMeco Ryans,Matt Burke,2025/HOU/4-18,48,46,staff_context,369,298,369.0,298.0,6.415,61.52,6.78,21.14,19.8,-0.1016,-5.657
+HOU,32,1,147,OC,N.Caley,Nick Caley,Matt Burke,2025/HOU/4-18,48,46,staff_context,369,298,369.0,298.0,6.415,61.52,6.78,21.14,19.8,-0.1016,-5.657
+HOU,32,2,148,DC,M.Burke,Matt Burke,Matt Burke,2025/HOU/4-18,48,46,staff_context,369,298,369.0,298.0,6.415,61.52,6.78,21.14,19.8,-0.1016,-5.657
+HOU,32,3,149,ST,F.Ross,Frank Ross,Matt Burke,2025/HOU/4-18,48,46,staff_context,369,298,369.0,298.0,6.415,61.52,6.78,21.14,19.8,-0.1016,-5.657
+IND,10,0,5,HC,S.Steichen,Shane Steichen,Lou Anarumo,2025/IND/1-18;2024/CIN/1-18,50,51,staff_context,1056,777,781.8,589.4,6.29,66.29,5.97,28.31,31.53,0.0076,1.697
+IND,10,1,81,OC,J.Bob Cooter,Jim Bob Cooter,Lou Anarumo,2025/IND/1-18;2024/CIN/1-18,50,51,staff_context,1056,777,781.8,589.4,6.29,66.29,5.97,28.31,31.53,0.0076,1.697
+IND,10,2,82,DC,L.Anarumo,Lou Anarumo,Lou Anarumo,2025/IND/1-18;2024/CIN/1-18,50,51,staff_context,1056,777,781.8,589.4,6.29,66.29,5.97,28.31,31.53,0.0076,1.697
+IND,10,3,83,ST,B.Mason,Brian Mason,Lou Anarumo,2025/IND/1-18;2024/CIN/1-18,50,51,staff_context,1056,777,781.8,589.4,6.29,66.29,5.97,28.31,31.53,0.0076,1.697
+JAX,17,0,115,HC,L.Coen,Liam Coen,Anthony Campanile,2025/JAX/1-18,49,53,staff_context,465,392,465.0,392.0,6.344,63.44,5.38,30.36,32.91,-0.0375,4.016
+JAX,17,1,203,OC,G.Udinski,Grant Udinski,Anthony Campanile,2025/JAX/1-18,49,53,staff_context,465,392,465.0,392.0,6.344,63.44,5.38,30.36,32.91,-0.0375,4.016
+JAX,17,2,202,DC,A.Campanile,Anthony Campanile,Anthony Campanile,2025/JAX/1-18,49,53,staff_context,465,392,465.0,392.0,6.344,63.44,5.38,30.36,32.91,-0.0375,4.016
+JAX,17,3,137,ST,H.Farwell,Heath Farwell,Anthony Campanile,2025/JAX/1-18,49,53,staff_context,465,392,465.0,392.0,6.344,63.44,5.38,30.36,32.91,-0.0375,4.016
+KC,9,0,8,HC,A.Reid,Andy Reid,Steve Spagnuolo,2025/KC/1-18;2024/KC/1-18,50,57,staff_context,1054,849,866.8,695.4,6.269,66.22,2.37,33.92,36.75,0.0303,7.164
+KC,9,1,78,OC,E.Bieniemy,Eric Bieniemy,Steve Spagnuolo,2025/KC/1-18;2024/KC/1-18,50,57,staff_context,1054,849,866.8,695.4,6.269,66.22,2.37,33.92,36.75,0.0303,7.164
+KC,9,2,190,DC,S.Spagnuolo,Steve Spagnuolo,Steve Spagnuolo,2025/KC/1-18;2024/KC/1-18,50,57,staff_context,1054,849,866.8,695.4,6.269,66.22,2.37,33.92,36.75,0.0303,7.164
+KC,9,3,80,ST,D.Toub,Dave Toub,Steve Spagnuolo,2025/KC/1-18;2024/KC/1-18,50,57,staff_context,1054,849,866.8,695.4,6.269,66.22,2.37,33.92,36.75,0.0303,7.164
+LAC,8,0,25,HC,J.Harbaugh,Jim Harbaugh,Chris O'Leary,,50,50,staff_context,0,0,0.0,0.0,,,,,,,
+LAC,8,1,75,OC,M.McDaniel,Mike McDaniel,Chris O'Leary,,50,50,staff_context,0,0,0.0,0.0,,,,,,,
+LAC,8,2,93,DC,C.O'Leary,Chris O'Leary,Chris O'Leary,,50,50,staff_context,0,0,0.0,0.0,,,,,,,
+LAC,8,3,77,ST,R.Ficken,Ryan Ficken,Chris O'Leary,,50,50,staff_context,0,0,0.0,0.0,,,,,,,
+LAR,24,0,23,HC,S.McVay,Sean McVay,Chris Shula,2025/LA/1-18;2024/LA/1-18,50,44,staff_context,1034,761,838.3,616.5,6.254,65.18,4.16,21.94,25.49,0.0081,-5.691
+LAR,24,1,198,OC,N.Scheelhaase,Nathan Scheelhaase,Chris Shula,2025/LA/1-18;2024/LA/1-18,50,44,staff_context,1034,761,838.3,616.5,6.254,65.18,4.16,21.94,25.49,0.0081,-5.691
+LAR,24,2,73,DC,C.Shula,Chris Shula,Chris Shula,2025/LA/1-18;2024/LA/1-18,50,44,staff_context,1034,761,838.3,616.5,6.254,65.18,4.16,21.94,25.49,0.0081,-5.691
+LAR,24,3,131,ST,R.Ventrone,Ray Ventrone,Chris Shula,2025/LA/1-18;2024/LA/1-18,50,44,staff_context,1034,761,838.3,616.5,6.254,65.18,4.16,21.94,25.49,0.0081,-5.691
+LV,23,0,87,HC,K.Kubiak,Klint Kubiak,Rob Leonard,,50,50,staff_context,0,0,0.0,0.0,,,,,,,
+LV,23,1,233,OC,A.Janocko,Andrew Janocko,Rob Leonard,,50,50,staff_context,0,0,0.0,0.0,,,,,,,
+LV,23,2,234,DC,R.Leonard,Rob Leonard,Rob Leonard,,50,50,staff_context,0,0,0.0,0.0,,,,,,,
+LV,23,3,86,ST,J.DeCamillis,Joe DeCamillis,Rob Leonard,,50,50,staff_context,0,0,0.0,0.0,,,,,,,
+MIA,12,0,11,HC,J.Hafley,Jeff Hafley,Jeff Hafley,2025/GB/1-18;2024/GB/1-18,50,44,staff_context,1001,722,632.4,453.6,6.316,65.93,4.6,19.94,23.55,-0.0086,-6.912
+MIA,12,1,240,OC,B.Slowik,Bobby Slowik,Jeff Hafley,2025/GB/1-18;2024/GB/1-18,50,44,staff_context,1001,722,632.4,453.6,6.316,65.93,4.6,19.94,23.55,-0.0086,-6.912
+MIA,12,2,88,DC,S.Duggan,Sean Duggan,Jeff Hafley,2025/GB/1-18;2024/GB/1-18,50,44,staff_context,1001,722,632.4,453.6,6.316,65.93,4.6,19.94,23.55,-0.0086,-6.912
+MIA,12,3,89,ST,C.Tabor,Chris Tabor,Jeff Hafley,2025/GB/1-18;2024/GB/1-18,50,44,staff_context,1001,722,632.4,453.6,6.316,65.93,4.6,19.94,23.55,-0.0086,-6.912
+MIN,31,0,53,HC,K.O'Connell,Kevin O'Connell,Brian Flores,2025/MIN/1-18;2024/MIN/1-18,49,65,staff_context,1042,787,864.9,645.6,6.297,62.86,3.93,42.95,48.41,-0.02,17.964
+MIN,31,1,144,OC,W.Phillips,Wes Phillips,Brian Flores,2025/MIN/1-18;2024/MIN/1-18,49,65,staff_context,1042,787,864.9,645.6,6.297,62.86,3.93,42.95,48.41,-0.02,17.964
+MIN,31,2,105,DC,B.Flores,Brian Flores,Brian Flores,2025/MIN/1-18;2024/MIN/1-18,49,65,staff_context,1042,787,864.9,645.6,6.297,62.86,3.93,42.95,48.41,-0.02,17.964
+MIN,31,3,195,ST,M.Daniels,Matt Daniels,Brian Flores,2025/MIN/1-18;2024/MIN/1-18,49,65,staff_context,1042,787,864.9,645.6,6.297,62.86,3.93,42.95,48.41,-0.02,17.964
+NE,22,0,21,HC,M.Vrabel,Mike Vrabel,Zak Kuhr,2025/NE/2-18,49,51,staff_context,408,289,408.0,289.0,6.392,59.56,6.13,28.37,28.37,-0.0158,1.819
+NE,22,1,117,OC,J.McDaniels,Josh McDaniels,Zak Kuhr,2025/NE/2-18,49,51,staff_context,408,289,408.0,289.0,6.392,59.56,6.13,28.37,28.37,-0.0158,1.819
+NE,22,2,118,DC,Z.Kuhr,Zak Kuhr,Zak Kuhr,2025/NE/2-18,49,51,staff_context,408,289,408.0,289.0,6.392,59.56,6.13,28.37,28.37,-0.0158,1.819
+NE,22,3,119,ST,J.Springer,Jeremy Springer,Zak Kuhr,2025/NE/2-18,49,51,staff_context,408,289,408.0,289.0,6.392,59.56,6.13,28.37,28.37,-0.0158,1.819
+NO,27,0,26,HC,K.Moore,Kellen Moore,Brandon Staley,2025/NO/1-18,50,49,staff_context,552,380,552.0,380.0,6.366,62.86,3.62,27.37,32.89,0.0184,-0.542
+NO,27,1,132,OC,D.Nussmeier,Doug Nussmeier,Brandon Staley,2025/NO/1-18,50,49,staff_context,552,380,552.0,380.0,6.366,62.86,3.62,27.37,32.89,0.0184,-0.542
+NO,27,2,133,DC,B.Staley,Brandon Staley,Brandon Staley,2025/NO/1-18,50,49,staff_context,552,380,552.0,380.0,6.366,62.86,3.62,27.37,32.89,0.0184,-0.542
+NO,27,3,134,ST,P.Galiano,Phil Galiano,Brandon Staley,2025/NO/1-18,50,49,staff_context,552,380,552.0,380.0,6.366,62.86,3.62,27.37,32.89,0.0184,-0.542
+NYG,16,0,16,HC,J.Harbaugh,John Harbaugh,Dennard Wilson,2025/TEN/1-18;2024/TEN/1-18,50,46,staff_context,1028,794,642.6,497.6,6.264,67.7,6.03,22.54,25.94,-0.0025,-4.319
+NYG,16,1,225,OC,M.Nagy,Matt Nagy,Dennard Wilson,2025/TEN/1-18;2024/TEN/1-18,50,46,staff_context,1028,794,642.6,497.6,6.264,67.7,6.03,22.54,25.94,-0.0025,-4.319
+NYG,16,2,139,DC,D.Wilson,Dennard Wilson,Dennard Wilson,2025/TEN/1-18;2024/TEN/1-18,50,46,staff_context,1028,794,642.6,497.6,6.264,67.7,6.03,22.54,25.94,-0.0025,-4.319
+NYG,16,3,56,ST,C.Horton,Chris Horton,Dennard Wilson,2025/TEN/1-18;2024/TEN/1-18,50,46,staff_context,1028,794,642.6,497.6,6.264,67.7,6.03,22.54,25.94,-0.0025,-4.319
+NYJ,18,0,17,HC,A.Glenn,Aaron Glenn,Aaron Glenn,2024/DET/1-18,46,57,staff_context,469,363,228.6,177.0,6.467,52.45,8.96,38.29,34.99,-0.2755,12.086
+NYJ,18,1,106,OC,F.Reich,Frank Reich,Aaron Glenn,2024/DET/1-18,46,57,staff_context,469,363,228.6,177.0,6.467,52.45,8.96,38.29,34.99,-0.2755,12.086
+NYJ,18,2,231,DC,B.Duker,Brian Duker,Aaron Glenn,2024/DET/1-18,46,57,staff_context,469,363,228.6,177.0,6.467,52.45,8.96,38.29,34.99,-0.2755,12.086
+NYJ,18,3,107,ST,C.Banjo,Chris Banjo,Aaron Glenn,2024/DET/1-18,46,57,staff_context,469,363,228.6,177.0,6.467,52.45,8.96,38.29,34.99,-0.2755,12.086
+PHI,13,0,12,HC,N.Sirianni,Nick Sirianni,Vic Fangio,2025/PHI/1-18;2024/PHI/1-18,52,41,staff_context,1052,800,874.2,662.1,6.179,73.29,3.04,19.0,24.25,0.121,-9.076
+PHI,13,1,90,OC,S.Mannion,Sean Mannion,Vic Fangio,2025/PHI/1-18;2024/PHI/1-18,52,41,staff_context,1052,800,874.2,662.1,6.179,73.29,3.04,19.0,24.25,0.121,-9.076
+PHI,13,2,91,DC,V.Fangio,Vic Fangio,Vic Fangio,2025/PHI/1-18;2024/PHI/1-18,52,41,staff_context,1052,800,874.2,662.1,6.179,73.29,3.04,19.0,24.25,0.121,-9.076
+PHI,13,3,92,ST,M.Clay,Michael Clay,Vic Fangio,2025/PHI/1-18;2024/PHI/1-18,52,41,staff_context,1052,800,874.2,662.1,6.179,73.29,3.04,19.0,24.25,0.121,-9.076
+PIT,29,0,28,HC,M.McCarthy,Mike McCarthy,Patrick Graham,2025/LV/1-18;2024/LV/1-18,50,47,staff_context,1095,874,671.1,535.0,6.208,69.95,3.93,25.29,28.6,0.0137,-2.589
+PIT,29,1,238,OC,B.Angelichio,Brian Angelichio,Patrick Graham,2025/LV/1-18;2024/LV/1-18,50,47,staff_context,1095,874,671.1,535.0,6.208,69.95,3.93,25.29,28.6,0.0137,-2.589
+PIT,29,2,1,DC,P.Graham,Patrick Graham,Patrick Graham,2025/LV/1-18;2024/LV/1-18,50,47,staff_context,1095,874,671.1,535.0,6.208,69.95,3.93,25.29,28.6,0.0137,-2.589
+PIT,29,3,140,ST,D.Crossman,Danny Crossman,Patrick Graham,2025/LV/1-18;2024/LV/1-18,50,47,staff_context,1095,874,671.1,535.0,6.208,69.95,3.93,25.29,28.6,0.0137,-2.589
+SEA,28,0,27,HC,M.Macdonald,Mike Macdonald,Mike Macdonald,2025/SEA/1-18;2024/SEA/1-18,51,46,staff_context,1012,793,813.2,644.2,6.224,72.04,3.46,22.95,25.47,0.0825,-3.416
+SEA,28,1,135,OC,B.Fleury,Brian Fleury,Mike Macdonald,2025/SEA/1-18;2024/SEA/1-18,51,46,staff_context,1012,793,813.2,644.2,6.224,72.04,3.46,22.95,25.47,0.0825,-3.416
+SEA,28,2,64,DC,A.Durde,Aden Durde,Mike Macdonald,2025/SEA/1-18;2024/SEA/1-18,51,46,staff_context,1012,793,813.2,644.2,6.224,72.04,3.46,22.95,25.47,0.0825,-3.416
+SEA,28,3,237,ST,J.Harbaugh,Jay Harbaugh,Mike Macdonald,2025/SEA/1-18;2024/SEA/1-18,51,46,staff_context,1012,793,813.2,644.2,6.224,72.04,3.46,22.95,25.47,0.0825,-3.416
+SF,15,0,193,HC,K.Shanahan,Kyle Shanahan,Raheem Morris,2023/LA/1-18,51,50,staff_context,517,423,163.8,134.0,6.203,67.12,7.74,26.0,29.31,0.1659,-0.175
+SF,15,1,229,OC,K.Kubiak,Klay Kubiak,Raheem Morris,2023/LA/1-18,51,50,staff_context,517,423,163.8,134.0,6.203,67.12,7.74,26.0,29.31,0.1659,-0.175
+SF,15,2,230,DC,R.Morris,Raheem Morris,Raheem Morris,2023/LA/1-18,51,50,staff_context,517,423,163.8,134.0,6.203,67.12,7.74,26.0,29.31,0.1659,-0.175
+SF,15,3,204,ST,B.Boyer,Brant Boyer,Raheem Morris,2023/LA/1-18,51,50,staff_context,517,423,163.8,134.0,6.203,67.12,7.74,26.0,29.31,0.1659,-0.175
+TB,6,0,22,HC,T.Bowles,Todd Bowles,Todd Bowles,2025/TB/1-18;2024/TB/1-18,47,57,staff_context,1010,843,832.9,693.5,6.408,60.89,9.5,33.33,38.79,-0.1556,7.401
+TB,6,1,69,OC,Z.Robinson,Zac Robinson,Todd Bowles,2025/TB/1-18;2024/TB/1-18,47,57,staff_context,1010,843,832.9,693.5,6.408,60.89,9.5,33.33,38.79,-0.1556,7.401
+TB,6,2,70,DC,M.Kiffin,,Todd Bowles,2025/TB/1-18;2024/TB/1-18,47,57,staff_context,1010,843,832.9,693.5,6.408,60.89,9.5,33.33,38.79,-0.1556,7.401
+TB,6,3,71,ST,D.Smith,Danny Smith,Todd Bowles,2025/TB/1-18;2024/TB/1-18,47,57,staff_context,1010,843,832.9,693.5,6.408,60.89,9.5,33.33,38.79,-0.1556,7.401
+TEN,30,0,29,HC,R.Saleh,Robert Saleh,Robert Saleh,2025/SF/1-18,54,45,staff_context,557,424,417.8,318.0,6.068,82.05,1.44,21.46,23.58,0.2486,-5.675
+TEN,30,1,141,OC,B.Daboll,Brian Daboll,Robert Saleh,2025/SF/1-18,54,45,staff_context,557,424,417.8,318.0,6.068,82.05,1.44,21.46,23.58,0.2486,-5.675
+TEN,30,2,142,DC,G.Bradley,Gus Bradley,Robert Saleh,2025/SF/1-18,54,45,staff_context,557,424,417.8,318.0,6.068,82.05,1.44,21.46,23.58,0.2486,-5.675
+TEN,30,3,143,ST,J.Fassel,John Fassel,Robert Saleh,2025/SF/1-18,54,45,staff_context,557,424,417.8,318.0,6.068,82.05,1.44,21.46,23.58,0.2486,-5.675
+WAS,26,0,236,HC,D.Quinn,Dan Quinn,Daronte Jones,,50,50,staff_context,0,0,0.0,0.0,,,,,,,
+WAS,26,1,235,OC,D.Blough,David Blough,Daronte Jones,,50,50,staff_context,0,0,0.0,0.0,,,,,,,
+WAS,26,2,192,DC,D.Jones,Daronte Jones,Daronte Jones,,50,50,staff_context,0,0,0.0,0.0,,,,,,,
+WAS,26,3,62,ST,L.Izzo,Larry Izzo,Daronte Jones,,50,50,staff_context,0,0,0.0,0.0,,,,,,,
+,1023,0,34,HC,T.Kay,,,,47,52,seeded_unattached,0,0,0,0,,,,,,,
+,1023,0,35,HC,M.Sidney,,,,53,47,seeded_unattached,0,0,0,0,,,,,,,
+,1023,0,37,HC,D.Anderson,,,,54,48,seeded_unattached,0,0,0,0,,,,,,,
+,1023,0,40,HC,L.Barton,,,,54,58,seeded_unattached,0,0,0,0,,,,,,,
+,1023,0,41,HC,F.Thomas,,,,51,56,seeded_unattached,0,0,0,0,,,,,,,
+,1023,0,43,HC,D.Burrell,,,,50,52,seeded_unattached,0,0,0,0,,,,,,,
+,1023,0,44,HC,W.Dawson,,,,51,54,seeded_unattached,0,0,0,0,,,,,,,
+,1023,0,45,HC,J.Trenton,,,,47,48,seeded_unattached,0,0,0,0,,,,,,,
+,1023,0,47,HC,P.Henderson,,,,47,49,seeded_unattached,0,0,0,0,,,,,,,
+,1023,0,48,HC,O.Martinez,,,,53,49,seeded_unattached,0,0,0,0,,,,,,,
+,1023,0,49,HC,C.Jackson,,,,48,47,seeded_unattached,0,0,0,0,,,,,,,
+,1023,0,54,HC,S.Baker,,,,54,48,seeded_unattached,0,0,0,0,,,,,,,
+,1023,0,208,HC,I.West,,,,56,53,seeded_unattached,0,0,0,0,,,,,,,
+,1023,0,210,HC,L.Williams,,,,46,60,seeded_unattached,0,0,0,0,,,,,,,
+,1023,0,211,HC,C.Gordon,,,,51,48,seeded_unattached,0,0,0,0,,,,,,,
+,1023,0,215,HC,R.Evans,,,,45,53,seeded_unattached,0,0,0,0,,,,,,,
+,1023,0,216,HC,G.Walker,,,,49,56,seeded_unattached,0,0,0,0,,,,,,,
+,1023,0,217,HC,A.Hall,,,,53,50,seeded_unattached,0,0,0,0,,,,,,,
+,1023,1,55,OC,J.Shoop,,,,50,45,seeded_unattached,0,0,0,0,,,,,,,
+,1023,1,60,OC,K.Gilbride,,,,46,47,seeded_unattached,0,0,0,0,,,,,,,
+,1023,1,94,OC,E.West,,,,57,50,seeded_unattached,0,0,0,0,,,,,,,
+,1023,1,99,OC,S.Payton,,,,47,53,seeded_unattached,0,0,0,0,,,,,,,
+,1023,1,120,OC,M.Trestman,,,,49,55,seeded_unattached,0,0,0,0,,,,,,,
+,1023,1,129,OC,H.Jackson,,,,47,50,seeded_unattached,0,0,0,0,,,,,,,
+,1023,1,199,OC,J.Sullivan,,,,44,54,seeded_unattached,0,0,0,0,,,,,,,
+,1023,1,200,OC,P.Mangurian,,,,52,47,seeded_unattached,0,0,0,0,,,,,,,
+,1023,1,205,OC,T.Schonert,,,,47,49,seeded_unattached,0,0,0,0,,,,,,,
+,1023,2,76,DC,D.Lindsey,,,,52,45,seeded_unattached,0,0,0,0,,,,,,,
+,1023,2,100,DC,J.Lynn,,,,48,49,seeded_unattached,0,0,0,0,,,,,,,
+,1023,2,109,DC,K.Schottenheimer,,,,50,52,seeded_unattached,0,0,0,0,,,,,,,
+,1023,2,196,DC,G.Edwards,,,,53,46,seeded_unattached,0,0,0,0,,,,,,,
+,1023,3,58,ST,M.Duffner,,,,49,48,seeded_unattached,0,0,0,0,,,,,,,
+,1023,3,59,ST,A.Roberts,,,,49,52,seeded_unattached,0,0,0,0,,,,,,,
+,1023,3,65,ST,F.Bush,,,,43,48,seeded_unattached,0,0,0,0,,,,,,,
+,1023,3,74,ST,H.Kuhlmann,,,,47,53,seeded_unattached,0,0,0,0,,,,,,,
+,1023,3,84,ST,J.Washburn,,,,54,50,seeded_unattached,0,0,0,0,,,,,,,
+,1023,3,101,ST,B.Read,,,,53,49,seeded_unattached,0,0,0,0,,,,,,,
+,1023,3,113,ST,M.Singletary,,,,46,54,seeded_unattached,0,0,0,0,,,,,,,
+,1023,3,122,ST,B.Casullo,,,,54,54,seeded_unattached,0,0,0,0,,,,,,,
+,1023,3,146,ST,J.Hayes,,,,53,53,seeded_unattached,0,0,0,0,,,,,,,
+,1023,3,151,ST,G.Catavolos,,,,53,56,seeded_unattached,0,0,0,0,,,,,,,
+,1023,3,152,ST,R.Milus,,,,46,49,seeded_unattached,0,0,0,0,,,,,,,
+,1023,3,153,ST,T.Brasher,,,,43,54,seeded_unattached,0,0,0,0,,,,,,,
+,1023,3,154,ST,W.Nunnely,,,,49,42,seeded_unattached,0,0,0,0,,,,,,,
+,1023,3,155,ST,T.Olivadotti,,,,55,51,seeded_unattached,0,0,0,0,,,,,,,
+,1023,3,156,ST,P.Boudreau,,,,49,47,seeded_unattached,0,0,0,0,,,,,,,
+,1023,3,158,ST,G.Warhop,,,,47,48,seeded_unattached,0,0,0,0,,,,,,,
+,1023,3,161,ST,G.Huey,,,,54,55,seeded_unattached,0,0,0,0,,,,,,,
+,1023,3,162,ST,E.Mosley,,,,45,41,seeded_unattached,0,0,0,0,,,,,,,
+,1023,3,163,ST,M.Simon,,,,48,44,seeded_unattached,0,0,0,0,,,,,,,
+,1023,3,164,ST,J.Jagodzinski,,,,48,49,seeded_unattached,0,0,0,0,,,,,,,
+,1023,3,165,ST,R.Dent,,,,52,45,seeded_unattached,0,0,0,0,,,,,,,
+,1023,3,166,ST,R.Ford,,,,51,48,seeded_unattached,0,0,0,0,,,,,,,
+,1023,3,167,ST,J.Norvell,,,,55,55,seeded_unattached,0,0,0,0,,,,,,,
+,1023,3,168,ST,J.Robinson,,,,46,51,seeded_unattached,0,0,0,0,,,,,,,
+,1023,3,170,ST,S.Walters,,,,50,55,seeded_unattached,0,0,0,0,,,,,,,
+,1023,3,171,ST,B.Miller,,,,54,47,seeded_unattached,0,0,0,0,,,,,,,
+,1023,3,172,ST,J.Barry,,,,54,51,seeded_unattached,0,0,0,0,,,,,,,
+,1023,3,175,ST,T.Rathman,,,,49,49,seeded_unattached,0,0,0,0,,,,,,,
+,1023,3,176,ST,C.Knox Jr,,,,52,42,seeded_unattached,0,0,0,0,,,,,,,
+,1023,3,177,ST,T.McNair,,,,52,41,seeded_unattached,0,0,0,0,,,,,,,
+,1023,3,178,ST,B.Schottenheimer,,,,53,57,seeded_unattached,0,0,0,0,,,,,,,
+,1023,3,179,ST,C.Joiner,,,,50,52,seeded_unattached,0,0,0,0,,,,,,,
+,1023,3,181,ST,S.Hoffman,,,,53,59,seeded_unattached,0,0,0,0,,,,,,,
+,1023,3,182,ST,R.Thomas,,,,53,47,seeded_unattached,0,0,0,0,,,,,,,
+,1023,3,183,ST,J.Skipper,,,,55,50,seeded_unattached,0,0,0,0,,,,,,,
+,1023,3,184,ST,P.Johnson,,,,48,50,seeded_unattached,0,0,0,0,,,,,,,
+,1023,3,185,ST,H.Ellard,,,,50,55,seeded_unattached,0,0,0,0,,,,,,,
+,1023,3,186,ST,B.Thompson,,,,49,50,seeded_unattached,0,0,0,0,,,,,,,
+,1023,3,189,ST,C.Cecil,,,,53,44,seeded_unattached,0,0,0,0,,,,,,,
+,1023,3,191,ST,J.Tice,,,,48,48,seeded_unattached,0,0,0,0,,,,,,,
+,1023,3,239,ST,K.Olivadotti,,,,48,40,seeded_unattached,0,0,0,0,,,,,,,

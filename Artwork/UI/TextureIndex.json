@@ -1,0 +1,22 @@
+{
+  "adapter": "terf-indexed-mmap-hd",
+  "folder": "UI",
+  "indexMigration": {
+    "fromIndexSha256": "43b5b80565e801be1fa77e4a058bc8fcea6ec3ef08c3d6192ad2912b898ff393",
+    "priorArchiveResults": {
+      "data0/UIS_LIB_COMMON.dat": "b19bfb494be7f399894d5c82c720b46deeae6ffba5fc8dda403091c4312c5799",
+      "data0/UIS_LIB_FRONT_END.dat": "e170294e2afbcd385fff7e513e247c664dda4a70286c9613cdede4672db507c5",
+      "data0/UIS_LIB_PDAIMAGES.dat": "c6d05dd5d61f4adc44ab78785de5cbfa3586754c436bae3826fe8974c4624219"
+    },
+    "priorTextureLedgerSha256": "dd840187112a6c0cbafe0466dab8c2762dae7bc8dfefc12decf1f11e7f140ac5"
+  },
+  "name": "HD Interface Artwork",
+  "subIndexes": [
+    "UI/Borders/TextureIndex.json",
+    "UI/Arrows/TextureIndex.json",
+    "UI/Header Icons/TextureIndex.json",
+    "Franchise/Gameplan/TextureIndex.json",
+    "Franchise/Newspaper/Front End TextureIndex.json",
+    "UI/Scrollbars/TextureIndex.json"
+  ]
+}

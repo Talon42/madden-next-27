@@ -2,6 +2,9 @@
 #include "../../../Gameplay/Runtime/ModuleRegistry.h"
 #include "../../../Gameplay/Runtime/Diagnostics.h"
 #include "RookieScale.h"
+#include "RookieAutoSignScene.h"
+#include "RookieSkipScene.h"
+#include <cstdio>
 #include <detours.h>
 #include <intrin.h>
 #include <cstring>
@@ -59,6 +62,7 @@ RookieScale::Deal PickPrice(unsigned player){
     }
     return d;
 }
+#include "RookieAutoSign.inl"
 bool QuoteCaller(std::uintptr_t site){
     return site==0x56274a || site==0x56326a || site==0x730414 ||
            site==0x72f944 || site==0x72fc07;
@@ -160,6 +164,11 @@ bool Match(const void* p,const void* image,const unsigned char* pattern,std::siz
     return offset<=r.RegionSize && n<=r.RegionSize-offset && std::memcmp(p,pattern,n)==0;
 }
 }
+bool RookieSceneEligible(){return AutoSign::Eligible();}
+void RookieSceneActivated(unsigned char* scene){AutoSign::Activated(scene);}
+bool RookieCoachManagementReady(){return AutoSign::hooksReady&&AutoSign::skipReady;}
+bool RookieSkipSceneEligible(){return AutoSign::SkipEligible();}
+void RookieSkipSceneActivated(unsigned char* scene){AutoSign::SkipActivated(scene);}
 Gameplay::ModuleResult Tick(const Gameplay::ModuleContext& c){
     using Gameplay::ModuleStatus;
     static bool installed;
@@ -207,6 +216,51 @@ Gameplay::ModuleResult Tick(const Gameplay::ModuleContext& c){
     }
     if(DetourTransactionCommit()!=NO_ERROR)return {ModuleStatus::Failed,L"Rookie hook transaction failed"};
     installed=true;
+    // Independently attach the optional rookie UX; mismatch must never
+    // disable the existing verified fixed-price or manual-extension system.
+    const unsigned char val[]={0x83,0xec,0x6c,0x8a,0x8c,0x24,0x84,0,0,0};
+    const unsigned char acc[]={0x81,0xec,0x84,0,0,0,0x53,0x55};
+
+    const unsigned char pred[]={0x83,0xec,0x18,0x56,0x68,0xff,0x03,0,0};
+    const unsigned char caller[]={0xe8,0xee,0xf3,0xff,0xff,0x8b,0x54,0x24,0x1c};
+    const unsigned char assist[]={0x51,0xa1,0x1c,0x3f,0xda,0,0x85,0xc0,0x75,0x04};
+    const unsigned char selected[]={0x51,0x3b,0x3d,0x20,0x3f,0xda,0,0x56};
+    const unsigned char assistCaller[]={0xe8,0x25,0xf6,0xff,0xff,0x83,0xc4,0x04};
+    const unsigned char selectedCaller[]={0xe8,0x94,0xfa,0xff,0xff,0x5f,0x5e,0xb0,0x01};
+    if(m(0x72f770,val)&&m(0x72c170,acc)&&m(0x6406d0,pred)&&m(0x6412dd,caller)&&
+       m(0x6408f0,assist)&&m(0x640d20,selected)&&m(0x6412c6,assistCaller)&&m(0x641287,selectedCaller)){
+        AutoSign::validate=reinterpret_cast<AutoSign::Validate>(0x72f770);
+
+        AutoSign::accept=reinterpret_cast<AutoSign::Accept>(0x72c170);
+        AutoSign::stockPredicate=reinterpret_cast<AutoSign::Predicate>(0x6406d0);
+        AutoSign::stockAssist=reinterpret_cast<AutoSign::Assist>(0x6408f0);
+        AutoSign::stockSelected=reinterpret_cast<void*>(0x640d20);
+        if(DetourTransactionBegin()==NO_ERROR){
+            if(DetourUpdateThread(GetCurrentThread())==NO_ERROR&&
+               DetourAttach(reinterpret_cast<void**>(&AutoSign::stockPredicate),AutoSign::AdvanceHook)==NO_ERROR&&
+               DetourAttach(reinterpret_cast<void**>(&AutoSign::stockAssist),AutoSign::AssistHook)==NO_ERROR&&
+               DetourAttach(&AutoSign::stockSelected,AutoSign::SelectedHook)==NO_ERROR)
+                AutoSign::hooksReady=DetourTransactionCommit()==NO_ERROR;
+            else DetourTransactionAbort();
+        }
+    }
+    // Exact unused schedule-dispatch IDs 0x13/0x14, only emitted by the
+    // hash-pinned scene8 confirmed Skip All loop. Stock IDs remain untouched.
+    const unsigned char schedule[]={0x8b,0x44,0x24,0x04,0x05,0xff,0xff,0xff,0x7f,0x83,0xf8,0x11,0x57};
+    const unsigned char scheduleStep[]={0xe8,0x99,0xfd,0xff,0xff,0xb0,0x01,0x5f,0xc3};
+    if(AutoSign::hooksReady&&m(0x639b20,schedule)&&m(0x639b52,scheduleStep)){
+        AutoSign::stockSchedule=reinterpret_cast<AutoSign::ScheduleDispatch>(0x639b20);
+        if(DetourTransactionBegin()==NO_ERROR){
+            if(DetourUpdateThread(GetCurrentThread())==NO_ERROR&&
+               DetourAttach(reinterpret_cast<void**>(&AutoSign::stockSchedule),AutoSign::ScheduleHook)==NO_ERROR)
+                AutoSign::skipReady=DetourTransactionCommit()==NO_ERROR;
+            else DetourTransactionAbort();
+        }
+    }
+    Gameplay::LogComponent(L"rookie-auto-sign",AutoSign::skipReady?
+        L"Confirmed Skip All rookie preflight armed; awaiting exact schedule scene.":L"Stock direct offseason simulation retained.");
+    Gameplay::LogComponent(L"rookie-auto-sign",AutoSign::hooksReady?
+        L"Guarded Sign Draft Picks advance predicate armed; awaiting exact scene.":L"Stock rookie signing preserved.");
     Gameplay::LogComponent(L"manual-extension",ManualExtension::Install(c.image)?L"Manual human contract extension append policy armed; seven active years maximum.":L"Signature or attachment failed; stock contracts retained.");
     return {ModuleStatus::Active,L"Drafted rookies only: four years, fixed slot pay and bonus"};
 }

@@ -1,0 +1,97 @@
+{
+  "archiveSha256": {
+    "UIS_LIB_COMMON.dat": "f123c0ab8a2f0c4f8143689a371046c06ebde91481732931b7bfbc9b1f12dc2e"
+  },
+  "folder": "UI/Arrows",
+  "schema": 1,
+  "textures": [
+    {
+      "archive": "data0/UIS_LIB_COMMON.dat",
+      "file": "024-Small Outline.png",
+      "height": 16,
+      "member": 24,
+      "nativeMemberSha256": "fbe938e93afbd6fb24862c03b61af0023387321fbee4ed16a509ced8db521c17",
+      "palette": "native-alpha",
+      "replacementHeight": 64,
+      "replacementWidth": 64,
+      "width": 16
+    },
+    {
+      "archive": "data0/UIS_LIB_COMMON.dat",
+      "file": "040-Left Hover.png",
+      "height": 32,
+      "member": 40,
+      "nativeMemberSha256": "2fa9aaa21b702b8525a02cd940faa8f8b4297a9d2794a24e01fb040d46e4ac6e",
+      "palette": "native-alpha",
+      "replacementHeight": 128,
+      "replacementWidth": 128,
+      "width": 32
+    },
+    {
+      "archive": "data0/UIS_LIB_COMMON.dat",
+      "file": "041-Left Normal.png",
+      "height": 32,
+      "member": 41,
+      "nativeMemberSha256": "2f11d15a625b9bdc0b1a4efa83c5ce83135dac1e6fbf1fc08d50eaba5a32e687",
+      "palette": "native-alpha",
+      "replacementHeight": 128,
+      "replacementWidth": 128,
+      "width": 32
+    },
+    {
+      "archive": "data0/UIS_LIB_COMMON.dat",
+      "file": "042-Right Hover.png",
+      "height": 32,
+      "member": 42,
+      "nativeMemberSha256": "2a0a089ae9c49ba45ccb8a4d9d0ce4120af02b24fbfebe01236107da81f4ee11",
+      "palette": "native-alpha",
+      "replacementHeight": 128,
+      "replacementWidth": 128,
+      "width": 32
+    },
+    {
+      "archive": "data0/UIS_LIB_COMMON.dat",
+      "file": "043-Right Normal.png",
+      "height": 32,
+      "member": 43,
+      "nativeMemberSha256": "e522880daa281a04c042bf539f1ad84ba296b63863264d55881952e15fc95e71",
+      "palette": "native-alpha",
+      "replacementHeight": 128,
+      "replacementWidth": 128,
+      "width": 32
+    },
+    {
+      "archive": "data0/UIS_LIB_COMMON.dat",
+      "file": "062-Left Disabled.png",
+      "height": 32,
+      "member": 62,
+      "nativeMemberSha256": "287ddefc9fc18a155faf5abf6973cf0cba98eaaa0190e246d3ea4ac066c1ee41",
+      "palette": "native-alpha",
+      "replacementHeight": 128,
+      "replacementWidth": 128,
+      "width": 32
+    },
+    {
+      "archive": "data0/UIS_LIB_COMMON.dat",
+      "file": "063-Right Disabled.png",
+      "height": 32,
+      "member": 63,
+      "nativeMemberSha256": "897275f8280f8825309f8c06452e568d8f18b5673ad3a01723053581e8a55235",
+      "palette": "native-alpha",
+      "replacementHeight": 128,
+      "replacementWidth": 128,
+      "width": 32
+    },
+    {
+      "archive": "data0/UIS_LIB_COMMON.dat",
+      "file": "064-White Down.png",
+      "height": 32,
+      "member": 64,
+      "nativeMemberSha256": "43ce072ca0f351d7d6e5b8bcb114c4d2c789a3d9381e3732af9804827c9406e2",
+      "palette": "native-alpha",
+      "replacementHeight": 128,
+      "replacementWidth": 128,
+      "width": 32
+    }
+  ]
+}

@@ -61,7 +61,22 @@ def previous_pack(mid,stock,index,lookup,folder,receipt,api):
     old=receipt.get("packs",{}).get(mid)
     if old is None:return {},{},None
     index_hash=api.digest(api.dump(index))
-    api.need(old.get("inputs",{}).get(api.INDEX)==index_hash,
+    prior_hash=old.get("inputs",{}).get(api.INDEX)
+    # Explicit transfer of previously unused FRONT_END registrations. Never
+    # migrate a nonempty ledger or archive silently.
+    empty_migration=(index.get("emptyIndexMigrationFrom")==prior_hash and
+                     isinstance(prior_hash,str) and not old.get("textures") and
+                     not old.get("archives") and old.get("revision")==0 and
+                     set(old.get("inputs",{}))=={api.INDEX})
+    # Explicit, single-predecessor expansion: pinned previous index, ledger and
+    # every committed archive output. The normal decode and key checks below
+    # still verify all prior artwork, including files no longer supplied loose.
+    migration=index.get("indexMigration")
+    expanded_migration=(isinstance(migration,dict) and receipt.get("schema")==2 and
+        migration.get("fromIndexSha256")==prior_hash and
+        migration.get("priorTextureLedgerSha256")==api.digest(api.dump(old.get("textures",{}))) and
+        migration.get("priorArchiveResults")=={a:v["resultSha256"] for a,v in old.get("archives",{}).items()})
+    api.need(prior_hash==index_hash or empty_migration or expanded_migration,
              f"Artwork index changed for {mid}; explicit index migration required")
     ledger={}
     if receipt["schema"]==2:

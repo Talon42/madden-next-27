@@ -33,6 +33,13 @@ preference by five points; it does not force exactly 60% passes.
 Use Database/_Test Import.cmd to test. Database/_Stage Installer.cmd stages
 the reviewed table values.
 
+The quick-sim active-QB injury exception retains an already selected QB for
+native temporary codes 10?22 only (out-for-game and longer remain native).
+Release installs five policy/reset hooks, without observation-only hooks or
+per-event trace logging. `MADDEN_QB_OBSERVATION_TRACE` is an explicit developer
+compile-only opt-in for the bounded 64-game/4,096-event trace; the standard
+Release build never defines it. Both variants run the same role-policy tests.
+
 Sim engine changes are source-code settings, not INI switches. See Technical
 Guide.md for actual parameters, exact native signatures, test results and
 worked examples. Build the complete runtime with Gameplay/Build-Test.ps1
@@ -53,3 +60,7 @@ Experimental draft and progression settings are separate and not included.
 Offline season forecasting: Prediction Model/README.md describes the validated
 roster-conditioned model and separate native lever screening. It does not
 modify the installed runtime or replace in-game validation.
+
+## Defensive philosophy and reciprocal focus
+
+The opening coach data and generated profiles use the bounded defensive focus distribution. High Pass Focus trades run-continuation resistance for fewer clean early pass completions; low focus does the reverse. Neutral 50 preserves native decisions exactly. The balanced policy changes only the first ordinary continuation and bounded completion gate, retaining injuries, play calls, CDTA and existing efficiency tuning. DefensivePolicy.h contains the exact arithmetic and CoachPhilosophyDisplay.h the independent display labels. This user-approved experimental dose has localized branch replay evidence, not proof of long-franchise distribution or strategy dominance. Run Gameplay/Build-Test.ps1 -Release for the x86 mechanics and label fixtures.

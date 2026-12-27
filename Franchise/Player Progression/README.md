@@ -96,3 +96,11 @@ See Replacement Engine/Technical Reference.md
 for career-flow and leverage entrypoints. See Franchise Audit Technical Guide
 for how to select and test a candidate.
 
+
+## Current approved stage
+
+The historical Trial71 notes above describe the previously validated model. The next installer stage retains the SIM048/Trial76 core and calibration83, with the user-approved pre-elite accrued-practice soft knee and Moderate Career Curve A. These preserve the frozen CDF, physical aging approach, existing attribute allocation and NPRT003 companion format; no global salary or cap reserve and no new athletic-rating outlier screen is enabled. The refined practice pathway uses observed regular-season positional use and recognizes exceptional performance, transferring some extraordinary early learning into earned service-year 3–6 development. See ReplacementModel.h, ReplacementProgression.cpp and the directly matched OfflineModel.cpp bridge. Staging approval does not imply fresh 30-year native validation; require paired annual rollover and long-run audit before reporting that validation.
+
+## Experimental retirement longevity
+
+The approved release applies bounded experimental longevity in Source/RetirementLongevity.h. Stable player/seed selection is confined to the verified native retirement-age/score path, preserving unhealthy and out-of-scope players without modifying ratings, roster or game RNG. Long-run NFL career distribution remains unvalidated. Tools/OfflineModel.cpp shares this model.

@@ -1,0 +1,22 @@
+{
+  "game_count": 22,
+  "team_rows": 44,
+  "source_checks": 792,
+  "discrepancies_official_overrides": [
+    [
+      2004,
+      "NE",
+      "tskr",
+      61,
+      63,
+      "nflverse"
+    ]
+  ],
+  "factbook_url": "https://static.www.nfl.com/image/upload/league/apps/league-site/media-guides/2026/2026-Record-and-Fact-Book.pdf",
+  "factbook_sha256": "b0eb0939df12f6200dc0534edd2a00697377f91b35d5918efdbd4b3681649949",
+  "schedule_sha256": "517366a57b887cd818aca4d24490e4de869b20d047aff47120890e958831ab3a",
+  "csv_sha256": "20eb1e161fec7f5882b756494ee68acdabc83f0ba020cc037a687d41e0b24fad",
+  "quarter_score_crosscheck": "44 score lines against official Factbook pp713-723 and schedule/ESPN. Factbook LX heading typo says Feb8 2025; GSIS gamebook and schedule both Feb8 2026.",
+  "total_yards": "tsoy+tskr+official total return yardage excluding kickoffs (PR+INT); matches stock 2001-2003 SBHY anchors. Ordinary fumble return excluded consistent official total.",
+  "gsis_correction": "2019 schedule gsis58166 refers Pro Bowl; NFL official gamebook ID58167 verified by exact teams,date and final."
+}

@@ -13,3 +13,18 @@ Gameplay/Runtime/Gameplay.release.ini text eol=crlf
 "Franchise/Player Progression/Tests/generate_ledger_tests.py" -text
 "Gameplay/Build-Test.ps1" -text
 "Rosters/Portraits/Tests/PortraitMaskTests.cpp" -text
+
+# Exact factual history compiler inputs and outputs, plus licensed UI source.
+Franchise/History/Assets/team-records-1966-2025.csv -text
+Franchise/History/Assets/league-records-through-2025.csv -text
+Franchise/History/Assets/super-bowl-39-60.csv -text
+Franchise/History/Assets/super-bowl-39-60-sources.json -text
+Franchise/History/Source/VerifiedTeamRecords.h -text
+Franchise/History/Source/LeagueRecordHistoryData.h -text
+"Borderless Window/Native Display/Detours-LICENSE.md" -text
+"Artwork/Font/Sofia Sans Sources/**" -text
+"Artwork/Font/Source/**" -text
+"Artwork/Font/Tools/**" -text
+"Artwork/UI/**/Source/**" -text
+"Artwork/UI/**/Tools/**" -text
+"Artwork/Roster/Portraits/Source/**" -text

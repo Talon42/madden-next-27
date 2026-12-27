@@ -1,0 +1,32 @@
+{
+  "archiveSha256": {
+    "UIS_LIB_COMMON.dat": "f123c0ab8a2f0c4f8143689a371046c06ebde91481732931b7bfbc9b1f12dc2e"
+  },
+  "folder": "UI/Scrollbars",
+  "schema": 1,
+  "status": "Approved native shared scrollbar artwork; original scene geometry and native behavior retained",
+  "textures": [
+    {
+      "archive": "data0/UIS_LIB_COMMON.dat",
+      "file": "080-Horizontal Thumb Cap.png",
+      "height": 16,
+      "member": 80,
+      "nativeMemberSha256": "31164df222c068a063aa409e7abf85e3f843479e38387dde4d738039a59effe0",
+      "palette": "exact-rgba",
+      "replacementHeight": 64,
+      "replacementWidth": 64,
+      "width": 16
+    },
+    {
+      "archive": "data0/UIS_LIB_COMMON.dat",
+      "file": "082-Scroll Track End.png",
+      "height": 8,
+      "member": 82,
+      "nativeMemberSha256": "40034fc77076e83460ed9fb01e2d8b09fb613d832d67e49f1c098400e7fceeca",
+      "palette": "exact-rgba",
+      "replacementHeight": 64,
+      "replacementWidth": 128,
+      "width": 16
+    }
+  ]
+}

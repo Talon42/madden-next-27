@@ -1,6 +1,8 @@
 {
-  "schema": 2,
   "packs": {
+    "coach-portrait-artwork": {
+      "index": "Franchise/Coach Portraits/TextureIndex.json"
+    },
     "controller-artwork": {
       "index": "Controller/Xbox/TextureIndex.json"
     },
@@ -9,6 +11,13 @@
     },
     "portrait-artwork": {
       "index": "Roster/Portraits/TextureIndex.json"
+    },
+    "super-bowl-artwork": {
+      "index": "Franchise/Super Bowl History/TextureIndex.json"
+    },
+    "ui-artwork": {
+      "index": "UI/TextureIndex.json"
     }
-  }
+  },
+  "schema": 2
 }

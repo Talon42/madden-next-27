@@ -31,6 +31,26 @@ __declspec(dllexport) int RP_Book(int* r,unsigned char* states,const double* loa
         std::memcpy(states+i*sizeof(State),&s,sizeof s);}
     return 0;
 }
+__declspec(dllexport) int RP_BookObserved(int* r,unsigned char* states,const double* load,const double* grade,const double* use,
+                                  int* bonus,int n,int stage,std::uint64_t seed,int role,int feedback,int expandedSkills){
+    if(!use)return -1;
+    for(int i=0;i<n;++i){auto p=Read(r+i*Width);if(!Valid(p)||!std::isfinite(use[i])||use[i]<0.||use[i]>1.)return i+1;
+        State s{};std::memcpy(&s,states+i*sizeof(State),sizeof s);
+        if(!BookGrade(p,s,stage,load[i],grade[i],seed,role!=0,feedback!=0,expandedSkills!=0,expandedSkills>1?expandedSkills:0,use[i]))return i+1;
+        Write(r+i*Width,p);bonus[i]=s.performance;
+        std::memcpy(states+i*sizeof(State),&s,sizeof s);}
+    return 0;
+}
+__declspec(dllexport) int RP_BookProduction(int* r,unsigned char* states,const double* load,const double* grade,const double* use,const double* production,
+                                  int* bonus,int n,int stage,std::uint64_t seed,int role,int feedback,int expandedSkills){
+    if(!use||!production)return -1;
+    for(int i=0;i<n;++i){auto p=Read(r+i*Width);if(!Valid(p)||!std::isfinite(use[i])||use[i]<0.||use[i]>1.||!std::isfinite(production[i])||production[i]<-1.||production[i]>1.)return i+1;
+        State s{};std::memcpy(&s,states+i*sizeof(State),sizeof s);
+        if(!BookGrade(p,s,stage,load[i],grade[i],seed,role!=0,feedback!=0,expandedSkills!=0,expandedSkills>1?expandedSkills:0,use[i],production[i]))return i+1;
+        Write(r+i*Width,p);bonus[i]=s.performance;
+        std::memcpy(states+i*sizeof(State),&s,sizeof s);}
+    return 0;
+}
 __declspec(dllexport) int RP_AgeCal(int* r,int n,int year,std::uint64_t seed,int nflAge,int calibration){
     for(int i=0;i<n;++i){auto p=Read(r+i*Width);if(!Valid(p))return i+1;
         ++p.age;++p.exp;Age(p,year,seed,nflAge!=0,calibration);Write(r+i*Width,p);}

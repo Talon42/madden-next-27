@@ -24,11 +24,43 @@ inline Path NativeBackup(const Path& slot){return Backup(StorageSlot(slot));}
 inline Path LegacyBackup(const Path& slot){return Suffix(StorageSlot(slot),L".legacy.bak");}
 inline bool Exists(const Path& p){const DWORD a=GetFileAttributesW(p.c_str());return a!=INVALID_FILE_ATTRIBUTES&&!(a&(FILE_ATTRIBUTE_DIRECTORY|FILE_ATTRIBUTE_REPARSE_POINT));}
 inline bool SafeDirectory(const Path& p){const DWORD a=GetFileAttributesW(p.c_str());return a!=INVALID_FILE_ATTRIBUTES&&(a&FILE_ATTRIBUTE_DIRECTORY)&&!(a&FILE_ATTRIBUTE_REPARSE_POINT);}
+enum class StorageDirectoryState { Plain, Missing, Unsafe };
+inline StorageDirectoryState InspectStorageDirectory(const Path& p){
+    const DWORD a=GetFileAttributesW(p.c_str());
+    if(a!=INVALID_FILE_ATTRIBUTES)
+        return (a&FILE_ATTRIBUTE_DIRECTORY)&&!(a&FILE_ATTRIBUTE_REPARSE_POINT)?
+            StorageDirectoryState::Plain:StorageDirectoryState::Unsafe;
+    // A verified immediate parent already exists. Only a missing child is
+    // creatable; access denied, missing ancestors and other errors fail closed.
+    return GetLastError()==ERROR_FILE_NOT_FOUND?
+        StorageDirectoryState::Missing:StorageDirectoryState::Unsafe;
+}
+inline bool CreateStorageChild(const Path& child){
+    if(CreateDirectoryW(child.c_str(),nullptr)==0&&GetLastError()!=ERROR_ALREADY_EXISTS)return false;
+    // Native startup may create Saved concurrently. Accept only a plain dir.
+    return SafeDirectory(child);
+}
 inline bool EnsureStorage(const Path& saved){
-    if(!SafeDirectory(saved)||!SafeDirectory(saved.parent_path()))return false;
-    auto dir=StorageDir(saved);
-    if(SafeDirectory(dir))return true;
-    return CreateDirectoryW(dir.c_str(),nullptr)!=0&&SafeDirectory(dir);
+    const auto parent=saved.parent_path(),dir=StorageDir(saved);
+    if(!SafeDirectory(parent))return false;
+    const auto ss=InspectStorageDirectory(saved),ps=InspectStorageDirectory(dir);
+    if(ss==StorageDirectoryState::Unsafe||ps==StorageDirectoryState::Unsafe)return false;
+    if(ss==StorageDirectoryState::Plain&&ps==StorageDirectoryState::Plain)return true;
+    // Fresh launcher creates Saves before the engine creates Saved. Anchor
+    // that verified plain parent only during missing-child creation, without
+    // sharing deletion, so it cannot be exchanged for a reparse directory.
+    HANDLE h=CreateFileW(parent.c_str(),FILE_READ_ATTRIBUTES,FILE_SHARE_READ|FILE_SHARE_WRITE,
+        nullptr,OPEN_EXISTING,FILE_FLAG_BACKUP_SEMANTICS|FILE_FLAG_OPEN_REPARSE_POINT,nullptr);
+    if(h==INVALID_HANDLE_VALUE)return false;
+    BY_HANDLE_FILE_INFORMATION info{};
+    bool ok=GetFileInformationByHandle(h,&info)!=0&&
+        (info.dwFileAttributes&FILE_ATTRIBUTE_DIRECTORY)&&!(info.dwFileAttributes&FILE_ATTRIBUTE_REPARSE_POINT)&&
+        SafeDirectory(parent);
+    if(ok&&ss==StorageDirectoryState::Missing)ok=CreateStorageChild(saved);
+    if(ok&&ps==StorageDirectoryState::Missing)ok=CreateStorageChild(dir);
+    ok=ok&&SafeDirectory(parent)&&SafeDirectory(saved)&&SafeDirectory(dir);
+    CloseHandle(h);
+    return ok;
 }
 inline bool AtomicCopy(const Path& from,const Path& to) {
     const auto tmp=_wcsicmp(to.parent_path().filename().c_str(),L"Saved")==0?

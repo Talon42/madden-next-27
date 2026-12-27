@@ -348,7 +348,6 @@ def stage(root, yes, policy=None):
                     # Schema 4 preserves the functional legacy checks and
                     # substitutes explicit verified SIM048 profile markers.
                     sim_modules += (
-                        "Comprehensive: red zone -4; third -13, fourth -22; outside20 excess-15 compression 1/12",
                         "Comprehensive: early-down HB normal draw gate 7/8 vs half; pocket223; QB gains unchanged",
                         "Comprehensive: 40+ FG slope3 offset-118, short/punt/range unchanged; XP threshold 96",
                         "SIM045 Opportunity: ordinary run threshold -4, WR1/2 -1 each, TE/HB +1 each; HB1 role remap and injury unchanged",
@@ -357,6 +356,13 @@ def stage(root, yes, policy=None):
                         "replacement-progression","progression-week-recovery-test",
                         "fullback-ui-test","fullback-draft-test","fullback-pro-bowl-test",
                         "kickoff-personnel-test","market-deadline","CPU specialist maintenance and cut priority armed.")
+                    # Accept the two exact reviewed diagnostics: legacy SIM048
+                    # and the approved experimental defensive-coaching successor.
+                    parent_markers = (
+                        "Comprehensive: red zone -4; third -13, fourth -22; outside20 excess-15 compression 1/12",
+                        "Defensive coaching candidate with comprehensive parent: red zone -4; third -13, fourth -22; outside20 excess-15 compression 1/12 (test only)")
+                    need(any(marker.encode("utf-16le") in runtime for marker in parent_markers),
+                         "Unified release runtime lacks the verified comprehensive passing parent")
                     need(b"policy=temporary_active_qb" in runtime,
                          "Unified release runtime lacks the verified temporary active QB policy")
                 need(all(s.encode("utf-16le") in runtime for s in sim_modules),

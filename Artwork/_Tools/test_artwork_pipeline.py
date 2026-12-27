@@ -150,7 +150,7 @@ class PortableExport(unittest.TestCase):
             exported=root/"ExportOriginals"
             self.assertEqual(len(list(exported.glob("*.png"))),1)
             self.assertTrue((exported/"032-Chicago.png").exists())
-            self.assertEqual(len(list((exported/"franchise-newspaper-art").rglob("*.png"))),129)
+            self.assertEqual(len(list((exported/"franchise-newspaper-art").rglob("*.png"))),len(art.registered(root)["franchise-newspaper-art"][1]["textures"]))
             self.assertFalse((root/REL/"Original").exists())
             (exported/"Replacements").mkdir()
             (exported/"Replacements/Ignore.png").write_bytes(b"not a PNG")
@@ -221,7 +221,8 @@ class PortableExport(unittest.TestCase):
             self.assertIn("Xbox Controller Artwork",out)
             self.assertTrue((root/"ExportOriginals/Receiver-B.png").is_file())
             run(root/"Export Originals.cmd","franchise-newspaper-art")
-            self.assertEqual(len(list((root/"ExportOriginals/franchise-newspaper-art").rglob("*.png"))),129)
+            self.assertEqual(len(list((root/"ExportOriginals/franchise-newspaper-art").rglob("*.png"))),
+                             len(art.artwork_index(root)["packs"]["franchise-newspaper-art"]["textures"]))
             outside=home/"External Workspace";outside.mkdir()
             env["MADDEN_ARTWORK_ROOT"]=str(root)
             for path,filename in ((xbox,"Receiver-A.png"),(newspaper,"032-Chicago.png")):
@@ -241,6 +242,8 @@ class CentralIndex(unittest.TestCase):
             for ref in art.read_json(ROOT/art.INDEX)["packs"].values():
                 index=root/ref["index"];index.parent.mkdir(parents=True,exist_ok=True)
                 shutil.copy2(ROOT/ref["index"],index)
+                for rel in art.read_json(index).get("subIndexes",[]):
+                    sub=root/rel;sub.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(ROOT/rel,sub)
             data=art.artwork_index(root)
             mid="franchise-newspaper-art"
             pack=data["packs"][mid]

@@ -75,6 +75,7 @@ Find a table by its four-character code, then open the CSV listed on that row. T
 | DCHT | [TEAMS.MIN.DCHT.csv](TEAMS.MIN.DCHT.csv) | data0/DB_TEAMS.dat | 30 |
 | DCHT | [TEAMS.HOU.DCHT.csv](TEAMS.HOU.DCHT.csv) | data0/DB_TEAMS.dat | 31 |
 | DCHT | [TEMPLATES.DCHT.csv](TEMPLATES.DCHT.csv) | data0/DB_TEMPLATES.dat | 5 |
+| DRYR | [STREAM.DRYR.csv](STREAM.DRYR.csv) | data0/StreamedData.db | - |
 | OSUI | [STREAM.OSUI.csv](STREAM.OSUI.csv) | data0/StreamedData.db | - |
 | OTGO | [TEAMS.CHI.OTGO.csv](TEAMS.CHI.OTGO.csv) | data0/DB_TEAMS.dat | 0 |
 | OTGO | [TEAMS.CIN.OTGO.csv](TEAMS.CIN.OTGO.csv) | data0/DB_TEAMS.dat | 1 |
@@ -115,6 +116,8 @@ Find a table by its four-character code, then open the CSV listed on that row. T
 | OWFW | [STREAM.OWFW.csv](STREAM.OWFW.csv) | data0/StreamedData.db | - |
 | OWSM | [STREAM.OWSM.csv](STREAM.OWSM.csv) | data0/StreamedData.db | - |
 | OWSP | [STREAM.OWSP.csv](STREAM.OWSP.csv) | data0/StreamedData.db | - |
+| PLAB | [TEMPLATES.PLAB.4.csv](TEMPLATES.PLAB.4.csv) | data0/DB_TEMPLATES.dat | 4 |
+| PLAB | [TEMPLATES.PLAB.9.csv](TEMPLATES.PLAB.9.csv) | data0/DB_TEMPLATES.dat | 9 |
 | PLAY | [TEAMS.CHI.PLAY.csv](TEAMS.CHI.PLAY.csv) | data0/DB_TEAMS.dat | 0 |
 | PLAY | [TEAMS.CIN.PLAY.csv](TEAMS.CIN.PLAY.csv) | data0/DB_TEAMS.dat | 1 |
 | PLAY | [TEAMS.BUF.PLAY.csv](TEAMS.BUF.PLAY.csv) | data0/DB_TEAMS.dat | 2 |
@@ -154,11 +157,14 @@ Find a table by its four-character code, then open the CSV listed on that row. T
 | SAYP | [TEMPLATES.SAYP.3.csv](TEMPLATES.SAYP.3.csv) | data0/DB_TEMPLATES.dat | 3 |
 | SAYP | [TEMPLATES.SAYP.6.csv](TEMPLATES.SAYP.6.csv) | data0/DB_TEMPLATES.dat | 6 |
 | SAYR | [TEMPLATES.SAYR.csv](TEMPLATES.SAYR.csv) | data0/DB_TEMPLATES.dat | 9 |
+| SBHY | [TEMPLATES.SBHY.3.csv](TEMPLATES.SBHY.3.csv) | data0/DB_TEMPLATES.dat | 3 |
+| SBHY | [TEMPLATES.SBHY.9.csv](TEMPLATES.SBHY.9.csv) | data0/DB_TEMPLATES.dat | 9 |
 | SCHH | [TEMPLATES.SCHH.csv](TEMPLATES.SCHH.csv) | data0/DB_TEMPLATES.dat | 3 |
 | SCWE | [TEMPLATES.SCWE.csv](TEMPLATES.SCWE.csv) | data0/DB_TEMPLATES.dat | 3 |
 | SLRI | [TEMPLATES.SLRI.3.csv](TEMPLATES.SLRI.3.csv) | data0/DB_TEMPLATES.dat | 3 |
 | SLRI | [TEMPLATES.SLRI.6.csv](TEMPLATES.SLRI.6.csv) | data0/DB_TEMPLATES.dat | 6 |
 | SMRC | [TEMPLATES.SMRC.csv](TEMPLATES.SMRC.csv) | data0/DB_TEMPLATES.dat | 8 |
+| SPNM | [STREAM.SPNM.csv](STREAM.SPNM.csv) | data0/StreamedData.db | - |
 | STAD | [TEMPLATES.STAD.csv](TEMPLATES.STAD.csv) | data0/DB_TEMPLATES.dat | 5 |
 | TEAM | [TEAMS.CHI.TEAM.csv](TEAMS.CHI.TEAM.csv) | data0/DB_TEAMS.dat | 0 |
 | TEAM | [TEAMS.CIN.TEAM.csv](TEAMS.CIN.TEAM.csv) | data0/DB_TEAMS.dat | 1 |

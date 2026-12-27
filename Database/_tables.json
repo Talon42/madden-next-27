@@ -1,9 +1,9 @@
 {
   "schema": 2,
   "seed": {
-    "data0/DB_TEMPLATES.dat": "25a774b0cbafa22391f979e734b150fa2278024a513fa5f5b75c3a3c8caef0e2",
-    "data0/StreamedData.db": "010a76bbdb63eed2641b70808fc4429e5d52200799de481a1ec95fcc151b68ba",
-    "data0/DB_TEAMS.dat": "18ce2f0b161cbea4ff21885f7a13e6549271a59a92d4729e17db14720160f901"
+    "data0/DB_TEMPLATES.dat": "3359ee76ac7eef85d0ce737cd8e56233228124534a0dde707175a1d913fbeec5",
+    "data0/DB_TEAMS.dat": "657f253692517706c620cc5f576eae9d32155f23809ba123719112b63612e92c",
+    "data0/StreamedData.db": "37b7710d3403d752f66ec33f8c124ee196ca06456aa6c2ce17805b50d7687b2a"
   },
   "team_labels": {
     "0": "CHI",
@@ -651,6 +651,12 @@
     "STREAM.PTDE.csv": "STREAM.PTDE.csv",
     "STREAM.PTFS.csv": "STREAM.PTFS.csv",
     "STREAM.PTSS.csv": "STREAM.PTSS.csv",
-    "STREAM.PLLO.csv": "STREAM.PLLO.csv"
+    "STREAM.PLLO.csv": "STREAM.PLLO.csv",
+    "TEMPLATES.SBHY.3.csv": "TEMPLATES.SBHY.3.csv",
+    "TEMPLATES.SBHY.9.csv": "TEMPLATES.SBHY.9.csv",
+    "STREAM.SPNM.csv": "STREAM.SPNM.csv",
+    "STREAM.DRYR.csv": "STREAM.DRYR.csv",
+    "TEMPLATES.PLAB.4.csv": "TEMPLATES.PLAB.4.csv",
+    "TEMPLATES.PLAB.9.csv": "TEMPLATES.PLAB.9.csv"
   }
 }

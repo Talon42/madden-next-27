@@ -4,5 +4,185 @@
     "receipt_sha256": "66b414f697410fa90fb8b52b5be832656e360f9edace78806277e2f5b1d51e77",
     "manifest_sha256": "ada25352ef608726f781101da6cf49b3823a783a2db8906f26d850871661797e",
     "status": "isolated compiled writer only; native lifecycle pending"
+  },
+  "b31c56ed820f31ee744e0e52a5581e6f71b0ca6891d0c374e35ef7e345dd1efe": {
+    "version": "NPRT003",
+    "receipt_sha256": "8389147121ef86c7b0286fae43d82f924e63fe6b9e6c17211f6dd43ea769420d",
+    "manifest_sha256": "d03f555e49fde58ee823c021d342c4cb9e805cf5138d70f8837046313cab876e",
+    "status": "exploratory compiled writer; native manual validation pending; observed-use bridge separate from historical cal83"
+  },
+  "d90b334085a8ff2d4d830021ae6d4d10f753741dff26e87da109a58ce445df29": {
+    "version": "NPRT003",
+    "receipt_sha256": "c3d27e17b6db8a450f54176eb2b18556cdd423ecb9c402273495fb8dbdc6dfd3",
+    "manifest_sha256": "76e1590ecf01fe90299180fc18a7b950ee39676079e57a381535b9668340cde2",
+    "status": "moderate career curve A exploratory compiled writer; native manual validation pending; separate A production CDF bridge"
+  },
+  "c0f49820118898fb4f765f56ad505e990e72fc9401392f17c0791dcd8d59d2e0": {
+    "version": "NPRT003",
+    "receipt_sha256": "3021b8dbccb5e28dd14edc7edae2af3573e2ca4e0a165fa245ceefb805299d67",
+    "manifest_sha256": "27d8e964e0741a628e6376451f6e56222b0ffdcfffda50f6635f24494f083c4c",
+    "status": "rookie auto sign test-only; inherits moderate A writer and model, native validation pending"
+  },
+  "4ac24915fdbfd3dfda51184fe2718482da8ca70f7960ed679386818794e16444": {
+    "version": "NPRT003",
+    "receipt_sha256": "6365bd23253209c3c4da6099b4b2b54e029797c69cfed2c41c324c9cbf7eced9",
+    "manifest_sha256": "45e35f33fd81407e67a61d0f18914b7c12a967604ecc8580b32d9cfc7a9341ac",
+    "status": "dynamic rookie cap warning test-only; inherits moderate A writer/model; native manual validation pending"
+  },
+  "16c00fb62bbddb27af077b382b9f6bccb9bf67dcb8ad497be4b518ccbd4c87ba": {
+    "version": "NPRT003",
+    "receipt_sha256": "fa77929453e4320d445b7756c2a8a9239794503f51a2a559b9ee0bb18713cbb0",
+    "manifest_sha256": "da9036184d6732721f223c95cf67752065a7ae0eea90c85f58ed9bf5247d41f1",
+    "status": "three approved test changes; inherits exact moderate A writer/model; native manual validation pending"
+  },
+  "4ee2767d6e3e7cac4f373ec2ac1bda319051838b4c659ea80e6e0d7d05e970f5": {
+    "version": "NPRT003",
+    "receipt_sha256": "134636575d53894670411af269547c0384e02377973d736f14eb5eceee41b9f2",
+    "manifest_sha256": "dee3fc3f408250d4029febafe921e18417c1faf0faecf06c1b5bf8f48f82cdfb",
+    "status": "rookie Cancel exact stock restoration; inherits prior exact moderate A writer and jersey/body; native retest pending"
+  },
+  "cd71d2d81b43efe74e092d597effc29584f5e7646ff7e52da0146a3859f4b4df": {
+    "version": "NPRT003",
+    "receipt_sha256": "9687b90a3debd1ac97bbc425d87194929d2681358802d462f1d3f6bf5c3ed9db",
+    "manifest_sha256": "083db1576c5f3083c792f97c227ee65321d8a4ccc3bd8f460e8ac8230b05833a",
+    "status": "explicit human rookie Yes only + titled confirmation and stock list refresh; moderate A writer and jersey/body unchanged; native retest pending"
+  },
+  "07058c35ec95ad650b97ac0b0f90e28c227d09ce5e15e80c12cc75acc5696dbb": {
+    "version": "NPRT003",
+    "receipt_sha256": "95cf72b664dfa8da625127d48c01c50bf0021403373c72419e34072f0740cb9b",
+    "manifest_sha256": "cc94a46666cd52986d222d26b0e9952ba889c20d6f6304d6ed5e96d55a9896ec",
+    "status": "joint-capacity rookie all remaining or none under deterministic shortage; moderate A writer and jersey/body unchanged; native retest pending"
+  },
+  "c93e20350f5778f071137ef5629f7fc3bc4678f889e3f437e8c22dd37eafcb68": {
+    "version": "NPRT003",
+    "receipt_sha256": "e2682e1c8b8859eb9ff33cf041db73027cd5cbeb152ac49dbdbd7e721e085392",
+    "manifest_sha256": "a79c61fb3d8923bd3e45d1dbff8e8222e56a1816332034af85dc567a62e9897d",
+    "status": "coach row removal and confirmed Skip All preflight; moderate A writer and jersey/body unchanged; native retest pending"
+  },
+  "f6919c6819f4a397e33a98bcc973d60e201bbc2db419d3c1334d985ee456aca8": {
+    "version": "NPRT003",
+    "receipt_sha256": "ff4768b8f51c8e36b87463e45134ce818ac9ff7ac445c59527e21353ab5c7baf",
+    "manifest_sha256": "c47ee66842b34c7d58acf30425096a8c05a32cf70fc2031d8ea8e19cf075997e",
+    "status": "coach Team Information portrait geometry only; moderate A writer and jersey/body unchanged; native retest pending"
+  },
+  "310403851f510130b84cc42a6615b2b63eb3d01749d5851170f57b866a526291": {
+    "version": "NPRT003",
+    "receipt_sha256": "53871e4e53e0ed16565779e7a9ac820b5149a431497ee5671d35ccb95e909329",
+    "manifest_sha256": "4057614963ef00f6ea7932fc2c1d3b131e9d6b4ed1dce49d11c2766eb13f69bf",
+    "status": "coach Team Information uniform 80 percent fit only; moderate A writer and jersey/body unchanged; native retest pending"
+  },
+  "42d3df0993cf497c659a63062762229f01feb1dc6bdc8f58efddaab67719a525": {
+    "version": "NPRT003",
+    "receipt_sha256": "6f591f6c0f82d713fd66266c5951056c21b84b6ac2c0e6631f37bbcc293f2407",
+    "manifest_sha256": "b6dbb1af8963b5302e2f51c38840b91a8096b66c40b322d9baa3e14f1b9f2eea",
+    "status": "Team Records total offense and defense calculation only; moderate A writer and jersey/body unchanged; native retest pending"
+  },
+  "9abad0088334450aa82016b3bf3df46947cb79e9f388c3ee2646a547f1c15d84": {
+    "version": "NPRT003",
+    "receipt_sha256": "fbae6e8d4fc72afdafdea0646fed5aaa176bcbae66cb7d32d0fe587cf05f1214",
+    "manifest_sha256": "e8f0ef65807cb26ac9f78082242a5fd992f86d77ae950c84b4e14772323c35d2",
+    "status": "verified 1966-2025 Team Records display overlay; moderate A writer and jersey/body unchanged; native retest pending"
+  },
+  "8255526fd8fab8ad63a72c6d6763b36c04254009947aaebae14336882b9eba5d": {
+    "version": "NPRT003",
+    "receipt_sha256": "7698585b9d638a83f2e706a3879f22747aa1dec82f0fd22dbf87ac99e56541af",
+    "manifest_sha256": "a05a5b7b1fb2287f7897cb6fefb8f58c4171f2b60749000c726ff942ec2a296e",
+    "status": "Super Bowl history plus complete historical team week metadata; moderate A writer and jersey/body unchanged; native retest pending"
+  },
+  "a0c8afaf53c9762274474b769a91287c021917e3d658b75213641e85812c3f8c": {
+    "version": "NPRT003",
+    "receipt_sha256": "a4f4fb679ef76cd35ab4f904644de04e1b48fd71291ef1fd8bd50642d409023e",
+    "manifest_sha256": "a27f363f6a34535fba6a30208c6e642a5ee441cbea8f07b5b0564b363fdb3536",
+    "status": "historical individual League Records rate and verified overlay; moderate A writer and jersey/body unchanged; native retest pending"
+  },
+  "9b7d0d971726fc9a2cabb9be877a992831f49d737b9db5cedc3bd92e0cc73a67": {
+    "version": "NPRT003",
+    "receipt_sha256": "d2b72e736b4b2e4e248a8ff2560b06bf19e3890952206f1ea8e6d4bdeeb793f9",
+    "manifest_sha256": "7b057e0b08dacb5bde0e7e0f24260dd22b2101d2f2b0dcb7857aa31f65e07a92",
+    "status": "experimental exact roster table 4x font draw; moderate A writer and jersey/body unchanged; native retest pending"
+  },
+  "d5a083c0aa5c45630680f9d4cb3b313d7a4239953cca2516060ebd2c87ed940c": {
+    "version": "NPRT003",
+    "receipt_sha256": "f41d71c97b063fabf9a72cdc5ddbd2d532e02d12612ee3a09b4caea916e621d7",
+    "manifest_sha256": "6794e54f5ac01038ffa308a48132c64141b43d2c33bb6549a61dfff43cecfd36",
+    "status": "personal-only vector roster font trial; moderate A writer and jersey/body unchanged; native retest pending"
+  },
+  "eaa3c1c6e3268fe710c83edf86aa03e5391cb8c0c8ca8134c3c1131f18a870ee": {
+    "version": "NPRT003",
+    "receipt_sha256": "03cd8c8501127616f5545f00f6b584d99ef62d2a3a3dd3d57ba0a0dce3baacba",
+    "manifest_sha256": "04c02e67fa40ec988a967da0e0037ba5f356e95b1db658b562ed7ec4169abf3f",
+    "status": "personal-only 19-strike UI vector font trial; moderate A writer and jersey/body unchanged; native retest pending"
+  },
+  "1b948125f87f8f46999d7cc061740513f3708e69701f5c5afb54d49c022e3cc1": {
+    "version": "NPRT003",
+    "receipt_sha256": "e0f3a5f6883049b495a89b41bbd8bbf9408d2c12f32d4af8a985e1b94e5cb8ef",
+    "manifest_sha256": "e882ce06be81d20307e54369d7fa61ca4588f2dfcf86083cc34083a432df0c21",
+    "status": "personal-only UI font coverage correction trial; moderate A writer and jersey/body unchanged; native retest pending"
+  },
+  "3f0ae0b404098b863e7ecdbe5535417c7e3db2b7c03a4ae792b1fa03ceaf9b5c": {
+    "version": "NPRT003",
+    "receipt_sha256": "316195b9ed18a4b4ba79c8b37e96690c5e6d619d7125a6dc66afa14ec46cd078",
+    "manifest_sha256": "fa849050b5aab4428ecc8e85f22c4e955cd2bb1625b798f8bc97feff44bbf820",
+    "status": "personal-only UI font live scene correction trial; moderate A writer and jersey/body unchanged; native retest pending"
+  },
+  "78d4360fdee8f85883ad3e01df8c428125ddd5904218deb27b55d95ae24fe700": {
+    "version": "NPRT003",
+    "receipt_sha256": "2fb14701512d52a10e12f9e927c30e19ba1dc4e11055e8a1c4f3682d819f50d3",
+    "manifest_sha256": "e3bdccc5f71f0c62ad3ac4f3a2536c038df0205e3b5ea7e6aa3d6d2ed7dbfd19",
+    "status": "personal-only supplied font native metrics trial trial; moderate A writer and jersey/body unchanged; native retest pending"
+  },
+  "2844c0b9043ffe605c19be46fc49afd61d47ff1948262927d82c7db75d553892": {
+    "version": "NPRT003",
+    "receipt_sha256": "91e0b4054d38feced62a6a424053c40fbdd4f154e260f02280f8011fd1f25904",
+    "manifest_sha256": "fc2c8c5625e18068522d00251bf258d4fde0c1a7502bc88bd50260866f7e77fe",
+    "status": "personal-only Sofia Sans native metrics trial trial; moderate A writer and jersey/body unchanged; native retest pending"
+  },
+  "919a58031b7dcc3d2d9d6b2b44879d07f3dff82cd93a729c9ece17ad83eff870": {
+    "version": "NPRT003",
+    "receipt_sha256": "46e9a5883b18787113ca172aee12b49afda893c9ae4193867033d43a0fb94e6c",
+    "manifest_sha256": "e2ffde81d4652c3197b3b5f488ec2d2fe4dfbfd5e74d1a61026d2747ad7de31c",
+    "status": "personal-only Sofia Sans final strike5 metrics trial trial; moderate A writer and jersey/body unchanged; native retest pending"
+  },
+  "2b354b3fb50295738590b3f4e31f59521686ee0ec1616c2ef211453a314c9a84": {
+    "version": "NPRT003",
+    "receipt_sha256": "24ca79a7af687ec98b3d87b7643be97e07071250b0673e3fc128254b7dbde9b4",
+    "manifest_sha256": "702ff41fb776a839748181dc0e2d6fe8998294101be9e79ebbc04cf26ad39ed2",
+    "status": "personal-only combined button palette and HD border trial; moderate A writer and jersey/body unchanged; native retest pending"
+  },
+  "5cf30265f7ec743bb19ae5b38e87002c1a1c70bd77b0f82f3bbed0a9a00bfc8b": {
+    "version": "NPRT003",
+    "receipt_sha256": "ce7cc7c89aece91a94636bd167417c58846ac9919718235761add3d8215e5efa",
+    "manifest_sha256": "6a3b9bbae7a1632da570d6c1fd48b4848506967853a029fcbd149e06e70fc0a4",
+    "status": "personal-only route-bound button and crisp border trial; moderate A writer and jersey/body unchanged; native retest pending"
+  },
+  "727ff102dc18c23de2e46401a0411102aa8396b846daf90018a537afcb741820": {
+    "version": "NPRT003",
+    "receipt_sha256": "7847729990438d68a90eb9946d688b8317c034851120b9db448a56234ee0e050",
+    "manifest_sha256": "8abdf394ee53cb37f60661f10c25b3c63805d4c948cd16638afc56ebad9773a7",
+    "status": "personal-only centered portrait and 4x toolbar header trial; moderate A writer and jersey/body unchanged; native retest pending"
+  },
+  "3968aeb11588436c65bcef9eaa059d03634664d62c874cc67552660d2326d505": {
+    "version": "NPRT003",
+    "receipt_sha256": "0d98f9f9a5f673961ec20052503caa7694d637bf99f96d8e042a4683ded12e62",
+    "manifest_sha256": "2a6fbf459fb70fada73f505539a746ec1132b914006e27138ccf0eda0dd2b875",
+    "status": "personal-only circle alignment and toolbar hover trial; moderate A writer and jersey/body unchanged; native retest pending"
+  },
+  "392ef22bfe26bc017c93a981ace16e6e962cc85eb553d143a503e2df610b6af6": {
+    "version": "NPRT003",
+    "receipt_sha256": "7bfc08cfcea017c332e0c050417644a36247e966bb462bf147c565cd2434f176",
+    "manifest_sha256": "7ac8f2227b7a3ce2fde9bba4fdcb4430c596c7126126f145652d589cd7a86d87",
+    "status": "personal-only matte circles and 4x navigation arrows trial; moderate A writer and jersey/body unchanged; native retest pending"
+  },
+  "5edad50982706a8935e5b8c7c02ca59211e727e2a8ec1d16e2753730e8b1d130": {
+    "version": "NPRT003",
+    "receipt_sha256": "efdfe750f0d1497aecc21a2af185cbc7e6348d1c8b43d8b1cb6f6b229d56a1a3",
+    "manifest_sha256": "779f89e92e4d8cf09a78c985fa865e334b1da26f6526ca10454b4725f2ce9c47",
+    "status": "personal-only toolbar backdrop and angular arrow trial; moderate A writer and jersey/body unchanged; native retest pending"
+  },
+  "07fc2248499c08f5cdd08745c76130d12d198070c7a2607a534f973516f5856d": {
+    "version": "NPRT003",
+    "receipt_sha256": "1a2317d1081eaaa0f8a53fd01940c3ed14b6e3827afc8262af2442f063017215",
+    "manifest_sha256": "13403098fc8af0aab99e1d413d7c65df00d2280f0e4a50a35f7c96c577c7a490",
+    "status": "SIM052 test-only full Coach Management scene graph preserved; progression Moderate A exact"
   }
 }

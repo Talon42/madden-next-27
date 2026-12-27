@@ -7,6 +7,7 @@
 #include <string>
 #include <utility>
 #include "MappedEdits.h"
+#include "JerseyNumbers.h"
 
 void RecordTopGeometry();
 namespace {
@@ -84,6 +85,8 @@ bool ReadFaceSelection(unsigned category,unsigned row,unsigned& face,unsigned& t
     face=faceId; tone=toneId;
     return true;
 }
+#include "JerseyNative.inl"
+
 bool CaptureStage() {
     MEMORY_BASIC_INFORMATION m{};
     if(!stage || !VirtualQuery(stage,&m,sizeof m) || m.State!=MEM_COMMIT ||
@@ -152,15 +155,36 @@ Gameplay::ModuleResult EditPlayerMenuTraceTick(const Gameplay::ModuleContext& ct
        !std::memcmp(ctx.image+0x30a750,calcSig,sizeof calcSig))
         nativeOverall=reinterpret_cast<NativeOverall>(ctx.image+0x24b0a0);
     else Gameplay::Log(L"Franchise Edit: player overall calculator not available; ratings disabled");
+    // Patch6 exact native seams; all installed together or none.
+    constexpr unsigned char allocSig[]={0x56,0x8b,0x74,0x24,0x10,0x57,0x8b,0x7c,0x24,0x10,0xb8,0x7f,0,0,0,0x3b};
+    constexpr unsigned char maskSig[]={0x8b,0x4c,0x24,0x08,0x83,0xf9,0x01,0x72,0xd8,0x83,0xf9,0x63,0x77,0xd3};
+    constexpr unsigned char listSig[]={0x51,0xa1,0x98,0x6a,0x8c,0,0x53,0x56,0x32,0xdb,0x85,0xc0,0xbe,0xff,0x03,0,0};
+    constexpr unsigned char clampSig[]={0xa1,0x58,0xf8,0xda,0,0x85,0xc0,0x74,0x08,0xc6,0x05,0x76,0xf8,0xda,0,2};
+    constexpr unsigned char selectSig[]={0x51,0x53,0x55,0x56,0x8b,0xf0,0xa1,0x98,0x6a,0x8c,0,0x85,0xc0,0xbb,0xff,0x03};
+    constexpr unsigned char rngSig[]={0x8b,0x44,0x24,4,0x50,0x6a,1};
+    constexpr unsigned char draftCallSig[]={0xe8,0x94,0x79,0xfa,0xff};
+    constexpr unsigned char clubCallSig[]={0xe8,0xdb,0x80,0,0};
+    constexpr unsigned char builderSig[]={0x83,0xec,0x14,0x56,0x57,0x8b,0x7c,0x24,0x24};
+    const auto match=[&](unsigned va,const unsigned char* sig,size_t n){return !std::memcmp(ctx.image+va-0x400000,sig,n);};
+    if(reinterpret_cast<std::uintptr_t>(ctx.image)!=0x400000||!match(0x708590,allocSig,sizeof allocSig)||!match(0x708512,maskSig,sizeof maskSig)||!match(0x64bc50,listSig,sizeof listSig)||!match(0x64ba70,clampSig,sizeof clampSig)||!match(0x64be30,selectSig,sizeof selectSig)||!match(0x5b2a10,rngSig,sizeof rngSig)||!match(0x7084a0,builderSig,sizeof builderSig)||!match(0x760bf7,draftCallSig,sizeof draftCallSig)||!match(0x7004b0,clubCallSig,sizeof clubCallSig))
+        return {ctx.startup?ModuleStatus::Pending:ModuleStatus::Failed,L"Modern jersey number signatures unavailable"};
+    originalJerseyAllocate=reinterpret_cast<JerseyAllocator>(0x708590);originalJerseyMaskGate=reinterpret_cast<void*>(0x708512);nativeJerseyMask=reinterpret_cast<JerseyMaskBuilder>(0x7084a0);originalJerseyList=reinterpret_cast<JerseyListBuilder>(0x64bc50);originalJerseyClamp=reinterpret_cast<JerseyListBuilder>(0x64ba70);originalJerseySelect=reinterpret_cast<void*>(0x64be30);jerseyRng=reinterpret_cast<JerseyRng>(0x5b2a10);
     if(DetourTransactionBegin()!=NO_ERROR) return {ModuleStatus::Failed};
     if(DetourUpdateThread(GetCurrentThread())!=NO_ERROR ||
        DetourAttach(reinterpret_cast<PVOID*>(&original),Record<false>)!=NO_ERROR ||
-       DetourAttach(reinterpret_cast<PVOID*>(&franchise),Record<true>)!=NO_ERROR) {
+       DetourAttach(reinterpret_cast<PVOID*>(&franchise),Record<true>)!=NO_ERROR ||
+       DetourAttach(reinterpret_cast<PVOID*>(&originalJerseyAllocate),ModernJerseyAllocate)!=NO_ERROR ||
+       DetourAttach(&originalJerseyMaskGate,ModernJerseyMaskGate)!=NO_ERROR ||
+       DetourAttach(reinterpret_cast<PVOID*>(&originalJerseyList),ModernJerseyList)!=NO_ERROR ||
+       DetourAttach(reinterpret_cast<PVOID*>(&originalJerseyClamp),ModernJerseyClamp)!=NO_ERROR ||
+       DetourAttach(&originalJerseySelect,ModernJerseySelect)!=NO_ERROR) {
         DetourTransactionAbort();
         return {ModuleStatus::Failed};
     }
     if(DetourTransactionCommit()!=NO_ERROR) return {ModuleStatus::Failed};
     stage=ctx.image+stageRva;
+    jerseyActive=true;
+    Gameplay::Log(L"Modern jersey numbers: weighted draft/club allocation and guarded franchise editor active");
     installed=true;
     return {ModuleStatus::Active,L"Franchise and standalone editor context"};
 }
@@ -228,6 +252,25 @@ int __cdecl TestCommit(int mode) {
             return 0;
         }
     }
+    const unsigned oldNumber=FranchiseEdit::Value(initialStage,0x0B8),newNumber=FranchiseEdit::Value(staged,0x0B8);
+    const unsigned oldPosition=FranchiseEdit::Value(initialStage,FranchiseEdit::PositionOffset),newPosition=FranchiseEdit::Value(staged,FranchiseEdit::PositionOffset);
+    const bool jerseyChange=oldNumber!=newNumber;
+    const bool guardTeam=move||jerseyChange;
+    JerseyNumbers::Mask storedMask{},updatedMask{};
+    if(jerseyActive&&guardTeam){
+        JerseyPlayer p{};JerseyNumbers::Mask m{};unsigned occupied=0;
+        if(!JerseyNumbers::LegalChange(oldPosition,oldNumber,newPosition,newNumber)||!ReadJerseyPlayer(player,p)||p.pos!=oldPosition||p.num!=oldNumber||!ReadJerseyMask(p.team,m)||!ReadJerseyCount(p.team,newNumber,occupied)||occupied>(newNumber==oldNumber?1u:0u)||(jerseyChange&&JerseyNumbers::Occupied(m,newNumber))||(move&&p.team!=team)){
+            Gameplay::Log(L"Franchise Edit: illegal or unavailable jersey number; nothing saved");return 0;
+        }
+        team=p.team;
+        if(jerseyChange){
+            unsigned oldCount=0;
+            if(!ReadStoredJerseyMask(team,storedMask)||!ReadJerseyCount(team,oldNumber,oldCount)||!oldCount){Gameplay::Log(L"Franchise Edit: jersey occupancy read failed; nothing saved");return 0;}
+            updatedMask=storedMask;
+            if(oldCount==1)JerseyNumbers::Clear(updatedMask,oldNumber);
+            JerseyNumbers::Set(updatedMask,newNumber);
+        }
+    }
     if(plan.NeedsOverall()) {
         constexpr char read[]="select 'SOPP' into \x85 and 'RVOP' into \x85 from 'YALP' where ('DIGP' = \x85)\n";
         unsigned position=~0u,before=~0u;
@@ -267,14 +310,21 @@ int __cdecl TestCommit(int mode) {
         args[plan.count+1+i]=plan.changes[i].before;
     }
     // For a position edit, guard the team as well as the original position.
-    if(move) {
+    if(guardTeam) {
         sql+=" and ('DIGT' = \x85)";
         args[2*plan.count+1]=team;
     }
     sql+="\n";
-    if(CallMappedUpdate(plan.count,sql.c_str(),args,move!=nullptr) || !Verify(true)) {
+    if(CallMappedUpdate(plan.count,sql.c_str(),args,guardTeam) || !Verify(true)) {
         Gameplay::Log(L"Franchise Edit: the edited player could not be verified after the write");
         return 0;
+    }
+    if(jerseyActive&&jerseyChange&&!WriteStoredJerseyMask(team,updatedMask)){
+        // Restore the exact pre-edit player values under compare-and-write guard.
+        for(std::size_t i=0;i<plan.count;++i)std::swap(args[i],args[plan.count+1+i]);
+        const bool restored=!CallMappedUpdate(plan.count,sql.c_str(),args,guardTeam)&&Verify(false);
+        const bool maskRestored=WriteStoredJerseyMask(team,storedMask);
+        Gameplay::Log(restored&&maskRestored?L"Franchise Edit: jersey mask update failed; all player changes restored":L"Franchise Edit: jersey mask rollback failed; inspect save before continuing");return 0;
     }
     wchar_t line[112]{};
     swprintf_s(line,L"Franchise Edit: saved %u guarded player fields (including derived overall if changed)",

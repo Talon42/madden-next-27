@@ -26,6 +26,8 @@ _ID_FIELDS = {
     "CITY": {"CYID"}, "COCH": {"CCID"}, "DCHT": {"TGID", "ddep", "PPOS"},
     "DRPL": {"PGID"}, "DRPK": {"DPRN", "DPPN"},
     "SMRC": {"MRID"},
+    # PLAB exposes presentation names only; never change assignments or ordering.
+    "PLAB": {"BGID", "BOFF", "BORD", "PI34"},
     **{table: {"PGID"} for table in ("PCDE","PCKI","PCKP","PCNG","PCOF","PCOL")},
     **{table: {"PGID","SEYR"} for table in ("PSDE","PSKI","PSKP","PSOF","PSOL")},
     "PSNG": {"PGID","SEYR","sgYY"},

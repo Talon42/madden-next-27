@@ -1,0 +1,200 @@
+{
+  "cutoff": "2026 opener, NFL REG through 2025 only",
+  "data": {
+    "2022": {
+      "sources": [
+        {
+          "url": "https://github.com/nflverse/nflverse-data/releases/download/ftn_charting/ftn_charting_2022.csv",
+          "sha256": "8dcdb7d0553c842a23a6a7a0fd5d6ef190e988ec8c0f8059d3d352d823a70bf0",
+          "bytes": 7089613
+        },
+        {
+          "url": "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2022.csv.gz",
+          "sha256": "d440da9e436a59455b0b09591dc8a40c45f35080c6e2a6ebf0739a3f752b280d",
+          "bytes": 19591563
+        }
+      ],
+      "coverage": {
+        "box_eligible": 17444,
+        "rush_eligible": 13188,
+        "box_charted": 17376,
+        "rush_charted": 13114
+      },
+      "raw_league_baseline": {
+        "mean_box": 6.308183701657459,
+        "light_box_share": 0.6224677716390423,
+        "heavy_box_share": 0.08552025782688766,
+        "five_plus_share": 0.208937013878298,
+        "second_level_blitz_share": 0.24668293426872046
+      }
+    },
+    "2023": {
+      "sources": [
+        {
+          "url": "https://github.com/nflverse/nflverse-data/releases/download/ftn_charting/ftn_charting_2023.csv",
+          "sha256": "f37e5b53843beacfcee43c1611498bd6c2afe08e34fb300413e1a74232fbfd8b",
+          "bytes": 8235262
+        },
+        {
+          "url": "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2023.csv.gz",
+          "sha256": "de4dad9bcc3530d33bdd98b42d4fe28688eafa7788c01aa61cbe63cfe746e819",
+          "bytes": 19670200
+        }
+      ],
+      "coverage": {
+        "box_eligible": 17124,
+        "rush_eligible": 13376,
+        "box_charted": 17056,
+        "rush_charted": 13316
+      },
+      "raw_league_baseline": {
+        "mean_box": 6.389716228893058,
+        "light_box_share": 0.5958020637898687,
+        "heavy_box_share": 0.10471388367729831,
+        "five_plus_share": 0.26269149894863325,
+        "second_level_blitz_share": 0.28011414839291077
+      }
+    },
+    "2024": {
+      "sources": [
+        {
+          "url": "https://github.com/nflverse/nflverse-data/releases/download/ftn_charting/ftn_charting_2024.csv",
+          "sha256": "1cc90a75b234b70448cbb9b0beda2e3e5e6a154c35f18351ea6d0f647b62f154",
+          "bytes": 8203164
+        },
+        {
+          "url": "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2024.csv.gz",
+          "sha256": "2d6117e819056c81b94edd1b44650e9b0a7b49b8c159cebe4688489ef92f6224",
+          "bytes": 19571366
+        }
+      ],
+      "coverage": {
+        "box_eligible": 17029,
+        "rush_eligible": 12962,
+        "box_charted": 16817,
+        "rush_charted": 12791
+      },
+      "raw_league_baseline": {
+        "mean_box": 6.23178926086698,
+        "light_box_share": 0.6789558185169768,
+        "heavy_box_share": 0.052030683237200455,
+        "five_plus_share": 0.26690641857556097,
+        "second_level_blitz_share": 0.28871863028692046
+      }
+    },
+    "2025": {
+      "sources": [
+        {
+          "url": "https://github.com/nflverse/nflverse-data/releases/download/ftn_charting/ftn_charting_2025.csv",
+          "sha256": "88434bc9f6c2598343f507944c82b65a202c1e3e48c59044ee6f85c8b1de5ecf",
+          "bytes": 8079261
+        },
+        {
+          "url": "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2025.csv.gz",
+          "sha256": "ed82f544391a286eb602961ca0adaba5a810ba50df896e67fd8720af445506c3",
+          "bytes": 19582786
+        }
+      ],
+      "coverage": {
+        "box_eligible": 16710,
+        "rush_eligible": 12772,
+        "box_charted": 16670,
+        "rush_charted": 12735
+      },
+      "raw_league_baseline": {
+        "mean_box": 6.33251349730054,
+        "light_box_share": 0.635752849430114,
+        "heavy_box_share": 0.05362927414517096,
+        "five_plus_share": 0.2729485669414998,
+        "second_level_blitz_share": 0.29634864546525325
+      }
+    }
+  },
+  "seeded_pool_radii": {
+    "box": 7,
+    "rush": 10
+  },
+  "proxy_association": {
+    "2024": {
+      "teams": 32,
+      "pearson": -0.21026732161624637
+    },
+    "2025": {
+      "teams": 32,
+      "pearson": -0.347530171046542
+    }
+  },
+  "source_definitions": [
+    "https://nflreadr.nflverse.com/articles/dictionary_ftn_charting.html",
+    "https://nfl2mindrill.com/play-callers"
+  ],
+  "sha256_local": {
+    "Database\\Research\\Coaches\\2026-week1-coaches.csv": "028cc2a22da6dcd5899521a57982de51039e104ece7d3570da3c7220c7fc9e77",
+    "Database\\STREAM.COCH.csv": "6fbbc35ab277f348990742b168bc51e351c8f0d0b0552e83075b31fca37ad634",
+    "Database\\TEMPLATES.COCH.csv": "9b1d2419ff7bed4963ca8d9755ca56ab1f271d7de59e524c7026a36821a77fea",
+    "Database\\TEAMS.ARI.COCH.csv": "c2f3a69d98f99e14d918c4c98c135406a52d8db33028acbc60d102832a1129da",
+    "Database\\TEAMS.ATL.COCH.csv": "cb07778c0a301414741500b12d34e00aaa0aae901a5e503e5710a587e44ad972",
+    "Database\\TEAMS.BAL.COCH.csv": "13faf7e395e23de69e4fa79cef472b23637a1c630731cf051d430409e4e58e71",
+    "Database\\TEAMS.BUF.COCH.csv": "3133b5594363eb9f25ff1892dad123cc94cb3f15b0362245bbe3b85fb460c3af",
+    "Database\\TEAMS.CAR.COCH.csv": "35727143d218b8a423ebb5df72f514d0dd3b9567d969f2fdf4a00c7fd8883296",
+    "Database\\TEAMS.CHI.COCH.csv": "61e9d3dfa484ab124a35f6eea696e7fb79e0f136b001efabf9f03179ef4f900c",
+    "Database\\TEAMS.CIN.COCH.csv": "3f371a1fc1d7022676e8c26d638c67f9406c93b525d9f714df2449633dc0f612",
+    "Database\\TEAMS.CLE.COCH.csv": "fe71dfa2e0b3f2b1a0829b10b2eb396ced6f12db8a2fd103c42146af79ca94bc",
+    "Database\\TEAMS.DAL.COCH.csv": "c54e0cfebe4147d0960ceaaf61bb44c85fad6b0abcfaec6e8e9a11a68a9d66c7",
+    "Database\\TEAMS.DEN.COCH.csv": "d05d8b3de74b8d9f8a66268dc28356ef450a08e5bb93e5fcbee6605e499d93ff",
+    "Database\\TEAMS.DET.COCH.csv": "c228159fcbdc5d46d55d1e51863ef9b7a96404b4ccaa67d098c966de19821f71",
+    "Database\\TEAMS.GB.COCH.csv": "a4bfcc45c450d795a8a967a9fb33c7d7486ce1842c2d0103770bbaa917a46260",
+    "Database\\TEAMS.HOU.COCH.csv": "c2c03aa24950726861730d5ec7e592b3a4283c3dee02e03d5365100bcf050fc3",
+    "Database\\TEAMS.IND.COCH.csv": "8a88a981070040bf13e19020db657d454f7c6cfab8fab8c726893f9bf3be0874",
+    "Database\\TEAMS.JAX.COCH.csv": "69b139be27d9117dd92ef3c6da5060a8b46006a5c58d1d9a1c05662c77c5fb08",
+    "Database\\TEAMS.KC.COCH.csv": "884de95859caf2d2f488234bc2af53fa22ded39d5ba2ad16f0b8195e119b8e49",
+    "Database\\TEAMS.LAC.COCH.csv": "2bbd02eff80001fe2ce6907f98be1f4f2f05dc14c403d0054b7520e811f17c5c",
+    "Database\\TEAMS.LAR.COCH.csv": "9b2af9e86c621b2c6f30714ac3993b56402103497d8ca6f5b73a3d2a9512102e",
+    "Database\\TEAMS.LV.COCH.csv": "7207ea0edc026d156b29bd5a0feb2e13c34a0f4ce03a2fad8533cb9ac5bc7b51",
+    "Database\\TEAMS.MIA.COCH.csv": "991da3d0141f28f22dbc6ea55506b44c3f5b91998afe3aaabaf9d69fd1f1f444",
+    "Database\\TEAMS.MIN.COCH.csv": "fc6b1b58fdd92a7e0f9e7fc131ba4b7d8c06e89751bb095eb34a5615abbc667b",
+    "Database\\TEAMS.NE.COCH.csv": "cafac11313eb92456529cd6426eafc178a86411fec91c804b0548e72971185f7",
+    "Database\\TEAMS.NO.COCH.csv": "4f95b2016b8dc2cad941034d3a93a64d8f62a8f62f6eb8e7e820a00cf849e2ab",
+    "Database\\TEAMS.NYG.COCH.csv": "c1209d23602dcbb4879ff95d0e63cf3065bf766fe10ea96cdf000f2df5fdeab3",
+    "Database\\TEAMS.NYJ.COCH.csv": "cc40eedf8cc353ee23feb2a49120d2ec3f67484a3334d0676c8df061b065b365",
+    "Database\\TEAMS.PHI.COCH.csv": "b60666495c6300cb6a7c149060f5f6aca3328b6b4e1a573087467cf42a39fcc6",
+    "Database\\TEAMS.PIT.COCH.csv": "7386b3dd058d91a50400511a96e8abfcb1000439b85ca85997ea0488feaba61d",
+    "Database\\TEAMS.SEA.COCH.csv": "9fcf8fdfb1937244aa9b1688c72e7861c5178fdd27e932e52b0ac682794bd5a5",
+    "Database\\TEAMS.SF.COCH.csv": "c72bb2b9e59a61eb430b5bf1535fd1a7b0dd1d0a538c81c90ddbd6547d749cf7",
+    "Database\\TEAMS.TB.COCH.csv": "7e6782b3c38ebce2c9bc5cfdf96bd9467139246936fa5eed5048b5b0eec20613",
+    "Database\\TEAMS.TEN.COCH.csv": "b90779ef667ea01e81522fc8601f24c0e1c2ae4b27b507081c122bc9d10a5f98",
+    "Database\\TEAMS.WAS.COCH.csv": "083c9275cfe2ab3e77a0905fa79f562bff779ee4f40de31cf56edb97a7b8451f",
+    "Database\\TEAMS.ARI.TEAM.csv": "e6acfab489825da3f0948e5400cbe58c2a84deaa1a2f559da17d195986134ac1",
+    "Database\\TEAMS.ATL.TEAM.csv": "919167cff38859a34c4e5d62749097c4b6dfa1ffe3dea21741cf2d18190597a4",
+    "Database\\TEAMS.BAL.TEAM.csv": "36c375a82f62e9f01c1381a4dd7bc675768cf04d376f96573c8fbb1f731b5770",
+    "Database\\TEAMS.BUF.TEAM.csv": "57c2b6e3b8d91b3525630d0bab1501d96b14100cbf4d691c26c7bdf0ff844890",
+    "Database\\TEAMS.CAR.TEAM.csv": "e7c4c812c518f572c2294aade4ca1d9f1188650b9af84d7dacfd2749a196634a",
+    "Database\\TEAMS.CHI.TEAM.csv": "aeab262259d73422ee4fc5b89612b4553078eaf4ccff6ed91adc5079fa348cc1",
+    "Database\\TEAMS.CIN.TEAM.csv": "f3b54804416b97ac087f69bd4fe441dd4c2472122cd346943fa77db54ed6c3f8",
+    "Database\\TEAMS.CLE.TEAM.csv": "850bd212a97ca80d1881e8c844b11d5193e25c14bc97adaf126d3cdbf848f89f",
+    "Database\\TEAMS.DAL.TEAM.csv": "d8c268e24bf5f9a61702951127743df75ce6c229e5a6a345589b6c3a2b39d749",
+    "Database\\TEAMS.DEN.TEAM.csv": "4331846397e528578e31e2c85bd25904f7be0798fac39949126e9cb22a03702c",
+    "Database\\TEAMS.DET.TEAM.csv": "1e16dbcab097cd57f5e52b17776641082f1333459d920ea6d85535985bbdad67",
+    "Database\\TEAMS.GB.TEAM.csv": "2aa6abfdd3f46f882fb70cf324408cef5df678d3bc7ce2dee87ed5c389a5170c",
+    "Database\\TEAMS.HOU.TEAM.csv": "0a3d3ae7f6b447df4c2bf200a6fa635edc19bd4c005f7f717f5f53d0d2c3f995",
+    "Database\\TEAMS.IND.TEAM.csv": "96cd6b464d17a5d6edb86dcbd168c26a6fa2ef0bb9d7b7c81358d61eb585fbbf",
+    "Database\\TEAMS.JAX.TEAM.csv": "e7852d8de44b89c97d0bdb7d23b11696c6b0afdca11907e82b22ce825060cd4e",
+    "Database\\TEAMS.KC.TEAM.csv": "c7c21f1add482dab445e33b3a2bff286cc8921d07bf6706f5bdab5c5185d2ab9",
+    "Database\\TEAMS.LAC.TEAM.csv": "e606ef4108586012a84ab4ce973c14d0d6a116b91c5c7fe8e30d511f0fbc3102",
+    "Database\\TEAMS.LAR.TEAM.csv": "b8065ba7f7d6f3199a272c66ea5bdb78fbb6e361f96900e9db4dbda7b5712ecd",
+    "Database\\TEAMS.LV.TEAM.csv": "f7f77a0e29b2e7fd368b9653be26bdaaaefce79b6c66f93d3a42da6d15fae674",
+    "Database\\TEAMS.MIA.TEAM.csv": "0b5f54cc3aac5f5358682346df9142a3196abab463f5c0620bfd13e6d347b650",
+    "Database\\TEAMS.MIN.TEAM.csv": "fe6eb81520d9658a8288959c641a4e2b75f02cf706cea962c9b72611b48aaee5",
+    "Database\\TEAMS.NE.TEAM.csv": "e153e52129e777e0f554e47e22438311e19139b5047d280e717dab51085ef06c",
+    "Database\\TEAMS.NO.TEAM.csv": "3269d9ce79afb2750db1d7ae86bf11e09f181ce05553d13ded9965c512d48234",
+    "Database\\TEAMS.NYG.TEAM.csv": "ed1b57b9cddc0fe6780563738f7e457f7bcec482d6f1bf362af4af0111504058",
+    "Database\\TEAMS.NYJ.TEAM.csv": "751c6795e33598c766ce8cd2db7091ecf2db28d7d481a221b46385f5fac0a8ab",
+    "Database\\TEAMS.PHI.TEAM.csv": "d3f63812d378fc5ff89161ffff4212fa7784c845036dd676bd5819d58e2a8053",
+    "Database\\TEAMS.PIT.TEAM.csv": "111a5492d7ca98d585dedcb997d8316b2293a29efc6df2134699a520e156046f",
+    "Database\\TEAMS.SEA.TEAM.csv": "86e3cc7b99a98868d4d8610efc07bd8655523e5b732d88b2b65f0a2e36104799",
+    "Database\\TEAMS.SF.TEAM.csv": "83bc8016f97f4f03fb6cab12796c4a4fdd2576728cf1bf0691c9bd84c88367fb",
+    "Database\\TEAMS.TB.TEAM.csv": "4d0d3fcf652cb2f88cd64007326388a7c11f58a97eaa2d89c0ca2010f71fbab5",
+    "Database\\TEAMS.TEN.TEAM.csv": "9522aae65444a45c3a920d3ba1857737c40683b1834382799f8fc3a1de752439",
+    "Database\\TEAMS.WAS.TEAM.csv": "01d6ca2f9fc1e1af32584eb956512eb09baf2687d1cba3ffb96c9d6e3b930571"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "archiveSha256": {
+    "UIS_LIB_COMMON.dat": "f123c0ab8a2f0c4f8143689a371046c06ebde91481732931b7bfbc9b1f12dc2e"
+  },
+  "folder": "UI/Borders",
+  "schema": 1,
+  "textures": [
+    {
+      "archive": "data0/UIS_LIB_COMMON.dat",
+      "file": "Gray Panel Corner.png",
+      "height": 16,
+      "member": 83,
+      "nativeMemberSha256": "dfe7d33f5ac98e0dbce8728c737175773bd4aa8bc751fcc5f74aa4bff6076e85",
+      "palette": "exact-rgba",
+      "replacementHeight": 128,
+      "replacementWidth": 128,
+      "width": 16
+    },
+    {
+      "archive": "data0/UIS_LIB_COMMON.dat",
+      "file": "Red Popup Corner.png",
+      "height": 16,
+      "member": 84,
+      "nativeMemberSha256": "da7857dcc8a1ed96350985e01fa3456a4cd04d02d7c62c6c320dcdab64967187",
+      "palette": "exact-rgba",
+      "replacementHeight": 128,
+      "replacementWidth": 128,
+      "width": 16
+    },
+    {
+      "archive": "data0/UIS_LIB_COMMON.dat",
+      "file": "Outline Corner.png",
+      "height": 32,
+      "member": 90,
+      "nativeMemberSha256": "570c4624f54bf0e239f5938780715ff0e796d0d418138b275d28f14ae137ec23",
+      "palette": "seam-preserving",
+      "replacementHeight": 128,
+      "replacementWidth": 128,
+      "width": 32
+    }
+  ]
+}

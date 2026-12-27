@@ -54,5 +54,52 @@ class WorkspaceTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,"Unexpected changes"):
                     db.test_import(source,destination,True,"no-sync")
 
+
+class NamedPlaybookGuardTest(unittest.TestCase):
+    @unittest.skipUnless((ROOT/"Build Data/Seed").exists(),"Checked archive seeds not available")
+    def test_mirrors_controller_and_immutable_assignment(self):
+        import io
+        import runpy
+        import hashlib
+        import sys
+        from table_codec import export_csv, import_csv
+        from table_sync import locate_groups, classify
+        repo=ROOT.parent
+        sys.path.insert(0,str(repo/"Rosters"))
+        mod=runpy.run_path(str(repo/"Installer_Source/Stage-DatabasePayload.py"))
+        labels=mod["load"](repo/"Controller Config/Tools/Make-PlayCallLabels.py","teacher_labels")
+        stock=(repo/"Borderless Window/Game/data0/DB_TEMPLATES.dat").read_bytes()
+        controller=labels.build(stock,physical_xidi=True)
+        self.assertEqual(hashlib.sha256(controller).hexdigest(),mod["CTRL"])
+        # Name changes are presentation only, and the identical edit on both
+        # physical mirrors composes with the entire stock controller member.
+        seed=(ROOT/"Build Data/Seed/data0/DB_TEMPLATES.dat").read_bytes()
+        def modify(blob,member,table,field,value,row):
+            records=list(csv.DictReader(io.StringIO(export_csv(blob,member,table))))
+            records[row][field]=value
+            out=io.StringIO()
+            w=csv.DictWriter(out,fieldnames=records[0].keys())
+            w.writeheader();w.writerows(records)
+            return import_csv(blob,member,table,out.getvalue())
+        changed,diff=modify(seed,4,"PLAB","BNAM","CIN - Z.Taylor",1)
+        with self.assertRaisesRegex(ValueError,"banks disagree"):
+            mod["validate_controller_member"](controller,changed)
+        combined,_=modify(changed,9,"PLAB","BNAM","CIN - Z.Taylor",1)
+        mod["validate_controller_member"](controller,combined)
+        names={f"TEMPLATES.PLAB.{i}.csv":("data0/DB_TEMPLATES.dat",i,"PLAB") for i in (4,9)}
+        issues=list(locate_groups(names,{"data0/DB_TEMPLATES.dat":seed},
+                                 {"data0/DB_TEMPLATES.dat":changed},{"TEMPLATES.PLAB.4.csv":diff}))
+        self.assertEqual(len(issues),1)
+        self.assertEqual(classify(*issues[0][:3],{},issues[0][3]).winner,"CIN - Z.Taylor")
+        with self.assertRaisesRegex(ValueError,"identity"):
+            modify(seed,4,"PLAB","BORD","7",1)
+        bad,_=modify(combined,4,"PLAB","BNAM","Bad generic",0)
+        bad,_=modify(bad,9,"PLAB","BNAM","Bad generic",0)
+        with self.assertRaisesRegex(ValueError,"Invalid team playbook"):
+            mod["validate_controller_member"](controller,bad)
+        bad,_=modify(combined,4,"TTXT","MTXT","Unrelated edit",0)
+        with self.assertRaisesRegex(ValueError,"Controller Config"):
+            mod["validate_controller_member"](controller,bad)
+
 if __name__=="__main__":
     unittest.main()

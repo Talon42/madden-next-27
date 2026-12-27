@@ -113,3 +113,7 @@ To restore 6%, change both columns back to 6 and repeat steps 3-5.
 - Technical Guide.md: mechanics, limits and development.
 - Tools/README.md: inspect financial values in franchise saves.
 - Research/README.md: findings from finance tests and NFL salary benchmarks.
+
+## User rookie signing screen
+
+At the Sign Draft Picks task, user-owned teams explicitly choose Sign Players and confirm Yes. The full remaining class is preflighted against exact current-year fixed four-year contract charges, actual roster slots (55), identities and native validation before the first acceptance. A deterministic shortage signs nobody and shows the exact required cap room and/or roster slots; the game does not cut user players. Successful Yes refreshes the visible list and ratings. Coach-management Sign Draft Picks is removed from the UI; an explicitly confirmed Skip All Offseason Tasks on the normal schedule path safely signs compliant human classes or stops on the task and prompts. CPU native signing remains unchanged. The distinct stock direct full-year simulation path is not overridden; unexpected native mid-commit faults are not advertised as crash-atomic rollback.

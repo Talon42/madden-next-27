@@ -1,19 +1,26 @@
 #pragma once
 #include "../../../Gameplay/Runtime/Diagnostics.h"
-// Test-only narrow quicksim QB eligibility + observational trace. No native calls, RNG or medical writes.
+// Narrow quicksim active-QB eligibility policy. Release installs only the five
+// policy/reset sites. Developer observation trace requires the explicit
+// MADDEN_QB_OBSERVATION_TRACE compile flag; no native calls, RNG or medical writes.
 namespace QBObservation {
 struct Saved { unsigned edi,esi,ebp,esp,ebx,edx,ecx,eax; };
 static_assert(sizeof(Saved)==32 && sizeof(void*)==4,"exact x86 frame");
-static std::uintptr_t beginResume{},qbResume{},pressureResume{},cacheResume{},statResume{},rushResume{};
+static std::uintptr_t beginResume{};
+#ifdef MADDEN_QB_OBSERVATION_TRACE
+static std::uintptr_t qbResume{},pressureResume{},cacheResume{},statResume{},rushResume{};
+#endif
 static std::uintptr_t refreshResume{},leaveResume{},statusResume{},eligibilityResume{};
 static std::uintptr_t nativeCleanup=0x6f52c0, nativeAllow=0x6f527d;
 struct RefreshScope { unsigned team=0,pgid=0x7fff,caller=0,status=0xff; bool seen=false; unsigned decisions=0,allowed=0; };
 static thread_local RefreshScope scope{};
+static constexpr unsigned Base=0x400000, Context=0x8e6a20;
+#ifdef MADDEN_QB_OBSERVATION_TRACE
 static thread_local unsigned refreshID=0;
 static volatile LONG gameCounter=0;
 static thread_local unsigned game=0,seq=0,home=0,away=0;
-static constexpr unsigned Base=0x400000, Context=0x8e6a20, Formation=0x894400;
-static constexpr unsigned MaxGames=64, MaxEvents=4096;
+static constexpr unsigned Formation=0x894400,MaxGames=64,MaxEvents=4096;
+#endif
 #ifdef QB_OBSERVATION_SYNTHETIC
 static unsigned char syntheticContext[0x7000]{};
 static unsigned char syntheticNodes[220]{};
@@ -32,6 +39,7 @@ static unsigned Read(unsigned p){
     return *reinterpret_cast<const unsigned*>(p);
 }
 static unsigned OriginalSP(const Saved* r){return r->esp+4;}
+#ifdef MADDEN_QB_OBSERVATION_TRACE
 static bool Enabled(){return game && game<=MaxGames;}
 static bool Event(){
     if(!Enabled())return false;
@@ -47,6 +55,7 @@ static void LogContext(const char* type,unsigned ctx,unsigned player,unsigned ex
     const unsigned pos=player?Read(player+4):0xffffffffu;
     Gameplay::LogFormat(L"qb-observe","game=%u seq=%u event=%s side=%u pgid=%u pos=%u down=%d field=%d distance=%d clock=%u a=%d b=%d",game,seq,type,side,pgid,pos,Read(ctx+0x4a6c),Read(ctx+0x4a84),Read(ctx+0x4a88),Read(ctx+0x4a80),extra1,extra2);
 }
+#endif // developer trace helpers
 // INJL UI dispatch 6F612C explicitly maps 10..19 to Will return soon,
 // 20 to one quarter,21..22 to two/three quarters; 23+ never eligible here.
 static bool Temporary(unsigned code){return code>=10 && code<=22;}
@@ -81,12 +90,17 @@ static void Policy(Saved* r,unsigned tag){
         if((team!=Context+0x24 && team!=Context+0x2540)||Read(team)!=id)return;
         const unsigned pgid=Read(team+0x33c),pos=Read(team+0x340);
         if(pos!=0 || pgid>=0x7fff)return;
-        scope.team=team;scope.pgid=pgid;scope.caller=caller;++refreshID;
+        scope.team=team;scope.pgid=pgid;scope.caller=caller;
+#ifdef MADDEN_QB_OBSERVATION_TRACE
+        ++refreshID;
+#endif
         return;
     }
     case 10: { // 403dc0 native cleanup, scope ends before tailcall.
+#ifdef MADDEN_QB_OBSERVATION_TRACE
         if(scope.team && scope.decisions && Event())
             Gameplay::LogFormat(L"qb-observe","game=%u seq=%u event=qb_policy_refresh refresh=%u side=%u pgid=%u new=%u caller=%08x decisions=%u allowed=%u",game,seq,refreshID,unsigned(scope.team!=Context+0x24),scope.pgid,Read(scope.team+0x33c),scope.caller,scope.decisions,scope.allowed);
+#endif
         scope={};return;
     }
     case 11: { // 6f6be5 reached only on successful stock IGAM query.
@@ -100,8 +114,10 @@ static void Policy(Saved* r,unsigned tag){
         if(scope.team && scope.pgid==r->esi && scope.seen){
             const RoleEvidence role=ExistingQBMatch(r,sp);
             const bool allow=CanAllow(scope,r->esi,nativeResult,role.valid);
+#ifdef MADDEN_QB_OBSERVATION_TRACE
             ++scope.decisions;if(allow)++scope.allowed;
             if(Event())Gameplay::LogFormat(L"qb-observe","game=%u seq=%u event=qb_policy refresh=%u side=%u pgid=%u code=%u native=%u allow=%u role=%u requested=%u original=%u candidate=%u selector=%08x caller=%08x quarter=%u clock=%u",game,seq,refreshID,unsigned(scope.team!=Context+0x24),scope.pgid,scope.status,nativeResult,unsigned(allow),unsigned(role.valid),role.requested,role.original,role.candidate,role.selector,scope.caller,Read(Context+0x4a7c),Read(Context+0x4a80));
+#endif
             // Sentinel only in saved AL; naked thunk consumes it and jumps
             // native allow epilogue. No sentinel escapes into game logic.
             if(allow)r->eax=(r->eax&~0xffu)|2u;
@@ -116,11 +132,17 @@ static void __cdecl Observe(Saved* r,unsigned tag){
     __try {
         if(tag>=9){Policy(r,tag);}
         else if(tag==1){
-            scope={};refreshID=0;
+            // The native game boundary is a mandatory policy reset even with trace off.
+            scope={};
+#ifdef MADDEN_QB_OBSERVATION_TRACE
+            refreshID=0;
             game=static_cast<unsigned>(InterlockedIncrement(&gameCounter));seq=0;away=r->esi;home=r->edi;
             if(Enabled())Gameplay::LogFormat(L"qb-observe","game=%u event=start native_team0=%u native_team1=%u thread=%u",game,away,home,GetCurrentThreadId());
             else if(game==MaxGames+1)Gameplay::LogFormat(L"qb-observe","game=%u event=stop",game);
-        } else if(Enabled()){
+#endif
+        }
+#ifdef MADDEN_QB_OBSERVATION_TRACE
+        else if(Enabled()){
             switch(tag){
             case 2: LogContext("qb_lookup",r->esi,r->eax,0,0);break;
             case 3: LogContext("pocket_draw",r->esi,r->ebp,r->eax,r->edi);break;
@@ -148,10 +170,14 @@ static void __cdecl Observe(Saved* r,unsigned tag){
             default:break;
             }
         }
+#endif
     } __except(EXCEPTION_EXECUTE_HANDLER){
-        // A bad observation invalidates this game; do not dereference again.
+        // Fail closed on a native read error: never carry an invalid QB scope.
+#ifdef MADDEN_QB_OBSERVATION_TRACE
         if(Enabled())Gameplay::LogFormat(L"qb-observe","game=%u seq=%u event=read_error tag=%u; discard game",game,seq,tag);
-        game=0;scope={};
+        game=0;
+#endif
+        scope={};
     }
     SetLastError(err);
 }
@@ -179,6 +205,7 @@ __declspec(naked) void Begin(){
         push 8e6a20h
         jmp dword ptr[beginResume]}
 }
+#ifdef MADDEN_QB_OBSERVATION_TRACE
 __declspec(naked) void QB(){
     QB_OBS_SAVE(2)
     __asm {mov ebp,eax
@@ -207,6 +234,7 @@ __declspec(naked) void Rush(){
     __asm {mov edx,[esi+4a64h]
         jmp dword ptr[rushResume]}
 }
+#endif // observation-only code is absent in release
 __declspec(naked) void Refresh(){
     QB_OBS_SAVE(9)
     __asm {push ebx
@@ -242,16 +270,23 @@ __declspec(naked) void Eligibility(){
 struct Hook {unsigned rva,len; unsigned char bytes[12]; void(*target)();std::uintptr_t*resume;};
 static Hook Hooks[]={
     {0x85a1,7,{0x53,0x56,0x68,0x20,0x6a,0x8e,0},Begin,&beginResume},
+#ifdef MADDEN_QB_OBSERVATION_TRACE
     {0x9416,8,{0x8b,0xe8,0x8b,0x86,0x68,0x4a,0,0},QB,&qbResume},
     {0x94d2,5,{0x83,0xc4,8,0x3b,0xc7},Pressure,&pressureResume},
     {0x3d1c,6,{0x89,0x46,0xf8,0xc6,0x06,0},Cache,&cacheResume},
     {0x2f2840,6,{0x81,0xec,0x9c,0,0,0},Stat,&statResume},
     {0xa3c2,6,{0x8b,0x96,0x64,0x4a,0,0},Rush,&rushResume},
+#endif
     {0x3cc0,6,{0x53,0x55,0x8b,0x6c,0x24,0x10},Refresh,&refreshResume},
     {0x3dc0,9,{0x5f,0x5e,0x5d,0x5b,0xe9,0xf7,0x14,0x2f,0},Leave,&leaveResume},
     {0x2f6be5,6,{0x8a,0x44,0x24,0x06,0x3c,0x01},Status,&statusResume},
     {0x2f5268,5,{0x83,0xc4,0x04,0x84,0xc0},Eligibility,&eligibilityResume}
 };
+#ifdef MADDEN_QB_OBSERVATION_TRACE
+static_assert(sizeof(Hooks)/sizeof(Hooks[0])==10,"developer bounded trace sites");
+#else
+static_assert(sizeof(Hooks)/sizeof(Hooks[0])==5,"release QB policy/reset sites only");
+#endif
 static bool Write(unsigned char*p,const unsigned char*b,unsigned n){
     DWORD old=0,tmp=0;
     if(!VirtualProtect(p,n,PAGE_EXECUTE_READWRITE,&old))return false;
@@ -277,12 +312,20 @@ static bool InstallAt(unsigned char* image){
         std::memcpy(b+1,&rel,4);
         if(!Write(image+h.rva,b,h.len)){
             bool restored=true;for(unsigned j=0;j<=i;++j)restored=Write(image+Hooks[j].rva,Hooks[j].bytes,Hooks[j].len)&&restored;
+#ifdef MADDEN_QB_OBSERVATION_TRACE
             Gameplay::LogFormat(L"qb-observe","install_failed index=%u rollback=%u",i,unsigned(restored));
+#else
+            Gameplay::LogFormat(L"qb-policy","install_failed index=%u rollback=%u",i,unsigned(restored));
+#endif
             return false;
         }
         ++i;
     }
+#ifdef MADDEN_QB_OBSERVATION_TRACE
     Gameplay::LogFormat(L"qb-observe","install_ok sites=%u max_games=%u max_events=%u policy=temporary_active_qb",i,MaxGames,MaxEvents);
+#else
+    Gameplay::LogFormat(L"qb-policy","install_ok sites=%u policy=temporary_active_qb trace=disabled",i);
+#endif
     return true;
 }
 static bool Install(unsigned char* image){return reinterpret_cast<std::uintptr_t>(image)==Base && InstallAt(image);}

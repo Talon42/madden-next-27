@@ -16,6 +16,7 @@ REGISTRY_SHA="63aad3dba5b463bb40aaefa0970bc27e51a5841346d4ffbb4d45a74d15059ccb"
 PLAN_SHA="9eb22145ce1f1e978d7e2804d817fbdfa1ead58e94eee84a6d2e1a17bc73121b"
 BACKUPS=WORK/"Build Output/Replacement Backups"
 POLICY=WORK/"Replacement Runtime Compatibility.json"
+SUCCESSOR_POLICY=ROOT/"Artwork/_BuildData/Portrait Successor Compatibility.json"
 DEFAULT=Path(r"F:\Madden 05\MaddenNext27")
 ASSET=Path("data0/UIS_LIB_PLAYER_PORT.dat")
 DATABASES={"data0/DB_TEMPLATES.dat":"9d0835c2b645f4d206ec7a2867915429e9093f7172b908afd2cc9491f07ba5be",
@@ -36,13 +37,29 @@ def ids():
             "Unexpected roster mapping")
     return result
 
+def approved_runtime(runtime):
+    """Old exact native proof plus explicitly approved exact successor, if present."""
+    if SUCCESSOR_POLICY.is_file():
+        successor=json.loads(SUCCESSOR_POLICY.read_text(encoding="utf-8-sig"))
+        if runtime in {successor.get("runtimeSha256"),successor.get("acceptedRuntimeSha256"),successor.get("priorRuntimeSha256")}:
+            from portrait_successor import check
+            db=successor.get("database")
+            require(isinstance(db,dict) and set(db)==set(DATABASES) and all(valid_sha(h) for h in db.values()),
+                    "Invalid portrait successor DB pins")
+            return check(successor,runtime,db),db
+    require(POLICY.is_file(),"This build is not yet approved for custom portrait archives.")
+    policy=json.loads(POLICY.read_text(encoding="utf-8-sig"))
+    return require_native_policy(policy,runtime),DATABASES
+
+
 def install_path(path):
     path=Path(path).expanduser().resolve(strict=True)
     require(path.is_dir(),"Not a directory")
     for rel in [Path("MaddenNext27.exe"),Path("mainapp.exe"),Path("MaddenMods.dll"),ASSET]:
         p=path/rel
         require(p.is_file() and p.resolve().is_relative_to(path),f"Missing or redirected file: {rel}")
-    for rel,h in DATABASES.items():
+    _,database=approved_runtime(file_hash(path/"MaddenMods.dll"))
+    for rel,h in database.items():
         p=path/rel
         require(p.is_file() and p.resolve().is_relative_to(path) and file_hash(p)==h,
                 f"Roster database does not match this portrait list: {rel}")
@@ -170,7 +187,7 @@ def require_native_policy(policy,runtime):
     return expected
 
 
-def verify_install_record(record,runtime,archive_digest):
+def verify_install_record(record,runtime,archive_digest,database=None):
     """Public installer generates this receipt, so verify contents instead of test receipt bytes."""
     require(record.get("schemaVersion")==1 and record.get("recordKind")=="installation" and
             record.get("profile")=="Full" and
@@ -188,7 +205,7 @@ def verify_install_record(record,runtime,archive_digest):
         mid=row.get("id")
         require(mid and mid not in mods and valid_sha(row.get("manifestSha256")),"Duplicate or invalid installed mod record")
         mods[mid]=row
-    expected={**DATABASES,"MaddenMods.dll":runtime}
+    expected={**(DATABASES if database is None else database),"MaddenMods.dll":runtime}
     for rel,h in expected.items():
         r=files.get(rel.casefold(),{})
         require(str(r.get("sha256","")).lower()==h and r.get("owner") in mods,
@@ -209,21 +226,19 @@ def verify_install_record(record,runtime,archive_digest):
 def compatible_runtime(path,candidate_hash=None):
     # The candidate receipt is exact bytes; public installs use a generated receipt
     # recording exact resolved component hashes plus the portrait package.
-    require(POLICY.is_file(),"This build is not yet approved for custom portrait archives. Preview is available; installation blocked.")
-    policy=json.loads(POLICY.read_text(encoding="utf-8-sig"))
     h=file_hash(path/"MaddenMods.dll")
-    expected=require_native_policy(policy,h)
+    expected,database=approved_runtime(h)
     receipt=path/"madden05-build.json"
     require(receipt.is_file(),"Installed runtime receipt missing")
     if file_hash(receipt)==expected:
         return
     require(file_hash(path/"mainapp.exe")=="d809321038aefa0e0ceba439475820293f5dc17a5096a52d4f0e5dd4f133cfeb",
             "Unsupported patched game executable")
-    for rel,pin in DATABASES.items():
+    for rel,pin in database.items():
         require(file_hash(path/rel)==pin,f"Installed database differs from approved {rel}")
     data=(path/ASSET).read_bytes()
     validate_archive(data,ids())
-    verify_install_record(json.loads(receipt.read_text(encoding="utf-8-sig")),h,sha(data))
+    verify_install_record(json.loads(receipt.read_text(encoding="utf-8-sig")),h,sha(data),database)
 
 
 def collect(folder, names):
@@ -417,3 +432,4 @@ def main():
         n=ids();sel,skip=collect(a.folder,n);preview(sel,skip,n);return
     menu(a.installation,a.folder)
 if __name__=="__main__":main()
+

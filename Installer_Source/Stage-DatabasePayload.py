@@ -76,6 +76,38 @@ def verify_delta(original, delta, expected):
             raise ValueError("Unknown database delta operation")
     need(cursor == len(delta) and decoded == expected, "Database delta failed independent readback")
 
+def validate_controller_member(controller, after):
+    """Keep the exact controller member, allowing only verified PLAB labels.
+    Rebuild its expected bytes using the native table codec rather than
+    excluding any opaque range from the controller guard.
+    """
+    import csv
+    from io import StringIO
+    sys.path.insert(0, str(REPO/"Database"/"Tools"))
+    from table_codec import read as read_table, export_csv, import_csv
+    from build_roster import member
+    stock = read_table(controller, 4, "PLAB")
+    candidate = read_table(after, 4, "PLAB")
+    need(candidate == read_table(after, 9, "PLAB"), "Named playbook banks disagree")
+    need(len(stock.rows) == len(candidate.rows) == 44 and stock.columns == candidate.columns,
+         "Unexpected named playbook bank layout")
+    records = list(csv.DictReader(StringIO(export_csv(controller, 4, "PLAB"))))
+    for index, (old, new) in enumerate(zip(stock.rows, candidate.rows)):
+        need(all(old[k] == new[k] for k in old if k != "BNAM"), "Playbook assignment/order changed")
+        if old["BNAM"] != new["BNAM"]:
+            name = new["BNAM"]
+            need(old["BOFF"] == 1 and 0 <= old["BGID"] < 32 and name.isascii() and
+                 0 < len(name) <= 20 and "\0" not in name, "Invalid team playbook name change")
+            records[index]["BNAM"] = name
+    out = StringIO(newline="")
+    writer = csv.DictWriter(out, fieldnames=records[0].keys(), lineterminator="\r\n")
+    writer.writeheader()
+    writer.writerows(records)
+    expected, _ = import_csv(controller, 4, "PLAB", out.getvalue())
+    need(member(after, 4) == member(expected, 4),
+         "Staged database lost the current Controller Config member 4; stop before packaging")
+
+
 def make_payload(out, receipt):
     seed = read(receipt)
     need(seed["schema"] == 1 and set(seed["files"]) == set(STOCK), "Invalid Database archive receipt")
@@ -93,8 +125,8 @@ def make_payload(out, receipt):
             from template_capacity import award_slots, CAPACITY
             need(award_slots(after) == CAPACITY, "Expected enlarged AWPL; rerun Database staging")
             controller = labels.build(before, physical_xidi=True)
-            need(digest(controller) == CTRL and member(after, 4) == member(controller, 4),
-                 "Staged database lost the current Controller Config member 4; stop before packaging")
+            need(digest(controller) == CTRL, "Stock controller reconstruction changed")
+            validate_controller_member(controller, after)
         asset = PurePosixPath(target).name + ".bdelta"
         payload = under(out, asset)
         with payload.open("xb") as f:
@@ -311,8 +343,8 @@ def resolve(catalog, stage, csv_root, dest, artwork_root=None):
         # Derive dependency evidence only from the final resolved catalog operations,
         # never from loose live files or an earlier runtime manifest. The install
         # receipt is reserved/generated after applying the verified final plan.
-        required={"data0/db_templates.dat","data0/db_teams.dat","maddenmods.dll"}
-        resolved={};owners={}
+        required={"data0/db_templates.dat","data0/db_teams.dat","data0/streameddata.db","maddenmods.dll"}
+        resolved={};owners={};runtime_owner={}
         for mid,(_,manifest,_) in mods.items():
             for op in manifest["operations"]:
                 for write_op in op.get("targets",[]) if op["type"]=="script" else [op]:
@@ -321,10 +353,16 @@ def resolve(catalog, stage, csv_root, dest, artwork_root=None):
                         need(key not in resolved,f"Ambiguous portrait prerequisite: {key}")
                         resolved[key]=write_op.get("resultSha256")
                         owners[mid]=manifest["version"]
+                        if key=="maddenmods.dll":
+                            runtime_owner[mid]=manifest["version"]
         prerequisites={
             "database":{"data0/DB_TEMPLATES.dat":resolved.get("data0/db_templates.dat"),
                         "data0/DB_TEAMS.dat":resolved.get("data0/db_teams.dat")},
+            "fullDatabase":{"data0/DB_TEMPLATES.dat":resolved.get("data0/db_templates.dat"),
+                            "data0/DB_TEAMS.dat":resolved.get("data0/db_teams.dat"),
+                            "data0/StreamedData.db":resolved.get("data0/streameddata.db")},
             "runtimeSha256":resolved.get("maddenmods.dll"),
+            "runtimeOwner":runtime_owner,
             "owners":owners}
         incoming = catalog_packages(artwork,prerequisites)
         claimed = {}

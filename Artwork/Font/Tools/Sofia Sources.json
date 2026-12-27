@@ -1,0 +1,127 @@
+{
+  "revision": "d50d12f162efc7bde4ce60f64b03949c56c9f317",
+  "upstream": "https://github.com/lettersoup/Sofia-Sans",
+  "distribution": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl",
+  "files": [
+    {
+      "path": "SofiaSans/SofiaSans[wght].ttf",
+      "sha256": "a3e1019b8867e21b75d26a7b59d4eb2c81d1acf6b69b9ae6cedca269fb68e291",
+      "bytes": 345684,
+      "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/sofiasans/SofiaSans%5Bwght%5D.ttf"
+    },
+    {
+      "path": "SofiaSans/SofiaSans-Italic[wght].ttf",
+      "sha256": "c0e69116d34100212881b5f993225ff0c3ea23e2c147f4c0853389923c9ab6a5",
+      "bytes": 311316,
+      "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/sofiasans/SofiaSans-Italic%5Bwght%5D.ttf"
+    },
+    {
+      "path": "SofiaSans/OFL.txt",
+      "sha256": "3e824d5099202de2c98cbd8e5ecba54da7d220c1ad851330726e65f3e60842d1",
+      "bytes": 4393,
+      "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/sofiasans/OFL.txt"
+    },
+    {
+      "path": "SofiaSans/METADATA.pb",
+      "sha256": "6112516b46608cc6105d36090a3dada385b8847db9e9892277c6a5838a177fc2",
+      "bytes": 1528,
+      "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/sofiasans/METADATA.pb"
+    },
+    {
+      "path": "SofiaSans/upstream_info.md",
+      "sha256": "0c5fb1f2595fbbd5b002beb4f6e7b6146c442e2875cacdff64cdd132f98e567c",
+      "bytes": 2097,
+      "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/sofiasans/upstream_info.md"
+    },
+    {
+      "path": "SofiaSansSemiCondensed/SofiaSansSemiCondensed[wght].ttf",
+      "sha256": "7942e1c0b370cb5fe8dbf3584a3f38a913ad84a27e13e74ccd0e547e43d57a1f",
+      "bytes": 348708,
+      "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/sofiasanssemicondensed/SofiaSansSemiCondensed%5Bwght%5D.ttf"
+    },
+    {
+      "path": "SofiaSansSemiCondensed/SofiaSansSemiCondensed-Italic[wght].ttf",
+      "sha256": "ac7f4f8e5cee9c63c722c52e6cb73c97a7894992746e90a0ee8286291e4dfaff",
+      "bytes": 315012,
+      "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/sofiasanssemicondensed/SofiaSansSemiCondensed-Italic%5Bwght%5D.ttf"
+    },
+    {
+      "path": "SofiaSansSemiCondensed/OFL.txt",
+      "sha256": "3e824d5099202de2c98cbd8e5ecba54da7d220c1ad851330726e65f3e60842d1",
+      "bytes": 4393,
+      "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/sofiasanssemicondensed/OFL.txt"
+    },
+    {
+      "path": "SofiaSansSemiCondensed/METADATA.pb",
+      "sha256": "988acc5917eb079a8e7f468ed3622009ab0bb933d6812cdad6609db7c3362aec",
+      "bytes": 1734,
+      "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/sofiasanssemicondensed/METADATA.pb"
+    },
+    {
+      "path": "SofiaSansSemiCondensed/upstream_info.md",
+      "sha256": "14eb786ad542a936cfffe2ad0e4be022e94a2eb81adaf251912ea639c7e89429",
+      "bytes": 1970,
+      "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/sofiasanssemicondensed/upstream_info.md"
+    },
+    {
+      "path": "SofiaSansCondensed/SofiaSansCondensed[wght].ttf",
+      "sha256": "3282c4e1a09d14e91c5fdb10aadee93048d017fa00f857f43fdcc29c989221fd",
+      "bytes": 346828,
+      "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/sofiasanscondensed/SofiaSansCondensed%5Bwght%5D.ttf"
+    },
+    {
+      "path": "SofiaSansCondensed/SofiaSansCondensed-Italic[wght].ttf",
+      "sha256": "5832d10c7277b70baf954c3a9f5e235da075daa187dfa59c86b8e62649f81250",
+      "bytes": 312088,
+      "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/sofiasanscondensed/SofiaSansCondensed-Italic%5Bwght%5D.ttf"
+    },
+    {
+      "path": "SofiaSansCondensed/OFL.txt",
+      "sha256": "3e824d5099202de2c98cbd8e5ecba54da7d220c1ad851330726e65f3e60842d1",
+      "bytes": 4393,
+      "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/sofiasanscondensed/OFL.txt"
+    },
+    {
+      "path": "SofiaSansCondensed/METADATA.pb",
+      "sha256": "38405c12980add0b7b9a3cc8e92a309bc5f60e2cdb1a0d775fd2ab0d4e12df5a",
+      "bytes": 1657,
+      "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/sofiasanscondensed/METADATA.pb"
+    },
+    {
+      "path": "SofiaSansCondensed/upstream_info.md",
+      "sha256": "2d9b1320a30f82d1163d364abd826bb79d98ef87bd4463e7ba28bff49ba230fb",
+      "bytes": 1940,
+      "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/sofiasanscondensed/upstream_info.md"
+    },
+    {
+      "path": "SofiaSansExtraCondensed/SofiaSansExtraCondensed[wght].ttf",
+      "sha256": "69b42c883ad334def49b044fffa5391358f6b1a668259f18fdcdc0bfe854fc45",
+      "bytes": 345304,
+      "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/sofiasansextracondensed/SofiaSansExtraCondensed%5Bwght%5D.ttf"
+    },
+    {
+      "path": "SofiaSansExtraCondensed/SofiaSansExtraCondensed-Italic[wght].ttf",
+      "sha256": "442c2c3d9e50229f1cbab4981241e72204c974495aff872296a95e0cb9013f30",
+      "bytes": 309184,
+      "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/sofiasansextracondensed/SofiaSansExtraCondensed-Italic%5Bwght%5D.ttf"
+    },
+    {
+      "path": "SofiaSansExtraCondensed/OFL.txt",
+      "sha256": "3e824d5099202de2c98cbd8e5ecba54da7d220c1ad851330726e65f3e60842d1",
+      "bytes": 4393,
+      "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/sofiasansextracondensed/OFL.txt"
+    },
+    {
+      "path": "SofiaSansExtraCondensed/METADATA.pb",
+      "sha256": "5809343a7f86bae68de75021f9e244316d28da473d47e438058e15250149c8c9",
+      "bytes": 1749,
+      "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/sofiasansextracondensed/METADATA.pb"
+    },
+    {
+      "path": "SofiaSansExtraCondensed/upstream_info.md",
+      "sha256": "4095acb57c1334a19bef6700fb2b6c00ea6ee79e9bb5c16ffc85d7508ac724f0",
+      "bytes": 1974,
+      "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/sofiasansextracondensed/upstream_info.md"
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "archiveSha256": {
+    "UIS_LIB_FRONT_END.dat": "63dcdcd20b20c8380c7862c8342eb8d86800c9b495b0493aae4f4808d9e12d9a",
+    "UIS_LIB_PDAIMAGES.dat": "089a787d23c21ac31133a1ce11a12e61e1d712c45fc27e95573ef375af31d76b"
+  },
+  "folder": "Franchise/Gameplan",
+  "schema": 1,
+  "textures": [
+    {
+      "archive": "data0/UIS_LIB_PDAIMAGES.dat",
+      "file": "PDA-00.png",
+      "height": 64,
+      "member": 0,
+      "nativeMemberSha256": "2240cea895bd7852e698afdd86b425f5951711c4811d91949ca94f77b1c9c0b9",
+      "palette": "native-alpha",
+      "replacementHeight": 128,
+      "replacementWidth": 512,
+      "width": 256
+    },
+    {
+      "archive": "data0/UIS_LIB_PDAIMAGES.dat",
+      "file": "PDA-01.png",
+      "height": 256,
+      "member": 1,
+      "nativeMemberSha256": "14cfe02d71d43366655b3038c66d26640c4e43aa7d0a399f8d7ce735dd2c2c49",
+      "palette": "native-alpha",
+      "replacementHeight": 512,
+      "replacementWidth": 32,
+      "width": 16
+    },
+    {
+      "archive": "data0/UIS_LIB_PDAIMAGES.dat",
+      "file": "PDA-02.png",
+      "height": 256,
+      "member": 2,
+      "nativeMemberSha256": "49936723e6543c52018ba71d43eb57c245a55cf7b6ebb9553fe3f18aa3908a63",
+      "palette": "native-alpha",
+      "replacementHeight": 512,
+      "replacementWidth": 32,
+      "width": 16
+    },
+    {
+      "archive": "data0/UIS_LIB_PDAIMAGES.dat",
+      "file": "PDA-03.png",
+      "height": 32,
+      "member": 3,
+      "nativeMemberSha256": "3b44b70a6074020142b570cdf056bc343271854cefa5e89060d43d47cee08d2d",
+      "palette": "native-alpha",
+      "replacementHeight": 64,
+      "replacementWidth": 512,
+      "width": 256
+    },
+    {
+      "archive": "data0/UIS_LIB_FRONT_END.dat",
+      "file": "Ranking-146-Passing.png",
+      "height": 32,
+      "member": 146,
+      "nativeMemberSha256": "937f5c23dd156ec41f2da91ce5cc3774e7240da67f8402e81f0aa2e9db95d594",
+      "palette": "native-alpha",
+      "replacementHeight": 64,
+      "replacementWidth": 64,
+      "width": 32
+    },
+    {
+      "archive": "data0/UIS_LIB_FRONT_END.dat",
+      "file": "Ranking-147-Rushing.png",
+      "height": 32,
+      "member": 147,
+      "nativeMemberSha256": "89e942ca52227c331c3add0d95c339a73356201fc0624dbee998bada58ff3f6b",
+      "palette": "native-alpha",
+      "replacementHeight": 64,
+      "replacementWidth": 64,
+      "width": 32
+    },
+    {
+      "archive": "data0/UIS_LIB_FRONT_END.dat",
+      "file": "Ranking-148-Defense.png",
+      "height": 32,
+      "member": 148,
+      "nativeMemberSha256": "0f8a7bf7fae09909efe3195653f2b224c67ff13abd6b1d916c92ea00521ec52a",
+      "palette": "native-alpha",
+      "replacementHeight": 64,
+      "replacementWidth": 64,
+      "width": 32
+    },
+    {
+      "archive": "data0/UIS_LIB_FRONT_END.dat",
+      "file": "Ranking-149-Turnovers.png",
+      "height": 32,
+      "member": 149,
+      "nativeMemberSha256": "b92bd08829522231e352b88b7e9ca1250a66e00045ec329971ffe1d506208566",
+      "palette": "native-alpha",
+      "replacementHeight": 64,
+      "replacementWidth": 64,
+      "width": 32
+    }
+  ]
+}

@@ -28,7 +28,7 @@
     {
       "id": "detours-license",
       "path": "Build Inputs/Legacy Catalog/Detours-LICENSE.md",
-      "sha256": "f854ae8aabc0404652b48a2b3bf7f21ec174c69d73f5596934c20884eb0639ef"
+      "sha256": "cb47502aac1495e72ce9a822d70c5533f3eff2d5673231f7361a1d079fe1bce1"
     }
   ],
   "operations": [
@@ -57,7 +57,7 @@
       "type": "addFile",
       "target": "MaddenDisplay-Detours-LICENSE.md",
       "expectedSha256": "absent",
-      "resultSha256": "f854ae8aabc0404652b48a2b3bf7f21ec174c69d73f5596934c20884eb0639ef",
+      "resultSha256": "cb47502aac1495e72ce9a822d70c5533f3eff2d5673231f7361a1d079fe1bce1",
       "asset": "detours-license"
     }
   ]

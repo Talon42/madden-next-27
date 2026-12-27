@@ -36,14 +36,14 @@ def export(root,mid,match=None,game=None,destination=None,export_next_to=None):
     rows=[r for r in props["textures"] if match is None
           or Path(r["file"]).name.casefold()==match.casefold()]
     art.need(rows,f"No indexed filename matches {match} in {mid}")
-    art.need(game is None or props["adapter"]=="terf-indexed-mmap",
+    art.need(game is None or props["adapter"] in ("terf-indexed-mmap","terf-indexed-mmap-hd"),
              "Use seed_controller_art.py to reseed controller sources from approved games")
     sources={}
     snapshots={}
     pending=[]
     for row in rows:
         archive=row["archive"]
-        if props["adapter"]=="terf-indexed-mmap":
+        if props["adapter"] in ("terf-indexed-mmap","terf-indexed-mmap-hd"):
             name=Path(archive).name
             if archive not in sources:
                 cached=art.safe(stock,name)
@@ -60,6 +60,13 @@ def export(root,mid,match=None,game=None,destination=None,export_next_to=None):
             art.need(art.digest(member)==row["nativeMemberSha256"],
                      f"Wrong reference texture: {row['file']}")
             image=art.native_pixels(member)
+        elif props["adapter"]=="native-appended":
+            import native_appended_art as na
+            if archive not in sources:
+                _,reference=na.inputs(props)
+                sources.update(reference)
+            _,blob=na.member(sources[archive],row)
+            image=art.native_pixels(blob)
         elif props["adapter"]=="native-portrait":
             import portrait_stage as portraits
             from portrait_archive import pixels
@@ -98,7 +105,10 @@ def export(root,mid,match=None,game=None,destination=None,export_next_to=None):
             with path.open("xb") as out:
                 image.save(out,format="PNG")
             written+=1
-    art.register_export(root,mid,{**props,"textures":rows})
+    # The shared UI index is assembled from co-located indexes; exporting
+    # images must not flatten or rewrite these canonical registrations.
+    if props["adapter"]!="terf-indexed-mmap-hd":
+        art.register_export(root,mid,{**props,"textures":rows})
     if destination is not None:
         art.register_workspace(root,destination)
         print(f"Exported to {output}")

@@ -39,7 +39,9 @@ The setup window shows the installer version.
 
 All saves and game settings are in the game folder under **`Saves`**.
 
-**To update:** Close the game and copy the entire `Saves` folder somewhere outside the game folder. Check that the backup is there before deleting the old installation. Run the updated installer, then copy your backed-up `Saves` folder into the new game folder. Keep the backup until you've confirmed your saves load.
+**To update:** Close the game and copy the entire `Saves` folder somewhere outside the game folder. Check that the backup is there, then run the updated installer into a new game folder. If continuing an existing game, copy your backed-up `Saves` folder into the new installation. Keep the old installation and backup until you've confirmed your saves load.
+
+**For pre-release updates:** Start a new franchise for the current roster, database and franchise-system changes to take full effect. Existing franchise saves may not be compatible or receive the new starting data. Keep your previous installation and a full `Saves` backup until you have tested the new version.
 
 **To uninstall:** Close the game and delete the game folder. Back up `Saves` first if you want to keep your progress.
 

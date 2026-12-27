@@ -74,6 +74,7 @@ Gameplay::ModuleResult Tick(const Gameplay::ModuleContext& ctx) {
 }
 
 #ifdef MADDEN_SIM_DOWN_PASS_TRIAL
+#include "DefensiveCandidate.inl"
 namespace SimDownPassTrial {
 namespace {
 std::uintptr_t gComplete=0,gIncomplete=0,gGainResume=0;
@@ -124,7 +125,13 @@ __declspec(naked) void LateCompletion(){
         sub edi,10
 #endif
     native_compare:
-        cmp eax,edi
+        pushad
+        push edi
+        push esi
+        call SimDefenseCandidate::CompletionThreshold
+        add esp,8
+        cmp [esp+1ch],eax
+        popad
         jge missed
         jmp dword ptr [gComplete]
     missed:
@@ -220,6 +227,15 @@ __declspec(naked) void EarlyGain(){
 #endif
 #endif
     resume:
+        pushfd
+        pushad
+        push esi
+        push ebp
+        call SimDefenseCandidate::CompletionGain
+        add esp,8
+        mov [esp+4],eax
+        popad
+        popfd
     }
     QB_OBS_SAVE(7)
     __asm {
@@ -288,8 +304,10 @@ Gameplay::ModuleResult Tick(const Gameplay::ModuleContext& ctx){
 #ifdef MADDEN_SIM_LONG_PASS_TRIAL
 #ifdef MADDEN_SIM_LATE_DOWN_TRIAL
 #ifdef MADDEN_SIM_POSITION_BALANCE_TRIAL
-    if(!QBObservation::Install(image))return {S::Failed,L"QB observation signature or rollback failure; do not run"};
-    active=true;return {S::Active,L"Comprehensive: red zone -4; third -13, fourth -22; outside20 excess-15 compression 1/12 (test only)"};
+    if(!QBObservation::Install(image))return {S::Failed,L"QB temporary-injury policy signature or rollback failure; do not run"};
+    if(!SimDefenseCandidate::Install(image))
+        return {S::Failed,L"Defensive candidate signature or rollback failure; do not run"};
+    active=true;return {S::Active,L"Defensive coaching candidate with comprehensive parent: red zone -4; third -13, fourth -22; outside20 excess-15 compression 1/12 (test only)"};
 #else
     active=true;return {S::Active,L"Third completion -13, fourth -22; other field completion and one-eighth long gain retained (test only)"};
 #endif

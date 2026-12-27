@@ -1,0 +1,81 @@
+{
+  "archiveSha256": {
+    "UIS_LIB_FRONT_END.dat": "63dcdcd20b20c8380c7862c8342eb8d86800c9b495b0493aae4f4808d9e12d9a"
+  },
+  "folder": "Franchise/Newspaper",
+  "schema": 1,
+  "textures": [
+    {
+      "archive": "data0/UIS_LIB_FRONT_END.dat",
+      "description": "Paper Torn Edge (front-end artwork; newspaper use not fully verified)",
+      "file": "Screen Parts/153-Paper-Torn-Edge.png",
+      "height": 8,
+      "member": 153,
+      "nativeMemberSha256": "0b8f607658be31c90c0b1857d3e1d6d52afc5107b5e5c443acca7ff5bafea455",
+      "palette": "fixed",
+      "replacementHeight": 8,
+      "replacementWidth": 32,
+      "width": 32
+    },
+    {
+      "archive": "data0/UIS_LIB_FRONT_END.dat",
+      "description": "Placeholder Article Text (front-end artwork; newspaper use not fully verified)",
+      "file": "Screen Parts/154-Placeholder-Article-Text.png",
+      "height": 64,
+      "member": 154,
+      "nativeMemberSha256": "ae40bb73b0d94af3afa77cdef33ba093b8521dc5828f5a24f81fc4c033031a17",
+      "palette": "fixed",
+      "replacementHeight": 64,
+      "replacementWidth": 128,
+      "width": 128
+    },
+    {
+      "archive": "data0/UIS_LIB_FRONT_END.dat",
+      "description": "USA Today Sports (front-end artwork; newspaper use not fully verified)",
+      "file": "Screen Parts/155-USA-Today-Sports.png",
+      "height": 128,
+      "member": 155,
+      "nativeMemberSha256": "1346d944b433eab07414aa2238aef68468267d903584af3af4e206827dc18750",
+      "palette": "fixed",
+      "replacementHeight": 128,
+      "replacementWidth": 128,
+      "width": 128
+    },
+    {
+      "archive": "data0/UIS_LIB_FRONT_END.dat",
+      "description": "Paper Spine (front-end artwork; newspaper use not fully verified)",
+      "file": "Screen Parts/156-Paper-Spine.png",
+      "height": 16,
+      "member": 156,
+      "nativeMemberSha256": "2c57eb0ed82eb829dd66e89a9e971afe2a6ee02bf3c2895002c5ce141aa402d3",
+      "palette": "fixed",
+      "replacementHeight": 16,
+      "replacementWidth": 16,
+      "width": 16
+    },
+    {
+      "archive": "data0/UIS_LIB_FRONT_END.dat",
+      "description": "NFL Logo (front-end artwork; newspaper use not fully verified)",
+      "file": "Screen Parts/157-NFL-Logo.png",
+      "height": 256,
+      "member": 157,
+      "nativeMemberSha256": "f8e6d076cba529f33b80ea05636ac68470cd09d992db0a8f3dcf09b9d10fb63e",
+      "palette": "fixed",
+      "replacementHeight": 256,
+      "replacementWidth": 256,
+      "width": 256
+    },
+    {
+      "archive": "data0/UIS_LIB_FRONT_END.dat",
+      "description": "Plain Panel (front-end artwork; newspaper use not fully verified)",
+      "file": "Screen Parts/159-Plain-Panel.png",
+      "height": 128,
+      "member": 159,
+      "nativeMemberSha256": "9b8137c115551dcdfc0464bd2b4aeae2065158f1fa372ae21acd107c3a48ecf3",
+      "palette": "fixed",
+      "replacementHeight": 128,
+      "replacementWidth": 128,
+      "width": 128
+    }
+  ]
+}

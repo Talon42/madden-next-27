@@ -4,7 +4,37 @@
 #include <cassert>
 #include <iostream>
 using namespace NewProgression;
+static void ObservedPracticeTests(){
+ // Exactly the native read limits; no guessed zero on invalid extraction.
+ assert(sizeof(State)==216);
+ assert(ObservedPracticeUse(0,0.)==0.);
+ assert(ObservedPracticeUse(250,0.)==1.);
+ assert(ObservedPracticeUse(0,12.)==1.);
+ assert(ObservedPracticeUse(63,0.)>.25);
+ assert(ObservedPracticeUse(0,3.)==.25);
+ assert(ObservedPracticeUse(511,18.)==1.);
+ assert(ObservedPracticeUse(-1,0.)<0.&&ObservedPracticeUse(512,0.)<0.);
+ assert(ObservedPracticeUse(0,-1.)<0.&&ObservedPracticeUse(0,NAN)<0.);
+ Player first{};first.id=1325;first.poid=1055;first.team=6;first.pos=16;first.age=24;first.exp=1;first.ovr=68;
+ first.traits={60,85,88,87,51,59,38,21,15,35,30,33,48,23,25,85,70,85,70};
+ auto run=[&](Player p,double rate,double use){
+    State s=Start(p,0,503);s.rate=rate;
+    for(int stage=0;stage<=3;++stage)assert(BookGrade(p,s,stage,0.,0.,503,false,true,true,83,use));
+    return std::make_pair(p,s);
+ };
+ auto legacy=run(first,48.,-1.);auto noPlay=run(first,48.,0.);auto played=run(first,48.,.25);
+ assert(noPlay.first.traits[Aw]<legacy.first.traits[Aw]);
+ assert(played.first.traits==legacy.first.traits&&played.second.last==legacy.second.last);
+ assert(noPlay.second.rate==legacy.second.rate&&noPlay.second.performance==legacy.second.performance);
+ auto negative=run(first,-1.,0.);auto negativeLegacy=run(first,-1.,-1.);
+ assert(negative.first.traits==negativeLegacy.first.traits);
+ first.ovr=85;assert(run(first,48.,0.).first.traits==run(first,48.,-1.).first.traits);
+ first.ovr=68;first.pos=19;assert(run(first,48.,0.).first.traits==run(first,48.,-1.).first.traits);
+ State s=Start(first,0,503);assert(!BookGrade(first,s,0,0.,0.,503,false,true,true,83,-.5));
+ assert(!BookGrade(first,s,0,0.,0.,503,false,true,true,83,1.01));assert(s.stage==-1);
+}
 int main(){
+ ObservedPracticeTests();
  Player p{};p.id=13;p.poid=161;p.team=2;p.pos=0;p.age=22;p.exp=0;p.ovr=70;p.traits.fill(70);
  auto k=Key(p,0);p.team=14;assert(Key(p,0)==k);p.age++;p.exp++;assert(Key(p,1)==k);p.exp=0;assert(Key(p,1)!=k);p.age=22;p.exp=0;
  auto s=Start(p,0,503);auto old=s;Evidence zero{};

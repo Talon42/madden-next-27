@@ -169,3 +169,44 @@ __pycache__/
 
 # Isolated native playbook test builds and local fixture artifacts
 /Playbooks/Test Builds/
+/Franchise/Draft Names/Build Output/
+
+# Local-only coach photo sources and normalized replacements
+/Artwork/Franchise/Coach Portraits/Replacements/
+/Artwork/Franchise/Coach Portraits/Provisional CCID*/
+/Artwork/Franchise/Coach Portraits/Test Inputs*/
+/Artwork/Franchise/Coach Portraits/Final CCID/
+/Artwork/Franchise/Coach Portraits/Replacements Pending Native Test/
+# Local-only Super Bowl event and historical team logo artwork
+/Artwork/Franchise/Super Bowl History/Replacements/
+/Artwork/Franchise/Super Bowl History/Authentic Masters/
+/Artwork/Franchise/Super Bowl History/Historical Team Logo Masters/
+/Artwork/Franchise/Super Bowl History/Historical Team Logos*/
+/Artwork/Franchise/Super Bowl History/Normalized Pending Native Test/
+/Artwork/Franchise/Super Bowl History/Transparent Source Alternatives/
+/Artwork/Franchise/Super Bowl History/*Contact Sheet.png
+# Local UI corner artwork and native preview fixtures
+/Artwork/UI/Borders/Build Output/
+/Artwork/UI/Borders/Replacements/*
+!/Artwork/UI/Borders/Replacements/Gray Panel Corner.png
+!/Artwork/UI/Borders/Replacements/Red Popup Corner.png
+!/Artwork/UI/Borders/Replacements/Outline Corner.png
+
+# UI modernization: local isolated native builds, stock exports and previews.
+# Track only audited maintained source and authored replacement/vector assets.
+/Artwork/UI/**/Build Output/
+/Artwork/Roster/Portraits/Build Output/
+/Artwork/Font/Build Output/
+/Artwork/Font/OPTIAurora-BoldCondensed.otf
+/Artwork/Font/*.png
+/Artwork/Font/*Receipt.json
+/Artwork/Franchise/Gameplan/*Contact Sheet.png
+/Artwork/Franchise/Gameplan/*Composite.png
+/Artwork/Franchise/Gameplan/*Reference.png
+/Artwork/Franchise/Gameplan/*Preview.png
+/Artwork/Franchise/Gameplan/*Reconstructed*.png
+/Artwork/Franchise/Gameplan/Replacements HD Pending Test/
+/Database/Research/Coaches/Build Output/
+/Database/Research/Rosters/Build Output/
+/Artwork/_Research/Font/
+

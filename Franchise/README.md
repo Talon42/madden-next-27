@@ -5,6 +5,8 @@ Paths are relative to the Madden Mods repository. Use each feature's README for 
 
 Start with Franchise/Franchise Audit Checklist.md before judging or tuning an outcome. It owns the versioned acceptance targets. Franchise/Franchise Audit Technical Guide.md explains how to measure them. Report each run against its checklist version and keep results with that run.
 
+For the native negotiation score and archived free-agent evidence, see Franchise/Player Interest/README.md.
+
 Shared build and controlled verification
 ----------------------------------------
 

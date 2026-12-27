@@ -29,7 +29,7 @@ if($Release){
     $SimPlayerAllocationTrial=$true
     $SpecialistRosterTrial=$true
     $RookieScaleTrial=$true
-    # SIM048 exact franchise RC; no unvalidated QB curve or full-sim trace.
+    # Approved release gameplay core; balanced defensive strategy and longevity remain experimental, no QB-curve or full-sim trace.
     $SimPositionBalanceTrial=$true
     $KickoffPersonnelTrial=$true
     $FullbackUiTrial=$true
@@ -123,6 +123,8 @@ if($EditPlayerTrial) {
     if(!$TeamRatingTrial){$out=Join-Path $PSScriptRoot 'Build Output\EditPlayerTrial'}
     $franchiseSources+=' /DMADDEN_EDIT_PLAYER_PRODUCTION /I"'+$editLocal+'" "'+$edit+'\Source\MappedEditPreview.cpp" "'+$edit+'\Source\MappedEditTrace.cpp" user32.lib'
     $editTests='cl /nologo /std:c++17 /W4 /WX /MT "'+$edit+'\Tests\MappedEditsTests.cpp" /Fe:MappedEditsTests.exe && MappedEditsTests.exe || exit /b 1'
+    $editTests+=[Environment]::NewLine+'cl /nologo /std:c++17 /W4 /WX /O2 /MT /EHsc "'+$edit+'\Tests\JerseyNumbersTests.cpp" /Fe:JerseyNumbersTests.exe && JerseyNumbersTests.exe || exit /b 1'
+    $editTests+=[Environment]::NewLine+'cl /nologo /std:c++17 /W4 /WX /O2 /MT /EHsc "'+$edit+'\Tests\JerseyNativeTests.cpp" /Fe:JerseyNativeTests.exe && JerseyNativeTests.exe || exit /b 1'
     $portrait=Join-Path $root 'Rosters\Portraits'
     $editTests+=[Environment]::NewLine+'cl /nologo /std:c++17 /W4 /WX /O2 /MT /EHsc "'+$portrait+'\Tests\PortraitBoundTests.cpp" /Fe:PortraitBoundTests.exe && PortraitBoundTests.exe || exit /b 1'
     if($Release){
@@ -150,6 +152,27 @@ if($PlayerAwardsTrial) {
         $dllName='MaddenMods.dll'
         $defFile=Join-Path $PSScriptRoot 'Runtime\MaddenMods.def'
         $franchiseSources+=' /DMADDEN_COMBINED_RUNTIME "'+$display+'\MaddenDisplay.cpp" "'+$PSScriptRoot+'\Runtime\ModLaunch.cpp" user32.lib ole32.lib windowscodecs.lib'
+    }
+}
+$uiTests=''
+if($Release){
+    $uiFont=Join-Path $root 'Artwork\Font'
+    $uiGenerated=Join-Path $uiFont 'Build Output\Release Inputs'
+    $uiPython=if($env:MADDEN_PYTHON){$env:MADDEN_PYTHON}else{'python'}
+    & $uiPython -B (Join-Path $uiFont 'Tools\Build-UIFonts.py') --baseline (Join-Path $root 'Borderless Window\Game\data0\UIS_LIB_FONTS.dat') --delta (Join-Path $root 'Controller Config\Build Inputs\Legacy Catalog\button-font.bdelta') --sources (Join-Path $uiFont 'Sofia Sans Sources') --out $uiGenerated
+    if($LASTEXITCODE -ne 0){throw 'Exact licensed Sofia UI font bank generation failed.'}
+    $uiHeader=Join-Path $root 'Artwork\UI\Header Icons'
+    & $uiPython -B (Join-Path $uiHeader 'Tools\Build-HeaderMatte.py') (Join-Path $uiHeader 'Runtime Inputs\Scoped-Matte-Circle.png') (Join-Path $uiGenerated 'HeaderMatteData.generated.h')
+    if($LASTEXITCODE -ne 0){throw 'Exact matte circle artwork pack generation failed.'}
+    & $uiPython -B (Join-Path $root 'Artwork\_Tools\generate_runtime_art.py') --logos-output (Join-Path $uiGenerated 'LogoSamplingData.generated.h') --player-info-output (Join-Path $uiGenerated 'PlayerInfoData.generated.h')
+    if($LASTEXITCODE -ne 0){throw 'Exact logo fingerprints and player-info circle generation failed.'}
+
+    $franchiseSources+=' /DMADDEN_MODERN_UI_RELEASE /I"'+$uiGenerated+'"'
+    $uiIncludes='/I"'+$uiGenerated+'" /I"'+(Join-Path $root 'Artwork\Font\Source')+'" /I"'+(Join-Path $root 'Artwork\UI\Buttons\Source')+'" /I"'+(Join-Path $root 'Artwork\UI\Header Icons\Source')+'" /I"'+(Join-Path $root 'Artwork\Roster\Portraits\Source')+'"'+' /I"'+(Join-Path $root 'Borderless Window\Native Display')+'"'
+    foreach($rel in @('Artwork\Font\Tests\UiFontTrialTests.cpp','Artwork\UI\Buttons\Tests\ButtonVectorTests.cpp','Artwork\UI\Buttons\Tests\ButtonRouteTests.cpp','Artwork\UI\Header Icons\Tests\CircleTests.cpp','Artwork\UI\Header Icons\Tests\BackdropTests.cpp','Artwork\Roster\Portraits\Tests\PortraitTests.cpp','Artwork\UI\Header Icons\Tests\MatteArtTests.cpp')){
+        $uiTest=Join-Path $root $rel
+        $uiExe=[IO.Path]::GetFileNameWithoutExtension($uiTest)+'.exe'
+        $uiTests+=[Environment]::NewLine+'cl /nologo /std:c++17 /W4 /O2 /MT /EHsc /I"'+$detours+'\include" '+$uiIncludes+' "'+$uiTest+'" "'+$detours+'\lib.X86\detours.lib" advapi32.lib /Fe:"'+$uiExe+'" && "'+$uiExe+'" || exit /b 1'
     }
 }
 $paceTests=''
@@ -238,6 +261,8 @@ if($SimPositionBalanceTrial){
     $paceTests=$paceTests.Replace('/O2 /MT "'+$pace+'\Tests\AllocationTests.cpp','/O2 /MT /DMADDEN_SIM_POSITION_BALANCE_TRIAL "'+$pace+'\Tests\AllocationTests.cpp')
     $paceTests=$paceTests.Replace('/O2 /MT "'+$pace+'\Tests\EfficiencyTests.cpp','/O2 /MT /DMADDEN_SIM_POSITION_BALANCE_TRIAL "'+$pace+'\Tests\EfficiencyTests.cpp')
     $paceTests=$paceTests.Replace('/O2 /MT "'+$pace+'\Tests\PassingTests.cpp','/O2 /MT /DMADDEN_SIM_POSITION_BALANCE_TRIAL "'+$pace+'\Tests\PassingTests.cpp')
+    $paceTests+=[Environment]::NewLine+'cl /nologo /std:c++17 /W4 /O2 /MT /EHsc "'+$pace+'\Tests\QBPolicyTests.cpp" /Fe:QBPolicyReleaseTests.exe && QBPolicyReleaseTests.exe || exit /b 1'
+    $paceTests+=[Environment]::NewLine+'cl /nologo /std:c++17 /W4 /O2 /MT /EHsc /DMADDEN_QB_OBSERVATION_TRACE "'+$pace+'\Tests\QBPolicyTests.cpp" /Fe:QBPolicyTraceTests.exe && QBPolicyTraceTests.exe || exit /b 1'
 }
 if($KickoffPersonnelTrial){
     if(!$Release){throw 'Kickoff personnel requires the complete test profile.'}
@@ -322,6 +347,17 @@ if($FranchiseHistory){
     $historyOptions='/DMADDEN_FRANCHISE_HISTORY /I"'+$out+'" "'+$history+'\Source\FranchiseHistory.cpp"'
     $historyTests='cl /nologo /std:c++17 /W4 /WX /MT /I"'+$out+'" "'+$history+'\Tests\HistoryTests.cpp" /Fe:HistoryTests.exe && HistoryTests.exe || exit /b 1'
 }
+
+$approvedTests=''
+if($Release){
+    $releaseDefines=([regex]::Matches($franchiseSources+' '+$historyOptions,'/D[A-Z0-9_]+') | ForEach-Object Value) -join ' '
+    $releaseIncludes=([regex]::Matches($franchiseSources+' '+$historyOptions,'/I"[^"]+"') | ForEach-Object Value) -join ' '
+    $simTests=Join-Path $root 'Franchise\Sim Stats\Tests'
+    $approvedTests='cl /nologo /std:c++17 /O2 /MT /EHsc '+$releaseDefines+' '+$releaseIncludes+' /I"'+$detours+'\include" "'+$simTests+'\DefensiveAndCoachPolicyTests.cpp" /Fe:DefensiveAndCoachPolicyTests.exe && DefensiveAndCoachPolicyTests.exe || exit /b 1'
+    $approvedTests+=[Environment]::NewLine+'cl /nologo /std:c++17 /O2 /MT /EHsc "'+$simTests+'\CoachPhilosophyTests.cpp" /Fe:CoachPhilosophyTests.exe && CoachPhilosophyTests.exe || exit /b 1'
+    $approvedTests+=[Environment]::NewLine+'cl /nologo /std:c++17 /O2 /MT /EHsc "'+$root+'\Franchise\Edit Player\Tests\StableFeelingsTests.cpp" /Fe:StableFeelingsTests.exe && StableFeelingsTests.exe || exit /b 1'
+    $approvedTests+=[Environment]::NewLine+'cl /nologo /std:c++17 /O2 /MT /EHsc "'+$root+'\Franchise\Budgets\Tests\RookieCoachManagementSceneTests.cpp" /Fe:RookieCoachManagementSceneTests.exe && RookieCoachManagementSceneTests.exe || exit /b 1'
+}
 $runner=@"
 @echo off
 call "$vs\VC\Auxiliary\Build\vcvars32.bat" || exit /b 1
@@ -358,6 +394,8 @@ ChartTransactionTests.exe || exit /b 1
 cl /nologo /std:c++17 /W4 /WX /O2 /MT /EHsc "$root\Startup Videos\Tests\BootCallsTests.cpp" /Fe:BootCallsTests.exe || exit /b 1
 BootCallsTests.exe || exit /b 1
 $historyTests
+$uiTests
+$approvedTests
 :verifyGameplay
 dumpbin /exports "$dllName" > Gameplay.exports.txt || exit /b 1
 "@

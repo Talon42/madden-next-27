@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <cstring>
 #include "CoachPersonalityPatch.h"
+#include "DefensivePolicy.h"
 #include "../../../Gameplay/Runtime/ModuleRegistry.h"
 #ifdef MADDEN_NO_FULLBACK_DRAFT_TRIAL
 #include "../../../Gameplay/Runtime/Diagnostics.h"
@@ -12,6 +13,9 @@
 namespace CoachPersonalityTrial {
 namespace {
 std::uintptr_t gSql=0;
+unsigned __cdecl ComputeDefense(std::uint32_t id,const char* name) {
+    return DefensivePolicy::NewCoach(id,name);
+}
 int __cdecl ComputePass(std::uint32_t id,const char* name) { return CoachPersonality::PassShare(id,name); }
 #ifdef MADDEN_SIM_COACH_AGGRESSION_TRIAL
 int __cdecl ComputeAggression(std::uint32_t id,const char* name) { return CoachPersonality::Aggression(id,name); }
@@ -58,6 +62,16 @@ __declspec(naked) void Retired() {
         call ComputeCarry
         add esp,8
         mov [esp+0cch],eax
+        mov eax,[esp+30h]
+        mov ecx,[esp+34h]
+        push eax
+        push ecx
+        call ComputeDefense
+        add esp,8
+        movzx ecx,al
+        shr eax,8
+        mov [esp+0c4h],ecx
+        mov [esp+0c8h],eax
         popad
         popfd
         jmp dword ptr [gSql]
@@ -83,6 +97,15 @@ __declspec(naked) void Created() {
         add esp,8
         mov [esp+74h],eax
 #endif
+        mov eax,[esp+30h]
+        push 0
+        push eax
+        call ComputeDefense
+        add esp,8
+        movzx ecx,al
+        shr eax,8
+        mov [esp+7ch],ecx
+        mov [esp+80h],eax
         lea eax,[esp+24h]
         push eax
         call CreateWithCarry

@@ -1,6 +1,7 @@
 #include "ManualExtension.h"
 #include "ExtensionScene.h"
 #include "ExtensionDim.h"
+#include "../../History/Source/LeagueRecordPanelText.h"
 #include <cstdio>
 #include <cstring>
 namespace ManualExtension {
@@ -623,6 +624,12 @@ bool FillTextScope(ManualExtensionScene::TextScope& t,const NativeText* dest,con
 void __cdecl CaptionCopyHook(NativeText* dest,const NativeText* src){
     ManualExtensionScene::TextScope t{};
     t.caller=reinterpret_cast<std::uintptr_t>(_ReturnAddress());
+    // League Records uses the existing native widget text-copy owner only. No second detour.
+    if(const char* label=LeagueRecordHistory::PanelText::Replacement(dest,src,t.caller)){
+        const NativeText local{1,static_cast<unsigned>(std::strlen(label)),label};
+        captionCopyStock(dest,&local);
+        return;
+    }
     t.visible=ManualExtensionScene::ExtensionCaptionScope(RegularTableVisible(),ui.offseasonTable);t.observed=reinterpret_cast<std::uintptr_t>(ui.sceneBase);
     t.descriptor=reinterpret_cast<std::uintptr_t>(src);
     if(t.caller==ManualExtensionScene::CaptionCaller&&t.observed&&t.descriptor==t.observed+ManualExtensionScene::CaptionDescriptor){
@@ -844,3 +851,4 @@ bool FinishExtensionScene(const unsigned char* stock){
     return success;
 }
 }
+

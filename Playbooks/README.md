@@ -28,6 +28,18 @@ From Madden Mods, preview without writing:
 
     python -B "Playbooks/Tools/build_no_fullback.py"
 
+Named coaching playbooks
+------------------------
+The 32 team offensive playbooks display the start-of-2026 head coach and
+current club abbreviation. Edit BNAM in Database/TEMPLATES.PLAB.4.csv
+and TEMPLATES.PLAB.9.csv (same BGID and BOFF); keep both mirrors equal,
+generic 12 labels unchanged, and use at most 20 ASCII characters.
+The name does not change the playbook assignment, formations, plays or
+coach strategy. The authoritative coach list is
+Database/Research/Coaches/2026-week1-coaches.csv. Playbook assignment is
+checked against TEAM.TOPB and COCH.CPID. The installer validates the
+full controller member plus the exact name-only changes.
+
 See Technical Guide.md for the test build command and limitations.
 For the opening roster, menus, Quick Sim and draft status, see
 Fullback Removal/README.md.

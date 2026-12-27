@@ -1,0 +1,64 @@
+{
+  "archiveSha256": {
+    "UIS_LIB_FRONT_END.dat": "63dcdcd20b20c8380c7862c8342eb8d86800c9b495b0493aae4f4808d9e12d9a"
+  },
+  "folder": "UI/Header Icons",
+  "schema": 1,
+  "textures": [
+    {
+      "archive": "data0/UIS_LIB_FRONT_END.dat",
+      "file": "138-User Profile.png",
+      "height": 16,
+      "member": 138,
+      "nativeMemberSha256": "f1258ec5f6ee5b1bb913797c8481ec66b2cc7b52078a422928ca4d8b42b032f3",
+      "palette": "native-alpha",
+      "replacementHeight": 64,
+      "replacementWidth": 64,
+      "width": 16
+    },
+    {
+      "archive": "data0/UIS_LIB_FRONT_END.dat",
+      "file": "135-News and Info.png",
+      "height": 16,
+      "member": 135,
+      "nativeMemberSha256": "959bf35fcc8145cfef11e63fa5734dd5121279955fbbf307dae232257ccf8378",
+      "palette": "native-alpha",
+      "replacementHeight": 64,
+      "replacementWidth": 64,
+      "width": 16
+    },
+    {
+      "archive": "data0/UIS_LIB_FRONT_END.dat",
+      "file": "137-Stats.png",
+      "height": 16,
+      "member": 137,
+      "nativeMemberSha256": "25bc0a0e2f63cc703afd799d74d40c3bdb65346ebddc994360bf5484ca221815",
+      "palette": "native-alpha",
+      "replacementHeight": 64,
+      "replacementWidth": 64,
+      "width": 16
+    },
+    {
+      "archive": "data0/UIS_LIB_FRONT_END.dat",
+      "file": "136-Settings.png",
+      "height": 16,
+      "member": 136,
+      "nativeMemberSha256": "84ab86d25b29388e77b501e3f5c5e825a3dcdf7182d5dffc01974b00138e7339",
+      "palette": "native-alpha",
+      "replacementHeight": 64,
+      "replacementWidth": 64,
+      "width": 16
+    },
+    {
+      "archive": "data0/UIS_LIB_FRONT_END.dat",
+      "file": "134-File.png",
+      "height": 16,
+      "member": 134,
+      "nativeMemberSha256": "ecfbe904543d111e1587dbd25831629270274d686364fac9e61ef4aa89e5c8b8",
+      "palette": "native-alpha",
+      "replacementHeight": 64,
+      "replacementWidth": 64,
+      "width": 16
+    }
+  ]
+}

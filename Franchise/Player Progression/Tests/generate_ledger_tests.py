@@ -63,7 +63,7 @@ std::string V2Mechanical(const std::string& b){
 void FixDisplaySum(std::string& b,size_t offset){const auto sum=CampDisplay::Check(b.data()+offset,b.size()-offset-8);std::memcpy(&b[b.size()-8],&sum,8);}
 void Reject(const Path& p,const Path& l,const std::string& b){Write(l,b);Header h{};std::map<std::uint64_t,State> m;CampDisplay::Tape t{};assert(!LoadState(p,l,h,m,&t));}
 int wmain(int argc,wchar_t** argv){
- assert(argc>=2);Path root=argv[1];assert(!std::filesystem::exists(root));std::filesystem::create_directories(root/L"Saved");saveDir=root/L"Saved";assert(EnsureStorage(saveDir));
+ assert(argc>=2);Path root=argv[1];assert(!std::filesystem::exists(root));std::filesystem::create_directories(root);saveDir=root/L"Saved";assert(!std::filesystem::exists(saveDir)&&EnsureStorage(saveDir)&&SafeDirectory(saveDir)&&SafeDirectory(StorageDir(saveDir)));
  const auto one=Slot("TestSim.fra"),two=Slot("Rename.fra"),third=Slot("Save As.fra"),zero=Slot("NoCamp.fra"),old=Slot("Legacy.fra");
  assert(one.filename()==L"TestSim.fra"&&Ledger(one).filename()==L"TestSim.progression"&&Backup(Ledger(one)).filename()==L"TestSim.progression.bak"&&NativeBackup(one).filename()==L"TestSim.fra.bak");
  assert(Slot("TestSim")==one&&Slot("TestSim.fra.fra").empty()&&Slot("TestSim.FRA.FRA").empty()&&Slot("../outside").empty());

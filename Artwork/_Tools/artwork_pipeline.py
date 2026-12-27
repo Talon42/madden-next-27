@@ -78,6 +78,26 @@ def artwork_index(root):
             need(set(ref)=={"index"},"Invalid artwork index pointer")
             path=safe(root,ref["index"]); props=read_json(path)
             need(path==safe(root,props["folder"]+"/TextureIndex.json"),"Texture index must be co-located with its pack")
+            if "subIndexes" in props:
+                adapter=props["adapter"]
+                if adapter=="terf-indexed-mmap-hd":
+                    need(set(props).issubset({"folder","name","adapter","subIndexes","indexMigration"}),"Invalid shared archive pack index")
+                    all_rows=[];pins={}
+                    for rel in props.pop("subIndexes"):
+                        sub_path=safe(root,rel);sub=read_json(sub_path)
+                        need(sub.get("schema")==1 and isinstance(sub.get("textures"),list) and isinstance(sub.get("archiveSha256"),dict),"Invalid shared archive sub-index")
+                        for archive,pin in sub["archiveSha256"].items():
+                            need(archive not in pins or pins[archive]==pin,"Conflicting shared stock archive pin")
+                            pins[archive]=pin
+                        all_rows+=sub["textures"]
+                    props.update(archiveSha256=pins,textures=all_rows)
+                elif adapter=="native-appended":
+                    for rel in props.pop("subIndexes"):
+                        sub_path=safe(root,rel);sub=read_json(sub_path)
+                        need(sub.get("schema")==1 and isinstance(sub.get("textures"),list) and
+                             sub_path==safe(root,sub["folder"]+"/TextureIndex.json"),"Invalid shared native artwork sub-index")
+                        props["textures"]+=sub["textures"]
+                else:raise ValueError("Invalid shared archive adapter")
             packs[mid]=props
         return {"schema":1,"packs":packs}
     return data
@@ -92,7 +112,7 @@ def registered(root):
         canonical=props["folder"].casefold()
         need(canonical not in folders,f"Duplicate artwork pack folder: {folder}")
         folders.add(canonical)
-        need(props["adapter"] in {"terf-indexed-mmap","controller-atlas","native-portrait"},f"Unknown adapter: {props['adapter']}")
+        need(props["adapter"] in {"terf-indexed-mmap","terf-indexed-mmap-hd","controller-atlas","native-portrait","native-appended"},f"Unknown adapter: {props['adapter']}")
         found[mid]=(folder,props)
     return found
 
@@ -266,7 +286,7 @@ def input_label(root,path):
 
 def excluded(name):
     lower=name.casefold()
-    return lower.startswith(".") or lower in {"_research","_tools","_source","local",BUILD_DATA.casefold(),"original","exportoriginals"} or bool(
+    return lower.startswith(".") or lower in {"_research","_tools","_source","local","build output",BUILD_DATA.casefold(),"original","exportoriginals"} or bool(
         re.fullmatch(r"original \\(\\d+\\)",lower))
 
 
@@ -358,6 +378,27 @@ def assemble(root,reset=None,committed_only=False,include_portraits=True):
         fingerprint={INDEX:digest(dump(props))}
         index,lookup=available[mid]
         observed=all_inputs[mid]
+        if props["adapter"]=="terf-indexed-mmap-hd":
+            import hd_mmap_art
+            pack=hd_mmap_art.prepare(root,mid,props,fingerprint,lookup,observed,prior_folder,prior_receipt,reset==mid)
+            if pack is not None:
+                for a in pack["archives"]:
+                    key=a.casefold()
+                    need(key not in owners,f"Archive conflict: {mid} and {owners.get(key)} write {a}")
+                    owners[key]=mid
+                packs[mid]=report(pack,mid,lookup,observed)
+            continue
+        if props["adapter"]=="native-appended":
+            if not include_portraits:continue
+            import native_appended_art
+            pack=native_appended_art.prepare(mid,props,fingerprint,lookup,observed,prior_folder,prior_receipt,reset==mid)
+            if pack is not None:
+                for a in pack["archives"]:
+                    key=a.casefold()
+                    need(key not in owners,f"Archive conflict: {mid} and {owners.get(key)} write {a}")
+                    owners[key]=mid
+                packs[mid]=report(pack,mid,lookup,observed)
+            continue
         if props["adapter"]=="native-portrait":
             if not include_portraits:continue
             import portrait_stage
@@ -471,7 +512,7 @@ def summary(packs,root=None):
         if report["reset"]:
             print("    Explicit reset requested; incoming PNGs ignored.")
         if initial:
-            print(f"    Initial portrait archive: {initial:,} assigned textures included (baseline plus any incoming edits).")
+            print(f"    Initial verified archive: {initial:,} assigned textures included (baseline plus any incoming edits).")
         old_archives=(pack.get("old") or {}).get("archives",{})
         for target,data in sorted(pack["archives"].items()):
             previous=old_archives.get(target)
@@ -484,7 +525,7 @@ def summary(packs,root=None):
             print("    No additional payload; existing installer baseline unchanged.")
     print(f"Total changed native texture(s): {count:,}.")
     if any("requirements" in p for p in packs.values()):
-        print("Portrait archive included in this stage. Installer build requires verified native compatibility and exact final database/runtime dependencies.")
+        print("Native dependent artwork included. Installer build requires verified compatibility and exact final database/runtime dependencies.")
 
 
 def stage(root,yes=False,reset=None):
@@ -533,7 +574,7 @@ def _stage(root,yes=False,reset=None):
                     payload.write_bytes(read(safe(pack["prior_folder"],previous["asset"])))
                 elif original is None:
                     payload.write_bytes(data)
-                elif "requirements" in pack:
+                elif "requirements" in pack and pack["requirements"].get("kind")!="native-appended":
                     import portrait_stage
                     portrait_stage.make_delta(original,data,payload)
                 else:
@@ -574,7 +615,11 @@ def catalog_packages(root,dependencies=None):
         if not r["archives"]:continue
         if "requirements" in pack:
             import portrait_stage
-            portrait_stage.require_release(pack["requirements"],dependencies)
+            if pack["requirements"].get("kind")=="native-appended":
+                import native_appended_art
+                native_appended_art.require_release(root,mid,pack,dependencies)
+            else:
+                portrait_stage.require_release(pack["requirements"],dependencies,root)
         assets=[];ops=[];payloads={}
         for i,(a,data) in enumerate(sorted(pack["archives"].items())):
             rec=r["archives"][a];original=pack["stock"][a]
@@ -591,8 +636,12 @@ def catalog_packages(root,dependencies=None):
             payloads[name]=payload
             ops.append(dict(type="addFile" if original is None else "binaryDelta",target=a,asset=asset,
                             expectedSha256=expected,resultSha256=rec["resultSha256"]))
+        release_deps=portrait_stage.catalog_dependencies(dependencies) if "requirements" in pack else []
+        if registered(root)[mid][1]["adapter"]=="terf-indexed-mmap-hd":
+            import hd_mmap_art
+            release_deps=hd_mmap_art.release_dependencies(root,pack,dependencies)
         manifest=dict(schemaVersion=1,id=mid,name=pack["name"],category="Standard",
-                      version=f"1.0.{r['revision']}",assets=assets,operations=ops,dependencies=portrait_stage.catalog_dependencies(dependencies) if "requirements" in pack else [],conflicts=[])
+                      version=f"1.0.{r['revision']}",assets=assets,operations=ops,dependencies=release_deps,conflicts=[])
         out[mid]=("Artwork-"+mid,manifest,payloads)
     return out
 
@@ -617,6 +666,10 @@ def export_committed(root,mid,filename,destination):
         else:
             _,bank,slots,palettes=ctrl.receiver_bank(data,sys.modules[__name__],pinned=False)
             image=ctrl.sprite(bank,slots[row["sprite"]],palettes[0])
+    elif props["adapter"]=="native-appended":
+        import native_appended_art
+        _,blob=native_appended_art.member(data,row)
+        image=native_pixels(blob)
     elif props["adapter"]=="native-portrait":
         import portrait_stage
         from portrait_archive import pixels

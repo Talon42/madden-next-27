@@ -3,6 +3,13 @@
 #include "../../../Gameplay/Runtime/ModuleRegistry.h"
 #include "../../../Gameplay/Runtime/InstalledFeatures.h"
 #include "HistoryMath.h"
+#include "TeamRecordTotals.h"
+#include "TeamRecordTitle.h"
+#include "VerifiedTeamRecords.h"
+#include "SuperBowlHistoryGuard.h"
+#include "LeagueRecordRates.h"
+#include "LeagueRecordOverlay.h"
+#include "../../../Gameplay/Runtime/Diagnostics.h"
 #ifdef MADDEN_PLAYER_AWARDS_TRIAL
 #include "PlayerAwards.h"
 #endif
@@ -113,6 +120,33 @@ Gameplay::ModuleResult Tick(const Gameplay::ModuleContext& context) {
     DWORD ignored=0;
     VirtualProtect(base+sites[0],region,old,&ignored);
     active=true;
+    const bool totals=TeamRecordTotals::Apply(base);
+    Gameplay::LogComponent(L"team-record-totals",totals?
+        L"Team Records total offense and total defense corrected at four exact native sites.":
+        L"Team Records correction did not verify or restore native protection; inspect signatures before relying on corrected totals.");
+    static_assert(_countof(TeamRecordOverlay::VerifiedRows)==1024);
+    const bool records=totals&&TeamRecordOverlay::Install(base,TeamRecordOverlay::VerifiedRows,_countof(TeamRecordOverlay::VerifiedRows));
+    Gameplay::LogComponent(L"team-record-history",records?
+        L"Team Records: verified 1024 records from 1966 through 2025; display-only native comparison armed.":
+        L"Historical Team Records overlay unavailable; native records retained.");
+    const bool title=records&&TeamRecordOverlay::InstallTitle(base);
+    Gameplay::LogComponent(L"team-record-history",title?
+        L"Team Records 1966+ exact scene caption active.":
+        L"Stock Team Records caption retained.");
+    const auto leagueRates=LeagueRecordRates::Apply(base,context.startup);
+    const bool leagueRateReady=leagueRates==LeagueRecordRates::Result::Applied;
+    Gameplay::LogComponent(L"league-record-rates",leagueRateReady?
+        L"League Records: eight guarded record-only rate and eligibility sites corrected.":
+        leagueRates==LeagueRecordRates::Result::UnsafeFailure?
+        L"HOLD: League record rate protection or rollback could not be verified.":
+        L"League record rates not ready or safely rolled back; historical overlay disabled.");
+    const bool leagueHistory=leagueRateReady&&LeagueRecordHistory::Display::Install(base,context.startup);
+    Gameplay::LogComponent(L"league-record-history",leagueHistory?
+        L"League Records: all 64 verified historical individual records and native winner overlay armed.":
+        L"Historical individual record overlay unavailable; stock presentation retained.");
+    Gameplay::LogComponent(L"super-bowl-history",SuperBowlHistory::Install(base)?
+        L"Super Bowl I-LX: exact paired historical archives and native logo selection verified.":
+        L"Super Bowl historical selector not verified or protection restore failed; inspect archive compatibility.");
 #ifdef MADDEN_PLAYER_AWARDS_TRIAL
     if(InstallAwardDisplay(base)) return {S::Active,L"Owner Mode history and Player Information historical awards enabled"};
     return {S::Active,L"Owner Mode history enabled; Player Information award signatures did not match"};

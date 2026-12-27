@@ -1,5 +1,7 @@
 #include <memory>
 #include <vector>
+#include <cmath>
+#include <algorithm>
 #include "../../Franchise/Owner Mode/Source/NextBundleFormat.h"
 #define WIN32_LEAN_AND_MEAN
 #define CINTERFACE
@@ -12,6 +14,7 @@
 #include <cstdarg>
 #include <new>
 #include <cstring>
+#include <wincrypt.h>
 #include "DisplayChoice.h"
 #ifdef MADDEN_COMBINED_RUNTIME
 #include <intrin.h>
@@ -282,7 +285,13 @@ void RenderSnapshot(IDirect3DDevice9* d,const RECT* src,const RECT* dst){
 }
 Size requestedScene={},actualScene={};
 namespace OwnerStateLogos { void Release(); void SetClip(const RECT*); }
+#ifdef MADDEN_MODERN_UI_RELEASE
+namespace TextureLab { namespace HeaderCircleArt { void Reset(IDirect3DDevice9*); } namespace ClubLogoFilter { void Reset(IDirect3DDevice9*); } }
+#endif
 HRESULT STDMETHODCALLTYPE TraceReset(IDirect3DDevice9* d,D3DPRESENT_PARAMETERS* p){
+#ifdef MADDEN_MODERN_UI_RELEASE
+    TextureLab::HeaderCircleArt::Reset(d);TextureLab::ClubLogoFilter::Reset(d);
+#endif
     if(d!=presentDevice||!p||!width||!height){
         const HRESULT hr=realReset(d,p);
         if(FAILED(hr))Log("Reset pass-through result=0x%08lx device=%p presentation=%p",hr,d,presentDevice);
@@ -411,7 +420,14 @@ void LogFrame(HRESULT hr){
     const LONG n=InterlockedIncrement(&presents);
     if(n<=3 || n%900==0)Log("native host present #%ld HRESULT=0x%08lx",n,hr);
 }
+#ifdef MADDEN_MODERN_UI_RELEASE
+#include "NativeReadMemo.h"
+#include "../../Controller Config/Display Runtime/ModernTextureLab.h"
+#include "../../Artwork/UI/Buttons/Source/ButtonTrialRuntime.h"
+#include "../../Artwork/Roster/Portraits/Source/PortraitCenterRuntime.h"
+#else
 #include "../../Controller Config/Display Runtime/TextureLab.h"
+#endif
 #include "../../Franchise/Owner Mode/Source/NextBundleLoader.h"
 #include "../../Franchise/Owner Mode/Source/StateLogosPoc.h"
 #include "../../Franchise/Owner Mode/Source/CityFieldsPoc.h"
@@ -420,6 +436,9 @@ void LogFrame(HRESULT hr){
 HRESULT STDMETHODCALLTYPE PresentToHost(IDirect3DDevice9* d,const RECT* src,const RECT* dst,HWND window,const RGNDATA* dirty){
     TickGameplayDisplay();
     if(d==presentDevice && hostWindow){
+        #ifdef MADDEN_MODERN_UI_RELEASE
+        ButtonTrial::Install();PortraitCenter::Install();
+#endif
         OwnerStateLogos::TryInstall();OwnerCityFields::TryInstall();OwnerMetroArea::TryInstall();OwnerStadiumTrace::TryInstall();OwnerStateLogos::Draw(d);
         RenderSnapshot(d,src,dst);const HRESULT hr=realPresent(d,src,dst,hostWindow,dirty);TextureLab::Tick(presentDevice);LogFrame(hr);return hr;
     }
@@ -428,6 +447,9 @@ HRESULT STDMETHODCALLTYPE PresentToHost(IDirect3DDevice9* d,const RECT* src,cons
 HRESULT STDMETHODCALLTYPE ChainToHost(IDirect3DSwapChain9* s,const RECT* src,const RECT* dst,HWND window,const RGNDATA* dirty,DWORD flags){
     TickGameplayDisplay();
     if(s==presentChain && hostWindow){
+        #ifdef MADDEN_MODERN_UI_RELEASE
+        ButtonTrial::Install();PortraitCenter::Install();
+#endif
         OwnerStateLogos::TryInstall();OwnerCityFields::TryInstall();OwnerMetroArea::TryInstall();OwnerStadiumTrace::TryInstall();if(presentDevice)OwnerStateLogos::Draw(presentDevice);
         if(presentDevice)RenderSnapshot(presentDevice,src,dst);const HRESULT hr=realChain(s,src,dst,hostWindow,dirty,flags);TextureLab::Tick(presentDevice);LogFrame(hr);return hr;
     }
@@ -440,7 +462,11 @@ bool InstallPresentation(IDirect3DDevice9* d){
     const auto swapEntry=chain->lpVtbl->Present;
     if(presentEntry!=nullptr){
         if(presentEntry!=deviceEntry || chainEntry!=swapEntry){chain->lpVtbl->Release(chain);return false;}
-        presentDevice=d;presentChain=chain;if(TextureLab::enabled)TextureLab::AttachDevice(d);chain->lpVtbl->Release(chain);return true;
+        presentDevice=d;presentChain=chain;if(TextureLab::enabled){TextureLab::AttachDevice(d);
+#ifdef MADDEN_MODERN_UI_RELEASE
+TextureLab::UiFontTrial::Reset(d);TextureLab::UiFontTrial::Install();
+#endif
+}chain->lpVtbl->Release(chain);return true;
     }
     realPresent=deviceEntry;realChain=swapEntry;
     realReset=d->lpVtbl->Reset;realTarget=d->lpVtbl->SetRenderTarget;
@@ -476,7 +502,11 @@ bool InstallPresentation(IDirect3DDevice9* d){
         if(ok && TextureLab::enabled)ok=DetourAttach(&(PVOID&)TextureLab::originalSet,TextureLab::Hook)==NO_ERROR && DetourAttach(&(PVOID&)TextureLab::realDP,TextureLab::OnDP)==NO_ERROR && DetourAttach(&(PVOID&)TextureLab::realDIP,TextureLab::OnDIP)==NO_ERROR && DetourAttach(&(PVOID&)TextureLab::realDPUP,TextureLab::OnDPUP)==NO_ERROR && DetourAttach(&(PVOID&)TextureLab::realDIPUP,TextureLab::OnDIPUP)==NO_ERROR; if(ok)ok=DetourTransactionCommit()==NO_ERROR;else DetourTransactionAbort();
     }else ok=false;
     for(size_t i=0;i<count;++i)CloseHandle(threads[i]);
-    if(ok){presentEntry=deviceEntry;chainEntry=swapEntry;presentDevice=d;presentChain=chain;if(TextureLab::enabled){TextureLab::AttachDevice(d);Log("Controller badges: runtime atlas support active.");}}
+    if(ok){presentEntry=deviceEntry;chainEntry=swapEntry;presentDevice=d;presentChain=chain;if(TextureLab::enabled){TextureLab::AttachDevice(d);
+#ifdef MADDEN_MODERN_UI_RELEASE
+TextureLab::UiFontTrial::Reset(d);TextureLab::UiFontTrial::Install();
+#endif
+Log("Controller badges: runtime atlas support active.");}}
     chain->lpVtbl->Release(chain);
     return ok;
 }
@@ -526,7 +556,6 @@ LRESULT CALLBACK HostProc(HWND h,UINT msg,WPARAM w,LPARAM l){
             if(wheel)ClientToScreen(ownerWindow,&p);
             PostMessageW(ownerWindow,msg,w,MAKELPARAM(p.x,p.y));
             if(originalDpi)SetThreadDpiAwarenessContext(originalDpi);
-            if(msg==WM_LBUTTONUP)Log("host forwarded click to original client=%ld,%ld",p.x,p.y);
             return 0;
         }
     }

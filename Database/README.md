@@ -23,6 +23,11 @@ What belongs here
 - Tools: checked import/stage, safe DB8 codecs, identity/continuity checks and focused tests.
 - Research: task evidence and field findings; not installer inputs. See Research/README.md.
 
+Named coaching playbooks: both TEMPLATES.PLAB.4.csv and
+TEMPLATES.PLAB.9.csv are editable only in BNAM. Match by (BOFF, BGID),
+not the old named label. Keep generic playbook names and all IDs,
+ordering and alignment flags unchanged. See ../Playbooks/README.md.
+
 Mirrored data
 The review detects duplicates across verified player, coach, team, depth chart, owner-price, salary and frontend-team-name records. A single changed value may be propagated to verified peers. Conflicting edits are shown and never auto-resolved. Sync is not an insert/delete tool and does not copy identities or intentionally divergent data. Automation requires an explicit --sync-policy sync or --sync-policy no-sync together with --yes when a difference exists. Invalid roster links are rejected regardless of sync choice.
 

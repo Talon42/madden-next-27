@@ -41,6 +41,7 @@ KNOWN = {
         "CADH": "December average high", "CADO": "December average low",
         "CWTY": "Typical weather (0 sun, 1 rain, 2 snow)",
     },
+    "PLAB": {"BGID": "Native playbook ID", "BNAM": "Playbook display name (20 characters plus NUL)", "BOFF": "Offensive playbook flag", "BORD": "Menu display order", "PI34": "Native 3-4 flag"},
     "DCHT": {"TGID": "Team ID", "PGID": "Player ID", "ddep": "Depth chart order", "PPOS": "Depth chart position code"},
     "PLAY": {
         "PGID": "Player ID", "TGID": "Assigned team ID", "PPOS": "Position code",
