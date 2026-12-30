@@ -26,6 +26,9 @@ Pre, Reg and Post are the regular yearly checkpoints; Post is after Pro Bowl, be
 
 Read-only remote display check: run Run Franchise Sim.cmd --focus-check. It activates and captures Madden, without any game clicks or saves. The monitor may be off, but Windows must remain logged in/unlocked and the game must render. A black or unsupported screen cannot advance.
 
+Native borderless menus use the same normalized coordinates but can render a different glyph raster at different resolutions (including 2560×1440 with Sofia Sans). The simulator retains pinned pixel references and also recognizes reviewed native-host screens through exact OCR in fixed control bounds, invariant graphic/structural anchors, and the existing phase and slot checks. Optional detailed offseason schedule screens must retain the exact native completion-mark pattern; modal choices require the exact question and controls. Unrecognized screens pause without sending a new input. The Current File value is read from alternative crops confined to the same row; ambiguous matches, different save names, or unknown dialogs are still rejected. No fuzzy filename matching or general pixel-tolerance increase is used.
+
+
 Worked check: save a fresh franchise at Training Camp, choose 1, and verify the three major checkpoints plus selected offseason saves, then check the loaded game after the final checkpoint. To undo overwrite behavior, reload your manually made backup; deleting a checkpoint copy will not restore the live slot.
 
 Summarize Finance.cmd runs only on demand and writes one Finance.csv beside the saved checkpoints. Pass --run "F:/Madden 05/FranchiseSim/<run-name>" for a specific run. Pending or unavailable finance values are blank, not zero.
@@ -85,3 +88,7 @@ The latest complete timestamped raw run and ambiguous unfinished runs are
 excluded automatically. The original path for an archived Run-X is
 F:\Madden 05\FranchiseSim\Run-X; its compressed counterpart is
 F:\Madden 05\FranchiseSim\Archives\Run-X.zip.
+
+## Current development candidate boundary
+
+The canonical parser and pins support NPRT001-003. NPRT004-010 development tests require the exact candidate-local strict parser, paired runtime, receipt and runner. The current development source-only overlay is not a standalone runnable simulator; local game files, compiled bridge and native archives are intentionally not in Git. Do not replace an old release registry with a development registry.

@@ -123,6 +123,9 @@ def compile_tables(root, overlays=None):
                 row=rows[i]
                 need(row["SCAP"]==sum(row[field] for field in seats-{"SCAP"}),
                      f"{name} row {i}: SCAP must equal the sum of its seat categories")
+    # Native Fantasy Draft capacity must also cover the current opening roster.
+    from template_capacity import expand_fantasy_draft
+    result[PATHS["TEMPLATES"]]=expand_fantasy_draft(result[PATHS["TEMPLATES"]])
     return seed,result,hashes,changes
 
 

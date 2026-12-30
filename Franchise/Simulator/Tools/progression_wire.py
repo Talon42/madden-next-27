@@ -107,7 +107,9 @@ def live_runtime_version(game, requested=None):
             receipt=Path(game)/"madden05-build.json"
             require(receipt.is_file(),"missing pinned runtime receipt")
             with receipt.open("rb") as f:actual=hashlib.file_digest(f,"sha256").hexdigest()
-            require(actual==registered["receipt_sha256"],"runtime ledger receipt mismatch")
+            alternate=registered.get("receipt_sha256_alternates",[])
+            require(isinstance(alternate,list) and all(isinstance(x,str) and len(x)==64 for x in alternate),"invalid alternate runtime receipts")
+            require(actual in [registered["receipt_sha256"],*alternate],"runtime ledger receipt mismatch")
             require(pinned in VERSIONS and (requested is None or requested==pinned),"runtime ledger version mismatch")
             return pinned
     return requested

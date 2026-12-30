@@ -1,7 +1,7 @@
 {
   "folder": "Logos",
   "schema": 1,
-  "status": "Approved current club art, shared native archive owner Franchise/Super Bowl History; local-only logo replacements",
+  "status": "Approved current 2026 club and conference art, native lossless per-member codec; shared archive owner Franchise/Super Bowl History; local-only logo replacements",
   "textures": [
     {
       "archive": "data0/UIS_LIB_TEAM_LOGOS.dat",
@@ -13,6 +13,7 @@
       "member": 1,
       "nativeMemberSha256": "660c6590b90932c4958b8f10679122a3a92ea80a0ff07e65b584ed6d911a5fd8",
       "sourceSha256": "1a6327de6a8d4308469b93811889903e47754ddaeefd582b07501a2b7e04274d",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -25,6 +26,7 @@
       "member": 290,
       "nativeMemberSha256": "e4fdba01dddca42a970eb3fb5dda751765c22274820e86aba406a0ea824ffb5a",
       "sourceSha256": "4b069cc03a352f674c9e10704429307f66c546ccae14a4f9381443ef3785652e",
+      "storageCodec": 5,
       "width": 1024
     },
     {
@@ -37,6 +39,7 @@
       "member": 226,
       "nativeMemberSha256": "f82c0674c6e192312ee65ec6cbaa9d7d7e0da60db262a38896c2fc359fe6c0da",
       "sourceSha256": "4b3c106263eb4154afeabbb9f665092dd5056e5f9fbc6e0e79795a647d907167",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -49,6 +52,7 @@
       "member": 1,
       "nativeMemberSha256": "fa057498fac57709b1c8de7a46be4f17a67d1dd483443f59ba626b858f345a7e",
       "sourceSha256": "030988c290086846c0d7b8af0b1e2d8f2166530e76f820af0391dc02e1aa2da4",
+      "storageCodec": 5,
       "width": 256
     },
     {
@@ -61,6 +65,7 @@
       "member": 2,
       "nativeMemberSha256": "9e9e36ae1bfc41836adc279a2f5bf39a2e9b30870ec0d6d109fa178e4f23637d",
       "sourceSha256": "113d3822b73a78257aeb4d5920a98b9943f8c3b657d98f7e2313d5fa4d62ce2e",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -73,6 +78,7 @@
       "member": 291,
       "nativeMemberSha256": "9e60569fad632b8265e951de9ad271eaeb5c0014a8229db6b8af9c2a82b1a876",
       "sourceSha256": "829e45425692616c9560f11dbe4554800aef2019ecfd0507397adb82eebc7ce1",
+      "storageCodec": 5,
       "width": 1024
     },
     {
@@ -85,6 +91,7 @@
       "member": 227,
       "nativeMemberSha256": "98bbd3078722b0088162954ceef4058519a07a1edafbfa1951332f1b60515d6e",
       "sourceSha256": "e3b2608e201abc6bdff160c5484249f1692928cc2f7ad5ad9805652e477334fc",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -97,6 +104,7 @@
       "member": 2,
       "nativeMemberSha256": "7e9938b28ef5791eb6421e6c779e8fe4ce3649bbb5733d8ad85fd83bd1aa7346",
       "sourceSha256": "f4a9eac85ce064bd51024a191e3c8f5f282082de06835e6b605090996f65c923",
+      "storageCodec": 5,
       "width": 256
     },
     {
@@ -109,6 +117,7 @@
       "member": 3,
       "nativeMemberSha256": "a5d36e31d3df4443483d969f24e253033c625e409090eec203ddbeca76c2f317",
       "sourceSha256": "16ef1c0860559037d42dc65cfa0ce1d3f1a7433701c90c33f18ea4e7dc5f8d93",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -121,6 +130,7 @@
       "member": 292,
       "nativeMemberSha256": "4739aab09c6f8f2ac82ee959d184290c9c99c588856627be8fb7de98d0c92950",
       "sourceSha256": "b8164237416e6d69fcb97a01a90ad33e16f9d6881ca89883c20e91f2b772a4bc",
+      "storageCodec": 5,
       "width": 1024
     },
     {
@@ -133,6 +143,7 @@
       "member": 228,
       "nativeMemberSha256": "04f34b4f709f70335ccc5b205092a4cd359f946601fe55b8a308638083d3f34d",
       "sourceSha256": "61f5c40d9dccd28a05801e8524be6af1b6ef3dd33895dfa940122353ee52f3ce",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -145,6 +156,7 @@
       "member": 3,
       "nativeMemberSha256": "c3ab1ea22f2c749a3d29d2394adfd226d25aaf0b18c81394550e31530d0c61d7",
       "sourceSha256": "6a57e4926de64475f5d174a84a7764b08999481cfeb533417403b9bc2b72f702",
+      "storageCodec": 5,
       "width": 256
     },
     {
@@ -157,6 +169,7 @@
       "member": 4,
       "nativeMemberSha256": "9b54b76f9f7a37d33d8f779d071b7b14a512e57112793d1208fe22904faf187d",
       "sourceSha256": "36d316efef58509ca4609bc803f0b3698e81beec140c2d237637caf73d691cb8",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -169,6 +182,7 @@
       "member": 293,
       "nativeMemberSha256": "a426378135678f01ddd39d2330a6d61df625c8cd7d40d53739a5b788d5313991",
       "sourceSha256": "a4fc5fbe045816c8ffa59ec27070781f25be84095cbc7e1f4267ce4e57c87b94",
+      "storageCodec": 5,
       "width": 1024
     },
     {
@@ -181,6 +195,7 @@
       "member": 229,
       "nativeMemberSha256": "c73918de6b77bdbaeb237e30c93950fe1cb4dde4253233f68c2c044379749bd5",
       "sourceSha256": "f499d956f1948ce05c6431f4f0ff6e09a6a605618400533b324ae07a5ed9b6e1",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -193,6 +208,7 @@
       "member": 4,
       "nativeMemberSha256": "b615955057eac230c32dbddde5da54df16e8e138866e1ac25491cf4b96c257ad",
       "sourceSha256": "fe9e2b8fd3fe5fed1f5d19abf6aae83ee746e0b7febaca7d9174921d2f054c36",
+      "storageCodec": 5,
       "width": 256
     },
     {
@@ -205,6 +221,7 @@
       "member": 5,
       "nativeMemberSha256": "1c4fd61f2419c89416aaffc9324fe00f12dd18f210b19700d9cb1084c0ea1039",
       "sourceSha256": "b13b0c9f5d5794cd2eaad035fa725ec11aa861e7e7e34cbab287ab31ca07ec7f",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -217,6 +234,7 @@
       "member": 294,
       "nativeMemberSha256": "9977c6b5077d0d5fd47429428ca8ea2c2a42afeb76f8217d4ad69438c188a966",
       "sourceSha256": "faac3d8a62d2cc2296225b101393460e54998888989a9a5b2486538dec174349",
+      "storageCodec": 5,
       "width": 1024
     },
     {
@@ -229,6 +247,7 @@
       "member": 230,
       "nativeMemberSha256": "65ca96ef25f5ff2ba0fdf6232d11d88fdb541e4b620f571916005cd9c8e8304e",
       "sourceSha256": "fb0c64da6614d4a4dd126b6d1b7645a67c9018991f1827a4f4e3f344a2efeeeb",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -241,6 +260,7 @@
       "member": 5,
       "nativeMemberSha256": "cfef7154924e49e56a9c4d1f101d52887ddb55b2aebaaf7c597e6e0c9e0b89c2",
       "sourceSha256": "2b9ac9f4efaa9204bedd9228b215c0a0173295cd5574e36e8deb54f5267e0044",
+      "storageCodec": 5,
       "width": 256
     },
     {
@@ -253,6 +273,7 @@
       "member": 6,
       "nativeMemberSha256": "445fd5674315e090306897353b71bb23944b110423e10cf9e7599956accdaf6f",
       "sourceSha256": "a728e25bffe92db315bd9e3af0bc9ccc26ed280761084b61b4b469312dc91cd6",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -265,6 +286,7 @@
       "member": 295,
       "nativeMemberSha256": "5c4db44051e5a3477718c0504d9a5caebf63cea2a8f16afc96c3c358316c6aa5",
       "sourceSha256": "9b2e4565778ae205f9ddf9212e2755fe97bdbc75834526a98c92b84ab9b48c77",
+      "storageCodec": 5,
       "width": 1024
     },
     {
@@ -277,6 +299,7 @@
       "member": 231,
       "nativeMemberSha256": "21ec4acaa5348888e6210d8ad64e69cd54b1868fab2c453fda74a763b45a5466",
       "sourceSha256": "8abfcb67d3ddd8802909f358c797baee382739e67d7711f17e2834806e31b893",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -289,6 +312,7 @@
       "member": 6,
       "nativeMemberSha256": "da2bdb1a41701487d66e54d16366e4b27f1c40fc92de53448f66e497019d4c7e",
       "sourceSha256": "67e1ef590c163afc6d1e885bb47eab5351761d7d4792ccd2df0e7aeb44e3160f",
+      "storageCodec": 5,
       "width": 256
     },
     {
@@ -301,6 +325,7 @@
       "member": 7,
       "nativeMemberSha256": "6350ee323dac3597bc8ec100c7654853b22549848c2fe567e2ddf6b2697e7886",
       "sourceSha256": "58e037bc80912325c5a3c4790d4571ae982ed90445578ca1c65ae59b5b8f4f47",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -313,6 +338,7 @@
       "member": 296,
       "nativeMemberSha256": "dece97c2fe20ed06d25bb2f2621891e688003b7e7526b4f259aad90b4bf15ce8",
       "sourceSha256": "d30bb7426895ca91763ba18ae979019403a5a3214af88845b3e9dc242d2095c4",
+      "storageCodec": 5,
       "width": 1024
     },
     {
@@ -325,6 +351,7 @@
       "member": 232,
       "nativeMemberSha256": "05ed1a08b8288c2e19301132726b639d1e55ae5247c0a5aace6778266d0d5bf4",
       "sourceSha256": "69972ec220e98d9af6917c563345703966449f224e1b110f4f01a950d83c6678",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -337,6 +364,7 @@
       "member": 7,
       "nativeMemberSha256": "a5e4a8ee2fdf6c35e72f2b882caef2a75c49adaa60e63b6dc7463a212f63c374",
       "sourceSha256": "a4e0fea701e8aab0d67a55808b5365e19d7715e47b945873a62502867b279f5f",
+      "storageCodec": 5,
       "width": 256
     },
     {
@@ -349,6 +377,7 @@
       "member": 8,
       "nativeMemberSha256": "12743fd6837971ae57252d31efd936914ea38a918508e550c1b5d3b13b1ca25f",
       "sourceSha256": "b981fcdc4f6bc59c3597556bb7013d5ad678b74964309c90af216523e5e3054e",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -361,6 +390,7 @@
       "member": 297,
       "nativeMemberSha256": "9ec9588bcf19222d4c93ad57049b48d4dd770c8099dea4f19509ce371f9f124a",
       "sourceSha256": "301a379706aa19e1fe88d11734f45f39a249cfcee9b04ce739ab2b393353060d",
+      "storageCodec": 5,
       "width": 1024
     },
     {
@@ -373,6 +403,7 @@
       "member": 233,
       "nativeMemberSha256": "76c4c5ea0dbcd18713dc58c0fa36f540e92002bed2fa6cc00953416b6aea7864",
       "sourceSha256": "11ad3b42e6564c1cf560177397c0f86378e23bacdfb031bb6b0339dd17b7d73e",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -385,6 +416,7 @@
       "member": 8,
       "nativeMemberSha256": "9086d4b45bdb80c0f4f4949ef63f4347d9084798367d6ffceb763909170dd7f6",
       "sourceSha256": "1f15c4c2551507d60a48c6040a25aff79cfa5cc95afef6cb280d4f4dfe57ba99",
+      "storageCodec": 5,
       "width": 256
     },
     {
@@ -397,6 +429,7 @@
       "member": 9,
       "nativeMemberSha256": "d12a4e74194538688b32f0aaefe9776d36b100b8ef7d21e9c5b69e22356ee306",
       "sourceSha256": "7eb9f4465d0242adc79ee4120ae7b0fbe02ee917028e4acf6e7b7788af38ac14",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -409,6 +442,7 @@
       "member": 298,
       "nativeMemberSha256": "2d3ab01905f8e22825860fd1bc2ec7e169c324dc31199dbb0e37f0aeacb28887",
       "sourceSha256": "fd29aada828e062d8e1bce30a3ddd01cdaa022da8905a737b0f9f5c7260a0883",
+      "storageCodec": 5,
       "width": 1024
     },
     {
@@ -421,6 +455,7 @@
       "member": 234,
       "nativeMemberSha256": "4632b1233dab351361ff1b51c837e7e35b542e09317521e3942d093faf08a4ee",
       "sourceSha256": "7a9e98456a32955e914110a2bef23fdd8e8e7fd41ba02a3aaf3f541aa96613d5",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -433,6 +468,7 @@
       "member": 9,
       "nativeMemberSha256": "26b97c06aeaf318a1699b16b65717166658e55e536bd9f6e72bf09b1d93f9a99",
       "sourceSha256": "f1a943bec26fc9aa0e37821bb07a750b103c5c047511fc00546ad5ab3c84a9c8",
+      "storageCodec": 5,
       "width": 256
     },
     {
@@ -445,6 +481,7 @@
       "member": 10,
       "nativeMemberSha256": "e3e00874d4f91002d8bd7d2581d1f7fb3c42fc809fe9c5652940f9477644086d",
       "sourceSha256": "6c498cc5da823551ed0e3a156d13593650b6855c65e4fa309e96189ca1ff817e",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -457,6 +494,7 @@
       "member": 299,
       "nativeMemberSha256": "63f09715d2283a5533b20b607f395f11ce6384be271d9545aabb8f628ff6f62f",
       "sourceSha256": "a948c892547d0429712fd62bf13a762143217f6315f5033de908327aa8df8de7",
+      "storageCodec": 5,
       "width": 1024
     },
     {
@@ -469,6 +507,7 @@
       "member": 235,
       "nativeMemberSha256": "d67e66236342b02afd64cab71361b25eac79d58b58ad324b4662de62f576ca9c",
       "sourceSha256": "c55167bf037a7837797e5e63f59ae73e477fdf9332c9ce570e9c8f21d48a1e41",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -481,6 +520,7 @@
       "member": 10,
       "nativeMemberSha256": "1258cbf56841a743185ad3405e755a438447f578294662804151954139d46219",
       "sourceSha256": "940f9eb5ed516c547934050d3d5e446ac19f8ce48f18ff7363276120f9cf0c25",
+      "storageCodec": 5,
       "width": 256
     },
     {
@@ -493,6 +533,7 @@
       "member": 11,
       "nativeMemberSha256": "dfb3cc30165cf44ffee4fe666393564c5de4f4fe8c966b5309934376c25c52dd",
       "sourceSha256": "75931a4f15a9b9ff95da3c5c40972a7ada33a2ed8ae7cae3ca20b77ce57b387c",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -505,6 +546,7 @@
       "member": 300,
       "nativeMemberSha256": "2947f539ccf2f23efd8a8415e6b56e9e60508b4e8e7375d02bbbb22b73757191",
       "sourceSha256": "252930bdeb214ad735c9d14b16fd548a246a28c0a8844c8767bd26f5948e5bfd",
+      "storageCodec": 5,
       "width": 1024
     },
     {
@@ -517,6 +559,7 @@
       "member": 236,
       "nativeMemberSha256": "6e94ada2f2d5b488408e1e89c1ecce2b61ac727ce5ecb9f0558d6ff5530304e3",
       "sourceSha256": "0c5791967f4d9e892979b44b6415582446acbab576b0ee567e9ba7b88b1cada4",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -529,6 +572,7 @@
       "member": 11,
       "nativeMemberSha256": "c53b715be7351cd195fe7b7e6c125651f2376a013b1d8058d2c606ee1d9136ba",
       "sourceSha256": "3a528c4f158d5a86e427e5f62bb5d70dec832f1cf47eb6226577339556774b8e",
+      "storageCodec": 5,
       "width": 256
     },
     {
@@ -541,6 +585,7 @@
       "member": 12,
       "nativeMemberSha256": "c135524da65df147dc72c1b3f0365f06950c82f96b8ca4751c3b35d2d6f584d0",
       "sourceSha256": "c921477353aa4a1df21138aedac3b2ff814c3e6260146091e3a2ce107cd99a12",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -553,6 +598,7 @@
       "member": 301,
       "nativeMemberSha256": "2b75088de22788bb83ccf28fe674a182b12290d402cb5f674a2333c04ca64e39",
       "sourceSha256": "61a4f3305248dbcfa3aa9cc59e8bbef4bc1a88a75085fea98c11b31c60c9c7cc",
+      "storageCodec": 5,
       "width": 1024
     },
     {
@@ -565,6 +611,7 @@
       "member": 237,
       "nativeMemberSha256": "ae7ed7591d878eed98063183921501e5fcdacb9f682990478c6857c85caa4192",
       "sourceSha256": "03860a03bf8865281e3e6547e7ff9540a22288ab9a555d7282d83f63473bfcaf",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -577,6 +624,7 @@
       "member": 12,
       "nativeMemberSha256": "d7c7241f2d3140a9d7fccec4e538995d7f55477c1376b7f6e379a8c263003da4",
       "sourceSha256": "cd1258fb75501e372fd89f44ce6a8699d4dc35071d1fcdccf4c7af9d9f010061",
+      "storageCodec": 5,
       "width": 256
     },
     {
@@ -589,6 +637,7 @@
       "member": 13,
       "nativeMemberSha256": "8e6a7c38ab64666f466a833e96de177088179d13801f7e008ff8dc559ec2cba0",
       "sourceSha256": "7655509c3de5c5fa2d0f8cdae4b0195255e5a05db24ffcd5da0738ecc107058c",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -601,6 +650,7 @@
       "member": 302,
       "nativeMemberSha256": "7546415b988bdc426b60fc932c744063b44edd517efbeb26be0bcdadbee34261",
       "sourceSha256": "40a0520714885cc72cab77f7d72156f16a179d7335a8ca86216a5b70e1569ad4",
+      "storageCodec": 5,
       "width": 1024
     },
     {
@@ -613,6 +663,7 @@
       "member": 238,
       "nativeMemberSha256": "62633fa808037ba41b192982ed76bba2a8a5e6dee605a2a536621a1c8902fea1",
       "sourceSha256": "340c326de925e952cca3a233d5eb3f55b0cd9ddf5741fd4a2c65488c5df08dd5",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -625,6 +676,7 @@
       "member": 13,
       "nativeMemberSha256": "42e882fa1be42d3f440f37065617cb4331d7cd63684676a34e7cab785eb22ad3",
       "sourceSha256": "ed3bf06715b3a384bd9d4214f4fabfdb8bfcdf3d9b1075d313d3caaacd99bcc5",
+      "storageCodec": 5,
       "width": 256
     },
     {
@@ -637,6 +689,7 @@
       "member": 14,
       "nativeMemberSha256": "ff19d5b93ce0b2bda4e5383ae8b802430fe109223d88230313056d3d829cd5b2",
       "sourceSha256": "aecee5eb1f89756859793924440fb63150cad7114e749a407fe8e840c50ebe03",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -649,6 +702,7 @@
       "member": 303,
       "nativeMemberSha256": "8669fa954f7387449cfee23481e9c3d7ef51369590cdbd855d373d1abd153f8e",
       "sourceSha256": "759a8f577fc866129547fbb5c55827e9c5d4b27a3407ac46358b99ec62a2356f",
+      "storageCodec": 5,
       "width": 1024
     },
     {
@@ -661,6 +715,7 @@
       "member": 239,
       "nativeMemberSha256": "c4c91fc99d07877dfc581204bd82c1c6827424ca5b8bc5bf9aae061a0da2ade8",
       "sourceSha256": "ece30b685f803ba5f6ac5ef8d085de9becaf8ccc8d2e91689e26afd9a43c8f45",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -673,6 +728,7 @@
       "member": 14,
       "nativeMemberSha256": "b1057e80e5dee8baf39c984a72be779503f84bb05ba3c014c7822636b8fac54d",
       "sourceSha256": "3e2ec92a944a092e3372488bb26307efc6509fb45afdf1f1d09e638af14c24a9",
+      "storageCodec": 5,
       "width": 256
     },
     {
@@ -685,6 +741,7 @@
       "member": 15,
       "nativeMemberSha256": "c4e8dcdcb83138e8977cdc906d835de05017eb60f48563954eb66a6b7e15a791",
       "sourceSha256": "f3b4e334c2537d8ee7197d4e2671d9808e5a255ba3d995d038c2185e2d143da9",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -697,6 +754,7 @@
       "member": 304,
       "nativeMemberSha256": "bf8ca43fdf371096a77721612beb9c7e051b708cc405cb98d1cb25b3dbcdc72e",
       "sourceSha256": "f7e2c24a33053e30a4e187720536fc7e4b83ee47686c67c03b50d41746030e39",
+      "storageCodec": 5,
       "width": 1024
     },
     {
@@ -709,6 +767,7 @@
       "member": 225,
       "nativeMemberSha256": "37523398c974ad9877f4bb47619198aa4f0b2fdbfc04a95debbadbc3b01d8b11",
       "sourceSha256": "e5228fa532b0af53262f79ee0fbdf9f1bf69dda24cbf1dc53d482cf0c21c4ed1",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -721,6 +780,7 @@
       "member": 15,
       "nativeMemberSha256": "5c567484b46c6b367913bc2cf1a5e1cfa9268419cbd7ca0ae9871bd8ea5aa0a2",
       "sourceSha256": "5e72f5330750b3895eebdc3d1035efd2f71bc560ca4de6e5196db17f1642d620",
+      "storageCodec": 5,
       "width": 256
     },
     {
@@ -733,6 +793,7 @@
       "member": 16,
       "nativeMemberSha256": "0955df54c6609b06d437df3705411c44cac07f9be28fa1047607b1de2f7f78b2",
       "sourceSha256": "f56192f15b396fcccebbca29e83c39db6731a34b563dc81f9ba974c4ea77c1ed",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -745,6 +806,7 @@
       "member": 305,
       "nativeMemberSha256": "15d46e517bdb655cd8a70f55d4c8d911657f5a3684120d992e202560196b9757",
       "sourceSha256": "580fb3dbb105d84f3b3b0c83e387a0786b92afdd9d34af163823e96ec7db6217",
+      "storageCodec": 5,
       "width": 1024
     },
     {
@@ -757,6 +819,7 @@
       "member": 240,
       "nativeMemberSha256": "ba713371eb852c8fc112b9f7513fb5e2ef1fd31f456d3ae53a9cb0394fedb8db",
       "sourceSha256": "dc44c4fe34346283f2019509cd41f40598decf88f48d63941d9fa94252e13e4d",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -769,6 +832,7 @@
       "member": 16,
       "nativeMemberSha256": "4a146e143244d80bb89462e428425bf67031711fad720c06fad7ef0306ec34c2",
       "sourceSha256": "597bd26e415783656f51244cc9c31fcba5f1969bb12d095c634c8752e8151037",
+      "storageCodec": 5,
       "width": 256
     },
     {
@@ -781,6 +845,7 @@
       "member": 17,
       "nativeMemberSha256": "e6fb86fc0cfe2f309c86102ec5b8bb78be36904955aa622fa5130a4465a1164d",
       "sourceSha256": "208dbb0d97456f8860ad12d8d02cb4f5e445f3ad3d865022d1b38f53bbeb5ef3",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -793,6 +858,7 @@
       "member": 306,
       "nativeMemberSha256": "87b07ddb356476387ab4ba8c648e35eb3e68266bc66a99b74ef5e63d38d94289",
       "sourceSha256": "981727f8f86fc45b07a324448b7014a49353e2d092ab3494426fac77a2df7772",
+      "storageCodec": 5,
       "width": 1024
     },
     {
@@ -805,6 +871,7 @@
       "member": 241,
       "nativeMemberSha256": "ca81bff95361216d29a1de42100062676b65dbe5720151f7bb613ce2ae26c072",
       "sourceSha256": "34f31e0257c2890f216af6bc762e561507617753229048b21b629c8be99b90ff",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -817,6 +884,7 @@
       "member": 17,
       "nativeMemberSha256": "d4ffe6344ee548ea29ff9b967e2a887ceebfd373042ea8afa1d02a32f24d07c1",
       "sourceSha256": "24ad41e0bbdbba84e2217bd308dd310fa540fdad2ef834b2232e411ebaab97fc",
+      "storageCodec": 5,
       "width": 256
     },
     {
@@ -829,6 +897,7 @@
       "member": 18,
       "nativeMemberSha256": "6e254ce9dbd92467112860e5e23fb45e9c13a546383aa67aa2f528ba8a615765",
       "sourceSha256": "a10ec784bcc2702bb8a289cc2ace2830802db370259705051cda577d25552098",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -841,6 +910,7 @@
       "member": 307,
       "nativeMemberSha256": "10c629b7a0427667d68ef05f9e55d5209804720d80461869affb956b0071d18f",
       "sourceSha256": "a180e5bd4355e6785b48ac9b0b4495ce985ed98f28308802a28268b2b9cfeeff",
+      "storageCodec": 5,
       "width": 1024
     },
     {
@@ -853,6 +923,7 @@
       "member": 242,
       "nativeMemberSha256": "472aab7c1e3d1eb212b8f3deb71e3eca8d6f73d281e9d314e0333e2d22f7198b",
       "sourceSha256": "3c88d8a114257fa70e9f4d420df169c99066ad67d0846585dc267f7b48a3be0c",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -865,6 +936,7 @@
       "member": 18,
       "nativeMemberSha256": "9c319a7d966dd29a19cf4e55409ecdca477ba620398ccce3d62c9ea9e2c23b9c",
       "sourceSha256": "d1af5211f67085b1884b92eefa5929c1d60b67eac1dd895462f2528934f070f4",
+      "storageCodec": 5,
       "width": 256
     },
     {
@@ -877,6 +949,7 @@
       "member": 19,
       "nativeMemberSha256": "76acdd2fc45a673c97b036f417caa7d1b68049812d3d8c61355fc33f8984ec2c",
       "sourceSha256": "9037bf67ef3aa1d6ff7d77458cafb27efb3ad126606f5d375911e2b67fe168ad",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -889,6 +962,7 @@
       "member": 308,
       "nativeMemberSha256": "f9aa99b6f6d61a5eed23ad47d6a785a87ed40fe753b91dd1231d0687abf98afc",
       "sourceSha256": "82f1063df24233b84309e424d4b67d0dfbd785da996c0e6e21ebb0211cdbc1f6",
+      "storageCodec": 5,
       "width": 1024
     },
     {
@@ -901,6 +975,7 @@
       "member": 243,
       "nativeMemberSha256": "9ce406d21943322b689ea380f2e88b9a2c50646b4a77d3a6a992fc2d60e1c764",
       "sourceSha256": "5a0450f81fa3cdcc0e00644181dfe30af6a4a03118c09c00abd31e7a84110e4e",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -913,6 +988,7 @@
       "member": 19,
       "nativeMemberSha256": "0a82a0b8f74de5f33df680004000748aea3ebb23fb4966b588e868fd133b864a",
       "sourceSha256": "576e7f5bc9277119782b4b5ac6f234222ee95b6b3771a1dc61e886e7778e3693",
+      "storageCodec": 5,
       "width": 256
     },
     {
@@ -925,6 +1001,7 @@
       "member": 20,
       "nativeMemberSha256": "471f3b1f1df6b79cc1371ec2b409d940e45f9d4e44f750a6406d61717ad6ab95",
       "sourceSha256": "7eab1b64179d6d9f358ef6b8e71855602023f5d91ea5f5790205d373a6f582d0",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -937,6 +1014,7 @@
       "member": 309,
       "nativeMemberSha256": "85a2c3df3630bb6b79cc0fd71ebb63196ed3eb84f2e1cc7f7e474c41fb6ec2c2",
       "sourceSha256": "0009e77415310d69b612d1298e6a0fb0ced56b04a99b9e1ddfcbda2d4a670fa4",
+      "storageCodec": 5,
       "width": 1024
     },
     {
@@ -949,6 +1027,7 @@
       "member": 244,
       "nativeMemberSha256": "f44efeeef6a221088a539e3a2a664787f810689690e71989e9da8615e2ae6074",
       "sourceSha256": "9197e91da5d73b67a63df49fe76ce3f92a8e00b5ecb7d142b45e747012c43084",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -961,6 +1040,7 @@
       "member": 20,
       "nativeMemberSha256": "8cb0f2afbbfed054eda6cc36023f3ecacdc5310d539bae24dd474e3eb90415cf",
       "sourceSha256": "ea52701f79fe05355a6921ffdb428169976705aa250421c34561c9823eb7a34d",
+      "storageCodec": 5,
       "width": 256
     },
     {
@@ -973,6 +1053,7 @@
       "member": 21,
       "nativeMemberSha256": "0f8181839e3f6fc742ebd910a4d9286c6e32e3d87b03e7975a710e727a49087c",
       "sourceSha256": "871f0a9b22cf6133a43d4c978258ee6148c4b2b967fe2d6dd6729b805994ad88",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -985,6 +1066,7 @@
       "member": 310,
       "nativeMemberSha256": "b13066bdc0c2378dd319e81a9ba1161af8da335bb7992162c3185ab0c6256620",
       "sourceSha256": "d4b334640b272cbf5fb544f3d5edef0f355db5613f35cc40a4099e432171e9d0",
+      "storageCodec": 5,
       "width": 1024
     },
     {
@@ -997,6 +1079,7 @@
       "member": 245,
       "nativeMemberSha256": "0ee33ab78dd479d479862730ce0dea5254fc8eae2e5d810579b73dc4623a74ac",
       "sourceSha256": "d26bb5da5c6698f14e872eddede5c7d31bad91e86249df3ea175692e30cbd91d",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -1009,6 +1092,7 @@
       "member": 21,
       "nativeMemberSha256": "c8c942dd638d4700f64550ed1acae9f171783190d1827989b4a284327bfe0071",
       "sourceSha256": "85712d63342bb7c3df19d1838a318b4ace29f32e245809139b2dc05cb3179f6a",
+      "storageCodec": 5,
       "width": 256
     },
     {
@@ -1021,6 +1105,7 @@
       "member": 22,
       "nativeMemberSha256": "a5ae513039ad6cede4f2e414bd706393b0ee633b9c8c141ef43bfb54d9d4af85",
       "sourceSha256": "5d8b5523db7cac9b3170659b89944a3c2066bf82d8c83678ec2249e0f516d059",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -1033,6 +1118,7 @@
       "member": 311,
       "nativeMemberSha256": "56c2e6e931d9b9ea97e621b2a533cc834f31e51287f5cdbb660b293a8b0ef61e",
       "sourceSha256": "bca89276d4eb068e4052d4dc6444d6ad487666ab9701dcaaa2eea8d98b7bf7dc",
+      "storageCodec": 5,
       "width": 1024
     },
     {
@@ -1045,6 +1131,7 @@
       "member": 246,
       "nativeMemberSha256": "20535ff094e2e8d767db71a35cbaa9b271b48f2635354a6cb3279fcde55392d8",
       "sourceSha256": "e527b58f7f02e56ec2aca8152cb1bc5701c753211614f8b71e3e46902c42d9ff",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -1057,6 +1144,7 @@
       "member": 22,
       "nativeMemberSha256": "b16d1c17127454ccf12980046f66cd26defa3d0091184c9f5eea47a5f6135c9d",
       "sourceSha256": "cb61c1ab877f6657b73f8026a006dd6f68d1270cbe959e7801a0b07db8bd309f",
+      "storageCodec": 5,
       "width": 256
     },
     {
@@ -1069,6 +1157,7 @@
       "member": 23,
       "nativeMemberSha256": "e4795fc5a1b3860db531ad73c02a4285521b9c81c25e885ee4d8294e156eb73c",
       "sourceSha256": "a932fd5e682cc59393b5d6710cfba8770baf37cbc34fbea37c01bee8e7c980b6",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -1081,6 +1170,7 @@
       "member": 312,
       "nativeMemberSha256": "ca94c2cab7b41a494ff84f3aed7dc9ec49281469a0ce3c647a5b19245865bd0a",
       "sourceSha256": "93923d5a0691dcaafabafc45d3ed9a076c846000b96a507a00ba4cdd29e219f7",
+      "storageCodec": 5,
       "width": 1024
     },
     {
@@ -1093,6 +1183,7 @@
       "member": 247,
       "nativeMemberSha256": "39cd6514a318387c868b6cacadd7e88516aaef64507d82b9397d48eaf600cb85",
       "sourceSha256": "f518d255b7b8851f4b0a7aa34012a54a17785e21ea936129f56c5340f08fc856",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -1105,6 +1196,7 @@
       "member": 23,
       "nativeMemberSha256": "5debe5f943ee5fb2e8cc7e81c5e5d0f5abacbd1368d24323f1ef2970ab94b2c2",
       "sourceSha256": "b46b2b7ae8516d1b5aee48e4825f8f22be9e978a9230fe7353695614db524c25",
+      "storageCodec": 5,
       "width": 256
     },
     {
@@ -1117,6 +1209,7 @@
       "member": 24,
       "nativeMemberSha256": "d1bdd7ec3faaa0e02a0098725204b5cdfa62a6ad9a3547b25e41ef1f5829a0e4",
       "sourceSha256": "507a5cb4b5d1542ce5b1398637b0355860c9242ddc9e7ba2d9ceacbc586d9a72",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -1129,6 +1222,7 @@
       "member": 313,
       "nativeMemberSha256": "5a1a55acb512150ca2eba3905bf907620692f4ea7ea4da303d6a9f89c15880e1",
       "sourceSha256": "a897e541753cea05e1a193b172c23e8f600ca1a64d7af63e255d1041574ec538",
+      "storageCodec": 5,
       "width": 1024
     },
     {
@@ -1141,6 +1235,7 @@
       "member": 248,
       "nativeMemberSha256": "0a930b33946ff1339e8aa50eecdfc643aace8d599426fade39071423bf30250d",
       "sourceSha256": "8f7a08ba8ce90f7725947597a7f76998472dfe002de9b72cf18e67db63de79d0",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -1153,6 +1248,7 @@
       "member": 24,
       "nativeMemberSha256": "110d7e234ef3918a749cfc8514006ae13d67015695cacbc46d846de17d2bfb7c",
       "sourceSha256": "fe805376344188b4f5bc460fb4bd235e13c71b300f6015ca79d64442a227f596",
+      "storageCodec": 5,
       "width": 256
     },
     {
@@ -1165,6 +1261,7 @@
       "member": 25,
       "nativeMemberSha256": "f30944f749ac95fbbe67014952aa893e08239500a029ae19767b4b3d5341a695",
       "sourceSha256": "ffad0937629533f17cf50d200971ef5cf14ca2fb503b331cb869b9216e7cbd70",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -1177,6 +1274,7 @@
       "member": 314,
       "nativeMemberSha256": "468c7a8f068f1430c55372f1ef7f05d1b7949aa62430904592f0eecc22ee767a",
       "sourceSha256": "69968732e24419e04ea51c3926c5393cad7af3e08dca83472814ff931d4875ae",
+      "storageCodec": 5,
       "width": 1024
     },
     {
@@ -1189,6 +1287,7 @@
       "member": 249,
       "nativeMemberSha256": "61ff3353bb3b80ab19dbe74e8ee47fb9f4565cb9886f200e7164b1f6e7148195",
       "sourceSha256": "f251c2262cd15077c88466a8ac91bd703c19ad6cce1339966b9eb5fbfc0dcd82",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -1201,6 +1300,7 @@
       "member": 25,
       "nativeMemberSha256": "2e5d4d27fc371ac9f182b40c389312df4f766f8974bc264ff9c786634f6c8989",
       "sourceSha256": "231a6182805c2457c68ba24b8d8988b94e222788a75939354dd83ded9184143c",
+      "storageCodec": 5,
       "width": 256
     },
     {
@@ -1213,6 +1313,7 @@
       "member": 26,
       "nativeMemberSha256": "1db536d9f471fe2b79c103a847d155433253db1e177a801b01cea9cab8a5483c",
       "sourceSha256": "21c366e3e3563e2e6e4b0ed4b75a6f8164cd52de4407964dce4386a9dc35836b",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -1225,6 +1326,7 @@
       "member": 315,
       "nativeMemberSha256": "7140f67a69d3d052dcaaab1e0687e1726d2f21ef4b21d855fb4de56c79d17c7d",
       "sourceSha256": "b504774ec279f2b46720a0e411c56461391f4eaf955bad04ec066d2f2116fc78",
+      "storageCodec": 5,
       "width": 1024
     },
     {
@@ -1237,6 +1339,7 @@
       "member": 250,
       "nativeMemberSha256": "b40c6f6832b47a7b55c53d2bfc3031de5aa4fee7b58eb8b001a1036f2133258b",
       "sourceSha256": "164816a67825ed5aa465e610709f5f97b6e3d9120a58c61d906bf393844e2ce6",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -1249,6 +1352,7 @@
       "member": 26,
       "nativeMemberSha256": "643bb8e7a16bd8e7d8f4fc0ab02bd2e1c2b172ddd6981c7eff689f2463ed4e9f",
       "sourceSha256": "6723c4db2188594d9d730d763593050b3500baf7bb64a19ab785c4362d68ffa9",
+      "storageCodec": 5,
       "width": 256
     },
     {
@@ -1261,6 +1365,7 @@
       "member": 27,
       "nativeMemberSha256": "337101a7658cdf284938594f8c7727cd4262bd7de10177e4939915c721d0fd64",
       "sourceSha256": "1c24254ef57be54c136a51d5525c0d17315924f1be62a0ae230c049ee4b10fda",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -1273,6 +1378,7 @@
       "member": 316,
       "nativeMemberSha256": "15288df500b1cba64ce9a24dca4a6cfdb3e2fe48f4570709f977663c32862009",
       "sourceSha256": "2d64837d411a5f3891117ee9ce42f770eb29788cdf0c88a399c05d969fbfaf4e",
+      "storageCodec": 5,
       "width": 1024
     },
     {
@@ -1285,6 +1391,7 @@
       "member": 251,
       "nativeMemberSha256": "0fc6c674354b1213ed8ac8a10958b334b3ec9798aa47d1eadb6806c9e5dd8f4c",
       "sourceSha256": "14ccc15f0c790009ba877ee85a0ef49c6058109ef88d4ee7138d8b447c32ae7b",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -1297,6 +1404,7 @@
       "member": 27,
       "nativeMemberSha256": "7dd97aad118e8bb8716a49c5f9923e51c46c0bda2d41ee8f2fc68bdac8b85270",
       "sourceSha256": "e840dd97edaa5f0ccaac818aef293c89012de269f2ced74dd8603bf1d5e0acd1",
+      "storageCodec": 5,
       "width": 256
     },
     {
@@ -1309,6 +1417,7 @@
       "member": 28,
       "nativeMemberSha256": "9bd1333530a087163ad4d49bbbe3cde0a6b3e6f7b97f9997ef1bcef99e48c2c0",
       "sourceSha256": "a0c6473a23e21288d59d6a7ca6b80c46945f6fb25412d4747b44bb38846328b7",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -1321,6 +1430,7 @@
       "member": 317,
       "nativeMemberSha256": "39afdb6c4d98a87a9851ef7b7c46d32e62843d68a171bc732c9d1cac8a9f4b40",
       "sourceSha256": "43d946ed8a5c2cedc8817d0296c5f1d555dcaa38f9c2724e6fe860b3a4eae234",
+      "storageCodec": 5,
       "width": 1024
     },
     {
@@ -1333,6 +1443,7 @@
       "member": 252,
       "nativeMemberSha256": "8bc3885c5359d4bb8c60df3c8206282d87b8207923136153584b9e3bcec9d094",
       "sourceSha256": "40beb5f056f4d5ab1afb503b0711196b064d232627ecc0756b81433582a273b3",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -1345,6 +1456,7 @@
       "member": 28,
       "nativeMemberSha256": "e273af4852f976e0b3575c78b5a057e0f0f37af48274d3f566f189d5e857a962",
       "sourceSha256": "c95f53fb3fbba0860e86d751d5d657e350d025e541b839d9635365362d6903df",
+      "storageCodec": 5,
       "width": 256
     },
     {
@@ -1357,6 +1469,7 @@
       "member": 29,
       "nativeMemberSha256": "0593238a851b07feb085fb02a4f7882d77db16107591de04e34fc1a1cb360c31",
       "sourceSha256": "4ae4af1577fbb3283261ab35535da2f3866316d05b2cf26493a9492404f48b33",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -1369,6 +1482,7 @@
       "member": 318,
       "nativeMemberSha256": "6c4656fe29be1f015a9d6d34340f9996db07e67073f2b59bc4eaa06c4697ecfc",
       "sourceSha256": "13b7f5ce658baf8da454a2224879e9737471c551c7e66009dd4d76b967f7c1b8",
+      "storageCodec": 5,
       "width": 1024
     },
     {
@@ -1381,6 +1495,7 @@
       "member": 253,
       "nativeMemberSha256": "b32d709b2da08d7a14d17695d6045f6aa50d684ebc9c3144364d3ef53b3b2c3c",
       "sourceSha256": "22c87d244b01672f6e6f83d73b3806297cd85bc7b72f9b23d7e18f15264ea6ad",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -1393,6 +1508,7 @@
       "member": 29,
       "nativeMemberSha256": "7dcc2c09ad08e7d915cbfe1db4a8571441e2198fc43c518731fb637e7b623a38",
       "sourceSha256": "5f41bf6e3a6d05c539d4152511f3dd82538de9ab61dccac124fe9e18b9c00576",
+      "storageCodec": 5,
       "width": 256
     },
     {
@@ -1405,6 +1521,7 @@
       "member": 30,
       "nativeMemberSha256": "aeb50d48f4e5210a6008bc786e43459ce6c8a3259fd14490240e4828c7704c5c",
       "sourceSha256": "c300279b7f7172662bdb7dbf981d1761ca3af41086820f9d9383126ce1d54924",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -1417,6 +1534,7 @@
       "member": 319,
       "nativeMemberSha256": "b0ee5ab7d5db7f3f2ac14c45dd09f234b17c79bd26c05720e9214fd0c5dba8a4",
       "sourceSha256": "d7df66b87dba0258b895b2efbd958fded118a7ddb13d1b07b672145dbebbeb3c",
+      "storageCodec": 5,
       "width": 1024
     },
     {
@@ -1429,6 +1547,7 @@
       "member": 255,
       "nativeMemberSha256": "50d03344ea034933ab622f47a69acc0b305fc2e130f1ef821dc6087589cac090",
       "sourceSha256": "48ac81c9c675262fe9e1632f5ae5de61233fc9a4f6d8b5a51c2b01736313c6d9",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -1441,6 +1560,7 @@
       "member": 30,
       "nativeMemberSha256": "ac020cbb44630fbf823d2d08774893254923c1a6e77440b3ed53d71d4e3aacea",
       "sourceSha256": "6b3f12b1765ab091c46383f5f126a5f22d233a3a812f77daf77ff363a38b91b7",
+      "storageCodec": 5,
       "width": 256
     },
     {
@@ -1453,6 +1573,7 @@
       "member": 31,
       "nativeMemberSha256": "4e4164f190b442019846dba382dfd94f2f01ddbbd246462e1d1d0152233531be",
       "sourceSha256": "7c326749278de39caa07ca2c94aa287f3419f8173ebaeffa2fc4a7efa315448a",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -1465,6 +1586,7 @@
       "member": 320,
       "nativeMemberSha256": "5038bd6b5a453a084c910da5aeb6be649c86ba5a17818064fc02b327d06cf4df",
       "sourceSha256": "6de9dda1d5ee19202e9768b6c789966ee5ab575691637682ea9c26293ca0c327",
+      "storageCodec": 5,
       "width": 1024
     },
     {
@@ -1477,6 +1599,7 @@
       "member": 256,
       "nativeMemberSha256": "ed935c6dc749f205069029da110dd5dd8d329ce8f32f7fa606d5b605cb547cbb",
       "sourceSha256": "00672bf3175ed42e552b3f46e45a735b13ecb2b3a63854bcf3f11e492c7dff5a",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -1489,6 +1612,7 @@
       "member": 31,
       "nativeMemberSha256": "58a8d99196aaa9dd7e1828de500dfde9815262ce0922addf3a125b98ce0524bc",
       "sourceSha256": "40583010079d074769536b40da594669abe95a77c58e547eaada60f64a2a0a90",
+      "storageCodec": 5,
       "width": 256
     },
     {
@@ -1501,6 +1625,7 @@
       "member": 32,
       "nativeMemberSha256": "e7adcdc351ee548d885d89371734f306351b3688a0421b1a63e462893524dfcf",
       "sourceSha256": "d49de4dac58b1a1828a501fdc7eb410f6a21bc015e4e643e6ef69981c43b1c9c",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -1513,6 +1638,7 @@
       "member": 321,
       "nativeMemberSha256": "27d3e0726ec2e58fd6e0ef5a5d467a1942f46eb458444f6c7a5adb1db8e050e5",
       "sourceSha256": "98633dac5d2678b776d393442cc2b2555bdab83e66f8b85e3c266b132f8663b7",
+      "storageCodec": 5,
       "width": 1024
     },
     {
@@ -1525,6 +1651,7 @@
       "member": 254,
       "nativeMemberSha256": "19070cfb2e0d5e3b74af4f0210c839e22b4e3e45e3345a54563eefee45fadc81",
       "sourceSha256": "4c9e25d62d16c80b1547410850be97709912a4145cc9e36085363d41dc65769e",
+      "storageCodec": 5,
       "width": 512
     },
     {
@@ -1537,6 +1664,150 @@
       "member": 32,
       "nativeMemberSha256": "97b35fed04571cdc84f468127495de53d6d23a8e2bb870202f98b7fb8ee7485e",
       "sourceSha256": "564d6063cc319b8180dd03cdfb1091610648cab47aa87d536e4c0ff08e181067",
+      "storageCodec": 5,
+      "width": 256
+    },
+    {
+      "archive": "data0/UIS_LIB_TEAM_LOGOS.dat",
+      "club": "NFC",
+      "encoding": "hd",
+      "file": "NFC-standard-076.png",
+      "height": 512,
+      "kind": "standard",
+      "member": 76,
+      "nativeMemberSha256": "d7c2bff2e03bb906adb580b9659116f5c8949e605c0d56f48ea930a5caf7c0af",
+      "sourceSha256": "26f159e1e6215a795c20671e7de638b04fa721c50aa67e8b84ade68f18fcc0b3",
+      "storageCodec": 5,
+      "width": 512
+    },
+    {
+      "archive": "data0/UIS_LIB_TEAM_LOGOS.dat",
+      "club": "NFC",
+      "encoding": "hd",
+      "file": "NFC-large-365.png",
+      "height": 1024,
+      "kind": "large",
+      "member": 365,
+      "nativeMemberSha256": "3caf638125f2cc663dcae471a8d1786a751ea7dfa660c8f8c5fdaac2ff100809",
+      "sourceSha256": "de9dee7a9c7d78f93f75f2015fc2e944187c3fa89f8e66218b88317c209eea5f",
+      "storageCodec": 5,
+      "width": 1024
+    },
+    {
+      "archive": "data0/UIS_LIB_TEAM_LOGOS.dat",
+      "club": "NFC",
+      "encoding": "hd",
+      "file": "NFC-shadow-224.png",
+      "height": 512,
+      "kind": "shadow",
+      "member": 224,
+      "nativeMemberSha256": "4c39105c9e9ba2e980453366a5122eaf673e463c3aa86ec37007d7698c9ee820",
+      "sourceSha256": "72babf3bb76ce5a4ad325ae7f04fcf8ff67676f7dddb20905d06b4540e56eee6",
+      "storageCodec": 5,
+      "width": 512
+    },
+    {
+      "archive": "data0/UIS_LIB_LOGO_SLIVERS.dat",
+      "club": "NFC",
+      "encoding": "hd",
+      "file": "NFC-sliver-076.png",
+      "height": 128,
+      "kind": "sliver",
+      "member": 76,
+      "nativeMemberSha256": "449e23aad36bef8726912e8bf740e808fcc11c72d128e7a6a0cddb5f80dbaf79",
+      "sourceSha256": "e71cd5b4f12b580b3b4c3feaca70bd1168670e87bc73152e3c91081e59267413",
+      "storageCodec": 5,
+      "width": 256
+    },
+    {
+      "archive": "data0/UIS_LIB_LOGO_SLIVERS.dat",
+      "club": "NFC",
+      "encoding": "hd",
+      "file": "NFC-sliver-224.png",
+      "height": 128,
+      "kind": "sliver",
+      "member": 224,
+      "nativeMemberSha256": "449e23aad36bef8726912e8bf740e808fcc11c72d128e7a6a0cddb5f80dbaf79",
+      "sourceSha256": "e71cd5b4f12b580b3b4c3feaca70bd1168670e87bc73152e3c91081e59267413",
+      "storageCodec": 5,
+      "width": 256
+    },
+    {
+      "archive": "data0/UIS_LIB_TEAM_LOGOS.dat",
+      "club": "AFC",
+      "encoding": "hd",
+      "file": "AFC-standard-077.png",
+      "height": 512,
+      "kind": "standard",
+      "member": 77,
+      "nativeMemberSha256": "248ff811b62c05ee068c49f69c99b6668b8c473a8adcc96febc9043b9221029c",
+      "sourceSha256": "50b2edca868ab2d1d42b9563d3c0fdad38a7ddcf92603fe45fd00df8417c2efa",
+      "storageCodec": 5,
+      "width": 512
+    },
+    {
+      "archive": "data0/UIS_LIB_TEAM_LOGOS.dat",
+      "club": "AFC",
+      "encoding": "hd",
+      "file": "AFC-large-366.png",
+      "height": 1024,
+      "kind": "large",
+      "member": 366,
+      "nativeMemberSha256": "a7bcc2f06f6d3a5236b54077ce410a95d566fba40c38467b2e99411586cdfe59",
+      "sourceSha256": "d557ed14777023dfcae4048cbfa61097917fec1b12fb336bb78281d4d7dfa0dd",
+      "storageCodec": 5,
+      "width": 1024
+    },
+    {
+      "archive": "data0/UIS_LIB_TEAM_LOGOS.dat",
+      "club": "AFC",
+      "encoding": "hd",
+      "file": "AFC-shadow-223.png",
+      "height": 512,
+      "kind": "shadow",
+      "member": 223,
+      "nativeMemberSha256": "b4da0d343a50951365653d411690234cb32b2904fe848b34114d7508f1feaa76",
+      "sourceSha256": "60b45d62fce25ca90725d587e5cc43a9f48b82eb10f7142688e57a08696e6d7a",
+      "storageCodec": 5,
+      "width": 512
+    },
+    {
+      "archive": "data0/UIS_LIB_LOGO_SLIVERS.dat",
+      "club": "AFC",
+      "encoding": "hd",
+      "file": "AFC-sliver-075.png",
+      "height": 128,
+      "kind": "sliver",
+      "member": 75,
+      "nativeMemberSha256": "71f1be0071bd907ad0b8494127648ed6286492582e2ad720c2caa78d5d739ab7",
+      "sourceSha256": "193d10daa7474580307f98d680855ffd1de39eb8915502e993421bba604f7d42",
+      "storageCodec": 5,
+      "width": 256
+    },
+    {
+      "archive": "data0/UIS_LIB_LOGO_SLIVERS.dat",
+      "club": "AFC",
+      "encoding": "hd",
+      "file": "AFC-sliver-077.png",
+      "height": 128,
+      "kind": "sliver",
+      "member": 77,
+      "nativeMemberSha256": "71f1be0071bd907ad0b8494127648ed6286492582e2ad720c2caa78d5d739ab7",
+      "sourceSha256": "193d10daa7474580307f98d680855ffd1de39eb8915502e993421bba604f7d42",
+      "storageCodec": 5,
+      "width": 256
+    },
+    {
+      "archive": "data0/UIS_LIB_LOGO_SLIVERS.dat",
+      "club": "AFC",
+      "encoding": "hd",
+      "file": "AFC-sliver-223.png",
+      "height": 128,
+      "kind": "sliver",
+      "member": 223,
+      "nativeMemberSha256": "71f1be0071bd907ad0b8494127648ed6286492582e2ad720c2caa78d5d739ab7",
+      "sourceSha256": "193d10daa7474580307f98d680855ffd1de39eb8915502e993421bba604f7d42",
+      "storageCodec": 5,
       "width": 256
     }
   ]

@@ -3,12 +3,14 @@ import struct
 import sys
 from pathlib import Path
 from io import BytesIO
+from functools import lru_cache
 from PIL import Image
 
 import artwork_pipeline as api
 import committed_art as committed
 sys.path.insert(0,str(api.REPO/"Rosters/Portraits"))
 import portrait_archive as native
+import native_codec5
 
 
 def layout(blob):
@@ -44,34 +46,61 @@ def inputs(props):
         for i,(x,y) in enumerate(zip(old,new)):
             if x[2:4]!=y[2:4] or stock[target][x[0]:x[4]]!=reference[target][y[0]:y[4]]:actual.add(i)
         api.need(actual==changed,"Approved native reference changed unexpected original stock member")
+        api.need(all(old[i][2]==new[i][2] for i in changed),"Approved reference changed original storage codec")
         api.need(len(new)>len(old) or bool(changed),"No native archive edits")
     return stock,reference
+
+
+def stored_members(data):
+    """Physical directory order and exact payload/padding, independent of offsets."""
+    _,positions=layout(data)
+    return data[:16],[native.Member(data[off:off+n],k,z,data[off+n:end])
+                     for off,n,k,z,end in positions]
+
+
+@lru_cache(maxsize=192)
+def decode_member(payload,codec,decoded_size):
+    # Cache only this offline staging process's decoded members, never runtime data.
+    if codec==0:
+        api.need(len(payload)==decoded_size,"Raw native member size mismatch")
+        return payload
+    api.need(codec==5,"Unsupported native codec")
+    return native_codec5.decode(payload,decoded_size,
+        block_limit=native_codec5.MAX_BLOCK_TOKENS).data
 
 
 def member(data,row):
     _,positions=layout(data)
     off,n,k,z,end=positions[row["member"]]
-    api.need(k==0 and n==z,"Editable append must be raw indexed MMAP")
-    blob=data[off:off+n]
+    blob=decode_member(bytes(data[off:off+n]),k,z)
     api.need(api.info(blob)[:2]==(row["width"],row["height"]),"Wrong native image geometry")
     return off,blob
 
 
 def validate(current,reference,rows):
-    allowed={}
-    for row in rows:
-        off,blob=member(reference,row)
+    rh,orig=stored_members(reference);ch,now=stored_members(current)
+    api.need(rh==ch and len(orig)==len(now),"Native archive member layout changed")
+    api.need(native.assemble(rh,orig)==reference and native.assemble(ch,now)==current,
+             "Native archive directory or padding changed unexpectedly")
+    indexed={row["member"]:row for row in rows}
+    api.need(len(indexed)==len(rows),"Duplicate editable native member")
+    for i,(a,b) in enumerate(zip(orig,now,strict=True)):
+        if i not in indexed:
+            api.need(a==b,"Immutable native archive member changed")
+            continue
+        row=indexed[i];k=row.get("storageCodec",0)
+        api.need(k in (0,5) and a.codec==b.codec==k and a.decoded_size==b.decoded_size,
+                 "Editable native member codec or decoded size changed")
+        blob=decode_member(a.payload,a.codec,a.decoded_size)
+        edited=decode_member(b.payload,b.codec,b.decoded_size)
         api.need(api.digest(blob)==row["nativeMemberSha256"],"Wrong native initial slot")
-        n,edited=member(current,row)
-        api.need(n==off and len(edited)==len(blob),"Native member shifted")
+        api.need(api.info(blob)==api.info(edited) and api.info(blob)[:2]==(row["width"],row["height"]),
+                 "Immutable native MMAP geometry changed")
         _,_,ix,sz,po=api.info(blob)
-        allowed[off+ix]=off+ix+sz;allowed[off+po]=off+po+1024
-    api.need(len(current)==len(reference),"Native archive length changed")
-    cursor=0
-    for start,end in sorted(allowed.items()):
-        api.need(start>=cursor and current[cursor:start]==reference[cursor:start],"Immutable native archive bytes changed")
-        cursor=end
-    api.need(current[cursor:]==reference[cursor:],"Immutable native archive tail changed")
+        api.need(blob[:ix]==edited[:ix] and blob[ix+sz:po]==edited[ix+sz:po]
+                 and blob[po+1024:]==edited[po+1024:],"Immutable native MMAP bytes changed")
+        if k==0:api.need(a.pad==b.pad,"Raw native member padding changed")
+        elif a!=b:api.need(b.pad==bytes((-len(b.payload))%4),"Invalid compressed native member padding")
 
 
 def prepare(mid,props,fingerprint,lookup,observed,prior_folder,prior_receipt,reset):
@@ -115,7 +144,7 @@ def prepare(mid,props,fingerprint,lookup,observed,prior_folder,prior_receipt,res
         for a,rows in by_target.items():validate(current[a],reference[a],rows)
     if reset:
         current=reference;ledger={name:{"sha256":row["sourceSha256"],"source":"approved "+name} for name,row in lookup.items()}
-    pending={a:bytearray(b) for a,b in current.items()}
+    pending={a:stored_members(b) for a,b in current.items()}
     notes=[]
     for name,path in ({} if reset else observed).items():
         row=lookup[name];raw=api.read(path);h=api.digest(raw)
@@ -123,7 +152,9 @@ def prepare(mid,props,fingerprint,lookup,observed,prior_folder,prior_receipt,res
         with Image.open(BytesIO(raw)) as im:
             api.need(im.format=="PNG" and im.mode=="RGBA" and im.size==(row["width"],row["height"])
                      and getattr(im,"n_frames",1)==1,"Expected exact still RGBA PNG")
-            a=row["archive"];off,blob=member(pending[a],row)
+            a=row["archive"];slot=row["member"];m=pending[a][1][slot]
+            blob=decode_member(m.payload,m.codec,m.decoded_size)
+            api.need(api.info(blob)[:2]==(row["width"],row["height"]),"Wrong native image geometry")
             if row.get("encoding")=="hd":
                 updated,_=api.replace(blob,im)
                 api.need(len(updated)==len(blob),"HD native member length changed")
@@ -133,9 +164,19 @@ def prepare(mid,props,fingerprint,lookup,observed,prior_folder,prior_receipt,res
                 updated=blob[:ix]+idx+blob[ph:po]+pal+blob[fh:]
                 api.need(list(native.pixels(updated).getdata())==decoded and len(updated)==len(blob),"MMAP pixel roundtrip failed")
             if updated!=blob:
-                pending[a][off:off+len(blob)]=updated;notes.append((a,row["member"],name,True))
+                if m.codec==5:
+                    # The approved compressed reference carries the exact validated full stock codebook.
+                    ref=stored_members(reference[a])[1][slot]
+                    api.need(ref.codec==5,"Missing verified compressed reference")
+                    codebook=native_codec5.full_codebook(ref.payload)
+                    packed=native_codec5.encode(updated,codebook)
+                    pending[a][1][slot]=native.Member(packed,5,len(updated),bytes((-len(packed))%4))
+                else:
+                    api.need(m.codec==0,"Unexpected native storage codec")
+                    pending[a][1][slot]=native.Member(updated,0,len(updated),m.pad)
+                notes.append((a,row["member"],name,True))
         ledger[name]={"sha256":h,"source":name}
-    output={a:bytes(b) for a,b in pending.items()}
+    output={a:native.assemble(h,rows) for a,(h,rows) in pending.items()}
     for a,rows in by_target.items():validate(output[a],reference[a],rows)
     return {"name":props["name"],"inputs":fingerprint,"stock":stock,"archives":output,"notes":notes,
             "textures":ledger,"old":old,"prior_folder":prior_folder,"requirements":requirements}

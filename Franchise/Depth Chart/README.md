@@ -12,3 +12,7 @@ Offseason cleanup preserves healthy free-agent kickers and punters for open jobs
 Source/ holds the native Patch 6 lineup transaction, week cache and display scaling. Tests/ holds bounded-write and rating checks. Research/ retains native observations.
 
 Worked check: manually swap two healthy players in a disposable franchise with Reorder Depth Chart = User, then Play or Sim and verify that order stays. Repeat with CPU enabled and a clearly better eligible reserve; the CPU-managed lineup may reorder. Undo by restoring User and restoring the manual slots or discarding the disposable save. Technical Guide.md gives a code-level display example.
+
+## Development-only roster and IR candidate
+
+SIM077 validated 53 active / 60 total for managed rosters; automatic settings remain explicitly delegated, and manual roster control is protected. The latest manual four-game IR and footer candidate is installed for testing only. A recovered player at the hard active limit stays IR-eligible pending room; the native advance warning and immediate retry flow are not yet verified. See Research/Current Development Candidate.md and Franchise Experiment History. Do not infer that these candidate rules ship in the current release.

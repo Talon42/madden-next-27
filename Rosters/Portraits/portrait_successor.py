@@ -5,6 +5,7 @@ import replace_portraits as rp
 
 
 def check(policy,runtime,database,source_aliases=None):
+    if policy.get("schema")==4:return check_fdpl_successor(policy,runtime,database)
     if policy.get("schema")==3:return check_release_successor(policy,runtime,database)
     if policy.get("schema")==2:return check_ui_successor(policy,runtime,database,source_aliases)
     rp.require(policy.get("schema")==1 and policy.get("status")=="approved-composed-successor"
@@ -146,4 +147,48 @@ def check_release_successor(policy,runtime,database):
     rp.require(rp.file_hash(runtime_file)==runtime and policy["portraitArchiveSha256"]==rp.REFERENCE_SHA
                and policy["portraitMaskSha256"]==rp.MASKED_SHA and policy["portraitArchiveCount"]==rp.COUNT,
                "Canonical runtime portrait family changed")
+    return None
+
+
+def check_fdpl_successor(policy,runtime,database):
+    """Exact FDPL-only database successor and explicitly enumerated native runtime changes.
+    Retain the prior native portrait family proof; do not claim a new live test.
+    """
+    rp.require(policy.get("status")=="approved-fdpl-only-native-successor"
+               and policy.get("current_visual_test") is False and policy.get("database")==database
+               and policy.get("runtimeSha256")==runtime,"Unknown FDPL/native successor")
+    e=policy["evidence"]
+    def pin(row):
+        p=rp.ROOT/row["path"]
+        rp.require(rp.valid_sha(row.get("sha256")) and p.resolve().is_relative_to(rp.ROOT.resolve())
+                   and p.is_file() and rp.file_hash(p)==row["sha256"],"FDPL successor evidence changed")
+        return p
+    def doc(row):return json.loads(pin(row).read_bytes())
+    prior=doc(e["previous_portrait_policy"]); original=doc(e["previous_original_policy"])
+    for key in ("database_receipt","runtime_file"):
+        rp.require(prior["evidence"][key]["sha256"]==original["evidence"][key]["sha256"],"Prior evidence hash changed")
+        original["evidence"][key]["path"]=prior["evidence"][key]["path"]
+    rp.require(original==prior,"Prior approval changed beyond archived evidence locations")
+    check(prior,policy["priorRuntimeSha256"],policy["priorDatabase"])
+    proof=doc(e["identity_proof"]); db=doc(e["database_receipt"]); seal=doc(e["runtime_seal"])
+    previous=doc(proof["priorDatabaseReceipt"]); candidate=doc(proof["databaseReceipt"])
+    a=pin(proof["previousTemplate"]).read_bytes(); b=pin(proof["newTemplate"]).read_bytes()
+    differences=[[i,x,y] for i,(x,y) in enumerate(zip(a,b)) if x!=y]
+    rp.require(len(a)==len(b) and differences==proof["differences"]==[[216208,152,0],[216209,8,16],[216224,183,186],[216225,198,43],[216226,98,164],[216227,19,2]]
+               and previous["tables"]==candidate["tables"]==db["tables"]
+               and all(previous["archives"][k]["resultSha256"]==v for k,v in policy["priorDatabase"].items())
+               and all(db["archives"][k]["resultSha256"]==v for k,v in database.items())
+               and proof["previousTemplate"]["sha256"]==policy["priorDatabase"]["data0/DB_TEMPLATES.dat"]
+               and proof["newTemplate"]["sha256"]==database["data0/DB_TEMPLATES.dat"]
+               and policy["priorDatabase"]["data0/DB_TEAMS.dat"]==database["data0/DB_TEAMS.dat"]
+               and proof["databaseReceipt"]["sha256"]==e["database_receipt"]["sha256"]
+               and proof["runtimeVerification"]==e["runtime_seal"],"FDPL identity proof mismatch")
+    actual_changes={row["name"] for row in seal["objectParity"] if not row["normalizedEqual"]}
+    allowed={"AllocationTrial.obj","FranchiseHistory.obj","FranchiseRuntime.obj","MaddenDisplay.obj","MappedEditPreview.obj","PregameDepthChart.obj","WeekStateRecovery.obj"}
+    rp.require(len(seal["objectParity"])==35 and actual_changes==allowed==set(seal["approvedObjectChanges"])
+               and not seal["changedExecutableSections"] and seal["disallowedMarkersAbsent"] is True
+               and seal["builtRuntimeSha256"]==runtime==db["finance"]["gameplaySha256"]==rp.file_hash(pin(e["runtime_file"]))
+               and proof["portraitArchive"]==policy["portraitArchiveSha256"]==rp.REFERENCE_SHA
+               and policy["portraitMaskSha256"]==rp.MASKED_SHA and policy["portraitArchiveCount"]==rp.COUNT,
+               "FDPL successor paired runtime or portrait proof mismatch")
     return None

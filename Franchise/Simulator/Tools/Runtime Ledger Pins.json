@@ -184,5 +184,66 @@
     "receipt_sha256": "1a2317d1081eaaa0f8a53fd01940c3ed14b6e3827afc8262af2442f063017215",
     "manifest_sha256": "13403098fc8af0aab99e1d413d7c65df00d2280f0e4a50a35f7c96c577c7a490",
     "status": "SIM052 test-only full Coach Management scene graph preserved; progression Moderate A exact"
+  },
+  "92a3c3de5233878e4430847283233a108560fa75dda591609dd4de4260ecbaab": {
+    "version": "NPRT003",
+    "receipt_sha256": "97fbc0d365f59b7a00cfab8c449541c69d5b5510de6be284e2009762e354fb51",
+    "manifest_sha256": "84ba5f7a4a0dc1e130de64d64f8bbcfe1e3b71360da1fd66f8ce09ad0de6bdd0",
+    "status": "verified installed visual-only Greatest Players/conference logos test; exact V3 ReplacementProgression writer object unchanged; native lifecycle of successor pending"
+  },
+  "fcc83e874209afcac6f776fc4d78e10e1cf908c05b38e39a3c15b5f452226dc8": {
+    "version": "NPRT003",
+    "receipt_sha256": "61b4ed6d1b5af821c2f2c268ccd3d567e84d5aa5d435257973516c7b15f6546d",
+    "manifest_sha256": "69aab9cf4026f0b714096cb904773a3d56ed70bc99bcf4378166416e3adcd677",
+    "status": "verified installed Uniform Positional Priority test; unchanged V3 progression object; installation receipt 61e0eeb3889afba3248b940ac5affb63e514a1d3e200b846f2a30f1a5102781e pins original manifest 01350af18a897b24200763e1a96980c6b09830f02b151b66f9d1de3ed3e95e98; current manifest source-pin correction only, same outputs; native lifecycle pending"
+  },
+  "abe3d55a875c7965c6b35ac6ea89606d6c0b7aaaf53404d4e5b6a44ef83c9f9f": {
+    "version": "NPRT003",
+    "receipt_sha256": "ba4fcd62c32a1680f45e87f2e5560598d364053bc18d54e11e45cfdce674a6e6",
+    "manifest_sha256": "502aa890f07991732a65349aa4b7066d6d96675d0a01c181022a22c0a12f9eb9",
+    "status": "verified installed Uniform Positional Priority V2 test; unchanged V3 progression object; exact install receipt adfb83cca0357c44ebceae52729c2b93651f837f5c318970c007d3c65ebd23a3; native lifecycle pending"
+  },
+  "cfcb48ce9a37f7bd519edbdbe4398c42c076c7fe30ab7a6f7d67a7b7352cd138": {
+    "version": "NPRT003",
+    "receipt_sha256": "83b926ce7b9acdbf58059b59a11ae8e23950d161a0f152159b37a6c6a4dd2853",
+    "manifest_sha256": "6f3fe1ec754e5f01b01315b14a78b19e849d2b80df67b8734f75fbe3d08d7781",
+    "status": "sealed isolated specialist late-round test candidate, not installed; V3 writer object exact unchanged from Uniform Priority V2; native lifecycle pending",
+    "receipt_sha256_alternates": [
+      "efb86e010f687137ac8b777782c67ca44c3b0bedb0265d0a861a5693b8d1b598"
+    ],
+    "alternate_receipt_scope": "SIM062 isolated exact paired specialist test with original display config; all payload hashes and NPRT003 native opening save verified."
+  },
+  "8c625f1685b6deecfcbf58f9796643261ed9dabfd0c99dc118378670956f2d21": {
+    "version": "NPRT003",
+    "receipt_sha256": "9007616d7b564252770e47e4ecb83c0496153e193f3357cea051982bb0933e95",
+    "manifest_sha256": "30f7e681f646075c183db6e45774eda4d1f20245df719459d4a21d58733503e5",
+    "status": "sealed isolated specialist late-round plus 2x logos candidate; unchanged V3 progression writer object; native lifecycle pending"
+  },
+  "052dca4113c8b459259321c8f067513f175221ebc6e09aa6e6031129ee3fa6b8": {
+    "version": "NPRT003",
+    "receipt_sha256": "2dce5a5be8745358f0255528ca60a145881b2ac5cae54bf141e0c12661aa1301",
+    "manifest_sha256": "2ef7d9296643ee63de4c488320a8c3e70b1c2994b90db0f1980bef87544dd16d",
+    "status": "sealed isolated streaming logo integration candidate; unchanged V3 progression writer object; exact NEXT v2 bundle 1be11e7b1844f8ea16d997d67ee3da45f2d1aa780f84af9a5af7a81ec4d6ba28; native lifecycle pending"
+  },
+  "7d6c406db51841b4186d0a9d61ca1e26c3b72e7dccada0e691db3b09cb43f73e": {
+    "version": "NPRT003",
+    "receipt_sha256": "8bd665ac9f6772bd30744010dbabc3d991508f5cd51c81f10b2dd1f722c40c15",
+    "manifest_sha256": "4ce9d6829627b03508b16a59aa14db765e239f53f84abad1bb5e1c14d53f2863",
+    "status": "sealed final optimized O1 streaming logo integration candidate; unchanged V3 progression writer object; exact NEXT v2 bundle 1be11e7b1844f8ea16d997d67ee3da45f2d1aa780f84af9a5af7a81ec4d6ba28; native lifecycle pending"
+  },
+  "e6a547ef7cf5ab1d9f9229440b0f77fff25acf05477daf6cdaeca0f844c600bf": {
+    "version": "NPRT003",
+    "receipt_sha256": "e964b94872a543e141130c3ed42d00a8972382b6bd3f24a0cf3d7b79e26d25cb",
+    "manifest_sha256": "71a9d99d0cbd0b0f79cd67cad4984952ae24606c89864c7bcbd4621d86406a90",
+    "status": "verified installed Team Management native-only test; unchanged V3 progression writer object and original NEXT bundle; native Team visits/edit/cancel and progression confirmed, full career lifecycle pending"
+  },
+  "d294e613e38b6769241e3fdf2c8acd9eba380db6242fe6dcc9d4053f90ed0c7f": {
+    "version": "NPRT003",
+    "receipt_sha256": "a8ec79392db3ccfe2b1595a21b5d309b7dd245035b10da68240d791a7fa901b7",
+    "manifest_sha256": "362b204dae886355633843aaff36d422333ea7c9df4b3ae81dc41be6d793713b",
+    "status": "Trial84 isolated career variety comparison parent; SIM067 completed 30 seasons; archived receipt for compatibility, not current installed runtime",
+    "receipt_sha256_alternates": [
+      "bd6b473cc6c7c38b385f6ea7652c4b7a23b4ce92911de720d3ba6053e6e59288"
+    ]
   }
 }

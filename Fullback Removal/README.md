@@ -53,6 +53,18 @@ fresh classes only; existing or imported prospects are not rewritten.
 Source/NoFullbackDraft.cpp and Tests/NoFullbackDraftTests.cpp own this
 guard and its standalone test.
 
+Fantasy Draft
+-------------
+The native fantasy pool imports the opening club and free-agent population.
+Stock FDPL capacity is 2,200; the modern roster needs 2,381 slots. Native
+capacity is raised to 4,096 by Database/Tools/template_capacity.py. No
+new runtime logic is needed. The full 49-round test reached training camp
+and preseason week 1: all 32 clubs had 49 players, all grouped roster
+minima met, one K and one P per club, no fullbacks, and every club under cap.
+The position filter skips FB and still selects QB, HB, WR and TE correctly.
+No change to the stock number of Fantasy Draft rounds. Do not confuse this
+with generated rookie draft classes. Further full-season validation is separate.
+
 15-season validation
 --------------------
 The desktop now pairs this draft with the progression-balance tables

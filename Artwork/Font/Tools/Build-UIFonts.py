@@ -219,35 +219,58 @@ def render_pack(b,out,profiles):
  print('PASS exact accepted supplied bank',sha(p.read_bytes()),'native verifier only',sha((out/'UiFontData.generated.h').read_bytes()))
 
 def editable_pack(b,out):
- # Build true Sofia SemiCondensed 400 from licensed outline at accepted cap height.
- # Editable controls retain every stock advance, kerning, special character and flag.
+ # Exact accepted natural-width editable bank. Preserve all native cursor advances,
+ # kerning, flags and special glyphs; prefer real wider Sofia outlines where they fit.
  f,src,old,k,fmt=native_member(b,13);assert len(old)==101
- p=face('SofiaSansSemiCondensed',400,False);configure(p)
- sc=7.1/p['t']['OS/2'].sCapHeight;baseline=10;glyphs=[];masks={}
- for c,g in old.items():
-  adv=g['advance']
-  if 33<=c<=126:
-   q,z=raster(c,sc,sc,0,0,baseline,adv);q['b3']=g['flag']
-   l,t,r,bt=Image.fromarray(z).getbbox();crop=z[:,l:r]
-   assert crop.shape[1]<=adv*4
-   target=(adv*4-crop.shape[1])//2;x0=target//4;padding=target-4*x0
-   cw=(padding+crop.shape[1]+3)//4;a=np.zeros((z.shape[0],cw*4),np.uint8);a[:,padding:padding+crop.shape[1]]=crop
-   q.update(width=cw,b1=x0)
-   assert int((a>0).sum())==int((z>0).sum())
-  else:
-   q=dict(code=c,width=g['w'],height=g['h'],advance=adv,b1=g['bx'],b2=g['by'],b3=g['flag'])
-   a=np.repeat(np.repeat(src[g['y']:g['y']+g['h'],g['x']:g['x']+g['w']],4,0),4,1)
-  glyphs.append(q);masks[c]=a
- by={q['code']:q for q in glyphs}
- for l in range(33,127):
-  for r in range(33,127):
-   x,y=by[l],by[r];a0,b0=masks[l],masks[r]
-   dx=(x['advance']+k.get((l,r),0)+y['b1']-x['b1'])*4;dy=(y['b2']-x['b2'])*4
-   L=max(0,dx);R=min(a0.shape[1],dx+b0.shape[1]);T=max(0,dy);B=min(a0.shape[0],dy+b0.shape[0])
-   if L<R and T<B:assert not ((a0[T:B,L:R]>=128)&(b0[T-dy:B-dy,L-dx:R-dx]>=128)).any()
- w,h,alpha=pack(glyphs,masks);glyphs.sort(key=lambda q:q['code']);assert list(old)==[q['code']for q in glyphs] and (w,h)==(64,128)
- packed=b''.join(glyphpack(q)for q in glyphs);assert len(packed)==1212
- raw=f[32:32+1212];assert all(packed[i+8]==raw[i+8] and packed[i+11]==raw[i+11] for i in range(0,1212,12))
+ families=['SofiaSans','SofiaSansSemiCondensed','SofiaSansCondensed','SofiaSansExtraCondensed']
+ choices={}
+ for name in families:
+  p=face(name,400,False);configure(p);sc=8.0/p['t']['OS/2'].sCapHeight
+  for c,g in old.items():
+   if not 33<=c<=126:continue
+   q,z=raster(c,sc,sc,0,0,10,g['advance']);q['b3']=g['flag']
+   l,t,r,bt=Image.fromarray(z).getbbox();crop=z[:,l:r];cw=crop.shape[1];adv=g['advance']
+   if cw>adv*4-2:continue
+   target=(adv*4-cw)//2;x0=target//4;pad=target%4;w=(pad+cw+3)//4
+   mask=np.zeros((z.shape[0],w*4),np.uint8);mask[:,pad:pad+cw]=crop
+   q.update(width=w,b1=x0)
+   choices.setdefault(c,[]).append((name,q,mask))
+ assert all(c in choices for c in range(33,127))
+ selected={c:0 for c in choices}
+ def getbank():
+  glyphs=[];masks={}
+  for c,x in old.items():
+   if c in selected:
+    _,q,mask=choices[c][selected[c]];q=q.copy()
+   else:
+    q=dict(code=c,width=x['w'],height=x['h'],advance=x['advance'],b1=x['bx'],b2=x['by'],b3=x['flag'])
+    mask=np.repeat(np.repeat(src[x['y']:x['y']+x['h'],x['x']:x['x']+x['w']],4,0),4,1)
+   glyphs.append(q);masks[c]=mask
+  return glyphs,masks
+ def collisions(gs,ms):
+  by={q['code']:q for q in gs};bad=[]
+  for l in range(33,127):
+   for r in range(33,127):
+    x,y=by[l],by[r];a0,b0=ms[l],ms[r]
+    dx=(x['advance']+k.get((l,r),0)+y['b1']-x['b1'])*4;dy=(y['b2']-x['b2'])*4
+    L=max(0,dx);R=min(a0.shape[1],dx+b0.shape[1]);T=max(0,dy);B=min(a0.shape[0],dy+b0.shape[0])
+    if L<R and T<B and ((a0[T:B,L:R]>=128)&(b0[T-dy:B-dy,L-dx:R-dx]>=128)).any():bad.append((l,r))
+  return bad
+ for attempt in range(100):
+  gs,ms=getbank();bad=collisions(gs,ms)
+  if not bad:break
+  cts=collections.Counter(c for pair in bad for c in pair if selected[c]+1<len(choices[c]))
+  assert cts,bad
+  c=cts.most_common(1)[0][0];selected[c]+=1
+ else:raise ValueError('Unresolved editable glyph collisions')
+ w,h,alpha=pack(gs,ms);gs.sort(key=lambda q:q['code']);packed=b''.join(glyphpack(q)for q in gs);raw=f[32:32+1212]
+ assert len(packed)==1212 and list(old)==[q['code']for q in gs] and (w,h)==(128,128)
+ assert all(packed[i+8]==raw[i+8] and packed[i+11]==raw[i+11] for i in range(0,1212,12))
+ for q in gs:
+  c=q['code'];g=old[c]
+  if c not in selected:
+   assert (q['width'],q['height'],q['b1'],q['b2'])==(g['w'],g['h'],g['bx'],g['by'])
+   assert np.array_equal(ms[c],np.repeat(np.repeat(src[g['y']:g['y']+g['h'],g['x']:g['x']+g['w']],4,0),4,1))
  rr=[]
  for val,group in itertools.groupby(alpha.ravel().tolist()):
   n=sum(1 for _ in group)
@@ -257,8 +280,8 @@ def editable_pack(b,out):
  parts.extend(''.join('{%d,%d},'%(n,v)for n,v in rr[i:i+12])+'\n'for i in range(0,len(rr),12));parts.append('};\nconstexpr unsigned Count=sizeof(Runs)/sizeof(*Runs);\nconstexpr unsigned char Glyphs[]={\n')
  parts.extend(''.join(str(v)+','for v in packed[i:i+24])+'\n'for i in range(0,len(packed),24));parts.append('};\n}\n')
  p=out/'EditableFontData.generated.h';p.write_text(''.join(parts),encoding='ascii')
- assert sha(p.read_bytes())=='f9d7c74a049381f80f7203cee25b975dab9adfbcabc45f20478ee44f9c8b3d8c'
- print('PASS exact coherent editable font bank; 101 stock advances, 8836 ordered pairs')
+ assert sha(p.read_bytes())=='bca777abecb5d0e539662221734db55c3388650868a9897c9236aed728a9ed4f'
+ print('PASS exact natural-width editable font bank; 101 stock advances and flags, 8836 ASCII pairs, zero opaque collisions')
 
 if __name__=='__main__':
  parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--baseline',required=True,type=Path);parser.add_argument('--delta',required=True,type=Path);parser.add_argument('--sources',required=True,type=Path);parser.add_argument('--out',required=True,type=Path);args=parser.parse_args();S=args.sources;out=args.out;out.mkdir(parents=True,exist_ok=True);here=Path(__file__).resolve().parent;profiles=json.loads((here/'Approved Profiles.json').read_text());source_receipt=json.loads((here/'Sofia Sources.json').read_text());assert len(profiles)==19

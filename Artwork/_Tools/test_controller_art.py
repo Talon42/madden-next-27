@@ -16,6 +16,34 @@ REL=Path("Controller/Xbox")
 
 @unittest.skipUnless(art.stock_dir(art.ART,"controller-artwork").exists(),"Approved controller inputs are local")
 class ControllerArtTest(unittest.TestCase):
+    def test_default_stage_retains_existing_raw_receivers(self):
+        with tempfile.TemporaryDirectory(prefix="Madden-Controller-Raw-",dir=art.ART/art.BUILD_DATA) as tmp:
+            home=Path(tmp)/"Artwork"
+            pack=home/REL
+            shutil.copytree(art.ART/REL,pack,ignore=shutil.ignore_patterns("_Research","Glyphs","Xbox-Glyphs-1.0"))
+            (home/art.INDEX).write_bytes(art.dump({"schema":1,"packs":{"controller-artwork":art.artwork_index(art.ART)["packs"]["controller-artwork"]}}))
+            shutil.copytree(art.stock_dir(art.ART,"controller-artwork"),art.stock_dir(home,"controller-artwork"))
+            self.assertEqual(art.assemble(home)["controller-artwork"]["archives"],{})
+            from export_originals import export
+            export(home,"controller-artwork")
+            face=pack/"Replacements/Receiver-A.png"
+            with Image.open(pack/"Original/Receiver-A.png") as src:
+                im=src.convert("RGBA")
+            im.putpixel((1,1),(40,200,255,255));im.save(face)
+            original=art.assemble(home)["controller-artwork"]
+            raw=original["archives"][ctrl.RECEIVERS]
+            self.assertEqual(ctrl.receiver_storage(raw,art)[2],0)
+            with contextlib.redirect_stdout(io.StringIO()):
+                art.stage(home,True)
+                prior=art.catalog_packages(home)
+                face.unlink()
+                art.stage(home,True)
+                self.assertEqual(art.catalog_packages(home),prior)
+            self.assertEqual(art.assemble(home)["controller-artwork"]["archives"][ctrl.RECEIVERS],raw)
+            (home/ctrl.CODEC5_APPROVAL).write_bytes(art.dump({"schema":1,"status":"trial"}))
+            with self.assertRaisesRegex(ValueError,"native acceptance required"):
+                art.assemble(home)
+
     def test_atlas_and_receivers_without_changing_other_art(self):
         with tempfile.TemporaryDirectory(prefix="Madden-Controller-Art-",dir=art.ART/art.BUILD_DATA) as tmp:
             root=Path(tmp)
@@ -25,6 +53,17 @@ class ControllerArtTest(unittest.TestCase):
             (home/art.INDEX).write_bytes(art.dump({"schema":1,"packs":{"controller-artwork":art.artwork_index(art.ART)["packs"]["controller-artwork"]}}))
             shutil.copytree(art.stock_dir(art.ART,"controller-artwork"),art.stock_dir(home,"controller-artwork"))
             self.assertEqual(art.assemble(home)["controller-artwork"]["archives"],{})
+            # Only an explicit, isolated simulated native acceptance may migrate.
+            (home/ctrl.CODEC5_APPROVAL).write_bytes(art.dump({"schema":1,"status":"approved-native-game-test",
+                "stockSha256":ctrl.CATALOG_BASELINE[ctrl.RECEIVERS][1],
+                "legacyApprovedSha256":ctrl.CATALOG_BASELINE[ctrl.RECEIVERS][2],
+                "candidateSha256":ctrl.CODEC5_CANDIDATE_SHA256,"testEvidence":"isolated unit-test fixture only"}))
+            migration=art.assemble(home)["controller-artwork"]
+            self.assertEqual(set(migration["archives"]),{ctrl.RECEIVERS})
+            packed=migration["archives"][ctrl.RECEIVERS]
+            self.assertEqual(art.digest(packed),"ec568e9556edb6291e2d680ce72a6fe74f9ce75b1c45823d473d65231966168e")
+            self.assertEqual(ctrl.receiver_storage(packed,art)[2],5)
+            self.assertEqual(ctrl.receiver_bank(packed,art)[1],ctrl.receiver_bank(migration["install_stock"][ctrl.RECEIVERS],art)[1])
             atlas=pack/"Replacements/PlayCall-Badges.png"
             face=pack/"Replacements/Receiver-A.png"
             from export_originals import export
@@ -41,12 +80,14 @@ class ControllerArtTest(unittest.TestCase):
             original=result["install_stock"][ctrl.RECEIVERS]
             off,bank,slots,palettes=ctrl.receiver_bank(original,art)
             new=result["archives"][ctrl.RECEIVERS]
-            self.assertEqual(new[:off],original[:off])
-            self.assertEqual(new[off+len(bank):],original[off+len(bank):])
+            at,n,codec,expanded,_=ctrl.receiver_storage(new,art)
+            self.assertEqual(codec,5)
+            self.assertEqual(ctrl.replace_storage(original,new[at:at+n],codec,expanded,art),new)
+            _,decoded,_,_=ctrl.receiver_bank(new,art,pinned=False)
             for palette in palettes:
-                self.assertEqual(ctrl.sprite(new[off:off+len(bank)],slots[0],palette).getpixel((1,1)),(40,200,255,255))
+                self.assertEqual(ctrl.sprite(decoded,slots[0],palette).getpixel((1,1)),(40,200,255,255))
                 for i in range(1,len(slots)):
-                    self.assertEqual(ctrl.sprite(new[off:off+len(bank)],slots[i],palette).tobytes(),
+                    self.assertEqual(ctrl.sprite(decoded,slots[i],palette).tobytes(),
                                      ctrl.sprite(bank,slots[i],palette).tobytes())
             with contextlib.redirect_stdout(io.StringIO()):
                 art.stage(home,True)

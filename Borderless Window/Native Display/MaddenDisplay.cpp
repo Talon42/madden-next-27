@@ -235,8 +235,12 @@ bool KeepHostCursor(int x,int y){
     if(SameProcessWindow(focused) &&
        (focused!=ownerWindow || GetWindowThreadProcessId(ownerWindow,nullptr)!=GetCurrentThreadId()))
         return false;
+#ifdef MADDEN_DISPLAY_DIAGNOSTICS
     const LONG n=InterlockedIncrement(&warps);
     if(n<=8 || n%300==0)Log("kept host pointer instead of game warp to (%d,%d), count=%ld",x,y,n);
+#else
+    (void)x;(void)y;
+#endif
     return true;
 }
 BOOL WINAPI NoHostWarp(int x,int y){return KeepHostCursor(x,y)?TRUE:realSetCursor(x,y);}
@@ -267,6 +271,7 @@ bool FirstShape(const ShapeKey& key){
     keys[count++]=key;return true;
 }
 void RenderSnapshot(IDirect3DDevice9* d,const RECT* src,const RECT* dst){
+#ifdef MADDEN_DISPLAY_DIAGNOSTICS
     if(presents>=24 && presents%300!=0)return;
     IDirect3DSurface9* back=nullptr,*target=nullptr;
     Size b={},r={};D3DVIEWPORT9 v={};
@@ -282,6 +287,9 @@ void RenderSnapshot(IDirect3DDevice9* d,const RECT* src,const RECT* dst){
             presents,b.w,b.h,r.w,r.h,v.X,v.Y,v.Width,v.Height,
             src?src->right-src->left:0,src?src->bottom-src->top:0,
             dst?dst->right-dst->left:0,dst?dst->bottom-dst->top:0);
+#else
+    (void)d;(void)src;(void)dst;
+#endif
 }
 Size requestedScene={},actualScene={};
 namespace OwnerStateLogos { void Release(); void SetClip(const RECT*); }
@@ -418,7 +426,13 @@ HRESULT STDMETHODCALLTYPE TraceStretch(IDirect3DDevice9* d,IDirect3DSurface9* so
 }
 void LogFrame(HRESULT hr){
     const LONG n=InterlockedIncrement(&presents);
+#ifdef MADDEN_DISPLAY_DIAGNOSTICS
     if(n<=3 || n%900==0)Log("native host present #%ld HRESULT=0x%08lx",n,hr);
+#else
+    // Preserve the first startup presents and report bounded actual failures.
+    static LONG failures=0;
+    if(n<=3 || (FAILED(hr)&&InterlockedIncrement(&failures)<=3))Log("native host present #%ld HRESULT=0x%08lx",n,hr);
+#endif
 }
 #ifdef MADDEN_MODERN_UI_RELEASE
 #include "NativeReadMemo.h"
@@ -494,11 +508,14 @@ TextureLab::UiFontTrial::Reset(d);TextureLab::UiFontTrial::Install();
             DetourAttach(&(PVOID&)realPhysicalCursor,NoPhysicalHostWarp)==NO_ERROR &&
             DetourAttach(&(PVOID&)realClipCursor,FocusClipCursor)==NO_ERROR &&
             DetourAttach(&(PVOID&)realReset,TraceReset)==NO_ERROR &&
-            DetourAttach(&(PVOID&)realTarget,TraceTarget)==NO_ERROR &&
             DetourAttach(&(PVOID&)realViewport,TraceViewport)==NO_ERROR &&
-            DetourAttach(&(PVOID&)realStretch,TraceStretch)==NO_ERROR &&
-            DetourAttach(&(PVOID&)realScissor,ScaleFrontendScissor)==NO_ERROR &&
-            DetourAttach(&(PVOID&)realState,TraceRenderState)==NO_ERROR;
+            DetourAttach(&(PVOID&)realScissor,ScaleFrontendScissor)==NO_ERROR
+#ifdef MADDEN_DISPLAY_DIAGNOSTICS
+            && DetourAttach(&(PVOID&)realTarget,TraceTarget)==NO_ERROR
+            && DetourAttach(&(PVOID&)realStretch,TraceStretch)==NO_ERROR
+            && DetourAttach(&(PVOID&)realState,TraceRenderState)==NO_ERROR
+#endif
+            ;
         if(ok && TextureLab::enabled)ok=DetourAttach(&(PVOID&)TextureLab::originalSet,TextureLab::Hook)==NO_ERROR && DetourAttach(&(PVOID&)TextureLab::realDP,TextureLab::OnDP)==NO_ERROR && DetourAttach(&(PVOID&)TextureLab::realDIP,TextureLab::OnDIP)==NO_ERROR && DetourAttach(&(PVOID&)TextureLab::realDPUP,TextureLab::OnDPUP)==NO_ERROR && DetourAttach(&(PVOID&)TextureLab::realDIPUP,TextureLab::OnDIPUP)==NO_ERROR; if(ok)ok=DetourTransactionCommit()==NO_ERROR;else DetourTransactionAbort();
     }else ok=false;
     for(size_t i=0;i<count;++i)CloseHandle(threads[i]);

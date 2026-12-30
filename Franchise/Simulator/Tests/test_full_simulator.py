@@ -47,6 +47,70 @@ class OCRPipeTest(TestCase):
                 ocr.read(frame, (0, 0, 10, 10))
 
 
+class NativeResolutionRecognitionTest(TestCase):
+    def test_native_host_fallback_is_window_and_geometry_scoped(self):
+        d=full.Driver.__new__(full.Driver)
+        d.owner=(1,2,(0,0,2560,1440));d.w=mock.Mock()
+        d.w.class_name.return_value='Madden05NativePresentation'
+        frame=Image.new('RGB',full.probe.SIZE)
+        self.assertTrue(d.native_host_raster(frame))
+        d.w.class_name.return_value='D3D Window'
+        self.assertFalse(d.native_host_raster(frame))
+        d.w.class_name.return_value='Madden05NativePresentation'
+        d.owner=(1,2,(0,0,640,480))
+        self.assertFalse(d.native_host_raster(frame))
+
+    def test_depth_chart_remote_exact_text_fallback_is_scoped(self):
+        d=full.Driver.__new__(full.Driver)
+        d.refs={'depth-chart':mock.Mock(), 'resign-player-hub':mock.Mock()}
+        for ref in d.refs.values():
+            ref.matches.return_value=False
+        d.owner=(1,2,(0,0,800,600));d.w=mock.Mock()
+        d.w.remote_windowed=True;d.w.class_name.return_value='D3D Window'
+        d.native_detailed_reference=mock.Mock(return_value=True)
+        frame=Image.new('RGB',full.probe.SIZE)
+        self.assertTrue(d.matches_ref(frame,'depth-chart'))
+        d.native_detailed_reference.return_value=False
+        d.remote_lowres=mock.Mock(side_effect=[True,False])
+        self.assertFalse(d.matches_ref(frame,'depth-chart'))
+        d.native_detailed_reference.return_value=True
+        d.remote_lowres=mock.Mock(return_value=False)
+        self.assertFalse(d.matches_ref(frame,'resign-player-hub'))
+    def test_reference_native_modal_text_distinguishes_neighboring_actions(self):
+        refs=full.rules();d=full.Driver.__new__(full.Driver);d.refs=refs
+        with full.OCR() as ocr:
+            d.ocr=ocr
+            cases=('simulate-entire-preseason','simulate-entire-regular',
+                   'simulate-entire-playoffs','regular-sim-menu','playoff-sim-menu')
+            for expected in cases:
+                frame=refs[expected].image
+                for other in cases:
+                    self.assertEqual(d.native_modal_reference(frame,other),other==expected)
+            self.assertFalse(d.native_modal_reference(Image.new('RGB',full.probe.SIZE),'simulate-entire-regular'))
+
+    def test_native_detailed_preserves_exact_existing_completion_marks(self):
+        refs=full.rules();d=full.Driver.__new__(full.Driver);d.refs=refs
+        names=('schedule-before-rfa','schedule-before-resign','schedule-before-ufa',
+               'schedule-fa-open','schedule-fa-complete')
+        with full.OCR() as ocr:
+            d.ocr=ocr
+            for expected in names:
+                for other in names:
+                    self.assertEqual(d.native_detailed_reference(refs[expected].image,other),other==expected)
+
+    def test_actual_alpha_high_res_startup_if_local_evidence_exists(self):
+        folder=Path(__file__).resolve().parents[1]/'Build Output'/'SIM056 Simulator Detection Review'
+        camp=folder/'Current.png';form=folder/'FileManagement Actual.png'
+        if not camp.is_file() or not form.is_file():
+            self.skipTest('Local actual alpha screenshots are not distributed')
+        d=full.Driver.__new__(full.Driver);d.refs=full.rules();d.owner=(1,2,(0,0,2560,1440));d.w=mock.Mock();d.w.class_name.return_value='Madden05NativePresentation';d.w.remote_windowed=False
+        with full.OCR() as ocr:
+            d.ocr=ocr;c=Image.open(camp).convert('RGB');f=Image.open(form).convert('RGB')
+            self.assertTrue(d.known(c,'file-ready:camp'));self.assertTrue(d.known(f,'file-screen'))
+            self.assertFalse(d.known(f,'camp'));self.assertFalse(d.known(c,'file-screen'))
+            self.assertIn('SIM056',list(ocr.current_names(f)))
+
+
 class FocusStartupTest(TestCase):
     def test_native_host_resizes_but_legacy_stays_strict(self):
         ref=full.rules()['camp'].image
@@ -505,11 +569,18 @@ class RouteTest(TestCase):
             frame=Image.new('RGB',(2048,1152))
             ocr=full.OCR.__new__(full.OCR)
             ocr.read=mock.Mock(side_effect=[
-                [{'text':'SlmTest'}],[{'text':'SimTest'}],[{'text':'SlmTest'}],
-                [{'text':'SlmTest'}],[{'text':'SlmTest'}],[{'text':'Sim Test'}],
+                [{'text':'SlmTest'}],[{'text':'SimTest'}],[{'text':'SlmTest'}],[],[],[],
+                [{'text':'SlmTest'}],[{'text':'SlmTest'}],[{'text':'Sim Test'}],[],[],[],
             ])
             self.assertEqual(full.verify_current_seed(d,'SimTest',ocr,frame,lambda:frame),seed)
-            self.assertEqual(ocr.read.call_count,6)
+            self.assertEqual(ocr.read.call_count,12)
+            # Native high-resolution alternate crops remain current-file-only,
+            # and can recover exact names only; no fuzzy substitutions.
+            ocr=full.OCR.__new__(full.OCR)
+            ocr.read=mock.Mock(side_effect=[[],[],[{'text':'SlmTest'}],
+                                            [{'text':'SimTest'}],[],[]]*2)
+            self.assertEqual(full.verify_current_seed(d,'SimTest',ocr,frame,lambda:frame),seed)
+            self.assertEqual(ocr.read.call_count,12)
             ocr=mock.Mock()
             ocr.current_names.return_value=['SlmTest']
             with self.assertRaisesRegex(full.Wait,'no Save click was sent'):
@@ -639,6 +710,82 @@ class RouteTest(TestCase):
             d.known.return_value=hub
             d.ocr_text=mock.Mock(return_value=text)
             self.assertEqual(verify(frame,'same-year-regular-week-one'),expected)
+
+    def test_latest_unpaired_resume_uses_save_state_time_not_run_name(self):
+        def folder(name,mtime,step='route',paired=False):
+            f=mock.MagicMock(name=name)
+            f.name=name
+            f.resolve.return_value=f
+            state,cfg=mock.MagicMock(),mock.MagicMock()
+            f.__truediv__.side_effect=lambda path: state if path=='state.json' else cfg
+            for item in (state,cfg):
+                item.resolve.return_value=item
+                item.is_file.return_value=True
+            state.stat.return_value.st_mtime_ns=mtime
+            data[state]={'step':step}
+            data[cfg]={'paired_experiment':paired}
+            return f
+        data={}
+        old=folder('Run-Z-old',100)
+        latest=folder('Run-20261228-090127-26032',300)
+        paired=folder('Run-Z-paired',400,paired=True)
+        complete=folder('Run-Z-complete',500,step='complete')
+        missing=folder('Run-Z-missing',600)
+        (missing/'run.json').is_file.return_value=False
+        root=mock.Mock()
+        root.glob.return_value=[old,latest,paired,complete,missing]
+        with mock.patch.object(full.sim,'jsonread',side_effect=data.__getitem__):
+            self.assertIs(full.latest_unpaired_run(root),latest)
+            root.glob.return_value=[paired,complete,missing]
+            with self.assertRaisesRegex(ValueError,'no unfinished ordinary run'):
+                full.latest_unpaired_run(root)
+
+    def test_preseason_direct_week_one_handoff_is_read_only_and_resumes_checkpoint(self):
+        for cursor,step,armed,expected,resume in (
+                ('advance-to-regular','route',None,['advance-to-regular'],True),
+                ('simulate-entire-preseason','waiting','simulate-entire-preseason',
+                 ['advance-to-regular'],False),
+                ('simulate-entire-preseason','waiting','simulate-entire-preseason',
+                 ['advance-to-regular'],True)):
+            with self.subTest(cursor=cursor,resume=resume):
+                d=full.Driver.__new__(full.Driver)
+                d.s={'cursor':cursor,'step':step,'armed':armed,'year':8,'expected':expected}
+                d.resuming=resume
+                d.cfg={'display_base':2026}
+                d.graph=mock.Mock(return_value={'advance-to-regular':('regular-hub',)})
+                d.drain_archive=mock.Mock()
+                d.persist=mock.Mock()
+                d.click=mock.Mock()
+                def stable(names,*args,**kwargs):
+                    self.assertIn('same-year-regular-week-one',names)
+                    return 'same-year-regular-week-one',object()
+                d.stable=mock.Mock(side_effect=stable)
+                d.checkpoint=mock.Mock(side_effect=lambda current:
+                    'Reg' if current=='regular-hub' else None)
+                d.save=mock.Mock(side_effect=full.Wait('stop before any save input'))
+                with self.assertRaisesRegex(full.Wait,'stop before any save input'):
+                    d.loop()
+                d.click.assert_not_called()
+                self.assertEqual((d.s['cursor'],d.s['step'],d.s['armed'],d.s['save']),
+                                 ('regular-hub','save-entry',None,'Reg'))
+                self.assertEqual(d.s['year'],8)
+
+    def test_preseason_route_does_not_offer_week_one_without_explicit_resume(self):
+        d=full.Driver.__new__(full.Driver)
+        d.s={'cursor':'advance-to-regular','step':'route','armed':None,'year':8}
+        d.resuming=False
+        d.cfg={}
+        d.graph=mock.Mock(return_value={'advance-to-regular':('regular-hub',)})
+        d.drain_archive=mock.Mock()
+        d.persist=mock.Mock()
+        d.click=mock.Mock()
+        d.checkpoint=mock.Mock(return_value=None)
+        d.stable=mock.Mock(side_effect=full.Wait('no matching modal'))
+        with self.assertRaisesRegex(full.Wait,'no matching modal'):
+            d.loop()
+        d.stable.assert_called_once_with(('advance-to-regular',))
+        d.click.assert_not_called()
+        self.assertEqual(d.s['cursor'],'advance-to-regular')
 
     def test_owner_hub_footer_fallback_requires_owner_anchors_and_exact_action(self):
         d=full.Driver.__new__(full.Driver)

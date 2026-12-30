@@ -5,7 +5,7 @@ int main() {
     constexpr unsigned stock[22]={0,0,0,45,30,25,0,10,0,25,42,42,35,35,35,35,65,50,50,0,0,0};
     unsigned checked=0;
     for(unsigned pos=0;pos<22;++pos) {
-        const unsigned raised=pos==4||pos==10||pos==11||pos==12?15u:pos==5||pos==9||(pos>=13&&pos<=18)?5u:0u;
+        const unsigned raised=pos==1?10u:pos==4||pos==10||pos==11||pos==12?15u:pos==5||pos==9||(pos>=13&&pos<=18)?5u:0u;
         if(BasePercent[pos]!=stock[pos]+raised)return 1;
         unsigned prior=8000;
         for(unsigned inj=0;inj<100;++inj) {

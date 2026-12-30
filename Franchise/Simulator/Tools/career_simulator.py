@@ -58,7 +58,7 @@ def native_save_prompt(ocr,frame):
 
 
 def eligible(cfg):
-    return (cfg.get('detail')=='reg-post' and not cfg.get('finish_offseason')
+    return (cfg.get('detail') in ('reg-post','all') and not cfg.get('finish_offseason')
             and cfg.get('first_year',-1)+cfg.get('seasons',0)==30
             and cfg.get('save_mode')=='overwrite-current')
 
@@ -234,3 +234,4 @@ class CareerDriver(full.Driver):
 if __name__=='__main__':
     full.Driver=CareerDriver
     sys.exit(full.main())
+

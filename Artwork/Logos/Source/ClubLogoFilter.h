@@ -57,8 +57,8 @@ struct CacheEntry {
     IDirect3DTexture9* texture=nullptr;
     std::size_t bytes=0;unsigned long long stamp=0;
 };
-constexpr unsigned CacheCount=24;
-constexpr std::size_t CacheBudget=40u*1024u*1024u;
+constexpr unsigned CacheCount=64;
+constexpr std::size_t CacheBudget=16u*1024u*1024u;
 CacheEntry cache[CacheCount]{};
 std::size_t cacheBytes=0;
 unsigned long long clockUse=0;

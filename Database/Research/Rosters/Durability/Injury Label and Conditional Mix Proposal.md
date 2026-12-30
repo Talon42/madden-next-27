@@ -1,0 +1,93 @@
+# Injury names and conditional type mix — proposed two-stage design
+
+Research only, 2026-12-27. Read alongside [Franchise Injury Mix](Franchise%20Injury%20Mix.md), [native mechanics](README.md), [229 native records](injury_types.csv) and [NFL reference](NFL%20Injury%20Reference.md). No changes approved or installed. INJ-01a/b, INJ-02; protect ROS-01, CAP-03/05, PRG and SIM statistical outputs.
+
+## Question and established baseline
+
+Separate the *diagnosis label and relative type distribution* from the probability of getting hurt, the native duration, and actual missed games. SIM053 (30 seasons) has 52,046 regular-season accepted Quick Sim candidates. SIM048 and another independent 15-year run show essentially the same duration pattern. One event is a candidate accepted before recurrence, not necessarily a new independent injury episode. Preserve occurrence, selection class, group, recovery flag, exact INJL and terminal outcome until a different experiment is explicitly approved.
+
+| Native availability class | Code | SIM053 count/share | Stage 1 / Stage 2 target |
+|---|---|---:|---|
+| Brief, can return | 11–22 | 25,088 / 48.20% | Exact unchanged |
+| Out for game | 23 | 9,135 / 17.55% | Exact unchanged |
+| 1–2 displayed weeks | 24–63 | 11,632 / 22.35% | Exact unchanged |
+| 3–4 displayed weeks | 64–103 | 3,155 / 6.06% | Exact unchanged |
+| 5–12 displayed weeks | 104–253 | 2,322 / 4.46% | Exact unchanged |
+| Out for season | 254 | 695 / 1.34% | Exact unchanged |
+| Career ending | 255 | 19 / 0.037% | Exact unchanged |
+
+Native catalog severity classes 0/1/2/3/4/5/6 normally yield code11–19/20–21/23/24–103/104–253/254/255 respectively. Default 10,000-point severity lottery weights 0/6650/1950/775/475/140/10; do not substitute these for observed outcomes because selected role promotion, facility, and class/group fallback affect the realization. The native type selector draws uniformly within each populated severity/body cell (229 records, 76/84 cells) and falls back to earlier class when empty. Native recovery flag controls TGH effects; differently flagged records cannot be freely traded without an availability test. Same-group recurrence may retain the old type ID and extend its duration. Body groups also control working ratings; no cross-body relabeling to fabricate NFL prevalence.
+
+### Real-world calibration references (not exact corresponding game categories)
+
+2022–24 public injury/roster/snap panel, 101,191 eligible player-games: 15.54% supported injury absence, 9.65 per team-game. Among 3,152 observed absence spells, 1 game 1,046, 2–3 750, 4–6 534, seven+ 822; 2,023 censored at a boundary. Bracketed subset 1,129 spells 46.1/30.5/18.0/5.4%; this favors recoveries observable in season. No zero-missed-game events sampled. Latest-report single-label subcohort:
+
+| Observed actual loss | Sample single-label N | Region shares (reference, not desired native lottery weights) |
+|---|---:|---|
+| One game | 914 | concussion 18.2%, knee14.4%, ankle13.0%, hamstring11.5% |
+| Two-three | 629 | ankle19.1%, hamstring18.9%, knee15.7%, concussion9.4% |
+| Four-six | 321 | knee21.5%, hamstring18.7%, ankle13.4% |
+| Seven+ | 309 | knee25.9%, ankle12.6%, hamstring9.4%, shoulder8.4% |
+
+NFL EHR 2015–18 lower-body injury study separately finds knee29.3%, ankle22.4%, thigh17.2%, foot9.1% among lower-body injury cases; common diagnoses are hamstring, lateral ankle, adductor, high ankle and MCL injuries. Median calendar days for lateral ankle 5 (IQR1–13), hamstring11 (4–21), high ankle21 (10–41), Achilles rupture244 (230–288), isolated ACL tear290 (245–343). Days to full participation, not calendar weeks of football missed. The 2025 NFL briefing reports lower strain incidence, so older incidence figures are not a 2026 absolute quota. Sources: [Mack et al. EHR](https://pubmed.ncbi.nlm.nih.gov/32485114/), [NFL 2025 briefing](https://www.nfl.com/playerhealthandsafety/health-and-wellness/injury-data/2025-season-key-takeaways), [2021–22 lower-extremity game study](https://doi.org/10.1177/23259671241265378), [nflverse injury dictionary](https://nflreadr.nflverse.com/articles/dictionary_injuries.html).
+
+Madden's 17,077 stable-club week-coded candidates in SIM053 yield 47,811 nominal weeks but just37,354 subsequent scheduled team-game opportunities inside those windows, with some positive box production despite injury. Do not equate weeks and games missed, or absence of a particular statistic with injury absence. Use actual eligibility and later participation, exclude byes/trades/releases/noninjury scratches and repeated same-body episodes.
+
+## Stage 1 — correct names, not duration
+
+Use exact ID and actual saved-duration outcome, not a global shared string or vague severity name. Proposed label-only first arm below; alternatives remain **proposals**, not clinical assertions or new native diagnoses. Ensure all display sites (report, news, overlay and legacy saves) use the same bounded status. No ID, class, group, recovery flag, assignment, duration, rating or file-layout changes. Where body group/name disagrees, confirm native contact/affected-rating group before naming; hold if unknown.
+
+| Current verified label, native IDs / class | Proposed presentation and rationale |
+|---|---|
+| Hip bursitis 19/59 (0/1; temporary), 105 (2 game out), 139 (3 1–4wk), native *head* group11 | Do not describe these as a concussion. Replace implausible chronic bursitis for confirmed head/face-category slots only with broad "Facial injury" (brief/game out), "Head/neck injury" (carryover). If contact/working group cannot verify region consistently in both modes, use "Injury (evaluation)" and show status; do not reinterpret hip as head trauma solely from text. High-priority investigation: 3,092 all candidates; 2,409 same-game, 556 1–2wk. |
+| Back spasms 6/42/85 (0/1/2, native upper-arm group1), 128 (3, ankle-like group0 flag1) | For exact group0 class3 ID128, after confirming ankle-region semantics, label "Ankle sprain" (same group/class/flag as126). Keep genuine back-region injuries; for 6/42/85 only if group1 confirmed, use broad "Upper-arm strain" rather than back spasms. 2,490 combined, 2,060 same-game. |
+| Broken toe 47/90 (1/2, group3 flag0) and131 (3, group3 flag0) | If group3 elbow confirmed, these are mismapped slots: "Elbow injury" for temporary/game-out and "Elbow sprain" for 1–4wk (other exact group3 entries46/89 have sprain text). If actually toe region, replace only brief 47/90 with "Toe injury"/"Toe sprain"; retain class3 fracture if supported. Never apply blanket toe-fracture deletion. 2,201 all; 1,025 1–2wk and307 3–4wk. |
+| Low ankle sprain 0/36/81/126, high ankle 82/127/157 | Keep exact existing short-to-multi-week statuses; "Ankle sprain" vs "High ankle sprain". 876 high ankle labels 1–2wk and262 3–4wk. Longer ankle fractures 158/159 class4 and189/190 class5 stay distinct. |
+| Hamstring 24/69/115/148 (classes0–3), torn hamstring180/213 (4/5) | Modern consistent "Hamstring strain"/"Hamstring tear" with separate native status; retain same-day possible mild strain and multiweek class3; keep serious tear class4/5. Never treat ordinary strain as equivalent to a complete rupture. |
+| Knee bruise20/62/108/142; MCL64/110/144; ACL61/107/141; partial ACL172 (class4) and203(class5); complete ACL202/225(class5/6) | "Knee contusion", "MCL sprain", "ACL sprain (not complete tear)", "Partial ACL tear", "ACL tear"; maintain native durations/status. No short-duration complete ACL tear. A saved terminal recurrence can retain older name: display actual terminal status independently. |
+| Turf toe50/94/133 (class1/2/3) | "Turf toe" fits low-to-moderate and longer cases; keep. 133 initially produced 1–4wk only (451 ordinary weekly candidates); recurrence may extend. NFL public series median28 calendar days, IQR20.25–42 ([study](https://pmc.ncbi.nlm.nih.gov/articles/PMC7047292/)). |
+| Shoulder strain33/78/124/156; dislocation77/123; shoulder tear187/219; cuff218 | Keep strain, dislocation, tear distinct. "Shoulder injury" broad label for brief dislocation if severity/status uncertain; do not turn a dislocation into a guaranteed same-day clearance. |
+| Concussion103 (class2 code23, group5 flag0),137 (class3 code24–103 same group/flag),198 (class5 terminal254),223 (class6 terminal255) | "Concussion — out for game"; "Concussion protocol" / estimated unavailable window (not fixed medical clearance); terminal separate "Concussion — out for season/career" only for exact selected existing IDs or clear diagnosis. Existing 614 labels, 98 game-out +434 weekly +82 terminal; 137 initial1/2/3/4wk149/205/54/26. Don't rename generic head injury to concussion. |
+
+This is a naming/metadata audit. Some original categories are strikingly inconsistent with native group, so a pure name correction can **change apparent category prevalence without changing any injury exposure or absence**. Count original IDs both before and after mapping; maintain lookup old ID→new display label + current duration/status, then recompute baseline label counts. Do not count this stage as successful probability calibration.
+
+Concussion-specific modern behavior is a separate gated proposal. NFL protocol removes diagnosed players, individualized clearance without set deadline and independent neurological confirmation. NFL EHR 2015–20 median return nine days, 59% missed one scheduled game or more, no same-day return. Compare game-origin 2022–24 totals149/152/129 (55.0/55.9/47.4 per100 games) versus SIM053 7.52 labels per100 games. Native label/body mismatch and generic random group mechanism mean this gap is not a licence to assign concussion to unrelated injuries. Official [NFL protocol](https://www.nfl.com/playerhealthandsafety/resources/for-medical-professionals/concussion-protocol-return-to-participation-protocol), [surveillance](https://www.nfl.com/playerhealthandsafety/health-and-wellness/injury-data/injury-data), [EHR return timing](https://pubmed.ncbi.nlm.nih.gov/36315827/). If protocol behavior is later approved, apply to verified diagnosis and ensure no same-day return, not a probability-only label patch.
+
+## Stage 2 — conditional type weights after Stage 1
+
+Keep accepted occurrence/type-class/body/recovery strata and exact sampled INJL fixed. Preserve each existing flag's probability mass within a given class/body cell; use the already-existing selector RNG draw to choose eligible same-class/same-group/same-flag slots, not another random call. Test weight mechanism for exact finite-rank / RNG resolution and unbiased rounding; do not promise arbitrary fractional weights with existing small uniform rank. Retain exact fallback when group/class empty. If safe weighting is not possible without new draws or recurrence/metadata changes, hold or use only verified label-slot allocation. Do not touch 4/5/6 longer/terminal cells during first weighting experiment. Explicit weights below are **moderate initial game-design targets**, not actual diagnosed NFL proportions. They are per condition, not across all injuries:
+
+| Existing class, group, recovery flag | Current conditional uniform over exact IDs | Proposed initial conditional allocation (%) |
+|---|---|---|
+| Class1 group8 flag0, 67/68/69/70/71/72 | each16.7: leg cramp / groin / hamstring / quad contusion / quad strain / abdominal | 10 / 20 / 30 / 15 / 15 / 10 |
+| Class2 group8 flag0, 114/115/116/117/118 | each20: groin / hamstring / quad contusion / quad strain / abdominal | 20 / 35 / 15 / 20 / 10 |
+| Class3 group8 flag1, 148/149/150 | each33.3: hamstring / quad strain / abdominal | 50 / 30 / 20 |
+| Class3 group0 flag1,126/127/128 | each33.3: ankle / high ankle / back spasms | After verified ID128 ankle rename: 40 / 40 / 20; total60% ankle sprain,40% high ankle. |
+| Class3 group7 flag0,143/144 | each50: knee bursitis/MCL sprain | 30% / 70%, only if group7 actual knee semantics. |
+| Class3 group7 flag1,142/145/146/147 | each25: knee bruise/PCL sprain/strained knee/pulled groin | 20/15/40/25; retain group7 flag mass, confirm groin-slot identity before adjusting. |
+| Group3 IDs47/90/131 or group11 IDs19/59/105/139 | many cells sparse, 131 and19/59 have no alternate same-cell slot | Do not claim we can reduce total body-cell incidence from within-cell allocation. Phase1 label fit only; retain probability mass. |
+| Class2/3 concussion103/137 and terminal198/223 | Existing exact IDs, different body from clinical head | NO increase/redistribution until true diagnosis state/body/return evidence. |
+
+Interpret target all-type changes relative to reclassified baseline: lower overrepresented specific bursitis/spasm/toe-fracture labels, increase hamstring/ankle/MCL in matched cells; cautiously aim for 25–50% reductions in old overrepresented labels *where eligible alternatives exist*, never force the numeric reductions across unsupported cells. Existing label counts above should be reported side-by-side against the Stage1 ID mapping result, then Stage2 counts. Within-body weighting cannot change a body's total share; NFL cross-region frequencies may require a separately approved body selection policy, which affects recurrence and working skill and thus is deliberately excluded now.
+
+Assess conditional composition using actual observed completed loss spells (0,1,2–3,4–6,7+ plus terminal, censored boundaries explicit) rather than targeting nominal displayed windows. Prefer a conservative 25% blend from the compatible baseline distribution toward observed reference category fractions, projected onto permitted same-group/class/return cells. Retain uncertainty for zero-missed-game mix, sparse/terminal cases, actual return to game and recurrence.
+
+## Validation and guardrails
+
+Stage1: exact replay of archived accepted events and displayed ID-status mapping; accepted count, RNG order, native injury IDs/codes/body/return and every save value identical. A save with old persistent type + extended duration must still show correct current outcome. Stage2: paired deterministic event fixtures preserve occurrence and sampled duration/class/recovery/group; verify recurrence, work-rating/TGH branch, actual IGAM/INJY writes, short QB opportunity, role promotion, PINJ/PIRA, IR/roster/cap and career end. In live independent 15/30-year runs, distinguish new episodes vs accepted redraw/recurrence, actual same-game return/no return, injury-attributed missed eligible games, and stage/terminal boundaries. INJ-01a 14.0–15.3 healthy opener games played; INJ-01b 35–55% complete17, preserve existing approved targets; original SIM05315.599/57.14% all-cause is slightly too available. Do not retune INJ/STA/TGH, total injury probability, terminal absence, or advance/cap guard in this diagnosis experiment. Account for existing injuries, byes and authority-controlled roster actions. Neither stage is a medical simulation nor a fixed recovery guarantee.
+
+Reproduction: prior exact SIM053/SIM048 logs, all150 verified save checkpoint SHA and existing native catalog/source pins are documented in Franchise Injury Mix.md. SIM054 log also exists but no supplemental census was generated in this research-only pass. All proposed mappings and weight doses remain pending explicit approval, independent scope verification and native validation.
+## Direct duration comparison: what can and cannot be lined up
+
+| Population / definition | Zero further games | Short | Moderate | Long | Terminal |
+|---|---:|---:|---:|---:|---:|
+| SIM053 all52,046 accepted type candidates, *nominal code* | 65.76% (<24, temporary/out-for-game) | 22.35% 1–2 listed weeks | 6.06% 3–4 listed weeks | 4.46% 5–12 listed weeks | 1.34% season,0.037% career |
+| SIM053 only17,823 week-plus/terminal *candidates* | Excluded by definition | 65.26% 1–2 listed weeks | 17.70% 3–4 listed weeks | 13.03% 5–12 listed weeks | 3.90% season,0.107% career |
+| NFL panel all3,152 supported absence spells, observed actual missed games | Excluded by definition | 33.19% one;23.79% two-three | 16.94% four-six | 26.08% seven+ | Not observed; terminal unknown |
+| NFL panel1,129 fully bracketed same-team snap-return spells | Excluded by definition | 46.15% one;30.47% two-three | 17.98% four-six | 5.40% seven+ | Not observed; selected shorter recoveries |
+| 2021–22 public lower-body in-game case sample717, actual subsequent missed games | 27.62% | 24.97% one-two | 22.32% three-six | 25.10% seven+ | Not established |
+| Same 2021–22 sample519 cases with subsequent missed games | Excluded by definition | 34.49% one-two | 30.83% three-six | 34.68% seven+ | Not established |
+
+The zero-Madden column means **initially no nominal carryover**, not guaranteed actual recovery. The NFL public study includes lower extremity only and misses brief unreported events; the full reported panel counts actual supported injury absences in roster opportunities, not the injury incident sample. In that panel 2,023 of3,152 were censored, including761 of822 seven-plus; complete-case distribution is substantially selected toward quick recovery. This is why game apparently high short-duration percentage cannot be matched directly to either NFL denominator. In particular, season-ending NFL injuries near final game may miss only one or even no remaining game, retirement need not be due to injury, and injury career end cannot be determined from the absence data. No medical-record all-body zero-duration or terminal rate was established. Exact cached spell outputs aggregate 1/2–3/4–6/7+, so a 1/2/3–4/5–12/13+ actual-game breakdown cannot responsibly be inferred without reprocessing the retained weekly data. Existing exact audited input is [NFL Availability](NFL%20Availability.md) and [spell CSV](NFL%20Availability%20Spells%202022-24.csv); source [nflverse injury reports](https://nflreadr.nflverse.com/reference/load_injuries.html), [weekly rosters](https://nflreadr.nflverse.com/reference/load_rosters_weekly.html), [schedule](https://nflreadr.nflverse.com/reference/load_schedules.html), [snap participation](https://nflreadr.nflverse.com/reference/load_snap_counts.html). The zero-inclusive lower-body cohort is [Venishetty et al., 2024](https://doi.org/10.1177/23259671241265378).
+
+Practical next benchmark: collect Madden actual supported eligible absence spells under *the identical definitions*, including zero-later-loss for each confirmed new onset, and separate current-game exit/return, missed future games, censoring, recurrence, off-season recovery, season-end and career end. Compare both zero-inclusive onset cohort and positive-time-loss-only cohort. Until then, use NFL reference as broad directional evidence for longer real absence tails and keep native duration lottery unchanged in the two diagnosis-only stages.

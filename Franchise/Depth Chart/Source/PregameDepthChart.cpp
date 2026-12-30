@@ -82,6 +82,7 @@ constexpr unsigned LiveChart=0x54484344, Players=0x59414c50;
 #endif
 #ifdef MADDEN_MARKET_PRIORITY_TRIAL
 #include "MarketPriority.inl"
+#include "RenewalBudgetTrial.inl"
 #endif
 bool ReadChart(unsigned table,unsigned team,Chart* chart) {
     constexpr char open[]="declare \x8a cursor for select * from \x8c where ('DIGT' = \x85)\n";
@@ -483,6 +484,7 @@ void TryInstall() {
 #endif
 #ifdef MADDEN_MARKET_PRIORITY_TRIAL
     if(installed) Gameplay::LogComponent(L"market-priority",MarketPriority::Install()?L"Automated UFA resolution guard armed.":L"Signature or attachment failed. Stock UFA retained.");
+    if(installed) Gameplay::LogComponent(L"renewal-budget-trial",RenewalBudgetTrial::Install()?L"Expired-renewal dynamic budget trial armed.":L"Signature or attachment failed; stock renewals retained.");
 #endif
     if(auto* f=Open()) {
         std::fprintf(f,"=== Pregame CPU depth-chart development canary: hook %s (%ld); target RVA 3450C0; candidates precede native matchup prep ===\n",rc==NO_ERROR?"armed":"failed",rc);

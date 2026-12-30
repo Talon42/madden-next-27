@@ -178,8 +178,9 @@ class OCR:
         # still fail. Never accept a fuzzy match.
         for box,scale,masked in (((812,218,1080,245),2,False),
                                  ((812,218,1080,245),3,True),
+                                 ((812,218,1080,245),3,False),
                                  (FIELD,2,False),
-                                 ((800,205,1410,253),3,False)):
+                                 ((800,205,1410,253),3,False), ((800,205,1410,253),4,False), (FIELD,4,False), (FIELD,5,False), ((800,205,1410,253),5,False), ((800,205,1410,253),6,False)):
             try:
                 text=''.join(c for row in self.read(frame,box,scale,mask=masked)
                              for c in row['text'] if not c.isspace()).upper()
@@ -198,9 +199,16 @@ class OCR:
     def current_names(self,frame):
         # Only the Current File line, never the selected list entry.
         # A mistyped but readable first result must not suppress the mask.
-        box=(809,272,1397,305)
         seen=set()
-        for masked,scale in ((False,2),(True,3),(False,3)):
+        # Different output resolutions change the name's glyph extents.
+        # Every alternative remains strictly on the Current File value row,
+        # never the editable Save As field or selected list entry.
+        for box,masked,scale in (((809,272,1397,305),False,2),
+                                 ((809,272,1397,305),True,3),
+                                 ((809,272,1397,305),False,3),
+                                 ((810,268,1200,312),False,2),
+                                 ((810,268,1200,312),False,3),
+                                 ((809,268,1397,315),False,3)):
             name=' '.join(r['text'] for r in self.read(frame,box,scale,mask=masked)).strip()
             getattr(self,'filename_ocr',{})[f'current-{scale}-{int(masked)}']=name[:80]
             if (re.fullmatch(r'[A-Za-z0-9 _-]{1,30}',name)
@@ -687,8 +695,24 @@ class Driver:
 
     def owner_notice(self,frame):
         native=route.owner_notice(frame,self.refs['owner-relocation'].image)
-        if native or not self.remote_lowres():
+        if native:
             return native
+        # Remote 800x600 D3D uses the same informational relocation text
+        # and single OK button; keep all exact labels and black anchors.
+        if ((self.native_host_raster(frame) or
+             (self.remote_lowres() and frame.size==probe.SIZE and
+              self.w.class_name(self.owner[0])=='D3D Window'))
+                and self.native_black(frame,((800,520),(1240,520),(810,600),(1238,600)))):
+            boxes=((600,395,1460,450),(600,455,1460,505),(600,505,1460,565))
+            lines=tuple(self.ocr_text(frame,box) for box in boxes)
+            if (self.ocr_text(frame,(90,95,900,150))=='OWNERMENUOWNERSBOX' and
+                re.fullmatch(r'THE[A-Z]+HAVERELOCATED',lines[0]) and
+                re.fullmatch(r'TO[A-Z]+ANDBECOME',lines[1]) and
+                re.fullmatch(r'THE[A-Z]+',lines[2]) and
+                self.native_labels(frame,(((930,625,1120,675),('OK','0K')),))):
+                return (1024,646),sim.sha('|'.join(lines).encode('ascii'))
+        if not (self.remote_lowres() or self.native_host_raster(frame)):
+            return None
         # This specific one-button coach departure notice is informational.
         # Never dismiss a staffing decision or accept a mixed-button modal.
         r,g,b=frame.getpixel((110,104))
@@ -697,7 +721,7 @@ class Driver:
         message=self.ocr_text(frame,(450,625,1600,670))
         if (self.ocr_text(frame,(90,99,865,145))=='OWNERMENUOWNERSBOX'
                 and self.ocr_text(frame,(477,429,704,474))=='HEADCOACH'
-                and self.ocr_text(frame,(1135,371,1471,411))=='SEASONRECORD'
+                and self.ocr_text(frame,(1135,371,1471,411)) in ('SEASONRECORD','SEASONRECORD00')
                 and re.fullmatch(r'[A-Z0-9]+COACH[A-Z0-9]+HAS(?:RESIGNED|RETIRED|BEENFIRED)',message)
                 and self.ocr_text(frame,(960,760,1090,802)) in ('OK','0K')):
             return (1024,780),sim.sha(message.encode('ascii'))
@@ -716,7 +740,46 @@ class Driver:
             return (r>120 and r>g+40 and
                     (a>110 and (a>c+30 or max(a,c,e)-min(a,c,e)<12)) and
                     compact(' '.join(row['text'] for row in self.ocr.read(frame,(1737,32,1813,73),3)))=='FILE')
+        if self.native_host_raster(frame):
+            # Sofia/HD borderless raster: verify the active Settings/File strip
+            # at the same normalized coordinates, with both exact captions.
+            r,g,b=frame.getpixel((1650,39))
+            a,c,e=frame.getpixel((1680,34))
+            return (r>120 and r>g+40 and r>b+40 and
+                    a>110 and (a>c+30 or max(a,c,e)-min(a,c,e)<12) and
+                    self.ocr_text(frame,(1459,35,1670,69))=='SETTINGS' and
+                    self.ocr_text(frame,(1737,32,1813,73))=='FILE')
         return False
+
+    def native_host_raster(self,frame):
+        # Only a verified Madden native presentation window (never another app
+        # or arbitrary desktop image) may use the independent raster fallback.
+        owner=getattr(self,'owner',None)
+        w=getattr(self,'w',None)
+        if not owner or w is None or frame.size!=probe.SIZE:
+            return False
+        l,t,r,b=owner[2]
+        return (r-l>=800 and b-t>=576 and 1.25<=(r-l)/(b-t)<=2.4 and
+                w.class_name(owner[0])=='Madden05NativePresentation')
+
+    @staticmethod
+    def native_red(frame,point,minimum=45):
+        r,g,b=frame.getpixel(point)
+        return r>minimum and r>g+30 and r>b+30
+
+    @staticmethod
+    def native_black(frame,points):
+        return all(max(frame.getpixel(xy))<=22 for xy in points)
+
+    def native_labels(self,frame,labels):
+        # Exact complete tokens, independently read at two scales. Only
+        # explicitly listed OCR variants are accepted (e.g. native OK/0K).
+        for box,expected in labels:
+            expected=(expected,) if isinstance(expected,str) else expected
+            if not any(compact(' '.join(row['text'] for row in self.ocr.read(frame,box,scale))) in expected
+                       for scale in (2,3)):
+                return False
+        return True
 
     def remote_lowres(self):
         owner=getattr(self,'owner',None)
@@ -726,6 +789,15 @@ class Driver:
     def matches_ref(self,frame,name):
         ref=self.refs[name]
         if ref.matches(frame):
+            return True
+        if self.native_host_raster(frame) and (self.native_modal_reference(frame,name) or
+                                                self.native_detailed_reference(frame,name)):
+            return True
+        # Verified remote D3D 800x600 depth chart has a different raster.
+        # Require the same five exact labels and the red title anchor.
+        if (name == 'depth-chart' and self.remote_lowres() and frame.size == probe.SIZE
+                and self.w.class_name(self.owner[0]) == 'D3D Window'
+                and self.native_detailed_reference(frame,name)):
             return True
         if not self.remote_lowres() or frame.size!=probe.SIZE:
             return False
@@ -764,6 +836,75 @@ class Driver:
                         return False
         return True
 
+    def native_detailed_reference(self,frame,name):
+        # Detailed optional offseason path: exact header, controls, and all
+        # existing native completion checkmarks; never substitute a year stage.
+        schedule={'schedule-before-rfa':((410,574,820,609),'RESTRICTEDFREEAGENTS'),
+                  'schedule-before-resign':((410,670,820,707),'RESIGNPLAYERS'),
+                  'schedule-before-ufa':((1295,574,1730,609),'FREEAGENTSIGNING'),
+                  'schedule-fa-open':((1295,670,1730,707),'REORDERDEPTHCHARTS'),
+                  'schedule-fa-complete':((1295,764,1730,810),'STARTNEWSEASON')}
+        if name in schedule:
+            ref=self.refs[name]
+            return (isinstance(ref,ScheduleReference) and None not in ref.progress and
+                    tuple(ref.mark(frame,box) for box in ref.marks)==ref.progress and
+                    self.native_red(frame,(110,104),minimum=125) and
+                    self.native_red(frame,(1650,39),minimum=125) and
+                    self.native_labels(frame,(((90,95,900,150),'OFFSEASONSCHEDULE'),schedule[name])))
+        hubs={
+            'rfa-player-hub':(((90,95,1090,150),'RESTRICTEDFREEAGENTS'),((120,146,445,190),'TEAMMANAGEMENT'),((420,146,745,190),'OFFERCONTRACT'),((230,1050,650,1108),'OFFSEASONSCHEDULE')),
+            'resign-player-hub':(((90,95,1090,150),'RESIGNPLAYERS'),((120,146,445,190),'TEAMMANAGEMENT'),((420,146,745,190),'SIGNPLAYER'),((230,1050,650,1108),'OFFSEASONSCHEDULE')),
+            'depth-chart':(((90,95,1090,150),'DEPTHCHART'),((230,1050,650,1108),'OFFSEASONSCHEDULE'),((1750,475,1970,550),'REORDER'),((1750,735,1970,810),'ASSIGN'),((1380,1050,1830,1108),'NEXTSEASON')),
+        }
+        return (name in hubs and self.native_red(frame,(110,104),minimum=125) and
+                self.native_labels(frame,hubs[name]))
+
+    def native_modal_reference(self,frame,name):
+        # Profile-specific text identities and controls, at existing normalized
+        # native geometry. Do not accept a generic warning or another modal.
+        if name=='tv-contract':
+            # Informational native TV offer: exact title, invariant TV pictogram,
+            # earned/amount/term lines and sole Continue (no offer selection).
+            body=self.refs[name].body
+            return (replace(body,anchors=body.anchors[1:2]).matches(frame) and
+                    self.native_black(frame,((800,520),(1240,520),(810,680),(1238,680))) and
+                    self.native_labels(frame,(((800,365,1250,420),'TVCONTRACT'),
+                    ((700,570,1350,614),'ALOCALTVCONTRACTWORTH'),((880,702,1168,752),'CONTINUE'))) and
+                    re.fullmatch(r'THE[A-Z]+HAVEEARNED',self.ocr_text(frame,(700,530,1350,575))) is not None and
+                    re.fullmatch(r'[0-9][0-9O]*MAYEARFOR[0-9]+YEARS?',self.ocr_text(frame,(700,610,1350,660))) is not None)
+        labels={
+            'preseason-confirm':(((900,365,1150,420),'WARNING'),((760,450,1300,505),'ADVANCETOTHEPRESEASON'),((920,558,1130,601),'YES'),((920,645,1130,688),'NO')),
+            'simulate-menu':(((910,297,1140,345),'SIMULATE'),((880,444,1170,483),'SIMULATEGAME'),((880,530,1170,568),'SIMULATEWEEK'),((840,615,1210,650),'SIMULATEPRESEASON'),((880,700,1170,740),'CANCEL')),
+            'regular-sim-menu':(((910,297,1140,345),'SIMULATE'),((880,444,1170,483),'SIMULATEGAME'),((880,530,1170,568),'SIMULATEWEEK'),((860,615,1190,650),'SIMULATESEASON'),((880,700,1170,740),'CANCEL')),
+            'playoff-sim-menu':(((910,297,1140,345),'SIMULATE'),((880,444,1170,483),'SIMULATEGAME'),((880,530,1170,568),'SIMULATEROUND'),((840,615,1210,650),'SIMULATEPLAYOFFS'),((880,700,1170,740),'CANCEL')),
+            'simulate-entire-preseason':(((700,418,1350,463),'SIMULATEENTIREPRESEASON'),((925,525,1125,566),'YES'),((925,614,1125,654),'NO')),
+            'simulate-entire-regular':(((700,418,1350,463),'SIMULATEENTIREREGULARSEASON'),((925,525,1125,566),'YES'),((925,614,1125,654),'NO')),
+            'simulate-entire-playoffs':(((700,418,1350,463),'SIMULATEENTIREPLAYOFFS'),((925,525,1125,566),'YES'),((925,614,1125,654),'NO')),
+            'advance-to-regular':(((720,370,1330,420),'ADVANCETOREGULARSEASON'),((800,485,1246,525),'YES'),((800,570,1246,610),'NO'),((800,654,1246,700),'PLAYERPROGRESSION')),
+            'trade-deadline':(((700,462,1350,520),'THETRADINGDEADLINEISWEEK6'),((600,525,1450,575),'THERECANBENOTRADINGAFTERTHEDEADLINE'),((930,634,1120,677),('OK','0K'))),
+            'confirm-owner-entry':(((780,390,1275,435),'ADVANCETOOWNERMODE'),((880,440,1170,491),'OFFSEASON'),((925,550,1125,595),'YES'),((925,632,1125,685),'NO')),
+            'post-no':(((780,390,1275,435),'ADVANCETOOWNERMODE'),((880,440,1170,491),'OFFSEASON'),((925,550,1125,595),'YES'),((925,632,1125,685),'NO')),
+            'coach-vacancies':(((825,420,1230,475),'LETCPUFILLALLOPEN'),((850,482,1210,530),'COACHPOSITIONS'),((930,589,1120,634),'YES'),((930,675,1120,720),'NO')),
+            'confirm-offseason':(((650,388,1410,434),'AREYOUSUREYOUWANTTOADVANCE'),((800,444,1250,490),'TOTHEOFFSEASON'),((910,550,1140,600),'YES'),((910,635,1140,685),'NO')),
+            'training-staff':(((910,285,1140,340),'WARNING'),((925,542,1125,590),'USERSIGN'),((925,630,1125,682),'CPUSIGN'),((925,717,1125,765),'CANCEL')),
+            'overwrite-confirm':(((900,330,1150,384),'OVERWRITE'),((750,420,1300,475),'DOYOUWANTTOOVERWRITE'),((960,585,1090,635),'YES'),((960,675,1090,725),('NO','N0'))),
+        }
+        prior={'confirm-start-season':'STARTOFNEWSEASON','confirm-new-season-after-fa':'STARTOFNEWSEASON',
+               'confirm-enter-rfa':'RESTRICTEDFREEAGENTS','confirm-enter-resign':'RESIGNPLAYERS',
+               'confirm-enter-ufa':'FREEAGENTSIGNING','confirm-depth-chart':'REORDERDEPTHCHARTS'}
+        if name in prior:
+            labels[name]=(((700,430,1350,470),'THISWILLSKIPALLOFFSEASONTASKS'),((700,489,1350,530),'PRIORTO'+prior[name]),((880,590,1160,635),'ACCEPT'),((880,675,1160,720),'CANCEL'))
+        if name not in labels:
+            return False
+        # The dark modal body must be present at symmetric non-text positions.
+        # Narrow staffing/vacancy modals have a separate verified interior.
+        pts=((800,520),(1240,520),(810,600),(1238,600))
+        if name in ('training-staff','coach-vacancies'):
+            pts=((770,520),(1278,520),(770,600),(1278,600))
+        if name=='advance-to-regular':
+            pts=((680,550),(1368,550),(730,640),(1318,640))
+        return (self.native_black(frame,pts) and self.native_labels(frame,labels[name]))
+
     def known(self,frame,name):
         if name=='camp' and self.remote_lowres():
             ref=self.refs[name]
@@ -774,6 +915,33 @@ class Driver:
             return (replace(ref,anchors=ref.anchors[1:]).matches(frame) and
                     self.ocr_text(frame,(92,102,674,140))=='SELECTDRILLPLAYER' and
                     self.ocr_text(frame,(1470,657,1877,687))=='SKIPTRAININGCAMP')
+        if name=='camp' and self.native_host_raster(frame):
+            ref=self.refs[name]
+            if ref.matches(frame):
+                return True
+            # The old text rasters differ at full native display resolution;
+            # preserve the non-text drill artwork anchor and all exact labels.
+            r,g,b=frame.getpixel((110,104))
+            a,c,e=frame.getpixel((1470,657))
+            return (r>125 and r>g+40 and r>b+40 and
+                    min(a,c,e)>100 and max(a,c,e)-min(a,c,e)<15 and
+                    replace(ref,anchors=ref.anchors[1:2]).matches(frame) and
+                    self.ocr_text(frame,(90,95,820,150)) in ('SELECTDRILLPLAYER','SELECTDRILLIPLAYER') and
+                    self.ocr_text(frame,(1470,657,1877,687))=='SKIPTRAININGCAMP' and
+                    self.ocr_text(frame,(126,146,420,185))=='TEAMMANAGEMENT' and
+                    self.ocr_text(frame,(423,146,705,185))=='STORYLINECENTRAL')
+        if name in ('file-screen','file-done') and self.native_host_raster(frame):
+            # Actual Sofia 2560x1440 frame and four alpha archived forms:
+            # the toolbar is absent, the Franchise field/table/three controls
+            # are fixed, and the header remains undimmed. Never accept a modal.
+            if self.refs[name].matches(frame):
+                return True
+            return (self.native_red(frame,(110,104),minimum=125) and
+                    self.native_black(frame,((1650,39),(1680,34),(650,470),(1400,470))) and
+                    self.native_labels(frame,(((90,95,820,150),'FILEMANAGEMENT'),
+                        ((590,205,810,250),'SAVEFILEAS'),((590,265,810,309),'CURRENTFILE'),
+                        ((802,399,970,442),'FRANCHISE'),((1350,1054,1580,1102),'SAVE'),
+                        ((310,1054,525,1102),'DONE'),((1670,1054,1900,1102),'DELETE'))))
         if name=='file-screen' and self.remote_lowres():
             ref=self.refs[name]
             if self.matches_ref(frame,name):
@@ -788,7 +956,7 @@ class Driver:
         if name=='file-done' and self.remote_lowres():
             # Match the full form and exact Done control, not a tooltip or modal.
             return self.known(frame,'file-screen') and self.ocr_text(frame,(310,1054,525,1102))=='DONE'
-        if name=='ufa-player-hub' and self.remote_lowres():
+        if name=='ufa-player-hub' and (self.remote_lowres() or self.native_host_raster(frame)):
             if self.matches_ref(frame,name):
                 return True
             # The 800x600 text is wider and left-shifted in the 30-day badge.
@@ -801,7 +969,7 @@ class Driver:
             red=lambda pt: frame.getpixel(pt)[0]>125 and frame.getpixel(pt)[0]>frame.getpixel(pt)[1]+40
             return (red((110,104)) and red((440,157)) and red((1200,159)) and
                     all(any(compact(' '.join(r['text'] for r in self.ocr.read(frame,box,scale)))==label
-                            for scale in (2,3)) for box,label in labels))
+                            for scale in (2,3,5)) for box,label in labels))
         if name=='same-year-pro-bowl':
             year=self.cfg['display_base']+self.s['year']
             return (self.known(frame,'pro-bowl') and not self.known(frame,'post-ready') and
@@ -821,7 +989,7 @@ class Driver:
             ref=self.refs[name]
             if self.matches_ref(frame,name):
                 return True
-            if self.remote_lowres():
+            if self.remote_lowres() or self.native_host_raster(frame):
                 stage='PRESEASON' if name=='preseason-hub' else 'SEASON'
                 phase=self.ocr_text(frame,(1440,411,1930,450))
                 red=lambda xy:frame.getpixel(xy)[0]>125 and frame.getpixel(xy)[0]>frame.getpixel(xy)[1]+40
@@ -855,7 +1023,7 @@ class Driver:
             # Retain the modal title geometry and require both exact round
             # labels plus the two expected button captions.
             if not replace(ref.body,anchors=ref.body.anchors[:1]).matches(frame):
-                if not self.remote_lowres():
+                if not (self.remote_lowres() or self.native_host_raster(frame)):
                     return False
                 # At 800x600 the native modal title raster differs from the
                 # reviewed reference. Keep strict geometry, title and all
@@ -872,7 +1040,8 @@ class Driver:
             round_name='SUPERBOWL' if name=='super-bowl-sim-menu' else 'PROBOWL'
             return (self.ocr_text(frame,(350,208,565,248))==round_name and
                     self.ocr_text(frame,(1440,411,1930,450))==f'{year}SEASON{round_name}' and
-                    self.ocr_text(frame,(916,539,1130,572))=='SIMULATEGAME' and
+                    (self.ocr_text(frame,(916,539,1130,572))=='SIMULATEGAME' or
+                     (self.native_host_raster(frame) and self.native_labels(frame,(((870,526,1178,586),'SIMULATEGAME'),)))) and
                     self.ocr_text(frame,(906,621,1146,664))=='CANCEL')
         if name in PLAYOFF_HUBS:
             modal=PLAYOFF_HUBS[name]
@@ -882,7 +1051,7 @@ class Driver:
             ref=self.refs[name]
             if self.matches_ref(frame,name):
                 return True
-            if self.remote_lowres():
+            if self.remote_lowres() or self.native_host_raster(frame):
                 round_name={'wild-card':'WILDCARD','super-bowl':'SUPERBOWL','pro-bowl':'PROBOWL'}[name]
                 year=self.cfg['display_base']+self.s['year']
                 red=lambda xy:frame.getpixel(xy)[0]>125 and frame.getpixel(xy)[0]>frame.getpixel(xy)[1]+40
@@ -890,7 +1059,8 @@ class Driver:
                         and (self.ocr_text(frame,(575,145,725,187))=='SIMULATE'
                              or compact(' '.join(r['text'] for r in self.ocr.read(frame,(575,145,725,187),3)))=='SIMULATE')
                         and self.ocr_text(frame,(345,202,565,250))==round_name
-                        and self.ocr_text(frame,(1440,411,1930,450))==f'{year}SEASON{round_name}'
+                        and (self.ocr_text(frame,(1440,411,1930,450))==f'{year}SEASON{round_name}'
+                             or (self.native_host_raster(frame) and self.native_labels(frame,(((1440,411,1930,450),f'{year}SEASON{round_name}'),))))
                         and self.ocr_text(frame,(1467,202,1930,245))=='GAMEOFTHEWEEK'
                         and red((110,104)) and red((583,157))):
                     return True
@@ -900,7 +1070,7 @@ class Driver:
             return (self.ocr_text(frame,SIMULATE_TAB)=='SIMULATE' and
                     any(r>g+12 and r>b+12 for r,g,b in
                         (frame.convert('RGB').getpixel(xy) for xy in ((583,157),(720,177),(590,155)))))
-        if name=='schedule-select' and self.remote_lowres():
+        if name=='schedule-select' and (self.remote_lowres() or self.native_host_raster(frame)):
             if self.matches_ref(frame,name):
                 return True
             r,g,b=frame.getpixel((110,104))
@@ -910,24 +1080,32 @@ class Driver:
                     and self.ocr_text(frame,(1500,1060,1790,1107))=='PLAYWEEK'
                     and self.ocr_text(frame,(492,413,965,462)) in ('AFCNORTH','NFCNORTH')
                     and self.ocr_text(frame,(1090,413,1565,462)) in ('AFCEAST','NFCEAST'))
-        if name=='owner-welcome' and self.remote_lowres():
+        if name=='owner-welcome' and (self.remote_lowres() or self.native_host_raster(frame)):
             if self.matches_ref(frame,name):
                 return True
-            return (self.ocr_text(frame,(700,271,1390,322))=='WELCOMETOOWNERSBOX'
+            return (self.native_labels(frame,(((700,271,1390,322),'WELCOMETOOWNERSBOX'),))
                     and self.ocr_text(frame,(440,349,1490,445))=='THISFEATUREINFRANCHISEMODELETSYOUBECOMETHEOWNEROFYOURFAVORITETEAM'
                     and self.ocr_text(frame,(605,640,1455,707))=='RENOVATEYOURSTADIUMORWORKWITHYOURCITYTOBUILDANEWONE'
                     and self.ocr_text(frame,(970,797,1080,841)) in ('OK','0K'))
+        if name=='offseason-hub' and self.native_host_raster(frame):
+            return (self.matches_ref(frame,name) or
+                    (self.native_red(frame,(110,104),minimum=125) and
+                     self.native_red(frame,(1650,39),minimum=125) and
+                     self.native_labels(frame,(((90,95,900,150),'OFFSEASONSCHEDULE'),
+                       ((1300,760,1720,805),'STARTNEWSEASON'),
+                       ((1300,675,1720,705),'REORDERDEPTHCHARTS'),
+                       ((420,575,815,605),'RESTRICTEDFREEAGENTS')))))
         if name=='owner-hub':
             ref=self.refs[name]
             if self.matches_ref(frame,name):
                 return True
-            if self.remote_lowres():
+            if self.remote_lowres() or self.native_host_raster(frame):
                 r,g,b=frame.getpixel((110,104))
                 if (r>125 and r>g+40
                         and self.ocr_text(frame,(90,99,865,145))=='OWNERMENUOWNERSBOX'
                         and self.ocr_text(frame,(660,351,850,389))=='FANSUPPORT'
                         and self.ocr_text(frame,(975,212,1225,254))=='SEASONRECORD'
-                        and self.ocr_text(frame,(1450,1060,1777,1105))=='OFFSEASONSCHEDULE'):
+                        and (self.ocr_text(frame,(1450,1060,1777,1105))=='OFFSEASONSCHEDULE' or self.native_labels(frame,(((1390,1055,1820,1105),'OFFSEASONSCHEDULE'),)))):
                     return True
             # Footer lettering can vary with focus or its highlight. Keep the
             # two undimmed Owner Box anchors and verify the exact action.
@@ -941,7 +1119,7 @@ class Driver:
                 return False
             if self.matches_ref(frame,name):
                 return True
-            if self.remote_lowres():
+            if self.remote_lowres() or self.native_host_raster(frame):
                 year=self.cfg['display_base']+self.s['year']
                 r,g,b=frame.getpixel((110,104))
                 if (r>125 and r>g+40
@@ -1626,11 +1804,11 @@ class Driver:
                 if current in ('confirm-owner-entry','owner-relocation') and 'owner-welcome' in self.graph()[current]:
                     expected=self.graph()[current]
                 retry_key=f'{self.s["year"]}:{current}'
-                if (getattr(self,'resuming',False) and current=='simulate-entire-preseason'
+                if (current=='simulate-entire-preseason'
                         and self.s.get('armed')==current and expected==('advance-to-regular',)):
-                    # Back from an intervening screen can land on the normal
-                    # handoff or already at Week 1. Accept only the exact
-                    # expected year/week and do not resend preseason input.
+                    # The native handoff can already be at Week 1, including
+                    # after an intervening screen. Accept only the exact
+                    # expected year/week and never resend preseason input.
                     match,frame=self.stable((*expected,'same-year-regular-week-one'),
                                             timeout=WAITS[current])
                     if match=='same-year-regular-week-one':
@@ -1710,7 +1888,17 @@ class Driver:
             # The preseason hub may settle before the queued contract appears.
             # Keep the exact TV form eligible until we actually open Simulate.
             screens=('tv-contract',current) if current=='preseason-hub' else (current,)
+            if (current=='advance-to-regular' and self.s.get('armed') is None
+                    and getattr(self,'resuming',False) and wanted==('regular-hub',)):
+                # An unarmed saved route can still have missed the native
+                # confirmation after simulation. Accept only exact same-year
+                # regular Week 1; leave the usual Reg checkpoint path intact.
+                screens=('same-year-regular-week-one',current)
             ready=None if continuous else self.stable(screens)
+            if current=='advance-to-regular' and ready and ready[0]=='same-year-regular-week-one':
+                self.s.update(cursor='regular-hub',step='route',armed=None,saved=None)
+                self.persist()
+                continue
             if current=='preseason-hub' and ready[0]=='tv-contract':
                 self.s.update(cursor='tv-contract',step='route',armed=None,saved=None)
                 self.persist()
@@ -1965,6 +2153,24 @@ def initial(game,run,args,ocr):
                 'target': route.absolute_target(discovery.owner)}
 
 
+def latest_unpaired_run(root):
+    # A descriptive Run-* name need not sort by chronological order. Paired
+    # runs can only be resumed with explicit original plan and arm; do not
+    # let an old paused paired journal hijack the ordinary Resume menu.
+    candidates=[]
+    for folder in root.glob('Run-*'):
+        state_path=folder/'state.json'
+        cfg_path=folder/'run.json'
+        if (folder.resolve()!=folder or not state_path.is_file() or not cfg_path.is_file()
+                or state_path.resolve()!=state_path or cfg_path.resolve()!=cfg_path):
+            continue
+        if sim.jsonread(state_path)['step']=='complete' or sim.jsonread(cfg_path).get('paired_experiment'):
+            continue
+        candidates.append((state_path.stat().st_mtime_ns,folder.name,folder))
+    sim.need(bool(candidates),'There is no unfinished ordinary run to resume; paired runs require their original plan and arm')
+    return max(candidates)[2]
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--game',type=Path,default=PROJECT/'MaddenNext27')
@@ -2018,8 +2224,11 @@ def main():
                 d=SeedDiscovery(game,ocr,rules())
                 d.w=window;d.owner=target
                 hits=[name for name in ('camp','file-screen') if d.known(frame,name)]
+                stage=d.ocr_text(frame,(1440,411,1930,450))
+                match=re.fullmatch(r'([0-9]{4})(?:PRESEASON|SEASON)(?:WEEK[0-9]{1,2}|WILDCARD|SUPERBOWL|PROBOWL)',stage)
+                d.cfg={'display_base':args.base_year};d.s['year']=int(match[1])-args.base_year if match else -1
                 hits.extend(name for name in ('preseason-hub','regular-hub','wild-card',
-                            'super-bowl','pro-bowl','owner-hub') if d.refs[name].matches(frame))
+                            'super-bowl','pro-bowl','owner-hub') if d.known(frame,name))
             print(f'Madden focus and client geometry: {target[2]}, normalized {frame.size}. '
                   f'Verified franchise screen: {hits if hits else "none (rendering/route not verified)"}; no game input sent.',flush=True)
             return 0
@@ -2042,13 +2251,7 @@ def main():
             print(f'Wrote {report} ({seasons} seasons, {count} checkpoints).')
             return
         if args.resume and args.run is None:
-            candidates=[]
-            for folder in sorted(root.glob('Run-*'),reverse=True):
-                if folder.resolve()==folder and (folder/'state.json').is_file():
-                    if sim.jsonread(folder/'state.json')['step']!='complete':
-                        candidates.append(folder)
-            sim.need(bool(candidates),'There is no unfinished run to resume')
-            args.run=candidates[0]
+            args.run=latest_unpaired_run(root)
         run=(args.run or root/(time.strftime('Run-%Y%m%d-%H%M%S')+'-'+uuid.uuid4().hex[:6])).resolve()
         sim.need(run.parent==root,'Use a run directly under the simulator Runs directory')
         if args.resume:

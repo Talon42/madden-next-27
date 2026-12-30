@@ -41,6 +41,16 @@ def approved_runtime(runtime):
     """Old exact native proof plus explicitly approved exact successor, if present."""
     if SUCCESSOR_POLICY.is_file():
         successor=json.loads(SUCCESSOR_POLICY.read_text(encoding="utf-8-sig"))
+        if successor.get("schema")==4 and runtime==successor.get("priorRuntimeSha256"):
+            row=successor["evidence"]["previous_portrait_policy"]
+            archived=ROOT/row["path"]
+            require(archived.resolve().is_relative_to(ROOT.resolve()) and archived.is_file()
+                    and file_hash(archived)==row["sha256"],"Previous portrait approval changed")
+            prior=json.loads(archived.read_text(encoding="utf-8-sig"))
+            from portrait_successor import check
+            db=prior["database"]
+            require(db==successor["priorDatabase"],"Previous portrait DB mismatch")
+            return check(prior,runtime,db),db
         if runtime in {successor.get("runtimeSha256"),successor.get("acceptedRuntimeSha256"),successor.get("priorRuntimeSha256")}:
             from portrait_successor import check
             db=successor.get("database")

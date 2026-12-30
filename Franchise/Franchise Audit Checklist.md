@@ -1,6 +1,6 @@
 # Franchise Audit Checklist
 
-Madden NEXT 27 - PC Edition | Standard v2.8.3
+Madden NEXT 27 - PC Edition | Standard v2.8.4
 
 Acceptance standard: Use the metric IDs and targets here. A miss calls for diagnosis, not a new target. A test result or conversation does not replace the standard. Record the explicit decision and reason, then update the version, before changing a target. See Franchise/Franchise Audit Technical Guide.md for measurement and reporting. Use Franchise/Franchise Experiment History.md to log changes and their effects without changing this standard.
 
@@ -11,10 +11,10 @@ Acceptance standard: Use the metric IDs and targets here. A miss calls for diagn
 | Category | What it means | Checks |
 | --- | --- | --- |
 | HARD | Must pass when applicable | 26 |
-| TARGET | Current range; revisit after more runs | 38 |
+| TARGET | Current range; revisit after more runs | 39 |
 | MONITOR | Track; not a pass/fail limit | 16 |
 | PENDING | Range not yet set | 13 |
-| Total | Standard coverage, not a run score | 93 |
+| Total | Standard coverage, not a run score | 94 |
 
 | Period | What to look for |
 | --- | --- |
@@ -334,6 +334,35 @@ v2.5.0 decision: Add a provisional cap-usage benchmark to catch sustained oversp
 | MKT-04 | HARD | Signed amounts, bonuses and actual pay across rollover | Sample the accepted deal and saved annual pay/bonus schedule. Verify it persists, follows its schedule and handles cuts or trades correctly. |
 | MKT-02 | TARGET | Signable 80+ free agents at a single non-specialist position at camp | 0-2 clear; 3-4 review; 5+ holds sign-off until verified at Week 1. If 5+ persist at that position, fail this check. |
 | MKT-02b | PENDING | Cap room, dead money, 85+/90+ unsigned and cap-compliance cuts | Investigate by phase before reopening salary bands |
+| MKT-05 | TARGET | Original signed contract term mix, league and positional | Comparative NFL 2021–25 review bands below; route-separated, no hard gate until comparable coverage. |
+
+### MKT-05 | Original contract length distribution (Target, comparative review bands)
+
+v2.8.4 decision (2026-12-29): Jacob requested league-wide and positional signed-term targets before changing individual injury FA signings. Use verified 2021–2025 NFL contract-history original signed terms (8,899 ordinary veteran events: street FA, UFA and extensions; exclude drafted/UDFA initial contracts, tenders, practice squad and carryovers). Source: Over The Cap via [nflverse historical contracts](https://github.com/nflverse/nflverse-data/releases/tag/contracts), [dictionary](https://nflreadr.nflverse.com/articles/dictionary_contracts.html); exact retained source, route/usage splits and reproducible code in Franchise/Budgets/Research/NFL Contract Benchmarks/Veteran Follow-up/WorkingData/Term Study/Contract Term Benchmark.md. These are comparative reference targets, not mandatory quotas or a release blocker until equivalent transaction routes are confirmed. Keep all previous target values unchanged.
+
+| Position | n | NFL pooled 1 / 2 / 3 / 4+ years (%) | Observed annual range 1 / 2 / 3 / 4+ (%) |
+|---|---:|---|---|
+| League | 8899 | 74.2 / 18.4 / 4.9 / 2.5 | 73.2–76.3 / 16.5–20.4 / 3.0–5.8 / 2.3–2.7 |
+| QB | 408 | 74.5 / 18.4 / 2.7 / 4.4 | 70.3–79.5 / 15.4–25.3 / 1.1–6.1 / 2.2–7.7 |
+| HB | 624 | 76.3 / 19.4 / 3.2 / 1.1 | 69.8–83.6 / 12.3–22.8 / 2.2–5.4 / 0.7–2.3 |
+| WR | 1214 | 76.7 / 18.0 / 3.6 / 1.7 | 71.4–83.6 / 14.7–19.5 / 1.3–6.6 / 0.4–2.5 |
+| TE | 595 | 74.5 / 18.5 / 5.0 / 2.0 | 69.3–80.4 / 15.2–26.4 / 2.1–7.5 / 0.9–3.4 |
+| OT | 559 | 69.9 / 20.6 / 5.5 / 3.9 | 66.2–75.4 / 14.8–24.6 / 2.0–9.0 / 2.0–5.1 |
+| OG | 507 | 74.2 / 17.2 / 5.5 / 3.2 | 71.3–76.4 / 15.3–18.6 / 4.3–7.1 / 1.8–5.3 |
+| C | 352 | 74.1 / 17.6 / 5.4 / 2.8 | 68.6–81.2 / 10.1–22.8 / 2.5–7.2 / 1.4–3.8 |
+| Front seven (pooled) | 2406 | 74.4 / 18.0 / 4.9 / 2.6 | 73.0–76.3 / 15.6–20.1 / 2.2–7.4 / 1.6–3.5 |
+| Edge (reference) | 795 | 72.3 / 18.6 / 4.8 / 4.3 | 67.1–76.4 / 12.7–23.7 / 3.5–5.5 / 1.2–5.8 |
+| Interior DL (reference) | 850 | 74.0 / 18.9 / 5.1 / 2.0 | 70.6–76.7 / 16.3–20.8 / 1.9–8.4 / 0–3.4 |
+| Off-ball LB (reference) | 761 | 77.1 / 16.4 / 4.9 / 1.6 | 72.5–80.5 / 11.7–18.5 / 1.3–8.5 / 0.6–2.5 |
+| CB | 1137 | 75.8 / 18.1 / 4.6 / 1.5 | 72.8–79.0 / 16.2–18.9 / 1.4–6.3 / 1.0–2.0 |
+| S | 544 | 70.4 / 20.2 / 7.5 / 1.8 | 64.5–76.9 / 18.8–22.5 / 1.7–11.2 / 1.0–2.8 |
+| K | 199 | 67.3 / 21.1 / 6.0 / 5.5 | 63.4–75.8 / 15.2–25.5 / 2.6–9.8 / 0–12.9 |
+| P | 128 | 64.1 / 21.1 / 8.6 / 6.3 | 52.2–72.7 / 9.1–39.1 / 4.0–10.7 / 0–12.0 |
+
+- Report exact original lengths 1–7 as well as grouped 1/2/3/4+; PCON is original term, PCYL is remaining years, never substitute one for the other. Distinguish signing event distribution from Week 1 stock. In small position-route cells (including specialists and unmapped roles) report descriptive counts, not quotas; group Madden DE/DT/OLB/MLB as front seven until role crosswalk can be validated. NFL FB/LS and LT/RT/LG/RG reference splits are in the detailed research.
+- Separate rookie four-year initial drafted contracts, three-year initial UDFA contracts, tender/RFA, tags, extensions/re-sign, offseason UFA, street FA and in-season agreements. Trade carries existing contract unless a distinct new agreement is observed. Route shares (1/2/3/4+): SFA 79.9/18.6/1.3/0.1%; UFA 66.1/17.7/12.6/3.5%; extensions 10.7/17.2/29.0/43.2%. These drive implementation calibration; global pooled mix is secondary and route-composition sensitive. NFL securely dated regular-season UFA/SFA subset n1,139 is 70.1/28.4/1.5/0%, injury intent unknown. Actual min/base/signing bonus coverage incomplete: no numeric minimum/zero-bonus target.
+- Use three-season pooled event shares and annual individual counts, plus full 15/30-year equal-season and pooled event shares. Compare observed annual bands only for equivalent transaction/role/position cohorts; persistent misses warrant diagnosis, not forced signing quotas. Report original and remaining Week 1 stock separately: verified 2026 active-list matched n1,227/1,728 (71% coverage), original mix16.6/10.2/15.6/57.5%; sensitivity 18.9/11.3/18.2/51.5%. Provisional stock sanity check, not a target.
+- Existing matched SIM066 and SIM067 through2054 offseason FA observed n6,311: 4.8% one-year and46.6% four-plus; offseason UFA comparison differs in coverage/route mix but direction warrants native trace of asks, offered terms, accept/reject and actual PCON/PCYL/pay/bonus. MKT-03 and MKT-04 remain hard exact accounting. No tuning adjustment from these numbers alone.
 
 ## 12 Owner finances
 
@@ -377,3 +406,4 @@ v2.5.0 decision: Add a provisional cap-usage benchmark to catch sustained oversp
 ## How to report
 
 Default to a brief chat summary. If a saved report is requested, record the checklist standard version and build identifier in its header. Show each original target, whole-run mean, existing period means and trend; include five-season blocks, annual range and meaningful drift for progression and other recurring measures. Then list findings with IDs, first affected period and evidence. Keep draft entry, pro years 4-7 and the mature league separate. Missing evidence is Not tested, not Pass.
+

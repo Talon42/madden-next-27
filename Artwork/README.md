@@ -4,6 +4,50 @@ Replace newspaper banners, Xbox controller prompts, player and coach portraits, 
 below are relative to the Madden Mods repository root. No database settings
 or controller bindings are changed by editing a PNG.
 
+## Native archive compression
+
+Preserve each original DAT/TERF member's storage codec when editing existing
+assets. Codec 5 is native lossless compressed storage; codec 0 is raw storage.
+Do not silently switch a compressed member to raw just because the archive
+is a loose PC file. For a new appended member, document the chosen native
+codec and verify compatibility. Existing approved raw replacements remain
+valid only within their tested scope; migrate individually, not wholesale.
+
+- Use the original decoded asset as the authoring reference. Repack losslessly
+  with the original codec, native block structure/limits and accurate stored
+  and decoded lengths; preserve member IDs, alignment and unrelated members.
+- Verify that a stock no-op round trip is identical where practical and that
+  each modified member decodes byte-for-byte to the intended authored asset.
+  Keep all unmodified member payloads and compression metadata unchanged.
+- Native compatibility is more than offline decode parity: retain original scene IDs and codec-5 stock block structure for same-length authored scenes when the generic encoder fails native loading. Check fresh franchise creation, the first save and overwrite, management routes and a full annual rollover before staging expanded shared archives. Preserve original-size fallbacks only for verified compatible profiles.
+- Validate the exact archive/runtime pairing in the game before staging. For UI
+  scenes, check first entry, repeated entry, data refresh, controls, and memory
+  stability. For images, confirm the original image quality and intended size.
+- Codec 5 requires a final end-of-block symbol, a 1-bit end-of-stream
+  marker, and a bit-aligned 32-bit Adler-32 checksum of all decoded bytes.
+  Verify both the marker and checksum as well as the decoded size and data.
+  A decoder that stops at the expected size alone is insufficient: omitting
+  the footer crashed startup even for native-size, byte-identical logos.
+  Keep unchanged compressed members byte-identical. Recompute the checksum
+  whenever decoded bytes change; do not simply preserve an old footer.
+- Lossless archive compression is not texture compression. Do not reduce image
+  quality, alpha, resolution or change the decoded pixel format merely to
+  compress the archive. Smaller disk size is not proof of lower GPU usage.
+
+The Coach Team Information fix established why this matters: the same authored
+scene stored raw displayed stale news/reputation on re-entry; the original
+codec-5 representation with stock codebooks and a bounded two-block encoding
+preserved both through 20 repeated visits. This is evidence for preserving
+native storage behavior, not proof that every archive or allocation problem is
+fixed. Integrate and test codec-preserving writers before claiming coverage.
+
+
+## Native UI scene lifecycle
+
+Prefer authored native UI scene members loaded by the stock engine. If the same asset has multiple logical routes, preserve the original route identity, callback wiring and activation guards; verify each relevant context. Alternate native members may use a small scoped selector, but neither the selector nor the renderer should keep a relocated scene pointer or allocate a replacement scene on every visit. Use a safe stock fallback if validation fails and require the exact compatible archive/runtime pair for staging. Do not keep a legacy heap-clone fallback in the promoted build.
+
+The test build has demonstrated native Team Management and Coach Info refresh, and the six remaining UI categories (Roster Breakdown, Coach Management, Fantasy Draft, Offseason Skip, Sign Draft Picks and franchise Edit Player Information). These are acceptance results for the tested routes, not proof of every duplicate route or a 30-year resource soak. The Fantasy Draft freeze was independently fixed by expanding the native FDPL database capacity; see Database/README.md. Adopt the paired test sources and archive writers into the canonical build and verify a clean rebuild before retiring the experiment folders.
+
 ## Worked example: Chicago newspaper banner
 
 1. Export the current reference:

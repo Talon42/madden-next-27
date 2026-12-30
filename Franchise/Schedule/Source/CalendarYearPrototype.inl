@@ -51,7 +51,11 @@ static int __cdecl ActiveFranchiseYearText(char* dst,const char* fmt,unsigned le
     constexpr unsigned kFormatRva = Site==0x25c2a5 ? 0x43ed58u : 0x40ab44u;
     if(fmt!=reinterpret_cast<const char*>(engine+kFormatRva))
         return reinterpret_cast<Format>(engine+0x3fe1a4)(dst,fmt,legacy);
-    const unsigned visible=PresentationYear(legacy);
+    // Greatest Players: the selected career stats cursor fetches signed SEYR,
+    // not induction SEYR. Decode historical/wrapped and future years only here.
+    const unsigned visible=(Site==0x2706be)
+        ? (HasPresentedCalendar() ? CareerHistoryDisplayYear(legacy) : legacy)
+        : PresentationYear(legacy);
     static unsigned traces=0;
     if(traces<8) {
         ++traces;
@@ -245,6 +249,19 @@ static bool InstallCalendarYearPrototype(const unsigned char* base) {
        std::memcmp(base+0x41c6b8,acquiredFormat,sizeof acquiredFormat) ||
        !Readable(base+0x4c6bd8,2,base)) {
         PrototypeLog("player acquisition year signature mismatch",0x157a1b);return false;
+    }
+    // Exact Greatest Players bottom career-season branch; top induction is
+    // independent at RVA 270306. Original branch fetches SEYR from db10e0.
+    constexpr unsigned char greatestCareerYear[]={
+        0x8d,0x44,0x24,0x08,0x50,0x68,0xe0,0x10,0xdb,0x00,0x68,0xb0,0x65,0x81,0x00,0x6a,0x00,
+        0x66,0x89,0x0d,0xe4,0x10,0xdb,0x00,0xe8,0x07,0x58,0x04,0x00,0x8b,0x4c,0x24,0x18,
+        0x81,0xc1,0xd4,0x07,0x00,0x00,0x51,0x8d,0x54,0x24,0x20,0x68,0x44,0xab,0x80,0x00,
+        0x52,0xe8,0xe1,0xda,0x18,0x00,0x56,0x8d,0x44,0x24,0x2c,0x50,0x57,0xe8,0x3d,0xdb,0x18,0x00,
+        0x83,0xc4,0x28,0x5f,0x5e,0x83,0xc4,0x18,0xc3
+    };
+    if(!Readable(base+0x27068c,sizeof greatestCareerYear,base) ||
+       std::memcmp(base+0x27068c,greatestCareerYear,sizeof greatestCareerYear)) {
+        PrototypeLog("greatest-player career-season signature mismatch",0x2706be);return false;
     }
     const Site sites[]={
         {0x157a1b,0x28f3d0,reinterpret_cast<void*>(PlayerAcquisitionCardYear)},

@@ -31,4 +31,12 @@ ordering and alignment flags unchanged. See ../Playbooks/README.md.
 Mirrored data
 The review detects duplicates across verified player, coach, team, depth chart, owner-price, salary and frontend-team-name records. A single changed value may be propagated to verified peers. Conflicting edits are shown and never auto-resolved. Sync is not an insert/delete tool and does not copy identities or intentionally divergent data. Automation requires an explicit --sync-policy sync or --sync-policy no-sync together with --yes when a difference exists. Invalid roster links are rejected regardless of sync choice.
 
+Fantasy Draft capacity: the native franchise template FDPL (member 3) is
+an empty sparse table. Stock reserves 2,200 players; the modern opening
+pool has 2,381 club/free-agent identities. Tools/template_capacity.py
+raises the reserve to 4,096 during the normal CSV compile; it edits only
+the capacity and header CRC and rejects oversized or duplicate pools.
+No new game code or loose files are required. A fresh franchise is needed.
+Run python -B Database/Tools/test_template_capacity.py to check scope.
+
 When a CSV edit is a bad idea: changing a team ID to make a label work, replacing stadium asset IDs to rename a venue, changing a linked record only in one copy, or writing beyond a packed field. Keep IDs and unknown bytes intact; verify back to the exact edited member and use a fresh franchise to confirm native initialization.

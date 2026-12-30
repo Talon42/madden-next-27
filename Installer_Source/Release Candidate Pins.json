@@ -14,9 +14,9 @@
     },
     "data0/UIS_LIB_LOGO_SLIVERS.dat": {
       "asset": "super-bowl-artwork-0.bdelta",
-      "assetSha256": "d54685f104c5e0f10c0478898f0cafbfbaeb77b17c90e2b16cb3217652f4c1dc",
+      "assetSha256": "f59424f5fb753d641e860146ab98398ddaf84aa022d42d08d7d76e405e28c7cf",
       "expectedSha256": "23cd3601be5b398673fa1ca4f6f27fdf667da7ae32f9ecaa5f7be584669fb178",
-      "resultSha256": "182b63c44c7e6bf15f46ae553a64a6f941997453bcb7eaae8489796ae1bc71f0"
+      "resultSha256": "e615ff159d2f8e73716453a1c42c78a4ef2c3dd1dea2537eedd940866b8910fe"
     },
     "data0/UIS_LIB_PDAIMAGES.dat": {
       "asset": "ui-artwork-2.bdelta",
@@ -38,9 +38,9 @@
     },
     "data0/UIS_LIB_TEAM_LOGOS.dat": {
       "asset": "super-bowl-artwork-2.bdelta",
-      "assetSha256": "c6cc358b3b954239465fac82915146c8f881ed99fba8eb7dae4f3fdcc5afa080",
+      "assetSha256": "e8c3e7bea4865116e60d5408e34b6fdff732051f858678c92329fcb59410e5ec",
       "expectedSha256": "6d1215f554054372b43d5a5b81d9aec5cd997c679463375163a69eed76573680",
-      "resultSha256": "4f8a0ee0a1defa92ce98bbc3f7f55d5b50b5ba9da8dadd54f280566852d0bff0"
+      "resultSha256": "672b01b6e80c5db008c706cb659baa2416a1b981722a91f26912b55fc642b13d"
     },
     "data1/UIS_LIB_COACH_PORT.dat": {
       "asset": "coach-portrait-artwork-0.bdelta",
@@ -49,12 +49,12 @@
       "resultSha256": "4dbd51f39b9f88d2319255b0141f8cf413b6810e66dd0fa2ae07e917777f8b01"
     }
   },
-  "artwork_committed_generation": "g-2127d8a462f10105cfb7d26a185b4883f1c96e617abbef9cb4c607b5c0f090b3",
-  "artwork_committed_receipt_sha256": "2127d8a462f10105cfb7d26a185b4883f1c96e617abbef9cb4c607b5c0f090b3",
+  "artwork_committed_generation": "g-9078be86d5e86051bb249db178a1b568e40e17b636a3dabcd8a85f1ae6821f33",
+  "artwork_committed_receipt_sha256": "9078be86d5e86051bb249db178a1b568e40e17b636a3dabcd8a85f1ae6821f33",
   "artwork_compatibility_policies_sha256": {
-    "Native Appended Compatibility.json": "2a3c27a930acd5fd7864714b337a87121d52c4b499522d7f5b7a9cac190b37fa",
-    "Portrait Successor Compatibility.json": "1b333db49958f54bdd916b4af852b2ec7c47fef8c0337eb7e7f7e7188bd8f70c",
-    "UI Runtime Compatibility.json": "f89e68d02efe303f4a7ceedba284d15f08d65f6e2471af27b9a8aa2a7c446213"
+    "Native Appended Compatibility.json": "3d1c87a55aac61c9613916b23a37f32d7fee8a858b19663ffbbaed6f5008c40c",
+    "Portrait Successor Compatibility.json": "6502d9b7b95e142ed1fbd85bf71fa4109d577182c883e0a8beab724a9a16b76c",
+    "UI Runtime Compatibility.json": "c17e63d47ce0314ed7d608c004d06260326969e932b39112603afd70a97fb503"
   },
   "canonical_csv_count": 617,
   "canonical_source_current_sha256": {
@@ -85,14 +85,17 @@
     "Artwork/Font/Tests/LiveWidgets.generated.h": "3e216019c8b6e042cd6a456dfb4c451cddf86aa9d81f6fe1f42fc52b3f2dff39",
     "Artwork/Font/Tests/UiFontTrialTests.cpp": "b710dd49601f86490cd3eb0c89873dbc59dc64977ff611ebb8a574bbb9c753f6",
     "Artwork/Font/Tools/Approved Profiles.json": "3658afbfdb093226a70bc73974dd38afc2c70eda963c645b430039de8148729e",
-    "Artwork/Font/Tools/Build-UIFonts.py": "fc9b5577d5cb3e306b7bd510ffad964df5f84eb23d71de82f31f9e6eb02afc91",
+    "Artwork/Font/Tools/Build-UIFonts.py": "9d8474386ff266c3a6e0ac46fcfcb52bb1e30d34807995a0638c81cb45a5af3e",
     "Artwork/Font/Tools/Sofia Sources.json": "cc6631b66fae22befb0f6401c70b10c9a37a118d6d7822882549de1debcde9d3",
-    "Artwork/Logos/Logo Sampling Fingerprints.json": "43e5acdf2316fa3439e8bf71594bad3660d04ba4379f96cb812b3875f15f08f3",
+    "Artwork/Franchise/Super Bowl History/TextureIndex.json": "d4128c0ed962563162c9a6aab4ce93a7cef037f4447b9da060cf254d795843dc",
+    "Artwork/Logos/Logo Sampling Fingerprints.json": "68c8e9f118a5977ecc26301340b48cea18e864a5bd9889bc0f656130940ede3e",
+    "Artwork/Logos/Source/ClubLogoFilter.h": "9cd8dea39e69e6486341e6d9ca5d917ac94380e8f12fa7a837699ffd94d854b3",
+    "Artwork/Logos/TextureIndex.json": "aa89f7cc056e112fc75236c6f2dc2580f2c812ab5757afac32bb7fb934efd3f9",
     "Artwork/Roster/Portraits/Source/PortraitCenterRuntime.h": "0118b60852b6f02e84e773bfae2e623f31b6a0120995489c817a834f2e8f6d81",
     "Artwork/Roster/Portraits/Source/PortraitRoutes.generated.h": "aedbf0f7b51be8b40f4b5ede4eaaeaa0004847238201a4ba77309937147a6ca0",
     "Artwork/Roster/Portraits/Tests/PortraitTests.cpp": "da5125b6a41d98cf0311cfb295c135815832bf380a22802e7e704c5438f1b62b",
     "Artwork/UI/Buttons/Source/ButtonRoutes.generated.h": "7f8e558c41d7e91ed895b851ecb14cc101a88c89741713022eb8b8c8faf913ad",
-    "Artwork/UI/Buttons/Source/ButtonTrialRuntime.h": "90b57ead6086bd3fcd150c6761ee8a1228c2432f0b9eac38925266bce28ad8ba",
+    "Artwork/UI/Buttons/Source/ButtonTrialRuntime.h": "aacbb4dd47634e0fcd10f994bb4954273548ef7a0928e8de2cedefb688931eb0",
     "Artwork/UI/Buttons/Source/ButtonVectors.h": "6d6ef22f33fe8e2d8d492820583ff37f93d9570a5c6f6f2c41076dbac5d252a4",
     "Artwork/UI/Buttons/Tests/ButtonRouteTests.cpp": "58ef4f157b240b82f14ea3d6d063ac830defe7e0a9ee88ec8f071d86df639ea0",
     "Artwork/UI/Buttons/Tests/ButtonVectorTests.cpp": "9d49e63175bebff9acedacd5c8add2ef2f55651cd9403fe9301efd1948cc991f",
@@ -107,20 +110,23 @@
     "Artwork/UI/Header Icons/Tests/MatteArtTests.cpp": "5a1fe617e97795912c801a8ea08601d3f199a1dc5c815553d371780b54374c68",
     "Artwork/UI/Header Icons/Tests/Standalone Header Fixtures.h": "63f6ee130c41d88618ad8fd8d62a469c94161bf5b73e38c39a0139cda0108c6d",
     "Artwork/UI/Player Info/Assets/Player Info Circle 4x.png": "1f3c74f6b91838d911ece81077bc323232ed49490ac2ef414d2c02e558fa0809",
-    "Artwork/_Tools/generate_runtime_art.py": "0be8fc002e4f24283ad27d309530f5951821082b74b9e94a5adb33b1078b834f",
-    "Artwork\\Font\\Build Output\\Release Inputs\\EditableFontData.generated.h": "f9d7c74a049381f80f7203cee25b975dab9adfbcabc45f20478ee44f9c8b3d8c",
-    "Artwork\\Font\\Build Output\\Release Inputs\\LogoSamplingData.generated.h": "29e23441a6a49f5e0d907f82355cbe422d37331f4039a1729ba4e0e724d98029",
+    "Artwork/_Tools/author_native_scenes.cpp": "a137e291b7af02cf8eeee37d0c79759ce90d756b4a0b830eacd4d685686d51b6",
+    "Artwork/_Tools/build_native_scenes.py": "f8fc19a77d865c67550f954e8f13164a356215fcccdbf654992361bfd7de44cb",
+    "Artwork/_Tools/generate_runtime_art.py": "a8810f022c658f73a354d5adfa49a46e5de842c352c0f96a1fc5c0850315b412",
+    "Artwork/_Tools/native_appended_art.py": "91404da95dc0c411238f2effcba1a760db07ac87a0599717a62fd981d5fad43e",
+    "Artwork\\Font\\Build Output\\Release Inputs\\EditableFontData.generated.h": "bca777abecb5d0e539662221734db55c3388650868a9897c9236aed728a9ed4f",
+    "Artwork\\Font\\Build Output\\Release Inputs\\LogoSamplingData.generated.h": "ff47b67948251cfabc419f0948249d2fcaa3da5d5e790bc3de1f372d2beed994",
     "Artwork\\Font\\Build Output\\Release Inputs\\PlayerInfoData.generated.h": "a8266eae98b9d11321c38d866c2b432596a1116189469a6ea74fde7c455d8b91",
     "Artwork\\Font\\Source\\ContractYearCenter.generated.h": "1b408559572e654d4032a0b92d2810fb2a31f7f6b0000b903188ff2b01cda6a1",
     "Artwork\\Font\\Source\\EditableFontRoutes.generated.h": "728239e528577e4c64eff99fb578318e4902ec7c53b99d1d64c99df09b7d3606",
     "Artwork\\Font\\Source\\FlyoutCenter.generated.h": "2c0d08f549f3fad0b0361a279158e79bcc80241ac02e59099933e2e6374a690f",
     "Artwork\\Font\\Source\\UiFontPolicy.h": "bccdb49ec793b4e4e2cd821f16329e492900bde501121aa4417d6130af5421cd",
     "Artwork\\Font\\Source\\UiFontTrial.h": "8d7eb7e4474c02d8c10030848d60ddcdf4f89f9487c22ce4c97c14e8634475a4",
-    "Artwork\\Logos\\Source\\ClubLogoFilter.h": "611e874e36fb63180b0ffc9b718407bff562528636577e93822de23586fc262d",
+    "Artwork\\Logos\\Source\\ClubLogoFilter.h": "9cd8dea39e69e6486341e6d9ca5d917ac94380e8f12fa7a837699ffd94d854b3",
     "Artwork\\Logos\\Source\\LogoFilterPolicy.h": "05a7724553bee741d9b323fb498dc8258d4475a1a4888853abc0714033ac62bc",
     "Artwork\\Logos\\Source\\LogoMipMath.h": "41107f3eaf501cb8a11d1c7cbb98ee201b97f2a91df6e89e2a0a54407d290b32",
     "Artwork\\Roster\\Portraits\\Source\\PortraitCenterRuntime.h": "0118b60852b6f02e84e773bfae2e623f31b6a0120995489c817a834f2e8f6d81",
-    "Artwork\\UI\\Buttons\\Source\\ButtonTrialRuntime.h": "90b57ead6086bd3fcd150c6761ee8a1228c2432f0b9eac38925266bce28ad8ba",
+    "Artwork\\UI\\Buttons\\Source\\ButtonTrialRuntime.h": "aacbb4dd47634e0fcd10f994bb4954273548ef7a0928e8de2cedefb688931eb0",
     "Artwork\\UI\\Buttons\\Source\\FlyoutHoverDraw.h": "616e5158dfd9c5d5df3498959420584d5b4d645858b282be30f97ddac1680058",
     "Artwork\\UI\\Buttons\\Source\\FlyoutHoverGeometry.h": "8db8b35fa44a4b128d98856854f96493ccb24d237fe609277865dc49455fd51b",
     "Artwork\\UI\\Buttons\\Source\\FlyoutHoverNative.h": "409c08a56ee5eb592c3093c7f8e54578f454f861a96c46e229293c508e9a5774",
@@ -134,12 +140,14 @@
     "Artwork\\UI\\Header Icons\\Source\\HeaderCircleRuntime.h": "1188be857176b72e45b02f34f70bdc60004bf420582f775dfd78f82806618f85",
     "Artwork\\UI\\Player Info\\Source\\PlayerInfoRuntime.h": "308f74b3c5dbe37d9bbb29ff846cb9f5af04fbf4bbfe0eaf6e7b85432acce6d8",
     "Borderless Window/Native Display/Detours-LICENSE.md": "cb47502aac1495e72ce9a822d70c5533f3eff2d5673231f7361a1d079fe1bce1",
-    "Borderless Window/Native Display/MaddenDisplay.cpp": "cfc8f2d2346ed76abb7e6484a0222c97a4f9e266181f0aa216a4e5d890ec1303",
-    "Borderless Window\\Native Display\\MaddenDisplay.cpp": "cfc8f2d2346ed76abb7e6484a0222c97a4f9e266181f0aa216a4e5d890ec1303",
+    "Borderless Window/Native Display/MaddenDisplay.cpp": "f0f896cb46697760598078f2426b0dd0a44693308a309e93d0e157d55d6e3b10",
+    "Borderless Window\\Native Display\\MaddenDisplay.cpp": "f0f896cb46697760598078f2426b0dd0a44693308a309e93d0e157d55d6e3b10",
     "Borderless Window\\Native Display\\NativeReadMemo.h": "672899830198d9164fc49c9e97f5ec9672b73bbdb0a92a3ecc311d2ea504ae72",
     "Borderless Window\\Native Display\\TextureCandidateDispatch.h": "133a69757abc315d15f354cf28a4687819fdb7417bc621587b0acea101147223",
     "Controller Config/Display Runtime/TextureLab.h": "5650a1d1809f831b20ccf5d545138720b6f2d6d4ed915146dd00b17b33e1a474",
     "Controller Config\\Display Runtime\\ModernTextureLab.h": "032a531c7f827cd2c352cffeafd95ca57373aaf90a5611f15c842d2201a15c9e",
+    "Database/Tools/database_tables.py": "22148526592304bf3c9fb6a5936724cd83986412b95f01cc53af104df126e19a",
+    "Database/Tools/template_capacity.py": "8551dbcf7045cac6e759f515cd5e72f6a64460f4d4715885988eb87fa554d2bf",
     "Franchise/Budgets/Research/Rookie Signing and Preseason Capacity.md": "ec8638a359e69dd956825f24787a5a79f8231c00c05751664736a715c8737907",
     "Franchise/Budgets/Source/ExtensionDim.h": "71abe745870fc5f2e014026008cb8397a8ffd5af6b68bedffc0234a0d6725f4d",
     "Franchise/Budgets/Source/ExtensionScene.h": "bb1d024e5a1d17b0f4a700462bde155ce18a1a9421f43ba245c03f26870a9333",
@@ -159,12 +167,15 @@
     "Franchise/Budgets/Tests/RookieCoachManagementSceneTests.cpp": "27928a1d6653f43d81505a16b3702f27b35c546d0bfe48c9a9c899770d8e394a",
     "Franchise/Budgets/Tests/RookieSkipSceneTests.cpp": "095bfbf9476995cfe604ad32abe9321b6b297936670b4da139091d278d35cc85",
     "Franchise/Budgets/Tests/SceneFixtureTests.cpp": "d9b5283b7a0c131d7687d7ba80c508f19949d393dffce4d75d11dd5591178afd",
+    "Franchise/Depth Chart/Source/PregameDepthChart.cpp": "935b3e6df17ad65fb2ddf4b82a0d6c782880c005e122e678ca129529986be76f",
+    "Franchise/Depth Chart/Source/RenewalBudgetPolicy.h": "084d458787978a4706547dc9a11708fecc1d7efcf48b72da25454fe52d309ee6",
+    "Franchise/Depth Chart/Source/RenewalBudgetTrial.inl": "adb90487daeca5a7d1663c72d996862e2b283d73cee9d4ca426de9af92095070",
     "Franchise/Edit Player/README.md": "0a146723a0ae26c50408d5e052bc5ad25469d931ec7a5a6db861b1a421ae883e",
     "Franchise/Edit Player/Research/Modern Jersey Numbers.md": "3f83145a2dd73c4a3e6b7ab7c2099aca7da938eec154ad86c817c7b07b1a884d",
     "Franchise/Edit Player/Source/JerseyNative.inl": "1d150e8a00374606cdc4a878f67327605490dbd3689b2eb2dbdb29e5bb0b287d",
     "Franchise/Edit Player/Source/JerseyNumbers.h": "100dda69b05d4108e41b427487e76d8ae6eeb331b35bb136e992526452552f70",
     "Franchise/Edit Player/Source/JerseyWeights.h": "643c546a6608df18459afac517145fc0f0b200140406f14cbab5048e302a056a",
-    "Franchise/Edit Player/Source/MappedEditPreview.cpp": "845778f18d0cd7c9d81689e2be9b501aa335262f487bcd7980f34fa4ea606e72",
+    "Franchise/Edit Player/Source/MappedEditPreview.cpp": "ba4b6cd538788328d2c6c7bf0fad3608ad9bbe427b716c02c7d65beea142658e",
     "Franchise/Edit Player/Source/MappedEditTrace.cpp": "76c8304786fc32ef1e50c00487a32e75c1fe0da6fdc4475ba4269171e466cee7",
     "Franchise/Edit Player/Tests/JerseyNativeTests.cpp": "f7d0487d6ec929b1b4795ec205ba1bcd99e6bcdb577c958d6146a138b366f8ed",
     "Franchise/Edit Player/Tests/JerseyNumbersTests.cpp": "6ca267bf36961f779b4c9e9b03b459472333f9eb4b70b4a23078eb812d4663b6",
@@ -180,7 +191,7 @@
     "Franchise/History/Source/LeagueRecordPanelText.h": "9af3eed76805a6df72424d22b968832f26d7b445161bc414036654c5e642fe69",
     "Franchise/History/Source/LeagueRecordRates.h": "45260efd1beba9ba6dfb5f63b8b23e38b2598843a7b3b546b2320d57c78473fe",
     "Franchise/History/Source/LeagueRecordRatesPlan.h": "06470dd2a50fce81b48c4ed876c493a7a7b0e97460524a1872ce5974ef0c35b1",
-    "Franchise/History/Source/SuperBowlHistoryGuard.h": "90510c53b52a35e8f16ffc00fcab646cc8c6ed1e3a96d5902a65a7fc173f6369",
+    "Franchise/History/Source/SuperBowlHistoryGuard.h": "dd1fcb75fd23355c5f15a77d52e1d3b7bccca3bab92fadbf2b745e8546e90397",
     "Franchise/History/Source/SuperBowlLogoSelector.h": "c8bd8a1f42a1873aab169553c6b567a0efac36e99c6bac5162bc4a09d3834f15",
     "Franchise/History/Source/TeamRecordOverlay.h": "6da7e9e732ebe5aed0c6b13af931266a04dae4901a6ab62a2b016442f0418831",
     "Franchise/History/Source/TeamRecordOverlayMath.h": "1814e96fbc52e21116c87784624fdaa9be92d4009da6b916980c265de64a0996",
@@ -211,41 +222,44 @@
     "Franchise/Player Progression/Source/ReplacementModel.h": "d585caef684911716c2574e49e7ad69b039c3cda07089980975caee22f96148e",
     "Franchise/Player Progression/Source/ReplacementProgression.cpp": "a51589a73baf524ffb4bab0975a4fd14f57acea41477c7126d43f52023ce423e",
     "Franchise/Player Progression/Source/ReplacementSavePair.h": "7770205836716122fc3209eb43f7857ac60c774241628959bf66427da0a33d34",
+    "Franchise/Player Progression/Source/WeekStateRecovery.cpp": "5691fcb726b3d97ed18c15d8816a2b960ddbe951382928e2cbb6f37915862f6e",
     "Franchise/Player Progression/Tests/CampDisplayTests.cpp": "cbe74466a0e1acd57534c501bf13c0decfb78ccef972af4fc201ae9f76943e38",
     "Franchise/Player Progression/Tests/FreshStorageTests.cpp": "e3d12909ecf607b00666c5deaa9e4b07dd281967c8d239e9ff411aa786b1e2f3",
     "Franchise/Player Progression/Tests/ReplacementModelTests.cpp": "cf939412fa5a5d593f70f5dec2ca0e2d27649dacb9f79afbb967bc6c236454cb",
     "Franchise/Player Progression/Tests/generate_ledger_tests.py": "958e03a422eefbd32819bdedceb80fa4a2c070020e7dff18946ea148750cd242",
     "Franchise/Player Progression/Tools/OfflineModel.cpp": "d6b31310a44ff63d62c54c3b2b90bda8ad2fa71e88ebe6b9d8d1f72958f6945a",
+    "Franchise/Schedule/Source/CalendarYearPrototype.inl": "c10c74508712898e5d436394b310bf43477a3f0f9a5b868be10b642a9e56c04e",
     "Franchise/Sim Stats/README.md": "8d6589ea27e9d048db40f53a05aac95e139fd639cc3261fa6453ddf7a4b482bf",
+    "Franchise/Sim Stats/Source/InjuryTrace.inl": "89d298354c0ce8734311f7020e2a7ceb334a9e755148fffdbb441f7600b5e2e4",
     "Franchise/Sim Stats/Source/PassingTrial.cpp": "eacde064cfb3001a5fb1ec97c0cc717155c7c892f24075da837608bc252fee5f",
     "Franchise/Sim Stats/Source/QBObservation.inl": "c4ae72738b5753643f6bad0f9f19bbd7e306fcac0ec4584c619710d45dc365f1",
     "Franchise/Sim Stats/Tests/CoachPhilosophyTests.cpp": "b115a55d7822c046cdc51c136ee41bb11472853242bfb1a04e5955573f565b6e",
     "Franchise/Sim Stats/Tests/DefensiveAndCoachPolicyTests.cpp": "87657f93eaee56e3b1afa30db280cd36489b697ff49b3f9130204b8aba81b6cd",
     "Franchise/Sim Stats/Tests/QBPolicyTests.cpp": "c422231e5c453a704d278e07c6261590a26d55c4506b6ca0a91e71b7ea44c630",
-    "Franchise/Simulator/README.md": "9938438587a775a6660681100a5c7996c586427e0909c044d2efc442c500dac5",
-    "Franchise/Simulator/Tests/test_progression_wire.py": "8cdd5c8d1169e019ca720866aa997bf748a5b201c97f0417fd7ce3f8b68cce7c",
-    "Franchise/Simulator/Tools/Runtime Ledger Pins.json": "4d198520dbefaad0095e61d3bc29d18077057b507028a401122b5c78a2250095",
-    "Franchise/Simulator/Tools/full_simulator.py": "6b56cea124b942eb1cff749079cba4587f9790714100264c2b169279904f2e82",
+    "Franchise/Simulator/README.md": "0d26a704673c3f843b04d2e6b55397ad77758bb376854762ac89298b0d667700",
+    "Franchise/Simulator/Tests/test_progression_wire.py": "ef10d4150b68fdda9062aab7e4996e2d1bfc5935ed126762415a4aff3f619081",
+    "Franchise/Simulator/Tools/Runtime Ledger Pins.json": "f938583259e56364ac6099959bea81028d1155465681fc01d24fd427b36620cc",
+    "Franchise/Simulator/Tools/full_simulator.py": "d09798663f9871805b098d6896f888e11c1a461236b8b6c97f15a96bcd565700",
     "Franchise/Simulator/Tools/paired_experiment.py": "70b4d915f54f62d0d5cc42b06b41bd55e80bfe5ab4bbfb63cf5e420d8f4ad4d3",
     "Franchise/Simulator/Tools/progression_wire.py": "2fb4be4705f64a33cdf56680b1e20c0878bb72ff9d959e15629c665d66527bf5",
     "Franchise\\Edit Player\\Source\\BreakdownBacking.h": "175a0b2f8201ae6d4498b8f2f6ffc6393e105c6baedcf5e10e35b8d4debad35d",
-    "Franchise\\Edit Player\\Source\\MappedEditPreview.cpp": "845778f18d0cd7c9d81689e2be9b501aa335262f487bcd7980f34fa4ea606e72",
+    "Franchise\\Edit Player\\Source\\MappedEditPreview.cpp": "ba4b6cd538788328d2c6c7bf0fad3608ad9bbe427b716c02c7d65beea142658e",
     "Franchise\\Edit Player\\Source\\StableFeelings.h": "e1dc55af03a78b694fc1cc5d7d74a46a0ab0b7ccdaec1a1af3604c6e5e58f08b",
     "Franchise\\Edit Player\\Source\\StableFeelingsNative.h": "a26173a47297202e952d73f95ad7f07d3f6760eac895aa85165cf2a3862d2bdc",
     "Franchise\\Edit Player\\Source\\TeamManagementBacking.h": "f4ba8db9a1416b7e1fbdddd4821950889443c13888128bb568cd97912a4c92d4",
     "Franchise\\Edit Player\\Source\\TeamManagementCap.h": "f7a031a9e41a41adb410642a649b619bdbfd412944bf68a039e7991269d3e43f",
     "Franchise\\History\\Source\\FranchiseHistory.cpp": "83d1a8c5300273b90f743e7633800273e9b60fd2e291b26d8b4c40a67b4dea6b",
-    "Franchise\\History\\Source\\SuperBowlHistoryGuard.h": "90510c53b52a35e8f16ffc00fcab646cc8c6ed1e3a96d5902a65a7fc173f6369",
+    "Franchise\\History\\Source\\SuperBowlHistoryGuard.h": "dd1fcb75fd23355c5f15a77d52e1d3b7bccca3bab92fadbf2b745e8546e90397",
     "Franchise\\Player Progression\\Source\\ReplacementModel.h": "d585caef684911716c2574e49e7ad69b039c3cda07089980975caee22f96148e",
     "Franchise\\Player Progression\\Source\\ReplacementProgression.cpp": "a51589a73baf524ffb4bab0975a4fd14f57acea41477c7126d43f52023ce423e",
     "Franchise\\Player Progression\\Source\\RetirementLongevity.h": "6563b6752750a0c1c6de479a5a9869ff275d12b46410396b32855fdd3365f19a",
-    "Franchise\\Schedule\\Source\\CalendarYearPrototype.inl": "12730ce735b4c38bae41758185dffc220c880b361f89a7713fcbccb2ccf524d1",
+    "Franchise\\Schedule\\Source\\CalendarYearPrototype.inl": "c10c74508712898e5d436394b310bf43477a3f0f9a5b868be10b642a9e56c04e",
     "Franchise\\Sim Stats\\Source\\CoachPersonalityTrial.cpp": "e5c57eabcc5e4786f7bac80ef51d17d963755e4995e2e51b5c87b3860be1b9c5",
     "Franchise\\Sim Stats\\Source\\CoachPhilosophyDisplay.h": "36494756890d75ffdeb563eb37e6255f44c07452c017023d161297f695c2ba90",
     "Franchise\\Sim Stats\\Source\\DefensiveCandidate.inl": "f1874293a1b49b79380dbcfcf440eb778f5c41fa275b77767d585ba2b10533d1",
     "Franchise\\Sim Stats\\Source\\DefensivePolicy.h": "551c5de18ab4f14b56bd9be125a33af8363a3f768eb0688173ea6d59dfd986d3",
     "Franchise\\Sim Stats\\Source\\PassingTrial.cpp": "eacde064cfb3001a5fb1ec97c0cc717155c7c892f24075da837608bc252fee5f",
-    "Gameplay/Build-Test.ps1": "aefd172aa45cd0b1e930ee2b924170e831b042f83d51c69ff937e85f6a82ad1f",
+    "Gameplay/Build-Test.ps1": "ef1f7c18faf010bb327234d90858dd94436551e361897987555dfd6f882c2fe7",
     "Installer_Source/Stage-DatabasePayload.py": "157ec08545d4b421f9291f0ffdfc49e7056d59226e940c3815342176e1d0450d",
     "Rosters/Portraits/Source/CoachTeamInfoLayout.h": "745434df7f659700fdc546f04b8e31cbb16dd1cf29fafc3815fa25ece5b4eeb9",
     "Rosters/Portraits/Source/PortraitArchiveGuard.h": "3c5c38f5c3780e12819a90f408b5078a93693e651600ff7422fb97448e75b2d7",
@@ -253,9 +267,10 @@
     "Rosters/Portraits/Tests/CoachTeamInfoLayoutTests.cpp": "4676ad7be0f0ade868b3ffbd649d3bf773d4268ffe58a9fdb8b69b6b8793ba5d",
     "Rosters/Portraits/Tests/PortraitBoundTests.cpp": "924af9f7ad68a0ff4bf7f2a19fb4719b6934dd6ad18a1d571beea2cbe058dd89",
     "Rosters/Portraits/Tests/PortraitMaskTests.cpp": "97736b188855ac271936e523386ecb19974c440e50c76528e1086a58a76bacff",
-    "Rosters/Portraits/portrait_successor.py": "862e4a04142f82bcdd65c8b30708d3c6e1e524731453f76cd4f67ae6c6361a26"
+    "Rosters/Portraits/portrait_successor.py": "a8192b745b07dcb0370f8736e24de59017fe352eeb32a0b36b4c65b7f2706626",
+    "Rosters/Portraits/replace_portraits.py": "56b092e90983d5ef6223ddc675dbb1e728846314d24187fd53a02550e5ef9eae"
   },
-  "catalog_preflight_sha256": "02ec3d95398a726371c3310820cb27cde71f7a87a186505e5a5d125ef5d6d7dc",
+  "catalog_preflight_sha256": "b3415bdb1bbcc46c9de2cd27164a7fdc8d215d6c1730b5931361a6e07f35374e",
   "database_archives": {
     "data0/DB_TEAMS.dat": {
       "asset": "DB_TEAMS.dat.bdelta",
@@ -265,9 +280,9 @@
     },
     "data0/DB_TEMPLATES.dat": {
       "asset": "DB_TEMPLATES.dat.bdelta",
-      "assetSha256": "36844b34530ec56fc609b8abc150853759b649636b0b7a5db885b4426032007c",
+      "assetSha256": "090e67d45e22b93523652ef6fde133db648a5d5705b64998858e8137cb22a2d3",
       "expectedSha256": "14506eb0c7d200a49bfbed9e773a63e31f0fac72a9fd2b6ba2fc5214ee63c2ae",
-      "resultSha256": "6d90f1d2f8e79055be81e80614485e874c17edf75979b4d0fe4fcc226ab762bc"
+      "resultSha256": "23527ece559bbe0ba0b69a2fef601274827a0818d28db6597604cfe7ff99e3c5"
     },
     "data0/StreamedData.db": {
       "asset": "StreamedData.db.bdelta",
@@ -276,12 +291,12 @@
       "resultSha256": "ae117d03d129667085827b0f50167238445134dbcdd26665ef29bd37c48077e6"
     }
   },
-  "database_stage_adoption_sha256": "91f4f934ba8b6580d188c60c8b74a60588104cadb9c717e3bcf3dea9146251cf",
-  "database_stage_receipt_sha256": "a307d3d614a945c1ba17df4f0e3e6d18793699ce0e2d519b47a9af43296a0547",
+  "database_stage_adoption_sha256": "3307926b4b21810f3955b10eee2454915395853f98c84d138422e329e1793a06",
+  "database_stage_receipt_sha256": "4a868e8fb75b9f79a96904989a3bd3a573963f2803de4b5b35a11b5f0fc0e63b",
   "full_plan_packages": [
     {
       "id": "borderless-window",
-      "manifestSha256": "98b1c4aaa6fcc28bebdb36c5bd44219987ddf1c394f7b36fa21eec0c327247e7",
+      "manifestSha256": "2ceb5e818cc6b976e4895b354d97a83e8f5f28270e10580e3c5565761fe0c325",
       "version": "1.4.2"
     },
     {
@@ -291,7 +306,7 @@
     },
     {
       "id": "franchise-2026",
-      "manifestSha256": "c3504a0b0fa9c9c14d4c7654940c0642d11b00bc7c5262c0c60f12f9e96fece9",
+      "manifestSha256": "a4a5e0991cab573ececa9f9536d5aafe7c235ee9e9a08c4a802c55fcc57241a6",
       "version": "1.2.2"
     },
     {
@@ -306,7 +321,7 @@
     },
     {
       "id": "owner-mode-city-ui",
-      "manifestSha256": "9fd0d233fb53f07e12fe446c0c13677eff53e92a71ccb8bf9e57956f8e07f438",
+      "manifestSha256": "bacccecb8c9745e087edb9aae9b83d1a71a9958024d8a47c4f9038ffd86bd13b",
       "version": "1.1.0"
     },
     {
@@ -321,8 +336,8 @@
     },
     {
       "id": "super-bowl-artwork",
-      "manifestSha256": "17c3db3d1ce697cef1b168d36381fd89ed6df42cdccac97ccc75541c1f2492ce",
-      "version": "1.0.2"
+      "manifestSha256": "1c87ebde38ec571e5941462cae8984af3980f2d54e2a129b71d9156d742aca5e",
+      "version": "1.0.3"
     },
     {
       "id": "ui-artwork",
@@ -332,22 +347,24 @@
   ],
   "full_plan_target_hashes": {
     "data0/db_teams.dat": "446a7c6b02bd00dc102519a8e7e03f1ac616547d2babdd02bd8a0eb3fb691d73",
-    "data0/db_templates.dat": "6d90f1d2f8e79055be81e80614485e874c17edf75979b4d0fe4fcc226ab762bc",
+    "data0/db_templates.dat": "23527ece559bbe0ba0b69a2fef601274827a0818d28db6597604cfe7ff99e3c5",
     "data0/streameddata.db": "ae117d03d129667085827b0f50167238445134dbcdd26665ef29bd37c48077e6",
+    "data0/uis_grp_all.dat": "5a0b013e29110748becdd2e7ebaddac7f9a3c68a44545149db48c68cfe94d4c2",
     "data0/uis_lib_common.dat": "5ee9d222374b647c3ea2a654d3cce88d4162e5a72c485b52df3da8e59d14322c",
     "data0/uis_lib_front_end.dat": "e170294e2afbcd385fff7e513e247c664dda4a70286c9613cdede4672db507c5",
-    "data0/uis_lib_logo_slivers.dat": "182b63c44c7e6bf15f46ae553a64a6f941997453bcb7eaae8489796ae1bc71f0",
+    "data0/uis_lib_logo_slivers.dat": "e615ff159d2f8e73716453a1c42c78a4ef2c3dd1dea2537eedd940866b8910fe",
     "data0/uis_lib_pdaimages.dat": "c6d05dd5d61f4adc44ab78785de5cbfa3586754c436bae3826fe8974c4624219",
     "data0/uis_lib_player_port.dat": "dc3743a18e82333d1bb9a94122f3833f5017889c4827d82f98208811bfa21581",
     "data0/uis_lib_superbowl_logos.dat": "72add894645ffabff58e51cd23b613d8c3da561d7a6c3d7c49d4432742c18232",
-    "data0/uis_lib_team_logos.dat": "4f8a0ee0a1defa92ce98bbc3f7f55d5b50b5ba9da8dadd54f280566852d0bff0",
+    "data0/uis_lib_team_logos.dat": "672b01b6e80c5db008c706cb659baa2416a1b981722a91f26912b55fc642b13d",
+    "data1/stadata.dat": "60ffb3e8b75baa4b28223dee4d077d7b3bc18d717153f43969a015a90adac0c0",
     "data1/uis_lib_coach_port.dat": "4dbd51f39b9f88d2319255b0141f8cf413b6810e66dd0fa2ae07e917777f8b01",
-    "maddenmods.dll": "fd79f9c05bfb97d8fa285fbfa2792cfc8da22c6b722a432899c48c1f2eae32f8"
+    "maddenmods.dll": "b19055a7e3cd6ee9dd0ee3bdd50c0f920b7d3833af79bb697e953e06011d8b8a"
   },
   "installerReleaseVersion": "1.2.9.0",
   "license_sha256": "cb47502aac1495e72ce9a822d70c5533f3eff2d5673231f7361a1d079fe1bce1",
   "local_input_note": "Raw game archives, protected roster CSVs, downloaded photos, approved committed deltas, native evidence, and generated atlas headers stay local ignored inputs. Existing bundled readable license includes official OFL. Git contains only redistributable sources and compact metadata; the local hash-pinned input bank is still required.",
-  "normalized_runtime_sha256": "d6f17fa5f50371105a0718f02e4f66872f1fbd2fe51892dc3df83a121055e5e4",
+  "normalized_runtime_sha256": null,
   "portrait_artwork_payload": {
     "data0/UIS_LIB_PLAYER_PORT.dat": {
       "asset": "portrait-artwork-0.bdelta",
@@ -356,8 +373,8 @@
       "resultSha256": "dc3743a18e82333d1bb9a94122f3833f5017889c4827d82f98208811bfa21581"
     }
   },
-  "portrait_compatibility_policy_sha256": "1b333db49958f54bdd916b4af852b2ec7c47fef8c0337eb7e7f7e7188bd8f70c",
-  "portrait_native_evidence_sha256": "98549abae2e31c623c06f81ec2f41502e2e7dd44baabdbe9595b62a64164ab0d",
+  "portrait_compatibility_policy_sha256": "6502d9b7b95e142ed1fbd85bf71fa4109d577182c883e0a8beab724a9a16b76c",
+  "portrait_native_evidence_sha256": "3307926b4b21810f3955b10eee2454915395853f98c84d138422e329e1793a06",
   "portrait_registry_sha256": "63aad3dba5b463bb40aaefa0970bc27e51a5841346d4ffbb4d45a74d15059ccb",
   "portrait_updated_csv_sha256": {
     "TEAMS.ARI.PLAY.csv": "246aeebd6c85e6358d3d1a50fe9814feddd2fd4d9fdd9a6113a9c3aad5fe2f97",
@@ -395,28 +412,51 @@
     "TEAMS.WAS.PLAY.csv": "af41138a8a67f8c5b08a8406507f4748c27fe3b089302036b39eb6822f5b04dc",
     "TEMPLATES.PLAY.csv": "664f69de685f68f029e3dc5399ff24a6281b8820075d8063579cae1a590b5c31"
   },
-  "prior_release_pins_sha256": "f4ba18535bd23ee6894b4188a3ea58a65f74a7c2b7e9981c722281ab65d8cc41",
+  "prior_release_pins_sha256": "6290b296f032db8941b136bd8d584be986ece611838616dea5f29a2bec304b63",
   "profile_plans": {
-    "CoachPortrait": {
+    "CoreOnly": {
+      "packages": [],
+      "sha256": "0125f6c380d1e5fad021189e98e9c00ff559b4f3af308c79b8b96ad96bc5fb0d"
+    },
+    "Custom-Borderless": {
+      "packages": [
+        "borderless-window"
+      ],
+      "sha256": "3f83461e2fc3d2aeede4bf857c7afd44e5fdacd9dac3dac872f660247c0a3d81"
+    },
+    "Custom-Controller": {
       "packages": [
         "borderless-window",
         "gameplay-kickoff",
         "franchise-2026",
-        "coach-portrait-artwork"
+        "controller-config"
       ],
-      "sha256": "d7ed2006a0b0b8ba8b830d6e38e8dfb7572c35651619bbbea9d9eb97356ff112"
+      "sha256": "2f7e461e61f8fe33944214ce125c5f94d6083de94c831bb526bb76483db44c3b"
     },
-    "CoreOnly": {
-      "packages": [],
-      "sha256": "6e00576fa66e27d1f32be25468bc932f99b04e78c85e9f970ca29aefe3bc4af8"
-    },
-    "Franchise": {
+    "Custom-Portrait": {
       "packages": [
         "borderless-window",
         "gameplay-kickoff",
-        "franchise-2026"
+        "franchise-2026",
+        "portrait-artwork"
       ],
-      "sha256": "8ea3e697710ae70f02851dd49c29cc6cb2ed48f3ed0086c5deeda42ef0e7de38"
+      "sha256": "7c3f91044f4c62c2158c557e0af36f3a29d68fd8315365ad8ad43773fcafeaf6"
+    },
+    "Custom-SuperBowl": {
+      "packages": [
+        "borderless-window",
+        "gameplay-kickoff",
+        "franchise-2026",
+        "super-bowl-artwork"
+      ],
+      "sha256": "4a04e78f275a7998c03ebf0b42ef8d4c048fd2ca7ab5e734d4b21eb4e5c61e61"
+    },
+    "Custom-UI": {
+      "packages": [
+        "borderless-window",
+        "ui-artwork"
+      ],
+      "sha256": "2a6ceb6eec7f355bf91c8043e9e830090a5bef9e082ae8345a46524d61e63f5d"
     },
     "Full": {
       "packages": [
@@ -431,42 +471,17 @@
         "super-bowl-artwork",
         "ui-artwork"
       ],
-      "sha256": "b5d5976b7c15750ea260cef75d2e8b4ad4926cb52fc9f4c70658ca259f5c6814"
-    },
-    "ModernUi": {
-      "packages": [
-        "borderless-window",
-        "ui-artwork"
-      ],
-      "sha256": "3e4834ff4169d330c22a396055a831b5defde03de7ba5479478db3c6b6310583"
-    },
-    "Portrait": {
-      "packages": [
-        "borderless-window",
-        "gameplay-kickoff",
-        "franchise-2026",
-        "portrait-artwork"
-      ],
-      "sha256": "a4fb7bc4521196940481e49b1a0440548790c2f50157bec9fd4569cdff2bf665"
-    },
-    "SuperBowl": {
-      "packages": [
-        "borderless-window",
-        "gameplay-kickoff",
-        "franchise-2026",
-        "super-bowl-artwork"
-      ],
-      "sha256": "ce6a21ad72e872782a6b42790b1c801d9dccc3f6b272d3a1ebbe226e312858ad"
+      "sha256": "0857b1c05614170940b553da5bd4cd9bbac2bd6f1bc433a19b5b5d388d076658"
     },
     "VanillaPortable": {
       "packages": [],
-      "sha256": "5b6b1aca78d98cbf777a24f4e5d73fc0a324eecbcf79c5073180f80e6e225593"
+      "sha256": "d9d07655150dc013e331ad60a796db27f59134e136375a216dd6a46ded3f5084"
     }
   },
-  "runtime_seal_sha256": "245d64c13a7dfe22af0a8fea8ce13aeb6c97ee43f9c695890dcc7148070ce508",
-  "runtime_sha256": "fd79f9c05bfb97d8fa285fbfa2792cfc8da22c6b722a432899c48c1f2eae32f8",
+  "runtime_seal_sha256": "d509f7e401f1fcf477393a108ac9cbbee989eed4cc0b951be2b6c55688b389f5",
+  "runtime_sha256": "b19055a7e3cd6ee9dd0ee3bdd50c0f920b7d3833af79bb697e953e06011d8b8a",
   "schema": 1,
-  "source_adoption_receipt_sha256": "fd92a96ed254d89ad1318725463f11cd148b7af63c2fc485c725e1298954b874",
-  "source_equivalence_proof_sha256": "bacc4cfa7a22d2461d27b90ae1c8158ae8ee36da2fb4bf49df743505f568490e",
-  "status": "Local approved staged installer candidate. All authoritative resolved payloads, complete canonical source build, and 8 profile plans verified. No assertion of new native 1.2.9 installer installation; experimental longevity and balanced defensive strategy are user-approved but native long-run strategy/retirement validation remains pending."
+  "source_adoption_receipt_sha256": "d509f7e401f1fcf477393a108ac9cbbee989eed4cc0b951be2b6c55688b389f5",
+  "source_equivalence_proof_sha256": "d509f7e401f1fcf477393a108ac9cbbee989eed4cc0b951be2b6c55688b389f5",
+  "status": "Local next-installer staged candidate. Six user-approved changes and historical Super Bowl dependency rebound; all native offline fixtures and eight catalog profiles passed. Exact prior native visual evidence is preserved; this new paired runtime has not been launched. Controller codec5 is not staged pending native acceptance. No numbered release built."
 }

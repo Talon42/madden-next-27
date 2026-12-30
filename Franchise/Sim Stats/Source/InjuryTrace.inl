@@ -1,4 +1,4 @@
-// TEMPORARY quick-sim injury diagnostics and position-specific severity calibration. No new RNG draws.
+// Quick-sim injury severity calibration; verbose developer diagnostics opt in via MADDEN_INJURY_TRACE. No new RNG draws.
 #pragma once
 #include "InjuryCalibration.h"
 namespace SimInjuryTrace {
@@ -12,11 +12,13 @@ std::uintptr_t base{},entryResume{},firstResume{},resistResume{},firstExit{},res
 bool ReadPlayer(const unsigned* p,unsigned& pgid,unsigned& pos){
     __try {pgid=p[0];pos=p[1];return pgid<0x7fffu&&pos<22;} __except(EXCEPTION_EXECUTE_HANDLER){return false;}
 }
+#ifdef MADDEN_INJURY_TRACE
 void Dump(unsigned s,unsigned p){
     const auto &c=counts[s][p];
     Gameplay::LogFormat(L"injury-trace-count","caller_rva=%05x pos=%u checks=%u first_pass=%u resistance_pass=%u handler=%u type_draw=%u promoted=%u accepted=%u selected_short=%u selected_week=%u selected_terminal=%u",
         Sites[s],p,c.checks,c.first,c.resistance,c.handler,c.approved,c.promoted,c.accepted,c.shortEvents,c.weekly,c.terminal);
 }
+#endif
 void __cdecl Enter(const unsigned* p,const unsigned* stack){
     event={};
     unsigned s=0;
@@ -25,7 +27,10 @@ void __cdecl Enter(const unsigned* p,const unsigned* stack){
     if(s==13||!p||!ReadPlayer(p,event.pgid,event.pos))return;
     event.site=s;event.threshold=stack[3]&255;event.team=stack[2];event.valid=true;
     auto& c=counts[s][event.pos];
-    if(++c.checks==1||c.checks%128==0)Dump(s,event.pos);
+    ++c.checks;
+#ifdef MADDEN_INJURY_TRACE
+    if(c.checks==1||c.checks%128==0)Dump(s,event.pos);
+#endif
 }
 void __cdecl First(unsigned draw,unsigned threshold){
     if(event.valid&&draw<threshold)++counts[event.site][event.pos].first;
@@ -92,9 +97,11 @@ void __cdecl Result(unsigned rc,unsigned flag){
     }
     // Duration/type is the native eligibility-approved new candidate, NOT necessarily
     // the persisted result after recurrence/extension. No game tables are queried.
+#ifdef MADDEN_INJURY_TRACE
     if(accepted||event.hasDuration||c.handler%32==1)
         Gameplay::LogFormat(L"injury-trace-event","caller_rva=%05x team=%u pos=%u pgid=%u threshold=%u rc=%u flag=%u accepted=%u type_draw=%u candidate_type=%u candidate_duration=%u pinj=%u pinj_known=%u initial_class=%u severity_draw=%u promotion_bp=%u promoted=%u checks=%u first=%u resist=%u handler=%u accepted_total=%u",
             Sites[event.site],event.team,event.pos,event.pgid,event.threshold,rc,flag,unsigned(accepted),unsigned(event.hasDuration),event.type,event.duration,event.pinj,unsigned(event.hasPinj),event.sourceClass,event.severityDraw,event.promotionBp,unsigned(event.promotion),c.checks,c.first,c.resistance,c.handler,c.accepted);
+#endif
     event.pending=false;
 }
 // Preserve EFLAGS, GPRs and x87/SSE, including live register state at native
@@ -284,7 +291,7 @@ bool Install(unsigned char* image){
         }
         Gameplay::LogComponent(L"injury-trace",L"Diagnostic transaction failed; restored native bytes.");return false;
     }
-    Gameplay::LogComponent(L"injury-trace",L"Quick-sim injury severity Trial44 follow-up: cached HB role promotion +10pp; TE/DE/DT promotion +15pp; OT/LB/CB/S +5pp; selected TE/DL/DB promoted durations 1-3wk. Native serious injuries/RNG unchanged. Counts cumulative per call site/position.");
+    Gameplay::LogComponent(L"injury-trace",L"Quick-sim injury severity Trial44 follow-up: cached HB role promotion +10pp; TE/DE/DT promotion +15pp; OT/LB/CB/S +5pp; selected TE/DL/DB promoted durations 1-3wk. Native serious injuries/RNG unchanged. Verbose counters/events require MADDEN_INJURY_TRACE.");
     return true;
 }
 }

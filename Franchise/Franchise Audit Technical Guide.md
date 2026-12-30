@@ -571,6 +571,22 @@ no-FB builds. See Database/Research/Rosters/Distribution/Study.md.
     rookie deals, existing contracts, re-signs, UFA and in-season deals.
     Avoid judging salary curves by names or absolute nominal late-year
     dollars, or confusing offer prefill with asking price or final deal.
+- For MKT-05, extract signed original term (PCON), remaining term (PCYL), 
+  position, player identity, signing route, prior use and signed cap/pay 
+  schedule. A fresh deal requires coherent native first-year pay and 
+  PCON=PCYL at the transaction checkpoint; do not count a surviving 
+  Week 1 contract each year as a new deal. Preserve exact source and 
+  route/position mapping. Distinguish drafted, undrafted, re-sign/extension, 
+  RFA/tender, UFA/street FA and in-season deal cohorts; trades carry contracts.
+  Compare equivalent event cohorts to the v2.8.4 original-term reference bands 
+  (1/2/3/4+; exact lengths separately), full-run equal-season and pooled 
+  percentages, rolling three-season pools, and annual counts. Report 
+  Week 1 stock and remaining years separately. Sparse/unmatched route-role 
+  cohorts and partial NFL roster coverage are descriptive. Record actual 
+  asks, offered terms, accepted schedules and ownership eligibility from 
+  verified traces rather than assuming rejected choices from endpoint saves.
+  No quota or new hard release gate. See the canonical target table and 
+  NFL Contract Benchmarks/Veteran Follow-up/WorkingData/Term Study report.
 - For CAP-05, divide the sum of all rostered player cap hits and verified
     current-year dead money (counted once) by the combined cap of the 32
     clubs. Use Week 1 and report each season plus the rolling arithmetic
@@ -699,3 +715,4 @@ Database/Research/Rosters/Distribution/Study.md (full rating grid);
 Database/Research/Coaches/TECHNICAL.md (staffing and coach profiles).
 Use the current documented data readers. Do not install, stage, modify
 or discard evidence as part of a checklist run.
+

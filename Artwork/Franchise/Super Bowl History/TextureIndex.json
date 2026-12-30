@@ -34,11 +34,16 @@
         29,
         30,
         31,
-        32
+        32,
+        75,
+        76,
+        77,
+        223,
+        224
       ],
       "count": 290,
-      "reference": "Artwork/Logos/Build Output/2026 HD Club Logos/Candidate/UIS_LIB_LOGO_SLIVERS.dat",
-      "referenceSha256": "182b63c44c7e6bf15f46ae553a64a6f941997453bcb7eaae8489796ae1bc71f0",
+      "reference": "Artwork/Logos/Build Output/Native Checked 4x Logo Trial/Candidate/UIS_LIB_LOGO_SLIVERS.dat",
+      "referenceSha256": "e615ff159d2f8e73716453a1c42c78a4ef2c3dd1dea2537eedd940866b8910fe",
       "stock": "Borderless Window/Game/data0/UIS_LIB_LOGO_SLIVERS.dat",
       "stockCount": 290,
       "stockSha256": "23cd3601be5b398673fa1ca4f6f27fdf667da7ae32f9ecaa5f7be584669fb178"
@@ -85,6 +90,10 @@
         30,
         31,
         32,
+        76,
+        77,
+        223,
+        224,
         225,
         226,
         227,
@@ -148,7 +157,9 @@
         318,
         319,
         320,
-        321
+        321,
+        365,
+        366
       ],
       "count": 383,
       "immutableAppendedSlots": [
@@ -161,8 +172,8 @@
         381,
         382
       ],
-      "reference": "Artwork/Logos/Build Output/2026 HD Club Logos/Candidate/UIS_LIB_TEAM_LOGOS.dat",
-      "referenceSha256": "4f8a0ee0a1defa92ce98bbc3f7f55d5b50b5ba9da8dadd54f280566852d0bff0",
+      "reference": "Artwork/Logos/Build Output/Native Checked 4x Logo Trial/Candidate/UIS_LIB_TEAM_LOGOS.dat",
+      "referenceSha256": "672b01b6e80c5db008c706cb659baa2416a1b981722a91f26912b55fc642b13d",
       "stock": "Gameplay/Build Output/Super Bowl History and Full Weeks Native Test/Native Test Install/Exact Previous Rollback/data0/UIS_LIB_TEAM_LOGOS.dat",
       "stockCount": 368,
       "stockSha256": "6d1215f554054372b43d5a5b81d9aec5cd997c679463375163a69eed76573680"
@@ -170,25 +181,28 @@
   },
   "folder": "Franchise/Super Bowl History",
   "indexMigration": {
-    "fromIndexSha256": "d9298826a2744f63a22cf953e2f468449015149d410d9ccb380b5fe77def1fb9",
+    "fromIndexSha256": "089b6188d636c8f238d16056351b58cbb753676c22e81a2d9716b1c348126516",
     "priorArchiveResults": {
+      "data0/UIS_LIB_LOGO_SLIVERS.dat": "182b63c44c7e6bf15f46ae553a64a6f941997453bcb7eaae8489796ae1bc71f0",
       "data0/UIS_LIB_SUPERBOWL_LOGOS.dat": "72add894645ffabff58e51cd23b613d8c3da561d7a6c3d7c49d4432742c18232",
-      "data0/UIS_LIB_TEAM_LOGOS.dat": "34706f1fc048b7d98808702a74c69294f32f49c8dcdb4df4b245f8487ca8c86a"
+      "data0/UIS_LIB_TEAM_LOGOS.dat": "4f8a0ee0a1defa92ce98bbc3f7f55d5b50b5ba9da8dadd54f280566852d0bff0"
     },
-    "priorTextureLedgerSha256": "71e90f134165d462d9df47ec8a74d7c12b9495783c6edce846bf6ac2e192d8dc"
+    "priorTextureLedgerSha256": "09c2db84b9a728714e647fd6725ad781ecf1eab79a0c3c9ffbb1226ac89aaef7"
   },
-  "name": "Super Bowl, Historical Team and Current Club Logos",
+  "name": "Super Bowl, Historical Team, Current Club and Conference Logos",
   "referenceMigration": {
     "fromRequirements": {
       "kind": "native-appended",
       "reference": {
+        "data0/UIS_LIB_LOGO_SLIVERS.dat": "182b63c44c7e6bf15f46ae553a64a6f941997453bcb7eaae8489796ae1bc71f0",
         "data0/UIS_LIB_SUPERBOWL_LOGOS.dat": "72add894645ffabff58e51cd23b613d8c3da561d7a6c3d7c49d4432742c18232",
-        "data0/UIS_LIB_TEAM_LOGOS.dat": "34706f1fc048b7d98808702a74c69294f32f49c8dcdb4df4b245f8487ca8c86a"
+        "data0/UIS_LIB_TEAM_LOGOS.dat": "4f8a0ee0a1defa92ce98bbc3f7f55d5b50b5ba9da8dadd54f280566852d0bff0"
       }
     },
     "priorArchiveResults": {
+      "data0/UIS_LIB_LOGO_SLIVERS.dat": "182b63c44c7e6bf15f46ae553a64a6f941997453bcb7eaae8489796ae1bc71f0",
       "data0/UIS_LIB_SUPERBOWL_LOGOS.dat": "72add894645ffabff58e51cd23b613d8c3da561d7a6c3d7c49d4432742c18232",
-      "data0/UIS_LIB_TEAM_LOGOS.dat": "34706f1fc048b7d98808702a74c69294f32f49c8dcdb4df4b245f8487ca8c86a"
+      "data0/UIS_LIB_TEAM_LOGOS.dat": "4f8a0ee0a1defa92ce98bbc3f7f55d5b50b5ba9da8dadd54f280566852d0bff0"
     }
   },
   "subIndexes": [

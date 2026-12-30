@@ -72,3 +72,49 @@ def expand_awards(source):
     if award_slots(out) != CAPACITY:
         raise ValueError("AWPL capacity read-back failed")
     return bytes(out)
+
+
+FANTASY_CAPACITY = 4096
+
+
+def expand_fantasy_draft(source):
+    """Reserve the native Fantasy Draft pool before a new franchise is created.
+
+    FDPL is an empty sparse template: the engine allocates its row capacity
+    at runtime, so only the capacity and header CRC change. The eligible
+    opening roster is member 5, club IDs 1-32 plus the free-agent bank 1009.
+    """
+    from db_reader import active_records
+
+    _, entries = archive_layout(source)
+    _, base, length = entries[MEMBER]
+    db = source[base:base + length]
+    locations = {key: (a, b) for key, a, b in directory(db)[1]}
+    t = read_table(db, *locations["FDPL"])
+    if (t.cap not in (2200, FANTASY_CAPACITY) or t.used != 0 or t.size != 36
+            or t.end != t.start + 40 + 16 * len(t.fields)
+            or free_chain(db, t, "FDPL")):
+        raise ValueError("Unexpected FDPL template layout")
+    _, a, length5 = entries[5]
+    roster = source[a:a + length5]
+    play = read_table(roster, *next((s, e) for k, s, e in directory(roster)[1] if k == "PLAY"))
+    eligible = [p["PGID"] for p in active_records(roster, play, ("PGID", "TGID"), "PLAY")
+                if p["TGID"] in {*range(1, 33), 1009}]
+    if len(eligible) != len(set(eligible)) or len(eligible) > FANTASY_CAPACITY:
+        raise ValueError("Invalid or oversized Fantasy Draft player pool")
+    if t.cap == FANTASY_CAPACITY:
+        return source
+    out = bytearray(source)
+    offset = base + t.start
+    pack_into("<H", out, offset + 20, FANTASY_CAPACITY)
+    pack_into("<I", out, offset + 36, crc(out[offset + 4:offset + 36]))
+    if archive_layout(out) != archive_layout(source):
+        raise ValueError("Fantasy Draft reserve changed archive layout")
+    changed = {i for i, (a, b) in enumerate(zip(source, out, strict=True)) if a != b}
+    if not changed <= set(range(offset + 20, offset + 22)) | set(range(offset + 36, offset + 40)):
+        raise ValueError("Fantasy Draft reserve changed unrelated data")
+    fixed = out[base:base + length]
+    checked = read_table(fixed, *locations["FDPL"])
+    if (checked.cap, checked.used, checked.fields) != (FANTASY_CAPACITY, 0, t.fields):
+        raise ValueError("Fantasy Draft reserve readback failed")
+    return bytes(out)

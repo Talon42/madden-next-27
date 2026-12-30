@@ -39,9 +39,11 @@ int __cdecl ObserveBegin(unsigned week,unsigned phase) {
 #endif
     return rc;
 }
+#ifdef MADDEN_WEEK_TRANSITION_TRACE
 void __cdecl ReportNativeError(unsigned site,int rc) {
     Gameplay::LogFormat(L"progression-week","Native transition aborted at RVA %06x rc=%d",site,rc);
 }
+#endif
 using Initialize=int(__cdecl*)();
 using Update=int(__cdecl*)(unsigned,unsigned);
 
@@ -105,6 +107,7 @@ Patch MakePatch(unsigned char* site,std::size_t size,unsigned char opcode,std::u
     std::memcpy(p.after+1,&relative,4);
     return p;
 }
+#ifdef MADDEN_WEEK_TRANSITION_TRACE
 struct Edge { unsigned from,to; };
 constexpr Edge ErrorEdges[]{
     {0x3490f4,0x34940d},{0x34910f,0x34940b},{0x34911c,0x34940b},
@@ -176,6 +179,7 @@ bool TraceErrors(unsigned char* image) {
     }
     return ok;
 }
+#endif
 
 }
 
@@ -236,7 +240,9 @@ Gameplay::ModuleResult Tick(const Gameplay::ModuleContext& ctx) {
         }
         return {S::Failed,L"Progression week-state patch failed verification"};
     }
+#ifdef MADDEN_WEEK_TRANSITION_TRACE
     Gameplay::LogComponent(L"progression-week",TraceErrors(image)?L"Week transition diagnostics active.":L"Week transition diagnostics unavailable.");
+#endif
     active=true;
     return {S::Active,L"Restore a missing week context before native performance progression"};
 }

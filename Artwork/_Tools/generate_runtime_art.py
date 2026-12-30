@@ -16,9 +16,9 @@ def write_header(path,lines,pin):
     print(path,digest(data))
 def logos(output):
     path=ROOT/"Logos/Logo Sampling Fingerprints.json";raw=path.read_bytes()
-    if digest(raw)!="43e5acdf2316fa3439e8bf71594bad3660d04ba4379f96cb812b3875f15f08f3":raise ValueError("Fingerprint input changed")
+    if digest(raw)!="68c8e9f118a5977ecc26301340b48cea18e864a5bd9889bc0f656130940ede3e":raise ValueError("Fingerprint input changed")
     obj=json.loads(raw);labels=obj["labels"];entries=obj["representations"]
-    if len(labels)!=128 or len(entries)!=1488:raise ValueError("Fingerprint bank size")
+    if len(labels)!=136 or len(entries)!=1584:raise ValueError("Fingerprint bank size")
     lines=["#pragma once","namespace LogoSamplingData {","struct Entry { unsigned short id,w,h; unsigned long long sample; unsigned char sha[32]; };","struct Label { const char* club; const char* kind; unsigned member; };","static constexpr Label Labels[]={"]
     lines += [f'    {{"{a}","{b}",{c}}},' for a,b,c in labels]
     lines += ["};","static constexpr Entry Entries[]={"]
@@ -27,7 +27,7 @@ def logos(output):
         q=",".join("0x"+sha[j:j+2] for j in range(0,64,2))
         lines.append(f"    {{{i},{w},{h},0x{s}ULL,{{{q}}}}},")
     lines += ["};","int Find(unsigned w,unsigned h,unsigned long long sample,const unsigned char* sha) {","    int hit=-1;for(const auto& e:Entries)if(e.w==w&&e.h==h&&e.sample==sample&&!memcmp(e.sha,sha,32)){","        if(hit>=0&&hit!=e.id)return -1;hit=e.id;","    }return hit;","}","int FindRepresentation(unsigned w,unsigned h,unsigned long long sample,const unsigned char* sha) {","    int hit=-1;for(unsigned i=0;i<sizeof(Entries)/sizeof(Entries[0]);++i){const auto& e=Entries[i];if(e.w==w&&e.h==h&&e.sample==sample&&!memcmp(e.sha,sha,32)){","        if(hit>=0&&Entries[hit].id!=e.id)return -1;hit=int(i);","    }}return hit;","}","bool SampleKnown(unsigned w,unsigned h,unsigned long long sample) {","    for(const auto& e:Entries)if(e.w==w&&e.h==h&&e.sample==sample)return true;","    return false;","}","}"]
-    write_header(output,lines,"29e23441a6a49f5e0d907f82355cbe422d37331f4039a1729ba4e0e724d98029")
+    write_header(output,lines,"ff47b67948251cfabc419f0948249d2fcaa3da5d5e790bc3de1f372d2beed994")
 def player_info(output):
     path=ROOT/"UI/Player Info/Assets/Player Info Circle 4x.png"
     if digest(path.read_bytes())!="1f3c74f6b91838d911ece81077bc323232ed49490ac2ef414d2c02e558fa0809":raise ValueError("Player info image changed")

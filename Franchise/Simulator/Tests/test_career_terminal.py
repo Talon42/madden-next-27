@@ -33,6 +33,8 @@ class NativeTerminalTest(TestCase):
         d=driver()
         self.assertTrue(career.eligible(d.cfg))
         self.assertTrue(d._terminal_entry())
+        self.assertTrue(career.eligible(dict(d.cfg,detail='all')))
+        self.assertFalse(career.eligible(dict(d.cfg,detail='all',seasons=15)))
         for change in [{'seasons':15},{'detail':'lean'},{'finish_offseason':True},{'save_mode':'scratch'}]:
             self.assertFalse(career.eligible(dict(d.cfg,**change)))
         d.cfg.update(first_year=15,seasons=15)
@@ -151,3 +153,4 @@ class NativeTerminalTest(TestCase):
             self.assertTrue(career.native_save_prompt(o,save))
             self.assertFalse(career.native_save_prompt(o,notice))
             self.assertFalse(career.native_save_prompt(o,main))
+

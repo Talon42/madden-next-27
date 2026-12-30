@@ -1,4 +1,4 @@
-param([switch]$FranchiseCandidate,[switch]$DepthChartRelease,[switch]$SkipStartupVideos,[switch]$FranchiseHistory,[switch]$FranchiseSimTrace,[switch]$FinanceCandidate,[switch]$QbCurveTrial,[switch]$VetAllCurveTrial,[switch]$TeamRatingTrial,[switch]$EditPlayerTrial,[switch]$TendencyTrial,[switch]$PlayerAwardsTrial,[switch]$CombinedDisplayTrial,[switch]$SimPaceTrial,[switch]$SimPassTrial,[switch]$SimEfficiencyTrial,[switch]$SimKickingTrial,[switch]$SimDecisionTrial,[switch]$CoachPersonalityTrial,[switch]$SimThirdDownTrial,[switch]$SimDownPassTrial,[switch]$SimFieldPassTrial,[switch]$SimLongPassTrial,[switch]$SimDriveDecisionTrial,[switch]$SimCoachAggressionTrial,[switch]$SimLateDownTrial,[switch]$SimPlayerAllocationTrial,[switch]$KickoffPersonnelTrial,[switch]$FullbackUiTrial,[switch]$FullbackSimTrial,[switch]$FullbackDraftTrial,[switch]$SpecialistRosterTrial,[switch]$RookieScaleTrial,[switch]$Release,[switch]$MarketPriorityTrial,[switch]$MarketDeadlineTrial,[switch]$ReplacementProgressionTrial,[switch]$SimPositionBalanceTrial)
+param([switch]$FranchiseCandidate,[switch]$DepthChartRelease,[switch]$SkipStartupVideos,[switch]$FranchiseHistory,[switch]$FranchiseSimTrace,[switch]$FinanceCandidate,[switch]$QbCurveTrial,[switch]$VetAllCurveTrial,[switch]$TeamRatingTrial,[switch]$EditPlayerTrial,[switch]$TendencyTrial,[switch]$PlayerAwardsTrial,[switch]$CombinedDisplayTrial,[switch]$SimPaceTrial,[switch]$SimPassTrial,[switch]$SimEfficiencyTrial,[switch]$SimKickingTrial,[switch]$SimDecisionTrial,[switch]$CoachPersonalityTrial,[switch]$SimThirdDownTrial,[switch]$SimDownPassTrial,[switch]$SimFieldPassTrial,[switch]$SimLongPassTrial,[switch]$SimDriveDecisionTrial,[switch]$SimCoachAggressionTrial,[switch]$SimLateDownTrial,[switch]$SimPlayerAllocationTrial,[switch]$KickoffPersonnelTrial,[switch]$FullbackUiTrial,[switch]$FullbackSimTrial,[switch]$FullbackDraftTrial,[switch]$SpecialistRosterTrial,[switch]$RookieScaleTrial,[switch]$Release,[switch]$MarketPriorityTrial,[switch]$MarketDeadlineTrial,[switch]$ReplacementProgressionTrial,[switch]$SimPositionBalanceTrial,[string]$ReleaseOutputName)
 if($MarketDeadlineTrial){$MarketPriorityTrial=$true}
 $ErrorActionPreference='Stop'
 if($Release){
@@ -40,6 +40,11 @@ if($Release){
     $ReplacementProgressionTrial=$true
 }
 $root=Split-Path -Parent $PSScriptRoot
+if($ReleaseOutputName){
+    if(!$Release -or $ReleaseOutputName -cnotmatch '^[A-Za-z0-9][A-Za-z0-9 -]{0,80}$'){throw 'ReleaseOutputName requires -Release and a plain folder name.'}
+    $cleanReleaseOutput=Join-Path (Join-Path $PSScriptRoot 'Build Output') $ReleaseOutputName
+    if(Test-Path -LiteralPath $cleanReleaseOutput){throw 'Clean release output already exists; select a fresh name.'}
+}
 $display=Join-Path $root 'Borderless Window\Native Display'
 $detours=Join-Path $root 'Borderless Window\Build Inputs\Detours401'
 if($env:MADDEN_DETOURS_ROOT){$detours=$env:MADDEN_DETOURS_ROOT}
@@ -322,6 +327,7 @@ if($ReplacementProgressionTrial){
     if(!$Release -or !$FullbackDraftTrial -or !$MarketDeadlineTrial){throw 'Replacement progression requires the full current test profile.'}
     $progression=Join-Path $root 'Franchise\Player Progression'
     $out=Join-Path $progression 'Build Output\ReplacementProgressionTrial'
+    if($ReleaseOutputName){$out=$cleanReleaseOutput}
     $franchiseSources+=' /DMADDEN_REPLACEMENT_PROGRESSION_TRIAL "'+$progression+'\Source\ReplacementProgression.cpp"'
     $paceTests+=[Environment]::NewLine+'cl /nologo /std:c++17 /W4 /WX /O2 /MT /EHsc "'+$progression+'\Tests\ReplacementModelTests.cpp" /Fe:ReplacementModelTests.exe && ReplacementModelTests.exe || exit /b 1'
     $paceTests+=[Environment]::NewLine+'cl /nologo /std:c++17 /W4 /WX /O2 /MT /EHsc "'+$progression+'\Tests\CampDisplayTests.cpp" /Fe:CampDisplayTests.exe && CampDisplayTests.exe || exit /b 1'
@@ -357,12 +363,18 @@ if($Release){
     $approvedTests+=[Environment]::NewLine+'cl /nologo /std:c++17 /O2 /MT /EHsc "'+$simTests+'\CoachPhilosophyTests.cpp" /Fe:CoachPhilosophyTests.exe && CoachPhilosophyTests.exe || exit /b 1'
     $approvedTests+=[Environment]::NewLine+'cl /nologo /std:c++17 /O2 /MT /EHsc "'+$root+'\Franchise\Edit Player\Tests\StableFeelingsTests.cpp" /Fe:StableFeelingsTests.exe && StableFeelingsTests.exe || exit /b 1'
     $approvedTests+=[Environment]::NewLine+'cl /nologo /std:c++17 /O2 /MT /EHsc "'+$root+'\Franchise\Budgets\Tests\RookieCoachManagementSceneTests.cpp" /Fe:RookieCoachManagementSceneTests.exe && RookieCoachManagementSceneTests.exe || exit /b 1'
+    $approvedTests+=[Environment]::NewLine+'cl /nologo /std:c++17 /O2 /MT /EHsc "'+$root+'\Franchise\Depth Chart\Tests\RenewalBudgetPolicyTests.cpp" /Fe:RenewalBudgetPolicyTests.exe && RenewalBudgetPolicyTests.exe || exit /b 1'
+    $approvedTests+=[Environment]::NewLine+'cl /nologo /std:c++17 /O2 /MT /EHsc "'+$simTests+'\InjuryCalibrationTests.cpp" /Fe:InjuryCalibrationTests.exe && InjuryCalibrationTests.exe || exit /b 1'
 }
 $runner=@"
 @echo off
 call "$vs\VC\Auxiliary\Build\vcvars32.bat" || exit /b 1
 pushd "$out" || exit /b 1
 cl /nologo /std:c++17 /W4 /O2 /MT /EHsc /LD /I"$detours\include" "$PSScriptRoot\Runtime\Gameplay.cpp" "$PSScriptRoot\Runtime\Configuration.cpp" "$PSScriptRoot\Runtime\Diagnostics.cpp" "$PSScriptRoot\Runtime\GameVersion.cpp" "$PSScriptRoot\Runtime\ModuleRegistry.cpp" "$PSScriptRoot\Kickoff\KickoffTee.cpp" "$PSScriptRoot\Touchbacks\KickoffTouchback.cpp" "$PSScriptRoot\Overtime\Overtime.cpp" $franchiseSources $historyOptions advapi32.lib "$detours\lib.X86\detours.lib" /link /DEF:"$defFile" /OUT:"$dllName" || exit /b 1
+if "$Release"=="True" (
+ if not exist LinkedObjects mkdir LinkedObjects
+ copy /y *.obj LinkedObjects\ >nul || exit /b 1
+)
 $financeTests
 $curveTests
 $teamTests

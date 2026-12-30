@@ -92,3 +92,58 @@ From the repo root, run python -B "Database/Research/Draft Class/fit_upper_tail_
 all other tables, and writes DraftUpperTailSelective2.db (20 SPAD rows, 38 cells; SHA256
 3b385e327db7e96202491e336d47fe2343dc7008241e12d8b86bb2c0363acb8c). Native weights and acceptance stay the same.
 Not installed; review with the corrected progression live run. See Experiment History for model comparisons.
+
+## Prospect supply review (SIM062, V2 specialist rule)
+
+Read-only audit, 14 generated classes (2027-40), 3,540/3,598 prospect
+identities survived and matched the saved player/ledger records (98.39%).
+15 historical completed full boards directly show the draft supply and
+selection outcomes. TE supply averaged 14.44 prospects per historical class;
+105 of 217 TEs were drafted. All 19 true OVR75+ and all 19 board grade90+
+TEs were selected; undrafted TEs averaged true OVR58.64 (max71). SIM062
+surviving TEs: 199, mean64.07, 19 OVR75+, four OVR80+. The deficit is
+both recipe quantity and quality, not simply coach priority. WR, DT and CB
+also show credible count shortages, but their generated mean OVR is about
+71, so investigate supply before increasing ratings. DE/OLB are overpicked.
+
+At existing 257-class size an isolated count trial could raise DRPB.PPER TE
+from 5.6 to 7.2 percent (roughly14 to18), offset from LE/RE and LOLB/ROLB
+4.0 to 3.6 percent each. This preserves 100 percent and symmetrical sides.
+A proposed independent weighted SPAD screen shifts CTH SAOR3173/3174/3175/
+3176 by -400/-1400/+900/+900 and AWR3164/3165/3166 by -1000/+500/+500,
+retaining the original range endpoints and total weight10000 per attribute.
+100k paired draws with exact TE PORC and native acceptance bounds produced
+mean OVR63.83 to65.82, 75+9.37 to14.10 percent and 80+2.48 to3.75 percent.
+No candidate was installed and these are conditional offline estimates.
+
+Alternative: a 300-prospect class retains the seven rounds/224 selections,
+leaving 76 undrafted players instead of 33. This requires expanding the
+native DRPL physical capacity (257, separate from the 231-capacity DRPK
+with 224 used) and proving generation and UI/selection loop bounds.
+DPNM11-bit and PGID15-bit fields can represent the counts. Historical
+complete boards verified all 33 undrafted prospects remain TGID1015 at
+Sign Draft Picks and transition to TGID1009/noncontracted at UFA. Reuse
+that existing route; do not add separate free-agent logic. At 300, existing
+allocation predicts TE16.8, WR27.3, DT20.4, CB29.7 per class; DE/OLB and K/P
+also rise unless rebalanced. Thirty-year PLAY records ended 8562-8636 of
+11064; 29 extra classes x43 identities would leave at least1181 slots under
+those observed end counts, not proven native peak capacity. Test count-only,
+validate 300 exact PLAY/DRPL identities, 224 selected and 76 UFA, then run
+15/30-year audits of draft distributions, FA, roster/cap and development.
+No change to recipe, generator, priorities or table capacity approved here.
+
+## 300-prospect native feasibility trial (2026-12-29)
+
+SIM063-065: expanding DRPL alone did not change native 257 generation; extending the ordinary native count to 300 then revealed the separate 257-slot SPLA scouting limit. Expanding both DRPL/SPLA to 300 passed one complete season plus 15 additional seasons, all 120 detailed checkpoint pairs and all 15 exact draft boards (300 prospects, 224 selections, 76 native UFA each). CPU specialists 4.13/year, none before R6. No global progression or budget changes. Mature generated ratings exceeded targets, and complete round-fit RMSE slightly worsened despite positional improvements. Hold promotion; preserve candidate and run separate count-only comparison before further recipe or progression tuning. Existing 257-save compatibility is unvalidated; original test build restored. See Franchise/Franchise Experiment History.md SIM063-065 and Research Outputs/300 Prospect Trial/Scouting Capacity Candidate for exact reports and pins. The trial does not change the canonical 257-prospect standard.
+
+## Class-size attribution and depth-weighting (2026-12-29)
+
+Exact historical and SIM065 boards plus a paired 2500-class offline factorial show that the 300-prospect count, rather than stronger progression, drives higher selection quality. At fixed old recipes the top224 OVR proxy rises 71.40 to72.87. At 300, switching to the new quota/TE recipes adds only0.03. Target absolute upper-tail volumes near historical 257 supply (about71/24/2 players at 75/80/85+) while increasing lower-mid depth; preserve TE improvement, test MLB priority and targeted SS recipe quality. No canonical recipe/runtime changes. See Franchise/Franchise Experiment History.md SIM065 follow-up for findings, caveats and reproduction. Native validation remains required.
+
+## Smooth native recipe weights (SIM066)
+
+A native SPAD.SPAP-only candidate uses position-specific continuous bin-weight tilts, retains all existing rating intervals and preserves each group sum. No per-round recipe, OVR cutoff, separate talent pool or new selection hook. 15-year matched-opening trial: 120 exact checkpoints, 300/224/76 each class, actual round averages79.25/76.71/73.82/71.18/68.84/66.55/64.73, three 75+ late R6-7 picks. Elite league counts normalized; mature 80/85+ still high. Keep the candidate test baseline; do not stage until promotion and save compatibility validated. See Franchise Experiment History SIM066 for source evidence and exact pins.
+
+## Latest development benchmark
+
+The restored 300-player native class (DRPL/SPLA 300, 224 selections, 76 undrafted) passed SIM077. Exact template and StreamedData pins are required; HB acceleration, QB mobility and CB catching combined native weights remain provisional with no installer promotion. See Franchise Experiment History for the evidence. The canonical released draft class remains separate.

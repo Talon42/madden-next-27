@@ -210,3 +210,7 @@ __pycache__/
 /Database/Research/Rosters/Build Output/
 /Artwork/_Research/Font/
 
+
+# All local test/candidate build trees; exclude generated artifacts from source control.
+**/Build Output/
+/Artwork/Logos/Replacements/

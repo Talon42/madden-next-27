@@ -60,6 +60,32 @@ class WireTests(unittest.TestCase):
              mk(self.old,3,1,[(*self.rows[0][:-1],100)]+self.rows[1:])]
         for i,x in enumerate(bad):self.assertFalse(full._valid_progression_ledger(x,self.h),i)
         self.assertFalse(full._valid_progression_ledger(self.complete,self.h^1))
+    def test_visual_successor_exact_runtime_and_receipt_pin(self):
+        from types import SimpleNamespace
+        dll='92a3c3de5233878e4430847283233a108560fa75dda591609dd4de4260ecbaab'
+        receipt='97fbc0d365f59b7a00cfab8c449541c69d5b5510de6be284e2009762e354fb51'
+        with tempfile.TemporaryDirectory(dir=D) as root:
+            g=Path(root)
+            (g/'MaddenMods.dll').write_bytes(b'fixture')
+            rp=g/'madden05-build.json'
+            rp.write_bytes(b'fixture')
+            def match(f,_):
+                return SimpleNamespace(hexdigest=lambda: dll if Path(f.name).name=='MaddenMods.dll' else receipt)
+            with patch.object(w.hashlib,'file_digest',side_effect=match):
+                self.assertEqual(w.live_runtime_version(g),w.V3)
+                self.assertEqual(w.live_runtime_version(g,'NPRT003'),w.V3)
+                with self.assertRaisesRegex(ValueError,'ledger version mismatch'):
+                    w.live_runtime_version(g,'NPRT002')
+                rp.unlink()
+                with self.assertRaisesRegex(ValueError,'missing pinned runtime receipt'):
+                    w.live_runtime_version(g)
+            rp.write_bytes(b'wrong')
+            def mismatch(f,_):
+                return SimpleNamespace(hexdigest=lambda: dll if Path(f.name).name=='MaddenMods.dll' else '0'*64)
+            with patch.object(w.hashlib,'file_digest',side_effect=mismatch):
+                with self.assertRaisesRegex(ValueError,'ledger receipt mismatch'):
+                    w.live_runtime_version(g)
+
     def test_paths(self):
         with tempfile.TemporaryDirectory(dir=D) as root:
             parent=Path(root);live=parent/'Saved';live.mkdir();(parent/'Progression').mkdir()

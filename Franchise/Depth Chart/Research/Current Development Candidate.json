@@ -1,0 +1,720 @@
+{
+  "status": "test-only source overlay; not applied to release source",
+  "installed_dll_sha256": "44b2dce7808603ee2b0c4c6a4fc663e05da4cf9ab9d797a8526d74095a031746",
+  "files": [
+    {
+      "target": "Artwork/Logos/Source/ClubLogoFilter.h",
+      "candidate_file": "Artwork/Logos/Build Output/NFL Shield 2x Candidate/Paired Runtime/ClubLogoFilter.h",
+      "candidate_sha256": "88a4049533a2cf0fb13c5b378461fe41d9072cc5e582a7540cc6eac72d16ba00",
+      "base_sha256": "9cd8dea39e69e6486341e6d9ca5d917ac94380e8f12fa7a837699ffd94d854b3"
+    },
+    {
+      "target": "Artwork/Logos/Source/LogoSamplingData.generated.h",
+      "candidate_file": "Artwork/Logos/Build Output/NFL Shield 2x Candidate/Paired Runtime/LogoSamplingData.generated.h",
+      "candidate_sha256": "872c13637b81cfe14e118f2e3e6a977739ab456e5374e804705f1654e97b4e1a",
+      "base_sha256": null
+    },
+    {
+      "target": "Artwork/Roster/Portraits/Source/PortraitCenterRuntime.h",
+      "candidate_file": "Artwork/Logos/Build Output/NFL Shield 2x Candidate/Paired Runtime/PortraitCenterRuntime.h",
+      "candidate_sha256": "b32fc042c9bc6f2a8eba6bf0d567bf5ecc744ffe7369f16a1b070fe1bfc9500b",
+      "base_sha256": "0118b60852b6f02e84e773bfae2e623f31b6a0120995489c817a834f2e8f6d81"
+    },
+    {
+      "target": "Artwork/UI/Buttons/Source/ButtonTrialRuntime.h",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/IR UI Presentation/Mapped Edit Candidate/ButtonTrialRuntime.h",
+      "candidate_sha256": "5b82debc4f88e26c7a1f015914823c9b7b76b3de823a4e37f7b8e34cc5b2dca9",
+      "base_sha256": "aacbb4dd47634e0fcd10f994bb4954273548ef7a0928e8de2cedefb688931eb0"
+    },
+    {
+      "target": "Artwork/UI/Header Icons/Source/HeaderCircleRuntime.h",
+      "candidate_file": "Artwork/Logos/Build Output/NFL Shield 2x Candidate/Paired Runtime/HeaderCircleRuntime.h",
+      "candidate_sha256": "bc58b61618c3cc3a973905cc7e20538e8312f9de3158870ccacb9a5feb631301",
+      "base_sha256": "1188be857176b72e45b02f34f70bdc60004bf420582f775dfd78f82806618f85"
+    },
+    {
+      "target": "Borderless Window/Native Display/MaddenDisplay.cpp",
+      "candidate_file": "Artwork/UI/Buttons/Build Output/Team Management Exact Height Native Candidate/Paired Runtime/MaddenDisplay.cpp",
+      "candidate_sha256": "2acccf67717994974bca9aec40304d2bae197d879f335e6ebf77795fbca231df",
+      "base_sha256": "f0f896cb46697760598078f2426b0dd0a44693308a309e93d0e157d55d6e3b10"
+    },
+    {
+      "target": "Controller Config/Display Runtime/ModernTextureLab.h",
+      "candidate_file": "Artwork/Logos/Build Output/NFL Shield 2x Candidate/Paired Runtime/ModernTextureLab.h",
+      "candidate_sha256": "1199e2f7d9e1d8dfd40e9905bd1448a101ec5d033c55c78ac97eb38262d67422",
+      "base_sha256": "032a531c7f827cd2c352cffeafd95ca57373aaf90a5611f15c842d2201a15c9e"
+    },
+    {
+      "target": "Franchise/Budgets/Source/IRManualPlacementDispatch.h",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/Verified Manual Four Game IR Candidate/IRManualPlacementDispatch.h",
+      "candidate_sha256": "52be884f30d5157f4b02107ce9eba0ccfa71342e70196e3cdd03a8f6387810d9",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Budgets/Source/IRPlacementObserver.h",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/Verified Manual Four Game IR Candidate/IRPlacementObserver.h",
+      "candidate_sha256": "81fab20d4e75bdcdfb2296cbbf02b32fab9d8288fc01326e5fd87ca41162b7e0",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Budgets/Source/InjuryCapGuard.cpp",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/Verified Manual Four Game IR Candidate/InjuryCapGuard.cpp",
+      "candidate_sha256": "ebc79761dc0368fe2abc76c18c0afd0bcd058726866bae0f8d83556705e3f370",
+      "base_sha256": "731c15be1818dd8d0cd9c0613a8b98d6120e36676ea1510cba12fb4528e704b2"
+    },
+    {
+      "target": "Franchise/Budgets/Source/IrCountsAgainstCap.h",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/Verified Manual Four Game IR Candidate/IrCountsAgainstCap.h",
+      "candidate_sha256": "f246a5f9667a3dc5fbe081154c63519fd31a5caa171d2b5fe796bb603ef719ed",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Budgets/Source/ManualExtension.inl",
+      "candidate_file": "Franchise/Budgets/Build Output/Managed Roster Seasonal Admission Candidate/ManualExtension.inl",
+      "candidate_sha256": "ab2de0db4749b7906f38149dc890eaebd23f3c430008a0b56f45d5032f4e156d",
+      "base_sha256": "2bdb98fd200ba1f2a8dfdfbf0d7deae62ffc7c78d34ec815a86407376af21df1"
+    },
+    {
+      "target": "Franchise/Budgets/Source/RookieScaleTrial.cpp",
+      "candidate_file": "Franchise/Budgets/Build Output/Managed Roster Seasonal Admission Candidate/RookieScaleTrial.cpp",
+      "candidate_sha256": "718aef0b5b9ffcfe9c38cf2646146ff0f92795d9e029cea6b24d568546c5873c",
+      "base_sha256": "bf1adf036f2318523bf479f7b6cc5ea4a1684940b8506b3bef17333c1dbee94d"
+    },
+    {
+      "target": "Franchise/Budgets/Source/SeasonalFANative.inl",
+      "candidate_file": "Franchise/Budgets/Build Output/Managed Roster Seasonal Admission Candidate/SeasonalFANative.inl",
+      "candidate_sha256": "c5e8edc9f1b789d5430f2f8d018fa870bbf4f4ff5930ae0e85036f908905294d",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Budgets/Source/SeasonalFAPolicy.h",
+      "candidate_file": "Franchise/Budgets/Build Output/Managed Roster Seasonal Admission Candidate/SeasonalFAPolicy.h",
+      "candidate_sha256": "9d5208f6f5fa42c0e5a179ce56d1be163cb9b17aab09df558b882b33f6b55647",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Budgets/Source/SharedMarketHooks.h",
+      "candidate_file": "Franchise/Budgets/Build Output/Managed Roster Seasonal Admission Candidate/SharedMarketHooks.h",
+      "candidate_sha256": "9b3f500ffb94dc395fc3b5caea9d827f9720d958f781b2fce53ae371286346b7",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Budgets/Tests/SeasonalFANativeFixture.inl",
+      "candidate_file": "Franchise/Budgets/Build Output/Managed Roster Seasonal Admission Candidate/SeasonalFANativeFixture.inl",
+      "candidate_sha256": "cc1a291b62fa15445c1ceba1f6fbadb20e818ac810c92ea58b9f430f7be69358",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Budgets/Tests/SeasonalFAPolicyTests.cpp",
+      "candidate_file": "Franchise/Budgets/Build Output/Managed Roster Seasonal Admission Candidate/SeasonalFAPolicyTests.cpp",
+      "candidate_sha256": "cc222b8f65d87038df5cd4844b8292824630520457b94c56e7f30f9ead5d2cb4",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Budgets/Tests/Shared Fixture Relocated.cpp",
+      "candidate_file": "Franchise/Budgets/Build Output/Managed Roster Seasonal Admission Candidate/Shared Fixture Relocated.cpp",
+      "candidate_sha256": "277c7b0adf8537580703ad2f002f0a0ce7ebce1a6048a3a6fd093419ea57170f",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Budgets/Tests/Shared Fixture.cpp",
+      "candidate_file": "Franchise/Budgets/Build Output/Managed Roster Seasonal Admission Candidate/Shared Fixture.cpp",
+      "candidate_sha256": "177b11de304077b6bf047c327bc2d533f7392ade6a4d27d3114d7923c0f25ea5",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Depth Chart/Source/MarketPriority.inl",
+      "candidate_file": "Franchise/Budgets/Build Output/Managed Roster Pregame Admission Candidate/MarketPriority.inl",
+      "candidate_sha256": "abc8389c205d636e1ff75d0212a195a9bb03413e71a23154a0760855a35f03ad",
+      "base_sha256": "d8986157b8c06d21474ae22b02482736c4a5b214b5e71a71f6a5ba0d2f51506a"
+    },
+    {
+      "target": "Franchise/Depth Chart/Source/PregameDepthChart.cpp",
+      "candidate_file": "Franchise/Budgets/Build Output/Managed Roster Pregame Admission Candidate/PregameDepthChart.cpp",
+      "candidate_sha256": "449bd32c9a84791eb6f4ae79b815d0ff64721d49595983a212829a86311e1c04",
+      "base_sha256": "935b3e6df17ad65fb2ddf4b82a0d6c782880c005e122e678ca129529986be76f"
+    },
+    {
+      "target": "Franchise/Depth Chart/Source/Raw60AdmissionCallbacks.h",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/Raw60 RFA No Spin Candidate/Raw60AdmissionCallbacks.h",
+      "candidate_sha256": "3c9a24039be2548218384792fe972df449835a11d7cedc7c55ec096f511979ef",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Depth Chart/Source/Raw60AdmissionReader.h",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/Raw60 RFA No Spin Candidate/Raw60AdmissionReader.h",
+      "candidate_sha256": "f3f801c35d34b24789bcef2a168e5cab642a500c67d83a30ded1a6897448a00c",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Depth Chart/Source/Raw60AllKnownStorageTransaction.h",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/Raw60 RFA No Spin Candidate/Raw60AllKnownStorageTransaction.h",
+      "candidate_sha256": "53bf36de7d07811700741030d7c816caef39c506f598b3b357f37e73e21d4ae0",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Depth Chart/Source/Raw60CapPlannerEdits.h",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/Raw60 RFA No Spin Candidate/Raw60CapPlannerEdits.h",
+      "candidate_sha256": "6886b6111cd62a194f2ea4ae4a81a1c2f2faf2c614af606177fdebcb995e9b9c",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Depth Chart/Source/Raw60Integration.cpp",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/Raw60 RFA No Spin Candidate/Raw60Integration.cpp",
+      "candidate_sha256": "6402487c9d02f2390727c075626f50c6170682d2f1cbaf457e919b5ceb40b964",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Depth Chart/Source/Raw60Integration.h",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/Raw60 RFA No Spin Candidate/Raw60Integration.h",
+      "candidate_sha256": "c1c0305c0824f7101e455c8cc6b577d1f65d20d35f4bf6bec1e2728f2983de5f",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Depth Chart/Source/Raw60IteratorGuards.h",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/Raw60 RFA No Spin Candidate/Raw60IteratorGuards.h",
+      "candidate_sha256": "cdd8bd108a97391e1d4ecc136945ca539533c0ea5f4681595802952970722e84",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Depth Chart/Source/Raw60ModeWire.h",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/Raw60 RFA No Spin Candidate/Raw60ModeWire.h",
+      "candidate_sha256": "5b5b98d685ba1453b3c99b4bbae951434ab4cd7f20c819e16bb8413be441a3a4",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Depth Chart/Source/Raw60NativeGuardCallsites.h",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/Raw60 RFA No Spin Candidate/Raw60NativeGuardCallsites.h",
+      "candidate_sha256": "72410f92c7ac7bd33b5ad3ba0bae5d71c1204d7a3753d4afad60f70a1431fa91",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Depth Chart/Source/Raw60NativeGuards.h",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/Raw60 RFA No Spin Candidate/Raw60NativeGuards.h",
+      "candidate_sha256": "177348422f45b6cc3704b819b3946109cbc76ee07975fd0f116422d3f1708bd8",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Depth Chart/Source/Raw60NativeRead.h",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/Raw60 RFA No Spin Candidate/Raw60NativeRead.h",
+      "candidate_sha256": "fdb868f3d062bf938ee500e270ee9a872d6ae15a0d10255b94832ff2205c88cd",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Depth Chart/Source/Raw60OpeningRebase.h",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/Raw60 RFA No Spin Candidate/Raw60OpeningRebase.h",
+      "candidate_sha256": "1da7af4a7cbedb8080d86dffa3010f1e73801a1c5ea63e69e6d7ca9b7b37f4b1",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Depth Chart/Source/Raw60Policy.h",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/Raw60 RFA No Spin Candidate/Raw60Policy.h",
+      "candidate_sha256": "70c5cc8dea1724365ac225d37fcd95aafd9ebe5565c84dd511af93924c6bcc02",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Depth Chart/Source/Raw60RemainingAdmission.h",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/Raw60 RFA No Spin Candidate/Raw60RemainingAdmission.h",
+      "candidate_sha256": "456d98c23d7b2c420a358dc934ef2c62d3d4fb25dbe722acd80609f1f58102d8",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Depth Chart/Source/Raw60RuntimeAdmission.h",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/Raw60 RFA No Spin Candidate/Raw60RuntimeAdmission.h",
+      "candidate_sha256": "20114ef6690e1d923b3fa4d7b856ae06df5ed7519f53651079136f0944adee42",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Depth Chart/Source/Raw60Stock55Preflight.h",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/Raw60 RFA No Spin Candidate/Raw60Stock55Preflight.h",
+      "candidate_sha256": "f841bc8745879a4c67ad82d5c789ca8276905ca40710429c1f7095c9cd386e92",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Depth Chart/Source/Raw60Stock55Trial.cpp",
+      "candidate_file": "Franchise/Budgets/Build Output/Structural Remediation Paired Candidate/Raw60Stock55Trial.cpp",
+      "candidate_sha256": "956415bf82af149e94e9108699fb266493815c9ec64265c9bc513db3ab7a6aa9",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Depth Chart/Source/Raw60StorageEdits.h",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/Raw60 RFA No Spin Candidate/Raw60StorageEdits.h",
+      "candidate_sha256": "b475236f764855ffcea4455ba76804150a01f4b728cc22b5c902d8e1b692126a",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Depth Chart/Source/SharedMarketHooks.h",
+      "candidate_file": "Franchise/Budgets/Build Output/Managed Roster Pregame Admission Candidate/SharedMarketHooks.h",
+      "candidate_sha256": "9b3f500ffb94dc395fc3b5caea9d827f9720d958f781b2fce53ae371286346b7",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Depth Chart/Source/SpecialistAuthority.h",
+      "candidate_file": "Franchise/Budgets/Build Output/Managed Roster Pregame Admission Candidate/SpecialistAuthority.h",
+      "candidate_sha256": "d5d6d47cbf01ddae4014b053d8d3aded32981c72098e517c2ec5aed7b79a01b0",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Depth Chart/Source/SpecialistRosterTrial.inl",
+      "candidate_file": "Franchise/Budgets/Build Output/Managed Roster Pregame Admission Candidate/SpecialistRosterTrial.inl",
+      "candidate_sha256": "023f92a8259186633a351a1df4beb402672226a5c6f1816609d7a7f6ec82f204",
+      "base_sha256": "76d906ed3e7879e3380d3258ed4a392854a68193eeb2d0c4ca54b35d86b9b003"
+    },
+    {
+      "target": "Franchise/Depth Chart/Tests/Raw60BoundaryStubTests.cpp",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/Raw60 RFA No Spin Candidate/Raw60BoundaryStubTests.cpp",
+      "candidate_sha256": "977531941479576bf239aa93e69eea2750de66bd8696222c025e7c6692cc8cc1",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Depth Chart/Tests/Raw60ModeWireTests.cpp",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/Raw60 RFA No Spin Candidate/Raw60ModeWireTests.cpp",
+      "candidate_sha256": "8ce6411116922193d29c3a01af8679f542ff1fdd341f294408afc26cf3571805",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Depth Chart/Tests/Raw60OpeningRebaseTests.cpp",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/Raw60 RFA No Spin Candidate/Raw60OpeningRebaseTests.cpp",
+      "candidate_sha256": "04100bb9edcc6dd421335bb484cb36c12e95df5b452d871c8e974299254dce42",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Depth Chart/Tests/Raw60OptimizedAdmissionTests.cpp",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/Raw60 RFA No Spin Candidate/Raw60OptimizedAdmissionTests.cpp",
+      "candidate_sha256": "b64f1c9f56fc16bf18a7467f12b05237128957161b491e57cba7c264ac3fd188",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Depth Chart/Tests/Raw60RuntimeAdmissionTests.cpp",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/Raw60 RFA No Spin Candidate/Raw60RuntimeAdmissionTests.cpp",
+      "candidate_sha256": "bc02b159d47fde345a35285e22705973afc8767122faa84f756b90d0651effb4",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Edit Player/Source/CanaryFingerprint.h",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/IR UI Presentation/Mapped Edit Candidate/CanaryFingerprint.h",
+      "candidate_sha256": "d1a3500006c5a9b7ebae2313d32866695fc5d7d9a0c7318c34213717088eeab5",
+      "base_sha256": "b11f8cc1d1520a2b8a02b7981ba08701f1ba7d6e453e7f9c48fc26410df54ce1"
+    },
+    {
+      "target": "Franchise/Edit Player/Source/IRPopupText.h",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/IR UI Presentation/Mapped Edit Candidate/IRPopupText.h",
+      "candidate_sha256": "276402f1adfa75e884c9807d5298dd556317091a1c735514346b8331ed7ac53d",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Edit Player/Source/MappedEditPreview.cpp",
+      "candidate_file": "Artwork/UI/Buttons/Build Output/Team Management Footer Centering Candidate/MappedEditPreview.cpp",
+      "candidate_sha256": "c5e8397a8f92bbc1debe82dac3938a6f7cfe32d9710e2e3612c4b2f6198e72b9",
+      "base_sha256": "ba4b6cd538788328d2c6c7bf0fad3608ad9bbe427b716c02c7d65beea142658e"
+    },
+    {
+      "target": "Franchise/Edit Player/Source/TeamFooterCenter.h",
+      "candidate_file": "Artwork/UI/Buttons/Build Output/Team Management Footer Centering Candidate/TeamFooterCenter.h",
+      "candidate_sha256": "7aecffe9008c1c2552125d51f179f4bf9df51adbe70c33d82bf21fb472c34217",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Edit Player/Tests/FooterCenterTests.cpp",
+      "candidate_file": "Artwork/UI/Buttons/Build Output/Team Management Footer Centering Candidate/FooterCenterTests.cpp",
+      "candidate_sha256": "d836a125e2817148a2b69ab2a795e1c5d8e5e4feb6d19aa916d8449a86667ff6",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Edit Player/Tests/IRPopupTextTests.cpp",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/IR UI Presentation/IRPopupTextTests.cpp",
+      "candidate_sha256": "9c89488a38d802173ba1984565ebde587221cb61a7f7a2fbc09243ded82e095c",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/History/Source/FranchiseHistory.cpp",
+      "candidate_file": "Artwork/Logos/Build Output/NFL Shield 2x Candidate/Paired Runtime/FranchiseHistory.cpp",
+      "candidate_sha256": "f557466dfed22bdb00ec84b44dca08d01515ac7e5abca4f206ea06d3779191fc",
+      "base_sha256": "83d1a8c5300273b90f743e7633800273e9b60fd2e291b26d8b4c40a67b4dea6b"
+    },
+    {
+      "target": "Franchise/History/Source/SuperBowlHistoryGuard.h",
+      "candidate_file": "Artwork/Logos/Build Output/NFL Shield 2x Candidate/Paired Runtime/SuperBowlHistoryGuard.h",
+      "candidate_sha256": "ac4b255ba0ac9f424cae8f78f710537f05bdf41962452f5a7bb9e31b69aa3e82",
+      "base_sha256": "dd1fcb75fd23355c5f15a77d52e1d3b7bccca3bab92fadbf2b745e8546e90397"
+    },
+    {
+      "target": "Franchise/Player Progression/Source/ActiveTemporaryRelease.h",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/IR UI Presentation/Progression Candidate/ActiveTemporaryRelease.h",
+      "candidate_sha256": "eb8305e14d8293e2fde4e6e6d842939a4d36b602d813521aa91509d79de117a7",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Player Progression/Source/CampDisplay.h",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/IR UI Presentation/Progression Candidate/CampDisplay.h",
+      "candidate_sha256": "04ccb4ad1c9a707e955558280f3aee7b1ccedca12ae0913e2b34227147eaf61d",
+      "base_sha256": "ac94d160235f371c72928fde588dc256023b71de77c1add9b8f955db9c33f96b"
+    },
+    {
+      "target": "Franchise/Player Progression/Source/DelegatedCapPolicy.h",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/IR UI Presentation/Progression Candidate/DelegatedCapPolicy.h",
+      "candidate_sha256": "4f1aae20dd3a795e78d181ebbff1a6e72168edb5c10845e0712ae3751ff3a09c",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Player Progression/Source/DelegatedCapRelief.inl",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/IR UI Presentation/Progression Candidate/DelegatedCapRelief.inl",
+      "candidate_sha256": "a31a8bc020d9a6e51824fd5d2179777ed9c4569dbb186c057e383e7da6ac81ed",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Player Progression/Source/DurableTemporaryNative.inl",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/IR UI Presentation/Progression Candidate/DurableTemporaryNative.inl",
+      "candidate_sha256": "d612bcd5a20f82716b93966f0441ba497516ffa0671869fe2d1d57326c39fe40",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Player Progression/Source/DurableTemporaryRelease.h",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/IR UI Presentation/Progression Candidate/DurableTemporaryRelease.h",
+      "candidate_sha256": "5939bb5f2db02ac6e5c3dd71ff07aacf54b696744d6e9ac735f99cb83fb4e2c1",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Player Progression/Source/Exact Native Mutation Wrappers.inl",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/IR UI Presentation/Progression Candidate/Exact Native Mutation Wrappers.inl",
+      "candidate_sha256": "b66eb62ae245702c055b7df9570b2ab50cee114dd23895022fbbd0613b88f842",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Player Progression/Source/FourGameIRShadow.h",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/IR UI Presentation/Progression Candidate/FourGameIRShadow.h",
+      "candidate_sha256": "39c41258dcff0f59ad585ec851713d58e0f2725f80f1f904156456378eb76a43",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Player Progression/Source/FreshOpeningPayroll.h",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/IR UI Presentation/Progression Candidate/FreshOpeningPayroll.h",
+      "candidate_sha256": "50b640e3379ca5327a6cb58f75e15d727abc1f6ae5a17826214b090ef0f8d97b",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Player Progression/Source/HybridRetirement.h",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/IR UI Presentation/Progression Candidate/HybridRetirement.h",
+      "candidate_sha256": "7ac665656c9491b39ee11dac80c6d5473a0e08bcfaab7e5ed256d995f7fd3776",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Player Progression/Source/IRAutoPlace.inl",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/IR UI Presentation/Progression Candidate/IRAutoPlace.inl",
+      "candidate_sha256": "0417bace372fc72b737dd984c819ce265d05bc11d12c0db446760b89bd358888",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Player Progression/Source/IRDurationDisplayPolicy.h",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/IR UI Presentation/Progression Candidate/IRDurationDisplayPolicy.h",
+      "candidate_sha256": "39cad3c06777dad664f81602244862c2ef5cd4d298bc102709c6e4cdf6c2e32c",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Player Progression/Source/IRDurationPresentation.inl",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/IR UI Presentation/Progression Candidate/IRDurationPresentation.inl",
+      "candidate_sha256": "818e542ed2b827da878fc11ad27449ef4d0977967c6abb6d9d0bf7dcfe15f0af",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Player Progression/Source/IRLifecycle.h",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/IR UI Presentation/Progression Candidate/IRLifecycle.h",
+      "candidate_sha256": "90a3f4a2164231ae5d6994d545d6502cc1698761f45b97f0647a5afb82e78b99",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Player Progression/Source/IRLifecycleV7.h",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/IR UI Presentation/Progression Candidate/IRLifecycleV7.h",
+      "candidate_sha256": "3c6e3e9531264c795f3781dab6cd387c77f40e6acdf710becb78dd189baca466",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Player Progression/Source/IRManualPlacement.inl",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/IR UI Presentation/Progression Candidate/IRManualPlacement.inl",
+      "candidate_sha256": "36f343f37074568a042e1615c7102f5d5a4cc8497d155e6d3d1e5f1d88cb4d4f",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Player Progression/Source/IRManualPlacementDispatch.h",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/IR UI Presentation/Progression Candidate/IRManualPlacementDispatch.h",
+      "candidate_sha256": "52be884f30d5157f4b02107ce9eba0ccfa71342e70196e3cdd03a8f6387810d9",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Player Progression/Source/IRMedicalClosure.h",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/IR UI Presentation/Progression Candidate/IRMedicalClosure.h",
+      "candidate_sha256": "c08c74e7f5589e65d5ebe94d0848f41d677ec57e1bb51eabc6f2f3ab1dd28a66",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Player Progression/Source/IRMedicalCursor.inl",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/IR UI Presentation/Progression Candidate/IRMedicalCursor.inl",
+      "candidate_sha256": "97ceb9abba34b6114ffe4dcbebe8ab8324b4e01b9965ef81c573a7f8b7b6bb71",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Player Progression/Source/IRNativeReturn.inl",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/IR UI Presentation/Progression Candidate/IRNativeReturn.inl",
+      "candidate_sha256": "b0fc2156e8eead2d83ce406fd0edd636a999a4d1f5dc057411636ea9eed9b3b3",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Player Progression/Source/IRPlacementObserver.h",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/IR UI Presentation/Progression Candidate/IRPlacementObserver.h",
+      "candidate_sha256": "81fab20d4e75bdcdfb2296cbbf02b32fab9d8288fc01326e5fd87ca41162b7e0",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Player Progression/Source/IRShadowNative.inl",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/IR UI Presentation/Progression Candidate/IRShadowNative.inl",
+      "candidate_sha256": "8d5e9d08d3adf57dbf3c25b73107fa0f62401aa7eb9781fd3ffbb79af7dd251a",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Player Progression/Source/OrdinaryRetirementPolicy.h",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/IR UI Presentation/Progression Candidate/OrdinaryRetirementPolicy.h",
+      "candidate_sha256": "1fae31717db75f77c62cc1ef7af5c3eff2ad391c9fd476575643cc2a0cf31994",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Player Progression/Source/Raw60ModeWire.h",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/IR UI Presentation/Progression Candidate/Raw60ModeWire.h",
+      "candidate_sha256": "5b5b98d685ba1453b3c99b4bbae951434ab4cd7f20c819e16bb8413be441a3a4",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Player Progression/Source/Raw60NativeRead.h",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/IR UI Presentation/Progression Candidate/Raw60NativeRead.h",
+      "candidate_sha256": "999cb85531b465e783dea9ebeccb92198d9eca2d4e7a3dc53dd312ada3532ae2",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Player Progression/Source/Raw60Policy.h",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/IR UI Presentation/Progression Candidate/Raw60Policy.h",
+      "candidate_sha256": "70c5cc8dea1724365ac225d37fcd95aafd9ebe5565c84dd511af93924c6bcc02",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Player Progression/Source/ReplacementModel.h",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/IR UI Presentation/Progression Candidate/ReplacementModel.h",
+      "candidate_sha256": "956fd0a3f2468561ca08376646f565d46b3db68562ba6c0bec8d57712cd19413",
+      "base_sha256": "d585caef684911716c2574e49e7ad69b039c3cda07089980975caee22f96148e"
+    },
+    {
+      "target": "Franchise/Player Progression/Source/ReplacementProgression.cpp",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/IR UI Presentation/Progression Candidate/ReplacementProgression.cpp",
+      "candidate_sha256": "88412372cfbba3f6ca7c83c1d1e773beb56c51d9ce3abcbed780b38916957f2f",
+      "base_sha256": "a51589a73baf524ffb4bab0975a4fd14f57acea41477c7126d43f52023ce423e"
+    },
+    {
+      "target": "Franchise/Player Progression/Source/RetirementLongevity.h",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/IR UI Presentation/Progression Candidate/RetirementLongevity.h",
+      "candidate_sha256": "7024abe59fc3664744bcbfb6c802451c4ffc12fc49e447e7274642570ad6e56b",
+      "base_sha256": "6563b6752750a0c1c6de479a5a9869ff275d12b46410396b32855fdd3365f19a"
+    },
+    {
+      "target": "Franchise/Player Progression/Source/TemporaryIRWitness.inl",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/IR UI Presentation/Progression Candidate/TemporaryIRWitness.inl",
+      "candidate_sha256": "cc87761908a972994243a27c44728b1d73c754919344fc2695e9704309785eda",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Player Progression/Source/TemporaryInjuryReplacement.h",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/IR UI Presentation/Progression Candidate/TemporaryInjuryReplacement.h",
+      "candidate_sha256": "585b1f72454fa761b3f4d07378d2bc7835f06c5ba074058fa67368da54350558",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Player Progression/Source/TemporaryNativeObserve.inl",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/IR UI Presentation/Progression Candidate/TemporaryNativeObserve.inl",
+      "candidate_sha256": "c5a304672df4a0fa730d86185277cfc231d06c8e2e531aa2c5cf8657f0526c16",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Player Progression/Source/TemporaryReleaseNative.inl",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/IR UI Presentation/Progression Candidate/TemporaryReleaseNative.inl",
+      "candidate_sha256": "9719c2c3ac9022a659d7b0a89d3a177f341ce987e14a28dc4645c33fbb9a862d",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Player Progression/Tests/Active Release Fixtures.cpp",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/IR UI Presentation/Progression Candidate/Active Release Fixtures.cpp",
+      "candidate_sha256": "d3c6a74aadfdbabb470e7c9211b72d56542be09e3421c065f6e228fc09bc1f4e",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Player Progression/Tests/Durable Release Fixtures.cpp",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/IR UI Presentation/Progression Candidate/Durable Release Fixtures.cpp",
+      "candidate_sha256": "fd0eff0c1d9da5655b14beac43a39d10a83a96ea71bf01111405925202234f62",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Player Progression/Tests/IR Medical Bridge Fixture.cpp",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/IR UI Presentation/Progression Candidate/IR Medical Bridge Fixture.cpp",
+      "candidate_sha256": "16df6e747e835aeebdd0f8c19e2d181b028d064e0e468897ba902bad95913985",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Player Progression/Tests/IRDurationDisplayTests.cpp",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/IR UI Presentation/Progression Candidate/IRDurationDisplayTests.cpp",
+      "candidate_sha256": "fc060ca0ecdffaef5cfabed61927ef807bdbbd9b13c1973f45eea92bd3364561",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Player Progression/Tests/IRLifecycleTests.cpp",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/IR UI Presentation/Progression Candidate/IRLifecycleTests.cpp",
+      "candidate_sha256": "647701bc8ad654c9cf498ccf1c0ffc1acb0a22370af03cb86f0343f7fbd25876",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Player Progression/Tests/IRMedicalClosureTests.cpp",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/IR UI Presentation/Progression Candidate/IRMedicalClosureTests.cpp",
+      "candidate_sha256": "b28bba84c7edaafa32d772e4ab0ba56b114177e7861fcb0feef23230e606a79d",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Player Progression/Tests/ManualIRTests.cpp",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/IR UI Presentation/Progression Candidate/ManualIRTests.cpp",
+      "candidate_sha256": "4b8cf30bfb60f083a30b5e6ee392b537fe248822e9eef29f21a50b89aef9d35c",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Player Progression/Tests/Native Mutation Bridge Fixtures.cpp",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/IR UI Presentation/Progression Candidate/Native Mutation Bridge Fixtures.cpp",
+      "candidate_sha256": "1e7fdfdc1a56911667902a41f01b4455b54327c5f120fc044bca12d1b0274edc",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Player Progression/Tests/Raw60ModeWireTests.cpp",
+      "candidate_file": "Franchise/Depth Chart/Build Output/Four Game IR Native Review/IR UI Presentation/Progression Candidate/Raw60ModeWireTests.cpp",
+      "candidate_sha256": "8ce6411116922193d29c3a01af8679f542ff1fdd341f294408afc26cf3571805",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Sim Stats/Source/InjuryCalibration.h",
+      "candidate_file": "Franchise/Sim Stats/Build Output/Short Injury Availability Candidate/Candidate Source/InjuryCalibration.h",
+      "candidate_sha256": "0d3c04c06bc88388d31c4499e2a70fbf0dd56caf2440308659195ffdad0aac6d",
+      "base_sha256": "71d4ce6d86e8c38fcc2296f76b9f9cb91aa23b7952ba368942d04359c75b2c52"
+    },
+    {
+      "target": "Franchise/Simulator/Tools/Development Runtime Ledger Pins.json",
+      "candidate_file": "Franchise/Budgets/Build Output/Unified Team Management Footer Paired Candidate/Runtime Ledger Pins.json",
+      "candidate_sha256": "859a5fa85df7429f285e6cbd5d578b9a607d19b32a0ad58ad51d9fbe888d8d99",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Simulator/Tools/Run Simulator Native Gray.py",
+      "candidate_file": "Franchise/Budgets/Build Output/Unified Team Management Footer Paired Candidate/Run Simulator Native Gray.py",
+      "candidate_sha256": "4572104ef149fe9681474d352d8716798ca14d618735e647a4c55437e32e9a93",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Simulator/Tools/Test IR V7 Wire.py",
+      "candidate_file": "Franchise/Budgets/Build Output/Unified Team Management Footer Paired Candidate/Test IR V7 Wire.py",
+      "candidate_sha256": "81ac8cc7281155e03798deaaa0ac15efb4e225698990040835959d5778b56d49",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Simulator/Tools/Test Wire.py",
+      "candidate_file": "Franchise/Budgets/Build Output/Unified Team Management Footer Paired Candidate/Test Wire.py",
+      "candidate_sha256": "0795ed39f482b4281211e46c0d30e2799bb656224f28c91ba4620bb4eee4ce58",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Simulator/Tools/Verify Draft300 Activation.py",
+      "candidate_file": "Franchise/Budgets/Build Output/Unified Team Management Footer Paired Candidate/Verify Draft300 Activation.py",
+      "candidate_sha256": "a54648cb03f217d4ee6d75d995b1f1eb0c29eec8b0f55718d1696a18bbefca8b",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Simulator/Tools/Verify Native Rollover.py",
+      "candidate_file": "Franchise/Budgets/Build Output/Unified Team Management Footer Paired Candidate/Verify Native Rollover.py",
+      "candidate_sha256": "319767830644ad121a2ea152cefd7b1cdcc59e73814b1ca00c71275b9e92b54f",
+      "base_sha256": null
+    },
+    {
+      "target": "Franchise/Simulator/Tools/progression_wire.py",
+      "candidate_file": "Franchise/Budgets/Build Output/Unified Team Management Footer Paired Candidate/progression_wire.py",
+      "candidate_sha256": "708a64005e1eb3b93da3862233085a966c4f5f4f3d1a5884196e919607b17bd9",
+      "base_sha256": "dab6b8ce8172e211782963aab584a8230705aee4f1928613a89c49af6991fdce"
+    },
+    {
+      "target": "Fullback Removal/Source/NoFullbackDraft.cpp",
+      "candidate_file": "Franchise/Budgets/Build Output/Structural Recipe Calibration Paired Candidate/Draft Source/NoFullbackDraft.cpp",
+      "candidate_sha256": "4b5812740a7f2f95c6944b81a4889e5ef87cdb4982ff096d267ce397cbdadf40",
+      "base_sha256": "fc7b8c7116ba1a4414a4f7644e9fd814ecc03282b55b66fc55d8bba0f4f699f8"
+    },
+    {
+      "target": "Fullback Removal/Source/ProspectPoolPolicy.h",
+      "candidate_file": "Franchise/Budgets/Build Output/Structural Recipe Calibration Paired Candidate/Draft Source/ProspectPoolPolicy.h",
+      "candidate_sha256": "b26bb41d13737df1e7e9e1694bf81f210ab0510a8d552f68bd008cb35d24f72b",
+      "base_sha256": null
+    },
+    {
+      "target": "Fullback Removal/Source/ProspectPoolTrial.inl",
+      "candidate_file": "Franchise/Budgets/Build Output/Structural Recipe Calibration Paired Candidate/Draft Source/ProspectPoolTrial.inl",
+      "candidate_sha256": "d8adb026c65ad4127f8e67917e03baa3663841d3526bb39a7f016a6f4f266365",
+      "base_sha256": null
+    },
+    {
+      "target": "Fullback Removal/Source/SpecialistAuthority.h",
+      "candidate_file": "Franchise/Budgets/Build Output/Structural Recipe Calibration Paired Candidate/Draft Source/SpecialistAuthority.h",
+      "candidate_sha256": "d5d6d47cbf01ddae4014b053d8d3aded32981c72098e517c2ec5aed7b79a01b0",
+      "base_sha256": null
+    },
+    {
+      "target": "Fullback Removal/Source/SpecialistDraftGate.inl",
+      "candidate_file": "Franchise/Budgets/Build Output/Structural Recipe Calibration Paired Candidate/Draft Source/SpecialistDraftGate.inl",
+      "candidate_sha256": "56980ec3ad794b34cfa34a32b4e88647dde3e92e06b7abbf43aa6f5a1e2b3109",
+      "base_sha256": null
+    },
+    {
+      "target": "Fullback Removal/Source/SpecialistDraftPolicy.h",
+      "candidate_file": "Franchise/Budgets/Build Output/Structural Recipe Calibration Paired Candidate/Draft Source/SpecialistDraftPolicy.h",
+      "candidate_sha256": "f3e8e189bbe73be51b44bce4c294d49b5b53927c75b12dd8071c85f65ba6f258",
+      "base_sha256": null
+    },
+    {
+      "target": "Fullback Removal/Tests/NativeProspectPoolTests.cpp",
+      "candidate_file": "Franchise/Budgets/Build Output/Structural Recipe Calibration Paired Candidate/Draft Source/NativeProspectPoolTests.cpp",
+      "candidate_sha256": "c376d5766464dd675ff8440977b789596187739a15778eabd79981de645d8687",
+      "base_sha256": null
+    },
+    {
+      "target": "Fullback Removal/Tests/NativeSpecialistTests.cpp",
+      "candidate_file": "Franchise/Budgets/Build Output/Structural Recipe Calibration Paired Candidate/Draft Source/NativeSpecialistTests.cpp",
+      "candidate_sha256": "adc6df37fa1264852716cecd9b411b46bf09d1f182068f7deaa63be1a66b0f0b",
+      "base_sha256": null
+    },
+    {
+      "target": "Fullback Removal/Tests/ProspectPoolTests.cpp",
+      "candidate_file": "Franchise/Budgets/Build Output/Structural Recipe Calibration Paired Candidate/Draft Source/ProspectPoolTests.cpp",
+      "candidate_sha256": "f159bebdaf1dc6de639e4b3d9f7588c527a6ef412238ce92cde515536068d3ec",
+      "base_sha256": null
+    },
+    {
+      "target": "Gameplay/Runtime/ModuleRegistry.cpp",
+      "candidate_file": "Franchise/Budgets/Build Output/IR Raw60 Stock55 Storage Paired Candidate/ModuleRegistry.cpp",
+      "candidate_sha256": "a859fec73b36ac61a0b9bc10f44502efb33f2580ea15ae9c9468b6ce88a0b519",
+      "base_sha256": "7b04cdc3b074a57f1d7233e17c5947cefeb1b2b6bdc18d3afb0452c5bf0ffd43"
+    },
+    {
+      "target": "Playbooks/Source/FullbackFantasyScene.h",
+      "candidate_file": "Artwork/UI/Header Icons/Build Output/Remove Decorative Endcaps Native Candidate/Combined Alignment and Endcap Paired Runtime/FullbackFantasyScene.h",
+      "candidate_sha256": "ce20ad9327550d6806ece90359b048933c28c488947d65cc4a8aacf5de6ac30a",
+      "base_sha256": "a1d94f9130c9b417e232da16c82b923906aea40fd38d627facb27fb9c01da911"
+    },
+    {
+      "target": "Rosters/Portraits/Source/PortraitArchiveGuard.h",
+      "candidate_file": "Artwork/Logos/Build Output/Selective Large Logo Memory Candidate/V6 Logo and Portrait Paired Runtime/PortraitArchiveGuard.h",
+      "candidate_sha256": "1d29e17d0d316c6e79b3444c16d2039d7673779ada077a2c3677dccd67a3c18b",
+      "base_sha256": "3c5c38f5c3780e12819a90f408b5078a93693e651600ff7422fb97448e75b2d7"
+    },
+    {
+      "target": "Rosters/Portraits/Source/PortraitBound.h",
+      "candidate_file": "Artwork/Logos/Build Output/Selective Large Logo Memory Candidate/V6 Logo and Portrait Paired Runtime/PortraitBound.h",
+      "candidate_sha256": "1098716f6b5680d8fcc5543c82d5c85a6bf7aad9832b86e59e4d49145eaa125b",
+      "base_sha256": "8901c125bc26f75f81b64d29071bf087d6ace0aa350e84eed85bd5828f54fee1"
+    }
+  ]
+}

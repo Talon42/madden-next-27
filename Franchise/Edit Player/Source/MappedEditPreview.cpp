@@ -50,11 +50,10 @@ namespace ManualExtension { bool ConsumeExtensionScene(unsigned,unsigned,unsigne
 #include "../../../Franchise/Budgets/Source/RookieAutoSignScene.h"
 #include "../../../Franchise/Budgets/Source/RookieCoachManagementScene.h"
 #include "../../../Franchise/Budgets/Source/RookieSkipScene.h"
-namespace RookieScaleTrial { bool RookieSceneEligible(); void RookieSceneActivated(unsigned char* clone); bool RookieCoachManagementReady(); bool RookieSkipSceneEligible(); void RookieSkipSceneActivated(unsigned char* clone); }
+namespace RookieScaleTrial { bool RookieSceneEligible(); void RookieSceneActivated(unsigned char* scene); bool RookieCoachManagementReady(); bool RookieSkipSceneEligible(); void RookieSkipSceneActivated(unsigned char* scene); }
 #endif
 #ifdef MADDEN_FULLBACK_UI_TRIAL
 #include "../../../Playbooks/Source/FullbackFantasyScene.h"
-#include "BreakdownBacking.h"
 namespace FullbackUiTrial { bool SceneEnabled(); }
 #endif
 
@@ -196,32 +195,59 @@ void MaybeApplyPortraitBound(const Gameplay::ModuleContext& ctx){
 }
 
 #include "Flow.inc"
-#include "TeamManagementBacking.h"
-#include "TeamManagementCap.h"
 #ifdef MADDEN_EDIT_PLAYER_PRODUCTION
 #include "ReadOnlyNames.inc"
 #endif
 void* __cdecl OpenStockOrPreview(unsigned group,unsigned scene) {
+    const unsigned originalGroup=group, originalScene=scene;
+    // A scene may be relocated in the native loader cache. Validate its raw
+    // bytes at first use; thereafter ask the engine for its current owned
+    // scene under the same feature gate, without loading an unused original.
+    static bool breakdownVerified[3]={false,false,false};
+    const unsigned mg=group&65535u, ms=scene&65535u;
+    const int breakdownIndex=(mg==3&&ms==18)?0:(mg==4&&ms==10)?1:(mg==7&&ms==4)?2:-1;
+#ifdef MADDEN_FULLBACK_UI_TRIAL
+    if(breakdownIndex>=0 && breakdownVerified[breakdownIndex] && FullbackUiTrial::SceneEnabled()){
+        const unsigned alternate=mg==3?44u:mg==4?27u:23u;
+        if(void* owned=fetchStock(originalGroup,(originalScene&0xffff0000u)|alternate)){
+            Gameplay::LogFormat(L"native-scene-alternate","Roster Breakdown native reentry group=%u scene=%u",mg,alternate);
+            return owned;
+        }
+        breakdownVerified[breakdownIndex]=false;
+    }
+#endif
+    static bool otherVerified[6]={false,false,false,false,false,false};
+    auto reuseNative=[&](int index,unsigned alternate,const char* label)->unsigned char* {
+        if(auto* owned=static_cast<unsigned char*>(fetchStock(originalGroup,(originalScene&0xffff0000u)|alternate))){
+            Gameplay::LogFormat(L"native-scene-alternate","%s native reentry group=%u scene=%u",label,mg,alternate);
+            return owned;
+        }
+        otherVerified[index]=false;
+        return nullptr;
+    };
+#ifdef MADDEN_ROOKIE_SCALE_TRIAL
+    if(mg==16 && ms==21 && otherVerified[0] && RookieScaleTrial::RookieCoachManagementReady())
+        if(auto* a=reuseNative(0,28,"Coach Management")) return a;
+    if(mg==15 && ms==25 && otherVerified[1] && RookieScaleTrial::RookieCoachManagementReady())
+        if(auto* a=reuseNative(1,30,"Coach Management")) return a;
+    if(mg==16 && ms==8 && otherVerified[2] && RookieScaleTrial::RookieSkipSceneEligible())
+        if(auto* a=reuseNative(2,29,"Offseason Skip")){RookieScaleTrial::RookieSkipSceneActivated(a);return a;}
+    if(mg==16 && ms==14 && otherVerified[3] && RookieScaleTrial::RookieSceneEligible())
+        if(auto* a=reuseNative(3,30,"Sign Draft Picks")){RookieScaleTrial::RookieSceneActivated(a);return a;}
+#endif
+#ifdef MADDEN_FULLBACK_UI_TRIAL
+    if(mg==3 && ms==30 && otherVerified[4] && FullbackUiTrial::SceneEnabled())
+        if(auto* a=reuseNative(4,45,"Fantasy Draft")) return a;
+#endif
+#ifdef MADDEN_EDIT_PLAYER_PRODUCTION
+    if(mg==7 && ms==11 && otherVerified[5] && enabled && AppearanceTrialActive())
+        if(auto* a=reuseNative(5,24,"Franchise Edit Player Information")) return a;
+#endif
     auto* stock=static_cast<unsigned char*>(fetchStock(group,scene));
     group &= 65535;
     scene &= 65535;
-    // Exact stock Team Information scene: shift the coach sprite only.
-    if(CoachTeamInfoLayout::Scope(group,scene) && stock) {
-        MEMORY_BASIC_INFORMATION mem{};
-        if(!VirtualQuery(stock,&mem,sizeof mem)||mem.State!=MEM_COMMIT||
-           (mem.Protect&(PAGE_GUARD|PAGE_NOACCESS))) return stock;
-        const auto offset=reinterpret_cast<std::uintptr_t>(stock)-reinterpret_cast<std::uintptr_t>(mem.BaseAddress);
-        if(offset>mem.RegionSize || CoachTeamInfoLayout::Size>mem.RegionSize-offset ||
-           !HasHash(stock,static_cast<DWORD>(CoachTeamInfoLayout::Size),CoachTeamInfoLayout::Hash)) return stock;
-        auto* dst=static_cast<unsigned char*>(HeapAlloc(GetProcessHeap(),0,CoachTeamInfoLayout::Size));
-        if(!dst) return stock;
-        std::memcpy(dst,stock,CoachTeamInfoLayout::Size);
-        if(!CoachTeamInfoLayout::Patch(group,scene,dst,CoachTeamInfoLayout::Size)) {
-            HeapFree(GetProcessHeap(),0,dst);
-            return stock;
-        }
-        return dst;
-    }
+    // Coach Team Information geometry is authored in the native archive.
+    if(CoachTeamInfoLayout::Scope(group,scene) && stock) return stock;
 #ifdef MADDEN_ROOKIE_SCALE_TRIAL
     // Two exact stock routes share the Coach Management child graph.
     if(RookieCoachManagementScene::Route(group,scene) && RookieScaleTrial::RookieCoachManagementReady() && stock) {
@@ -231,14 +257,18 @@ void* __cdecl OpenStockOrPreview(unsigned group,unsigned scene) {
         const auto offset=reinterpret_cast<std::uintptr_t>(stock)-reinterpret_cast<std::uintptr_t>(mem.BaseAddress);
         if(offset>mem.RegionSize || RookieCoachManagementScene::Size>mem.RegionSize-offset ||
            !HasHash(stock,static_cast<DWORD>(RookieCoachManagementScene::Size),RookieCoachManagementScene::Hash)) return stock;
-        auto* dst=static_cast<unsigned char*>(HeapAlloc(GetProcessHeap(),0,RookieCoachManagementScene::Size));
-        if(!dst) return stock;
-        std::memcpy(dst,stock,RookieCoachManagementScene::Size);
-        if(!RookieCoachManagementScene::Patch(dst,RookieCoachManagementScene::Size)) {
-            HeapFree(GetProcessHeap(),0,dst);
-            return stock;
+        const unsigned alternate=group==16?28u:30u;
+        const int nativeIndex=group==16?0:1;
+        auto* authored=static_cast<unsigned char*>(fetchStock(originalGroup,(originalScene&0xffff0000u)|alternate));
+        static constexpr unsigned char nativeAuthoredHash[]={0x89,0x46,0xc1,0x54,0x0e,0xa3,0xd8,0x5b,0xb6,0xee,0xd5,0xf5,0x0c,0x68,0x7b,0x36,0xc5,0xe2,0xd4,0x3c,0xc1,0x8b,0xcc,0x7c,0x29,0xde,0xdb,0x22,0xb0,0x85,0xbd,0xfe};
+        if(authored && HasHash(authored,static_cast<DWORD>(RookieCoachManagementScene::Size),nativeAuthoredHash)){
+            otherVerified[nativeIndex]=true;
+            Gameplay::LogFormat(L"native-scene-alternate","Coach Management native alternate accepted group=%u scene=%u",group,alternate);
+
+            return authored;
         }
-        return dst;
+        Gameplay::LogFormat(L"native-scene-alternate","Coach Management native alternate unavailable group=%u scene=%u; native original fallback",group,alternate);
+        return fetchStock(originalGroup,originalScene);
     }
     // Exact offseason schedule scene; only the confirmed Skip All route.
     if(group==16 && scene==8 && RookieScaleTrial::RookieSkipSceneEligible() && stock) {
@@ -248,15 +278,18 @@ void* __cdecl OpenStockOrPreview(unsigned group,unsigned scene) {
         const auto offset=reinterpret_cast<std::uintptr_t>(stock)-reinterpret_cast<std::uintptr_t>(mem.BaseAddress);
         if(offset>mem.RegionSize || RookieSkipScene::Size>mem.RegionSize-offset ||
            !HasHash(stock,static_cast<DWORD>(RookieSkipScene::Size),RookieSkipScene::Hash)) return stock;
-        auto* dst=static_cast<unsigned char*>(HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,RookieSkipScene::PatchedSize));
-        if(!dst) return stock;
-        std::memcpy(dst,stock,RookieSkipScene::Size);
-        if(!RookieSkipScene::Patch(dst,RookieSkipScene::PatchedSize)) {
-            HeapFree(GetProcessHeap(),0,dst);
-            return stock;
+        const unsigned alternate=29u;
+        const int nativeIndex=2;
+        auto* authored=static_cast<unsigned char*>(fetchStock(originalGroup,(originalScene&0xffff0000u)|alternate));
+        static constexpr unsigned char nativeAuthoredHash[]={0xac,0x9f,0xb2,0xd2,0xf6,0x41,0xf6,0xdb,0xa3,0x70,0xe1,0x68,0x07,0x8c,0xf2,0x71,0xb6,0xb6,0x59,0xf7,0xa2,0xe6,0xc9,0xda,0x72,0xfc,0xe3,0xa6,0xf6,0x4a,0x68,0xec};
+        if(authored && HasHash(authored,static_cast<DWORD>(RookieSkipScene::PatchedSize),nativeAuthoredHash)){
+            otherVerified[nativeIndex]=true;
+            Gameplay::LogFormat(L"native-scene-alternate","Offseason Skip native alternate accepted group=%u scene=%u",group,alternate);
+            RookieScaleTrial::RookieSkipSceneActivated(authored);
+            return authored;
         }
-        RookieScaleTrial::RookieSkipSceneActivated(dst);
-        return dst;
+        Gameplay::LogFormat(L"native-scene-alternate","Offseason Skip native alternate unavailable group=%u scene=%u; native original fallback",group,alternate);
+        return fetchStock(originalGroup,originalScene);
     }
     // The off-season Sign Draft Picks scene is the only automatic rookie
     // signing UI route. Native stock and all other scenes remain unchanged.
@@ -267,15 +300,18 @@ void* __cdecl OpenStockOrPreview(unsigned group,unsigned scene) {
         const auto offset=reinterpret_cast<std::uintptr_t>(stock)-reinterpret_cast<std::uintptr_t>(mem.BaseAddress);
         if(offset>mem.RegionSize || RookieAutoSignScene::Size>mem.RegionSize-offset ||
            !HasHash(stock,static_cast<DWORD>(RookieAutoSignScene::Size),RookieAutoSignScene::Hash)) return stock;
-        auto* dst=static_cast<unsigned char*>(HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,RookieAutoSignScene::PatchedSize));
-        if(!dst) return stock;
-        std::memcpy(dst,stock,RookieAutoSignScene::Size);
-        if(!RookieAutoSignScene::Patch(dst,RookieAutoSignScene::PatchedSize)) {
-            HeapFree(GetProcessHeap(),0,dst);
-            return stock;
+        const unsigned alternate=30u;
+        const int nativeIndex=3;
+        auto* authored=static_cast<unsigned char*>(fetchStock(originalGroup,(originalScene&0xffff0000u)|alternate));
+        static constexpr unsigned char nativeAuthoredHash[]={0xbd,0x62,0x07,0x5a,0x32,0x41,0x87,0x77,0x84,0x5d,0x86,0x60,0x2d,0x02,0x28,0xd4,0x3c,0x45,0x91,0x2a,0x48,0xe2,0x20,0xfa,0x98,0xef,0x9a,0x5e,0x93,0x41,0x3f,0x77};
+        if(authored && HasHash(authored,static_cast<DWORD>(RookieAutoSignScene::PatchedSize),nativeAuthoredHash)){
+            otherVerified[nativeIndex]=true;
+            Gameplay::LogFormat(L"native-scene-alternate","Sign Draft Picks native alternate accepted group=%u scene=%u",group,alternate);
+            RookieScaleTrial::RookieSceneActivated(authored);
+            return authored;
         }
-        RookieScaleTrial::RookieSceneActivated(dst);
-        return dst;
+        Gameplay::LogFormat(L"native-scene-alternate","Sign Draft Picks native alternate unavailable group=%u scene=%u; native original fallback",group,alternate);
+        return fetchStock(originalGroup,originalScene);
     }
 #endif
     ManualExtension::ObserveContractScene(group,scene,stock);
@@ -296,16 +332,17 @@ void* __cdecl OpenStockOrPreview(unsigned group,unsigned scene) {
            (mem.Protect&(PAGE_GUARD|PAGE_NOACCESS)) ||
            FullbackUi::BreakdownSize>mem.RegionSize-static_cast<size_t>(stock-static_cast<unsigned char*>(mem.BaseAddress)) ||
            !HasHash(stock,FullbackUi::BreakdownSize,FullbackUi::BreakdownHash)) return stock;
-        auto* dst=static_cast<unsigned char*>(HeapAlloc(GetProcessHeap(),0,FullbackUi::BreakdownSize));
-        if(!dst) return stock;
-        std::memcpy(dst,stock,FullbackUi::BreakdownSize);
-        if(!FullbackUi::HideBreakdownRow(dst,FullbackUi::BreakdownSize)) {
-            HeapFree(GetProcessHeap(),0,dst);
-            return stock;
+        // Native authored alternate uses the existing engine-owned scene loader.
+        const unsigned alternate=group==3?44u:group==4?27u:23u;
+        auto* authored=static_cast<unsigned char*>(fetchStock(originalGroup,(originalScene&0xffff0000u)|alternate));
+        static constexpr unsigned char authoredHash[]={0x57,0x6a,0xe3,0x44,0x6e,0x57,0x9f,0x22,0x00,0xa0,0xfd,0x29,0x9c,0x7d,0xd0,0x0f,0xa3,0x53,0x6d,0xf4,0xcc,0x41,0x4a,0xab,0xc7,0x6a,0xeb,0x3d,0xcb,0x26,0x39,0x6f};
+        if(authored && HasHash(authored,static_cast<DWORD>(FullbackUi::BreakdownSize),authoredHash)) {
+            if(breakdownIndex>=0) breakdownVerified[breakdownIndex]=true;
+            Gameplay::LogFormat(L"native-scene-alternate","Roster Breakdown native alternate accepted group=%u scene=%u",group,alternate);
+            return authored;
         }
-        Gameplay::LogComponent(L"fullback-ui-test",BreakdownBacking::Patch(dst,FullbackUi::BreakdownSize)?L"Roster Breakdown: removed orphan FB fill only":L"Roster Breakdown: orphan fill signature mismatch, stock retained");
-        Gameplay::LogComponent(L"fullback-ui-test",L"Roster Breakdown: bypassed only FB presentation row.");
-        return dst;
+        Gameplay::LogFormat(L"native-scene-alternate","Roster Breakdown native alternate unavailable group=%u scene=%u; native original fallback",group,alternate);
+        return fetchStock(originalGroup,originalScene);
     }
     if(stock && group==3 && scene==30 && FullbackUiTrial::SceneEnabled()) {
         MEMORY_BASIC_INFORMATION mem{};
@@ -313,15 +350,18 @@ void* __cdecl OpenStockOrPreview(unsigned group,unsigned scene) {
            (mem.Protect&(PAGE_GUARD|PAGE_NOACCESS)) ||
            FullbackUi::FantasySize>mem.RegionSize-static_cast<size_t>(stock-static_cast<unsigned char*>(mem.BaseAddress)) ||
            !HasHash(stock,FullbackUi::FantasySize,FullbackUi::FantasyHash)) return stock;
-        auto* dst=static_cast<unsigned char*>(HeapAlloc(GetProcessHeap(),0,FullbackUi::FantasyPatchedSize));
-        if(!dst) return stock;
-        std::memcpy(dst,stock,FullbackUi::FantasySize);
-        if(!FullbackUi::HideFantasySummary(dst,FullbackUi::FantasyPatchedSize)) {
-            HeapFree(GetProcessHeap(),0,dst);
-            return stock;
+        const unsigned alternate=45u;
+        const int nativeIndex=4;
+        auto* authored=static_cast<unsigned char*>(fetchStock(originalGroup,(originalScene&0xffff0000u)|alternate));
+        static constexpr unsigned char nativeAuthoredHash[]={0xb9,0x2b,0x2c,0x12,0x76,0xd5,0x6b,0x9a,0x26,0x06,0xc8,0x63,0x07,0xee,0xa8,0x8c,0x26,0x25,0x02,0x40,0xfe,0x9b,0x0a,0x3d,0x65,0xfb,0x36,0xb4,0x96,0xe3,0xce,0x84};
+        if(authored && HasHash(authored,static_cast<DWORD>(FullbackUi::FantasyPatchedSize),nativeAuthoredHash)){
+            otherVerified[nativeIndex]=true;
+            Gameplay::LogFormat(L"native-scene-alternate","Fantasy Draft native alternate accepted group=%u scene=%u",group,alternate);
+
+            return authored;
         }
-        Gameplay::LogComponent(L"fullback-ui-test",L"Fantasy Draft only: retired FB summary presentation.");
-        return dst;
+        Gameplay::LogFormat(L"native-scene-alternate","Fantasy Draft native alternate unavailable group=%u scene=%u; native original fallback",group,alternate);
+        return fetchStock(originalGroup,originalScene);
     }
 #endif
 #ifdef MADDEN_EDIT_PLAYER_PRODUCTION
@@ -335,11 +375,18 @@ void* __cdecl OpenStockOrPreview(unsigned group,unsigned scene) {
             return stock;
         }
         // Never mutate the shared Information asset used by standalone Create/Edit.
-        auto* dst=static_cast<unsigned char*>(HeapAlloc(GetProcessHeap(),0,infoSize));
-        if(!dst) return stock;
-        std::memcpy(dst,stock,infoSize);
-        ApplyReadOnlyNames(dst);
-        return dst;
+        const unsigned alternate=24u;
+        const int nativeIndex=5;
+        auto* authored=static_cast<unsigned char*>(fetchStock(originalGroup,(originalScene&0xffff0000u)|alternate));
+        static constexpr unsigned char nativeAuthoredHash[]={0xf6,0xee,0xdf,0x50,0x1c,0xc4,0xf7,0x6e,0x38,0xec,0x2f,0xf8,0x8e,0xaf,0x83,0xd1,0x29,0x04,0x3c,0xe4,0x4e,0x77,0x36,0x28,0xd5,0xdf,0xf9,0xdd,0x26,0x13,0x83,0x61};
+        if(authored && HasHash(authored,static_cast<DWORD>(infoSize),nativeAuthoredHash)){
+            otherVerified[nativeIndex]=true;
+            Gameplay::LogFormat(L"native-scene-alternate","Franchise Edit Player Information native alternate accepted group=%u scene=%u",group,alternate);
+
+            return authored;
+        }
+        Gameplay::LogFormat(L"native-scene-alternate","Franchise Edit Player Information native alternate unavailable group=%u scene=%u; native original fallback",group,alternate);
+        return fetchStock(originalGroup,originalScene);
     }
 #endif
     if(enabled && stock && group==7 && scene==5 && AppearanceTrialActive()) {
@@ -371,19 +418,7 @@ void* __cdecl OpenStockOrPreview(unsigned group,unsigned scene) {
         Gameplay::Log(L"Franchise Edit Player: unchanged menu (asset mismatch or already loaded)");
         return stock;
     }
-    if(group==16) {
-        auto* dst=static_cast<unsigned char*>(HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,topSize));
-        if(!dst) return stock;
-        // Scene pointers can survive a menu transition. Keep each supplied buffer alive for the process.
-        std::memcpy(dst,stock,stockSize);
-        ApplyTop(dst);
-        const bool backingReady=TeamManagementBacking::Patch(dst,topSize);
-        Gameplay::Log(backingReady?L"Team Management: full-width tab backing applied before native relocation":L"Team Management: tab backing stock fallback (clone signature mismatch)");
-        if(backingReady) Gameplay::Log(TeamManagementCap::Patch(dst,topSize)?L"Team Management: legacy red tab end cap hidden":L"Team Management: legacy cap guard mismatch, stock retained");
-
-        Gameplay::Log(L"Franchise Edit Player: loaded Team Management actions");
-        return dst;
-    }
+    if(group==16) return stock; // Native authored Team Management or original fallback.
     #include "Cancel.inc"
     Gameplay::Log(group==16?L"Popup layout: installed guarded mode-1 Franchise Edit":
                             L"Popup layout: suppressed standalone index 8 candidate");
